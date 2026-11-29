@@ -37,7 +37,7 @@
     onmouseleave={() => onpreview(null)}
   >
     <div class={compact ? 'w-9 h-9' : 'w-12 h-12'}><FurnitureThumbnail catalogId={item.id} {name} color={item.color} /></div>
-    <span class="{compact ? 'text-[10px] leading-tight' : 'text-xs'} font-medium text-gray-600 text-center break-words max-w-full">{#each highlightParts(name, query) as part}{#if part.match}<mark class="bg-yellow-200 text-black rounded-sm">{part.text}</mark>{:else}{part.text}{/if}{/each}</span>
+    <span class="{compact ? 'text-[10px] leading-tight' : 'text-xs'} font-medium text-gray-600 text-center break-words hyphens-auto max-w-full">{#each highlightParts(name, query) as part}{#if part.match}<mark class="bg-yellow-200 text-black rounded-sm">{part.text}</mark>{:else}{part.text}{/if}{/each}</span>
     <span class="text-[10px] text-gray-400">{item.width}×{item.depth}cm</span>
   </button>
   <button

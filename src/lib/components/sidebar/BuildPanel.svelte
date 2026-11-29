@@ -310,7 +310,7 @@
             <div class="w-9 h-9 shrink-0 rounded-lg bg-gray-100 flex items-center justify-center {columnArmed('round') ? 'bg-blue-100' : ''}">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6"/><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
             </div>
-            <div class="text-left min-w-0 break-words">
+            <div class="text-left min-w-0 break-words hyphens-auto">
               <div class="font-medium text-xs">{$t('buildTools.round')}</div>
             </div>
           </button>
@@ -322,7 +322,7 @@
             <div class="w-9 h-9 shrink-0 rounded-lg bg-gray-100 flex items-center justify-center {columnArmed('square') ? 'bg-blue-100' : ''}">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12"/><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
             </div>
-            <div class="text-left min-w-0 break-words">
+            <div class="text-left min-w-0 break-words hyphens-auto">
               <div class="font-medium text-xs">{$t('buildTools.square')}</div>
             </div>
           </button>
