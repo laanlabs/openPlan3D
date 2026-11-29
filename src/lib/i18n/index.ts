@@ -57,15 +57,14 @@ function change(language: Locale, remember: boolean): Promise<boolean> {
   const ticket = ++request;
   if (packs[language]) { show(language, remember); return Promise.resolve(true); }
   return loadLocale(language).then(() => {
-    if (ticket !== request) return false; // A later choice won.
-    show(language, remember);
+    if (ticket === request) show(language, remember); // Otherwise a later choice won.
     return true;
   }, () => false);
 }
 
 export const locale = {
   subscribe: preference.subscribe,
-  /** Resolves false when the language could not be fetched; the interface then stays as it was. */
+  /** Resolves false only when the language could not be fetched; the interface then stays as it was. */
   set(value: Locale): Promise<boolean> {
     return isLocale(value) ? change(value, true) : Promise.resolve(false);
   },
@@ -83,10 +82,20 @@ function startingLocale(): Locale {
 // Start the fetch while the page hydrates; nothing is shown until initializeLocale runs.
 if (typeof window !== 'undefined') void loadLocale(startingLocale()).catch(() => { /* initializeLocale retries. */ });
 
-/** Run after hydration; SSR and the first client render always agree on English. */
+let started: () => void;
+const starting = new Promise<void>(resolve => { started = resolve; });
+/**
+ * Resolves once the starting language is on screen. Code that writes interface text into a new
+ * project at page load (a default floor name) waits for it, but never longer than `limit`:
+ * on a connection that slow the plan opens with English defaults.
+ */
+export const whenLocaleReady = (limit = 4000): Promise<void> =>
+  Promise.race([starting, new Promise<void>(resolve => setTimeout(resolve, limit))]);
+
+/** Run after hydration; SSR and the first client render always agree on English. Resolves false if the language could not be fetched. */
 export function initializeLocale(): Promise<boolean> {
   // A detected language is not saved: it follows the browser until the user chooses one in Settings.
-  return change(startingLocale(), false);
+  return change(startingLocale(), false).finally(() => started());
 }
 
 /** Svelte's $t subscription updates labels without remounting dialogs or inputs. */

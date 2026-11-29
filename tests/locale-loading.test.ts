@@ -49,10 +49,12 @@ it('changes the interface only when the text has arrived', async () => {
 });
 
 it('keeps the last of two quick choices', async () => {
-  storage(null);
+  const setItem = storage(null);
   const first = i18n.locale.set('ko'), second = i18n.locale.set('zh');
-  expect(await first).toBe(false);
+  // Neither fetch failed; only the later choice is shown and saved.
+  expect(await first).toBe(true);
   expect(await second).toBe(true);
+  expect(setItem.mock.calls).toEqual([['o3d_locale', 'zh']]);
   expect(get(i18n.locale)).toBe('zh');
   expect(document.documentElement.lang).toBe('zh-Hans');
 });
@@ -103,4 +105,25 @@ it('stays as it was when a language cannot be fetched, and can try again', async
   vi.doUnmock('../src/lib/i18n/packs/de');
   expect(await i18n.locale.set('de')).toBe(true);
   expect(get(i18n.locale)).toBe('de');
+});
+
+it('tells page code when the starting language is on screen, without waiting for ever', async () => {
+  storage('fr');
+  let ready = false;
+  void i18n.whenLocaleReady().then(() => { ready = true; });
+  await Promise.resolve();
+  expect(ready).toBe(false);
+  await i18n.initializeLocale();
+  await Promise.resolve();
+  expect(ready).toBe(true);
+  expect(get(i18n.locale)).toBe('fr');
+  // A fresh module that never starts (the language cannot be reached) still lets the page go on.
+  vi.resetModules();
+  vi.useFakeTimers();
+  const stuck = await import('../src/lib/i18n');
+  let released = false;
+  void stuck.whenLocaleReady(50).then(() => { released = true; });
+  await vi.advanceTimersByTimeAsync(60);
+  expect(released).toBe(true);
+  vi.useRealTimers();
 });

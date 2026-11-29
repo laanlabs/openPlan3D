@@ -1,0 +1,13 @@
+/* Line breaking by interface language; <html lang> names it (see languages.ts). */
+
+/* Korean breaks between words, not inside them: "원형 기둥" must not become "원형 기 / 둥". */
+:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
+
+/* Japanese has no spaces. Where the browser can tell phrases apart (Chromium), break between them;
+   other browsers ignore the value and break between any two characters, as before. */
+:lang(ja) { word-break: auto-phrase; }
+
+/* German compounds ("Holzverkleidung") outgrow narrow labels. Hyphenate long words instead of clipping them. */
+:lang(de) { hyphens: auto; hyphenate-limit-chars: 10 4 4; }
+/* What people type stays as typed. */
+:lang(de) :is(input, textarea, select, [contenteditable]) { hyphens: manual; }
