@@ -176,7 +176,7 @@ test('the screens and error messages added since the first translation are in Ge
   await dialog.getByRole('button', { name: 'KI', exact: true }).click();
   await dialog.getByLabel('Basis-URL des Anbieters', { exact: true }).fill('https://user:password@example.com');
   await dialog.getByRole('button', { name: 'OpenAI-Einstellungen speichern', exact: true }).click();
-  await expect(dialog.getByRole('alert')).toHaveText('Die Anbieter-URL darf keine Anmeldedaten, keine Abfrage und kein Fragment enthalten. Geben Sie den Schlüssel separat ein.');
+  await expect(dialog.getByRole('alert')).toHaveText('Die Anbieter-URL darf keine Anmeldedaten, keine Abfrageparameter und kein Fragment enthalten. Geben Sie den Schlüssel separat ein.');
 });
 
 /** Page content streams of a jsPDF file: uncompressed drawing operators, without the image data. */
