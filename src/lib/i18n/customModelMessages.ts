@@ -45,7 +45,7 @@ export const customModelMessages: Record<string, TranslationKey> = {
   "Invalid GLB resources: Compressed buffer views are not supported.": "customModelValidation.16",
   "Invalid GLB resources: Embed all images in the GLB; external and data URLs are not supported.": "customModelValidation.17",
   "Invalid GLB resources: An image has no valid embedded buffer view.": "customModelValidation.18",
-  "Invalid GLB resources: Use embedded JPG or PNG textures up to 4096 pixels per side.": "customModelValidation.19",
+  "Invalid GLB resources: Use embedded JPG, PNG or WebP textures up to 4096 pixels per side.": "customModelValidation.19",
   "Invalid GLB resources: The model exceeds the total texture pixel budget.": "customModelValidation.20",
   "Invalid GLB resources: Invalid or oversized buffer table.": "customModelValidation.21",
   "Invalid GLB resources: Invalid or oversized buffer view table.": "customModelValidation.22",
@@ -159,6 +159,16 @@ export const customModelMessages: Record<string, TranslationKey> = {
   "Local furniture import does not support animations yet. Export a static mesh.": "customModelValidation.130",
   "Local furniture import does not support skins yet. Export a static mesh.": "customModelValidation.131",
   "Local furniture import does not support cameras yet. Export a static mesh.": "customModelValidation.132",
+  "Invalid GLB compression: A Draco primitive has an invalid buffer view or attribute list.": "customModelValidation.133",
+  "Invalid GLB compression: Draco primitives must be indexed triangle lists.": "customModelValidation.134",
+  "Invalid GLB compression: A Draco attribute does not match its accessor.": "customModelValidation.135",
+  "Invalid GLB compression: An accessor is shared by different Draco meshes.": "customModelValidation.136",
+  "Invalid GLB compression: Decoded Draco geometry does not match the sizes the file declares.": "customModelValidation.137",
+  "Invalid GLB compression: The Draco data could not be decoded.": "customModelValidation.138",
+  "The decoder for Draco-compressed models could not be loaded. Check your connection and try again.": "customModelValidation.139",
+  "Decoding the Draco-compressed model timed out.": "customModelValidation.140",
+  "Unsupported GLB extension: KHR_draco_mesh_compression must be an object on a mesh primitive.": "customModelValidation.141",
+  "Unsupported GLB extension: EXT_texture_webp must be an object on a texture.": "customModelValidation.142",
 };
 
 /** Preserve variable glTF identifiers and unknown external decoder diagnostics. */
