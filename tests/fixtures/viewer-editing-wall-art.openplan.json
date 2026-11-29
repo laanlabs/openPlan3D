@@ -1,0 +1,112 @@
+{
+  "id": "qa-viewer-editing-wall-art",
+  "name": "QA 3D Wall Art",
+  "floors": [
+    {
+      "id": "art3d-floor",
+      "name": "Ground Floor",
+      "level": 0,
+      "walls": [
+        {
+          "id": "art3d-wall-0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 400,
+            "y": 0
+          },
+          "thickness": 15,
+          "height": 250,
+          "color": "#e5e7eb"
+        },
+        {
+          "id": "art3d-wall-1",
+          "start": {
+            "x": 400,
+            "y": 0
+          },
+          "end": {
+            "x": 400,
+            "y": 300
+          },
+          "thickness": 15,
+          "height": 250,
+          "color": "#e5e7eb"
+        },
+        {
+          "id": "art3d-wall-2",
+          "start": {
+            "x": 400,
+            "y": 300
+          },
+          "end": {
+            "x": 0,
+            "y": 300
+          },
+          "thickness": 15,
+          "height": 250,
+          "color": "#e5e7eb"
+        },
+        {
+          "id": "art3d-wall-3",
+          "start": {
+            "x": 0,
+            "y": 300
+          },
+          "end": {
+            "x": 0,
+            "y": 0
+          },
+          "thickness": 15,
+          "height": 250,
+          "color": "#e5e7eb"
+        },
+        {
+          "id": "art3d-wall-4",
+          "start": {
+            "x": 100,
+            "y": 140
+          },
+          "end": {
+            "x": 300,
+            "y": 140
+          },
+          "thickness": 15,
+          "height": 250,
+          "color": "#e5e7eb"
+        }
+      ],
+      "rooms": [],
+      "doors": [],
+      "windows": [],
+      "furniture": [
+        {
+          "id": "art3d-picture",
+          "catalogId": "wall_art",
+          "position": {
+            "x": 200,
+            "y": 150
+          },
+          "rotation": 0,
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          }
+        }
+      ],
+      "stairs": [],
+      "columns": [],
+      "guides": [],
+      "measurements": [],
+      "annotations": [],
+      "textAnnotations": [],
+      "groups": []
+    }
+  ],
+  "activeFloorId": "art3d-floor",
+  "createdAt": "2026-11-29T00:00:00Z",
+  "updatedAt": "2026-11-29T00:00:00Z"
+}
