@@ -1,6 +1,7 @@
 import { getEntourageImage } from './entourageImages';
 import { roomHoles, traceRoomRings } from './roomNesting';
-import { SPIRAL_START_ANGLE, SPIRAL_SWEEP, stairLocalBounds } from './stairPlanGeometry';
+import { SPIRAL_START_ANGLE, SPIRAL_SWEEP, stairIsFlipped, stairLocalBounds } from './stairPlanGeometry';
+import { mirroredContext } from './mirroredCanvas';
 import { dimensionPlanGeometry } from './dimensionPlanGeometry';
 import { bifoldPoints } from './doorSymbol';
 /**
@@ -990,7 +991,8 @@ export function drawFurnitureItem(cs: CanvasState, item: FurnitureItem, selected
 // ── Stair drawing ────────────────────────────────────────────────────
 
 export function drawStair(cs: CanvasState, stair: Stair, selected: boolean): void {
-  const { ctx, zoom } = cs;
+  const { zoom } = cs;
+  let ctx = cs.ctx;
   const s = wts(cs, stair.position.x, stair.position.y);
   const w = stair.width * zoom;
   const d = stair.depth * zoom;
@@ -1000,6 +1002,9 @@ export function drawStair(cs: CanvasState, stair: Stair, selected: boolean): voi
   ctx.save();
   ctx.translate(s.x, s.y);
   ctx.rotate(angle);
+  // A flipped stair is the symbol below mirrored left to right; its captions stay readable.
+  const flipped = stairIsFlipped(stair);
+  if (flipped) ctx = mirroredContext(ctx);
 
   const fillCol = selected ? '#bfdbfe80' : '#e5e7eb80';
   const strokeCol = selected ? '#3b82f6' : '#555';
@@ -1132,7 +1137,7 @@ export function drawStair(cs: CanvasState, stair: Stair, selected: boolean): voi
 
   if (selected) {
     ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
-    const b = stairLocalBounds(stair);
+    const b = stairLocalBounds(flipped ? { ...stair, flipped: false } : stair); // ctx mirrors it
     ctx.strokeRect(b.minX * zoom - 2, b.minY * zoom - 2, (b.maxX - b.minX) * zoom + 4, (b.maxY - b.minY) * zoom + 4);
     ctx.setLineDash([]);
   }

@@ -27,6 +27,8 @@
   import { hasOpenModal } from '$lib/utils/modalDialog';
   import { focusInlineEditor } from '$lib/utils/inlineEditorFocus';
   import ContextMenu from './ContextMenu.svelte';
+  import { stairHasHandedness } from '$lib/utils/stairPlanGeometry';
+  import { flipStair } from '$lib/utils/stairFlip';
   import MoveToFloorMenu from './MoveToFloorMenu.svelte';
   import { roomPresets, placePreset } from '$lib/utils/roomPresets';
   import { roomTemplates, placeRoomTemplate } from '$lib/utils/roomTemplates';
@@ -4366,6 +4368,20 @@
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
           </button>
+        {/if}
+        {#if el.type === 'object' && currentSelectedIds.size === 0}
+          {@const stair = currentFloor.stairs?.find(s => s.id === currentSelectedId)}
+          {#if stair && stairHasHandedness(stair)}
+            <button
+              class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700"
+              title={$t('stairProperties.flip')}
+              aria-label={$t('stairProperties.flip')}
+              aria-pressed={stair.flipped === true}
+              onclick={() => flipStair(stair)}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M8 7l-4 5 4 5M16 7l4 5-4 5"/></svg>
+            </button>
+          {/if}
         {/if}
         {#if el.type === 'wall' && currentSelectedId && currentSelectedIds.size === 0}
           <button
