@@ -91,7 +91,12 @@ them as copies. **Restore a library backup** also takes a project from
   **Zoom to 100%**, **Zoom in**, **Zoom to fit**, **Fit selection**).
 - **Properties** panel on the right. It appears when something is selected and
   shows the settings for that wall, door, window, room, furniture item, stair,
-  column, text note, symbol or background image.
+  column, text note, symbol or background image. It closes again when nothing
+  is selected (after Esc, a click on empty canvas, a switch to 3D or deleting
+  the item) and leaves a **Properties** tab on the right edge of the canvas.
+  Click the tab to keep the panel open: with nothing selected it then says
+  "Nothing is selected" and what to click, and the arrow at its top right
+  hides it again. The choice is remembered in this browser.
 - **Round buttons at the bottom left**: **?** (Keyboard Shortcuts), **Layers
   Panel (L)** and **Undo History**.
 - **Command Palette**: press Ctrl+K or `/` and type to "Search furniture,
@@ -480,7 +485,16 @@ menu) has four tabs:
   exports, and with **Dimensions** or **External Dimensions** off those exports
   leave the wall lengths out (see [section 11](#what-the-2d-exports-show)).
 - **Appearance**: **Language** (English, Português) and **Theme** (Light,
-  Dark, System).
+  Dark, System). **System** follows your device and is the default. The dark
+  theme covers the whole editor, including the plan canvas, rulers, mini-map
+  and elevation view: walls, symbols and labels are drawn light on a dark
+  background. Colours you chose are not changed in the project; one that would
+  be hard to see on the dark canvas (the default near-black of dimension lines
+  and text notes, for example) is shown lighter in the same hue. Exports, the
+  print sheet and library thumbnails look the same in either theme, and the 3D
+  view keeps its own sky (**Lighting Controls → Time of Day → night** gives a
+  dark scene). The Command Palette (Ctrl+K) also has **Theme: Light**,
+  **Theme: Dark** and **Theme: System**.
 - **AI**: **Gemini API Key** ("Required for AI-powered photorealistic
   rendering. Your key is stored locally in your browser only - never sent to
   our servers.") and optional **OpenAI API Key** / provider settings. Only
