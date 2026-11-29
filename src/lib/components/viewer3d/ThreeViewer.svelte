@@ -33,6 +33,7 @@
   import { groundWithOpenings, stairwellView } from '$lib/utils/stairwell';
   import { SPIRAL_START_ANGLE, SPIRAL_SWEEP, stairFlights } from '$lib/utils/stairPlanGeometry';
   import { framingContext, shouldFrameScene, type FramingContext } from '$lib/utils/sceneFraming';
+  import { keepsViewpoint, raiseViewpoint } from '$lib/utils/floorViewKeeping';
   import { WalkthroughMotion } from '$lib/utils/walkthroughMotion';
   import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
   import { PointerLockControls } from 'three/examples/jsm/controls/PointerLockControls.js';
@@ -2063,6 +2064,7 @@
     if (!force && signature === renderedSignature) return;
     const walkingPosition = walkthroughMode ? camera.position.clone() : null;
     const walkingRotation = walkthroughMode ? camera.quaternion.clone() : null;
+    const previousElevation = activeFloorElevation;
     if (showAllFloors) {
       cutGround([]);
       buildAllFloorsStacked();
@@ -2076,7 +2078,12 @@
     // Fit the orbit camera only for a new project, floor or stacking choice, so edits, Undo/Redo,
     // unit changes and arriving textures keep the user's view. Walkthrough restores its pose below.
     const context = framingContext(project, currentFloor, showAllFloors);
-    if (shouldFrameScene(framedContext, context)) autoCenterCamera();
+    // With "Keep the view when changing floors", another floor keeps the viewpoint and only follows the floor's height.
+    if (keepsViewpoint(get(projectSettings).keepViewOnFloorChange, framedContext, context)) {
+      orbitGlide = null;
+      raiseViewpoint(camera.position, controls.target, activeFloorElevation - previousElevation);
+      controls.update();
+    } else if (shouldFrameScene(framedContext, context)) autoCenterCamera();
     framedContext = context;
     wallHighlight.apply(wallMeshMap, selectedWallId3D);
     if (walkingPosition && walkingRotation) {

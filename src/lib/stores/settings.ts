@@ -14,6 +14,7 @@ export interface ProjectSettings {
   gridSize: number;                      // grid snap size in cm (default 25)
   // Optional: settings saved before these existed, and the literals that predate them, stay valid.
   swap3dMouseButtons?: boolean;          // 3D view: left-drag pans, right-drag orbits
+  keepViewOnFloorChange?: boolean;       // another floor keeps the 2D pan/zoom and the 3D viewpoint
 }
 
 const defaultSettings: ProjectSettings = {
@@ -29,6 +30,7 @@ const defaultSettings: ProjectSettings = {
   snapToWalls: true,
   gridSize: 25,
   swap3dMouseButtons: false,
+  keepViewOnFloorChange: false,
 };
 
 // Load from localStorage if available

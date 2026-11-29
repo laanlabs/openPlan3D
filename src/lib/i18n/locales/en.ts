@@ -53,6 +53,8 @@ export const en = {
   "settings.navigation": "Navigation",
   "settings.swapMouseButtons": "Swap the mouse buttons in 3D",
   "settings.swapMouseButtonsHelp": "Drag with the left button to pan and with the right button to orbit.",
+  "settings.keepFloorView": "Keep the view when changing floors",
+  "settings.keepFloorViewHelp": "The plan keeps its pan and zoom. The 3D view keeps its position and direction and follows the height of the floor.",
   "floors.title": "Floor elevations",
   "floors.help": "Set each floor's height above ground for stacked 3D. Use negative values for basements. Wall heights and other floors stay unchanged. Defaults are 300 cm apart.",
   "floors.elevation": "{name} elevation (cm)",

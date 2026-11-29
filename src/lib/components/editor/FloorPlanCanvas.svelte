@@ -34,6 +34,7 @@
   import { getWallTextureCanvas, getFloorTextureCanvas, setTextureLoadCallback } from '$lib/utils/textureGenerator';
   import { projectSettings, formatLength, formatArea } from '$lib/stores/settings';
   import { drawnWallEnd, drawnWallStatedLength } from '$lib/utils/wallClearSpan';
+  import { keepsPlanView } from '$lib/utils/floorViewKeeping';
   import type { ProjectSettings } from '$lib/stores/settings';
   import { snapStatus } from '$lib/utils/snapStep';
   import { angleSnapWithin, resizeFurnitureFromHandle, snap as _snap, type CanvasState } from '$lib/utils/canvasInteraction';
@@ -1864,11 +1865,15 @@
       const viewKey = f ? JSON.stringify([get(currentProject)?.id, f.id]) : null;
       if (viewKey !== activeViewKey) {
         if (activeViewKey) floorViews.set(activeViewKey, { x: camX, y: camY, zoom, minimumZoom, fitted: initialFitDone });
+        // With "Keep the view when changing floors" (#161), another floor leaves pan and zoom where they are.
+        const keepView = keepsPlanView(get(projectSettings).keepViewOnFloorChange, activeViewKey, viewKey);
         activeViewKey = viewKey;
-        const saved = viewKey ? floorViews.get(viewKey) : undefined;
-        camX = saved?.x ?? 0; camY = saved?.y ?? 0; zoom = saved?.zoom ?? 1;
-        minimumZoom = saved?.minimumZoom ?? 0.1;
-        initialFitDone = saved?.fitted ?? false;
+        const saved = viewKey && !keepView ? floorViews.get(viewKey) : undefined;
+        if (!keepView) {
+          camX = saved?.x ?? 0; camY = saved?.y ?? 0; zoom = saved?.zoom ?? 1;
+          minimumZoom = saved?.minimumZoom ?? 0.1;
+          initialFitDone = saved?.fitted ?? false;
+        }
         measureStart = null;
         measureEnd = null;
         annotationStart = null;

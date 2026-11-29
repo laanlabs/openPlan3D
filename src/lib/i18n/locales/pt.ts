@@ -53,6 +53,8 @@ export const pt = {
   "settings.navigation": "Navegação",
   "settings.swapMouseButtons": "Trocar os botões do mouse no 3D",
   "settings.swapMouseButtonsHelp": "Arraste com o botão esquerdo para mover a vista e com o direito para orbitar.",
+  "settings.keepFloorView": "Manter a vista ao mudar de pavimento",
+  "settings.keepFloorViewHelp": "A planta mantém o deslocamento e o zoom. A vista 3D mantém a posição e a direção e acompanha a altura do pavimento.",
   "floors.title": "Elevações dos pisos",
   "floors.help": "Defina a altura de cada piso em relação ao solo para a visualização 3D em camadas. Use valores negativos para subsolos. As alturas das paredes e dos outros pisos permanecem iguais. O espaçamento padrão é de 300 cm.",
   "floors.elevation": "Elevação de {name} (cm)",

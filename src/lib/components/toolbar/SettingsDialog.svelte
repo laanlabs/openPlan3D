@@ -311,6 +311,20 @@
                   </label>
                   <p id="settings-swap-mouse-buttons-help" class="mt-1 text-xs text-gray-500 dark:text-gray-400">{$t('settings.swapMouseButtonsHelp')}</p>
                 </div>
+                <div class="px-4 py-3.5">
+                  <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <span class="text-sm text-gray-700 dark:text-gray-300">{$t('settings.keepFloorView')}</span>
+                    <input
+                      type="checkbox"
+                      aria-describedby="settings-keep-floor-view-help"
+                      checked={!!settings.keepViewOnFloorChange}
+                      onchange={(e) => updateSetting('keepViewOnFloorChange', (e.target as HTMLInputElement).checked)}
+                      class="w-10 h-5 shrink-0 rounded-full appearance-none cursor-pointer bg-gray-300 checked:bg-slate-700 relative transition-colors
+                        before:content-[''] before:absolute before:w-4 before:h-4 before:rounded-full before:bg-white before:top-0.5 before:left-0.5 before:transition-transform checked:before:translate-x-5"
+                    />
+                  </label>
+                  <p id="settings-keep-floor-view-help" class="mt-1 text-xs text-gray-500 dark:text-gray-400">{$t('settings.keepFloorViewHelp')}</p>
+                </div>
               </div>
             </div>
           </div>

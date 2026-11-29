@@ -244,6 +244,12 @@ Bay 200×150cm).
   (**Add Floor**) adds a new top floor seeded with **Exterior walls — current
   footprint**, **All walls — includes partitions** or an **Empty floor**.
   **Remove current floor** is available while there is more than one floor.
+- Each floor has its own plan view: a floor is fitted to the canvas the first
+  time you open it and comes back with the pan and zoom you left it with. To
+  compare storeys in place, turn on **Settings → Appearance → Navigation →
+  Keep the view when changing floors**: the plan then keeps its pan and zoom
+  whenever the current floor changes (the floor list, **Add Floor**, **Move to
+  floor**, removing a floor, Undo).
 - Building on a layout you already drew:
   - For a variation of the whole plan (the shell, then the shell with doors
     and windows), **Duplicate** the project in the library and edit the copy.
@@ -420,7 +426,11 @@ exports (see [section 11](#what-the-2d-exports-show)).
 Press **Tab** or click **3D** in the top bar ("Loading 3D viewer…" appears the
 first time while the viewer downloads). Drag to orbit, scroll or pinch to zoom,
 right-drag (two fingers on touch) to pan, double-click a point to orbit around
-it. Switching floors in 3D rebuilds the scene for that floor.
+it. Switching floors in 3D rebuilds the scene for that floor and fits the view
+to it; with **Keep the view when changing floors** (Settings → Appearance →
+Navigation) the camera stays where it is instead and, with all floors stacked,
+rises or falls by the difference in floor elevation, so you look at the same
+spot one storey up or down.
 
 The toolbar at the top right has:
 
@@ -480,7 +490,10 @@ menu) has four tabs:
   exports, and with **Dimensions** or **External Dimensions** off those exports
   leave the wall lengths out (see [section 11](#what-the-2d-exports-show)).
 - **Appearance**: **Language** (English, Português) and **Theme** (Light,
-  Dark, System).
+  Dark, System). Under **Navigation**, **Keep the view when changing floors**
+  ("The plan keeps its pan and zoom. The 3D view keeps its position and
+  direction and follows the height of the floor."). It is off by default and
+  stored in the browser, not in the project.
 - **AI**: **Gemini API Key** ("Required for AI-powered photorealistic
   rendering. Your key is stored locally in your browser only - never sent to
   our servers.") and optional **OpenAI API Key** / provider settings. Only
