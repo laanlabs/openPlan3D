@@ -36,10 +36,11 @@ describe('locale preferences', () => {
     vi.stubGlobal('localStorage', { getItem, setItem: vi.fn() });
     initializeLocale();
     expect(get(locale)).toBe('pt');
-    getItem.mockReturnValue('fr');
+    vi.stubGlobal('navigator', { languages: ['en-US'] });
+    getItem.mockReturnValue('tlh');
     initializeLocale();
     expect(get(locale)).toBe('en');
-    locale.set('fr' as Locale);
+    locale.set('tlh' as Locale);
     expect(get(locale)).toBe('en');
   });
   it('works in memory when storage access throws', () => {

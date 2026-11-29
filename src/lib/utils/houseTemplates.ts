@@ -28,6 +28,7 @@ function makeFloor(walls: Wall[], doors: Door[], windows: Window[], furniture: F
   const id = uid();
   return {
     id,
+    // Stored in English for now, like the template's project name; new plans, Add Floor and RoomPlan imports are localized.
     name: 'Ground Floor',
     level: 0,
     walls,

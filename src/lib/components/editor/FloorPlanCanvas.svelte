@@ -1,9 +1,11 @@
 <script lang="ts">
   import { byElevation } from '$lib/utils/furnitureStacking';
   import { t, locale, translate } from '$lib/i18n';
+  import { isDefaultNoteText } from '$lib/i18n/defaultTexts';
+  import { decimalPoint } from '$lib/utils/decimalComma';
   import { connectedWallGroup } from '$lib/utils/scanAlignment';
   import { dimensionAnchor, dimensionOffsetAt, lineEndAt, lineToolbarAnchor, moveLineEnd, translateLine, type LineEnd } from '$lib/utils/dimensionEditing';
-  import { furnitureName, customModelName } from '$lib/i18n/furnitureNames';
+  import { furnitureCaption } from '$lib/i18n/furnitureNames';
   import { multiSelectionBounds } from '$lib/utils/multiSelectionBounds';
   import { onMount, onDestroy, tick } from 'svelte';
   import { get } from 'svelte/store';
@@ -656,7 +658,7 @@
   }
 
   function drawFurniture(item: FurnitureItem, selected: boolean) {
-    drawFurnitureItem(getCS(), item, selected, customModelName(item, get(currentProject)) ?? (getCatalogItem(item.catalogId) ? furnitureName(item.catalogId, get(locale)) : undefined));
+    drawFurnitureItem(getCS(), item, selected, furnitureCaption(item, get(currentProject), get(locale)));
   }
 
   // Track wall snap during placement preview
@@ -2398,7 +2400,7 @@
       }
       // Place new text annotation — show inline input
       const sp = worldToScreen(snapped.x, snapped.y);
-      const id = addTextAnnotation(snapped.x, snapped.y, 'Text', 16, '#1e293b', 0);
+      const id = addTextAnnotation(snapped.x, snapped.y, $t('annotationProperties.defaultText'), 16, '#1e293b', 0);
       editingTextAnnotationId = id;
       editingTextAnnotationPos = { x: sp.x, y: sp.y };
       editingTextAnnotationValue = '';
@@ -2526,7 +2528,7 @@
         if (newPts.length >= 2) {
           const dist = Math.hypot(newPts[1].x - newPts[0].x, newPts[1].y - newPts[0].y);
           const realDist = prompt($t('backgroundProperties.distancePrompt'));
-          const distanceCm = Number(realDist);
+          const distanceCm = Number(realDist && decimalPoint(realDist));
           if (Number.isFinite(distanceCm) && distanceCm > 0 && Number.isFinite(dist) && dist > 0 && currentFloor?.backgroundImage) {
             const scale = currentFloor.backgroundImage.scale * (distanceCm / dist);
             if (Number.isFinite(scale) && scale > 0) updateBackgroundImage({ scale });
@@ -3442,7 +3444,7 @@
   }
 
   function typedWallLengthCm(): number | null {
-    const v = parseFloat(typedWallLength);
+    const v = parseFloat(decimalPoint(typedWallLength) ?? '');
     if (!isFinite(v) || v <= 0) return null;
     return dimSettings.units === 'imperial' ? v * 2.54 : v;
   }
@@ -3475,7 +3477,7 @@
     // Exact-length entry while drawing a wall (issue #6):
     // type a number, then Enter places the wall at exactly that length.
     if (currentTool === 'wall' && wallStart && !editingTextAnnotationId && !e.metaKey && !e.ctrlKey) {
-      if (/^[0-9.]$/.test(e.key)) {
+      if (/^[0-9.,]$/.test(e.key)) {
         typedWallLength += e.key;
         markDirty();
         e.preventDefault();
@@ -4176,7 +4178,7 @@
           // If it was a new annotation with default text and user cancels, remove it
           if (currentFloor?.textAnnotations) {
             const ta = currentFloor.textAnnotations.find(t => t.id === editingTextAnnotationId);
-            if (ta && ta.text === 'Text' && !editingTextAnnotationValue.trim()) {
+            if (ta && isDefaultNoteText(ta.text) && !editingTextAnnotationValue.trim()) {
               removeTextAnnotation(editingTextAnnotationId!);
               selectedTextAnnotationId = null;
               selectedElementId.set(null);
@@ -4202,11 +4204,12 @@
   {/if}
   <!-- Empty state hint -->
   {#if currentFloor && !hasPlanContent(currentFloor) && !(layerVis.floorBelow && floorBelow && hasPlanContent(floorBelow))}
+    {@const [beforeKey, afterKey = ''] = $t('canvasHints.draw').split('{key}')}
     <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
       <div class="text-center opacity-60">
         <div class="text-5xl mb-3">🏠</div>
         <div class="text-sm font-medium text-gray-500">{$t('canvasHints.start')}</div>
-        <div class="text-xs text-gray-400 mt-1">{$t('canvasHints.draw')} <span class="font-mono bg-gray-100 px-1 rounded">W</span> {$t('canvasHints.drag')}</div>
+        <div class="text-xs text-gray-400 mt-1">{beforeKey}<span class="font-mono bg-gray-100 px-1 rounded">W</span>{afterKey}</div>
       </div>
     </div>
   {/if}
@@ -4223,7 +4226,7 @@
     ></canvas>
   {/if}
   <!-- Keep controls above classic horizontal scrollbars, which consume height on Linux. -->
-  <div style:--visible-bottom={`${zoomControlsBottom}px`} class="absolute bottom-2 right-2 max-md:bottom-[calc(var(--visible-bottom)+3rem)] max-md:left-2 max-md:overflow-x-auto max-md:min-h-12 max-md:items-center max-md:whitespace-nowrap max-md:[&>*]:shrink-0 bg-white/80 rounded px-2 py-1 text-xs text-gray-500 flex gap-3">
+  <div style:--visible-bottom={`${zoomControlsBottom}px`} class="absolute bottom-2 right-2 max-md:bottom-[calc(var(--visible-bottom)+3rem)] max-md:left-2 max-md:overflow-x-auto max-md:min-h-12 max-md:items-center whitespace-nowrap [&>*]:shrink-0 md:max-w-[calc(100%-14.5rem)] md:justify-end md:overflow-hidden bg-white/80 rounded px-2 py-1 text-xs text-gray-500 flex gap-3">
     {#if detectedRooms.length > 0}
       <span>{$t(detectedRooms.length === 1 ? 'canvasStatus.roomsOne' : 'canvasStatus.roomsMany', { count: detectedRooms.length })}</span>
       <span>{formatArea(detectedRooms.reduce((s, r) => s + r.area, 0), $projectSettings.units)}</span>

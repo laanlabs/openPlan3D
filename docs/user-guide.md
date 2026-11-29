@@ -2,9 +2,10 @@
 
 This guide describes the hosted editor at <https://app.openplan3d.com> as of
 October 2026. Menu, button and tool names are written exactly as they appear in
-the English interface (Settings → Appearance → Language switches the interface
-to Português). Shortcuts are written with Ctrl; on a Mac, Cmd works the same
-way.
+the English interface. The interface also exists in Português, Deutsch,
+Français, Español, 日本語, 한국어 and 简体中文: a first visit starts in the
+language of your browser, and Settings → Appearance → Language changes it.
+Shortcuts are written with Ctrl; on a Mac, Cmd works the same way.
 
 Contents
 
@@ -152,7 +153,9 @@ Press **V** (Select) and click a wall. The **Wall Properties** panel shows:
   relative positions." The minimum is 1 cm. With **Measure walls** set to
   **Edge to edge** the field is labelled **Length, edge to edge**: it shows
   the clear span on the wall's dimension line, and a length you type becomes
-  that clear span.
+  that clear span. A decimal comma works too (`2,5 m`), here and for the
+  exact length typed while drawing a wall. `1,200` is refused because it could
+  mean 1.2 or 1200: write `1.2` or `1200`.
 - **Thickness**, **Start Height** and **End Height** (a sloping wall has
   different heights; **Equalize** makes them the same), **Reverse direction**.
 - **Curved wall** (◆ On / ◇ Off).
@@ -573,8 +576,11 @@ menu) has four tabs:
   walls** also decides the wall lengths printed by the PNG, SVG, DXF and PDF
   exports, and with **Dimensions** or **External Dimensions** off those exports
   leave the wall lengths out (see [section 11](#what-the-2d-exports-show)).
-- **Appearance**: **Language** (English, Português) and **Theme** (Light,
-  Dark, System). **System** follows your device and is the default. The dark
+- **Appearance**: **Language** (English, Português, Deutsch, Français,
+  Español, 日本語, 한국어, 简体中文) and **Theme** (Light, Dark, System). The
+  language is remembered in this browser. A new floor is named in the language
+  shown when it is created ("Ground Floor", "Erdgeschoss", "1階"); changing
+  the language later does not rename floors, rooms or projects. **System** follows your device and is the default. The dark
   theme covers the whole editor, including the plan canvas, rulers, mini-map
   and elevation view: walls, symbols and labels are drawn light on a dark
   background. Colours you chose are not changed in the project; one that would
@@ -765,7 +771,11 @@ title block with the project name, floor name, description, date, units,
 "openplan3d.com" and "Created with OpenPlan3D", then **Room Schedule** pages
 (#, Room Name, Type, Area, Floor Texture) and a **3D Perspective View** page
 captured from the 3D view. These labels and the date follow the interface
-language (Portuguese: "Tabela de ambientes", "Vista 3D em perspectiva"). The 3D
+language (Portuguese: "Tabela de ambientes", "Vista 3D em perspectiva"). Text
+in a script the PDF's built-in font does not have (Japanese, Chinese, Korean,
+Greek, Cyrillic and others, in labels or in your own names) is drawn with your
+device's fonts and placed as an image: it prints correctly but cannot be
+selected or searched in the PDF. The 3D
 page is only possible while the 3D view is open: switch to **3D**, wait for
 it to render, then choose **Export → Export as PDF**. Exporting from 2D gives
 "PDF exported without the 3D view — The floor plan was exported. Reopen the 3D

@@ -821,7 +821,7 @@ export function importRoomPlan(jsonData: any, options: RoomPlanImportOptions = r
 
   return {
     id: floorId,
-    name: 'Ground Floor',
+    name: defaultFloorName(0),
     level: 0,
     walls,
     rooms,

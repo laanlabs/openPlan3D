@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import { locale, t, type Locale, type TranslationKey } from '$lib/i18n';
+  import { languages, locale, t, type Locale, type TranslationKey } from '$lib/i18n';
   import { modalDialog } from '$lib/utils/modalDialog';
   import { projectSettings } from '$lib/stores/settings';
   import type { ProjectSettings } from '$lib/stores/settings';
@@ -56,6 +56,15 @@
     geminiKey = '';
     geminiKeySaved = true;
     setTimeout(() => { geminiKeySaved = false; }, 2000);
+  }
+
+  // A language's text is fetched on first use. If that fails, the picker goes back to the language shown.
+  let languageFailed = $state(false);
+  async function chooseLanguage(event: Event) {
+    const picker = event.currentTarget as HTMLSelectElement;
+    languageFailed = false;
+    if (await locale.set(picker.value as Locale)) return;
+    if (picker.value !== $locale) { picker.value = $locale; languageFailed = true; }
   }
 
   let currentTheme = $state<ThemePreference>('system');
@@ -273,11 +282,11 @@
         {:else if activeTab === 'appearance'}
           <label class="block mb-4 text-sm font-medium text-gray-700 dark:text-gray-300">
             {$t('settings.language')}
-            <select value={$locale} onchange={(e) => locale.set(e.currentTarget.value as Locale)} class="mt-2 block w-full rounded-lg border border-gray-300 p-2 bg-white dark:bg-gray-700 dark:border-gray-600">
-              <option value="en" lang="en">English</option>
-              <option value="pt" lang="pt">Português</option>
+            <select value={$locale} onchange={chooseLanguage} class="mt-2 block w-full rounded-lg border border-gray-300 p-2 bg-white dark:bg-gray-700 dark:border-gray-600">
+              {#each languages as language (language.code)}<option value={language.code} lang={language.tag}>{language.name}</option>{/each}
             </select>
           </label>
+          {#if languageFailed}<p role="alert" class="-mt-2 mb-4 text-xs text-red-600 dark:text-red-400">{$t('settings.languageFailed')}</p>{/if}
           <div class="space-y-4">
             <div>
               <span class="text-sm font-medium text-gray-700 dark:text-gray-300 block mb-3">{$t('settings.theme')}</span>

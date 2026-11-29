@@ -241,15 +241,18 @@
   <!-- Tabs -->
   <div class="flex border-b border-gray-200">
     <button
-      class="flex-1 py-2.5 text-xs font-semibold uppercase tracking-wide {activeTab === 'draw' ? 'text-slate-800 border-b-2 border-blue-500 bg-blue-50' : 'text-gray-500 hover:text-gray-700'}"
+      title={$t('buildTools.build')}
+      class="flex-auto min-w-0 truncate px-1 py-2.5 text-xs font-semibold uppercase tracking-wide {activeTab === 'draw' ? 'text-slate-800 border-b-2 border-blue-500 bg-blue-50' : 'text-gray-500 hover:text-gray-700'}"
       onclick={() => activeTab = 'draw'}
     >{$t('buildTools.build')}</button>
     <button
-      class="flex-1 py-2.5 text-xs font-semibold uppercase tracking-wide {activeTab === 'rooms' ? 'text-slate-800 border-b-2 border-blue-500 bg-blue-50' : 'text-gray-500 hover:text-gray-700'}"
+      title={$t('buildTools.rooms')}
+      class="flex-auto min-w-0 truncate px-1 py-2.5 text-xs font-semibold uppercase tracking-wide {activeTab === 'rooms' ? 'text-slate-800 border-b-2 border-blue-500 bg-blue-50' : 'text-gray-500 hover:text-gray-700'}"
       onclick={() => activeTab = 'rooms'}
     >{$t('buildTools.rooms')}</button>
     <button
-      class="flex-1 py-2.5 text-xs font-semibold uppercase tracking-wide {activeTab === 'objects' ? 'text-slate-800 border-b-2 border-blue-500 bg-blue-50' : 'text-gray-500 hover:text-gray-700'}"
+      title={$t('buildTools.objects')}
+      class="flex-auto min-w-0 truncate px-1 py-2.5 text-xs font-semibold uppercase tracking-wide {activeTab === 'objects' ? 'text-slate-800 border-b-2 border-blue-500 bg-blue-50' : 'text-gray-500 hover:text-gray-700'}"
       onclick={() => activeTab = 'objects'}
     >{$t('buildTools.objects')}</button>
   </div>
@@ -304,10 +307,10 @@
             aria-pressed={columnArmed('round')}
             onclick={() => toggleColumnPlacement('round')}
           >
-            <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center {columnArmed('round') ? 'bg-blue-100' : ''}">
+            <div class="w-9 h-9 shrink-0 rounded-lg bg-gray-100 flex items-center justify-center {columnArmed('round') ? 'bg-blue-100' : ''}">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6"/><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
             </div>
-            <div class="text-left">
+            <div class="text-left min-w-0 break-words hyphens-auto">
               <div class="font-medium text-xs">{$t('buildTools.round')}</div>
             </div>
           </button>
@@ -316,10 +319,10 @@
             aria-pressed={columnArmed('square')}
             onclick={() => toggleColumnPlacement('square')}
           >
-            <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center {columnArmed('square') ? 'bg-blue-100' : ''}">
+            <div class="w-9 h-9 shrink-0 rounded-lg bg-gray-100 flex items-center justify-center {columnArmed('square') ? 'bg-blue-100' : ''}">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12"/><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
             </div>
-            <div class="text-left">
+            <div class="text-left min-w-0 break-words hyphens-auto">
               <div class="font-medium text-xs">{$t('buildTools.square')}</div>
             </div>
           </button>

@@ -210,7 +210,12 @@
 
     const label = drag?.moved && drag.handle !== 'move' ? placed[drag.handle] : undefined;
     readout.style.display = label ? 'block' : 'none';
-    if (label) readout.style.transform = `translate(${(label.x + 26).toFixed(1)}px, ${label.y.toFixed(1)}px) translate(0, -50%)`;
+    if (label) {
+      // Beside the handle; a long readout ("Hauteur par rapport au sol : 91 cm") moves to its other side at the right edge.
+      const room = (readout.parentElement?.clientWidth ?? Infinity) - (label.x + 26) - 4;
+      const x = readout.offsetWidth > room ? Math.max(4, label.x - 26 - readout.offsetWidth) : label.x + 26;
+      readout.style.transform = `translate(${x.toFixed(1)}px, ${label.y.toFixed(1)}px) translate(0, -50%)`;
+    }
   }
 
   // ── Dragging ──
