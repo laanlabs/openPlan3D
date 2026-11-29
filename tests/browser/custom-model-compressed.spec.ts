@@ -48,7 +48,10 @@ function requests(page: Page, baseURL: string) {
 }
 async function choose(page: Page, file: string | { name: string; mimeType: string; buffer: Buffer }) {
   const panel = page.getByRole('region', { name: 'My 3D models', exact: true });
-  if (!await panel.isVisible()) await page.getByRole('button', { name: 'Objects', exact: true }).click();
+  if (!await panel.isVisible()) {
+    await page.getByRole('button', { name: 'Objects', exact: true }).click();
+    await page.getByRole('tab', { name: 'My items', exact: true }).click();
+  }
   await panel.locator('input[type=file]').setInputFiles(file);
   return { panel, dialog: page.getByRole('dialog', { name: 'Import GLB model', exact: true }) };
 }

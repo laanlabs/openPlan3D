@@ -41,6 +41,7 @@ async function importPlaceSaveReload(page: Page, testInfo: { attach: (name: stri
   expect(await page.evaluate(() => ({ subtle: typeof crypto.subtle, uuid: typeof (crypto as any).randomUUID, random: typeof crypto.getRandomValues })))
     .toEqual({ subtle: 'undefined', uuid: 'undefined', random: 'function' });
   await page.getByRole('button', { name: 'Objects', exact: true }).click();
+  await page.getByRole('tab', { name: 'My items', exact: true }).click();
   const panel = page.getByRole('region', { name: 'My 3D models', exact: true });
   await panel.locator('input[type=file]').setInputFiles(fixture);
   const dialog = page.getByRole('dialog', { name: 'Import GLB model', exact: true });
