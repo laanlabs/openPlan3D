@@ -1,6 +1,6 @@
 # Local custom furniture models
 
-Open **Objects → My 3D models** and choose a local `.glb` file. Review its preview
+Open **Objects → My items → My 3D models** and choose a local `.glb` file. Review its preview
 and dimensions, give it a name, and optionally enter attribution, license text and
 a public HTTP/HTTPS source URL. Choose **Add to project**, then use the saved
 model's placement button to place furniture at the center of the current 2D view.

@@ -3,11 +3,12 @@
   import { get } from 'svelte/store';
   import { t, locale } from '$lib/i18n';
   import { customModelError } from '$lib/i18n/customModelMessages';
-  import { currentProject, commitItemDetails, canvasCamX, canvasCamY, selectedElementId, selectedElementIds, selectedTool } from '$lib/stores/project';
+  import { currentProject, commitItemDetails } from '$lib/stores/project';
   import { getSnapshots } from '$lib/stores/versionHistory';
   import { modalDialog } from '$lib/utils/modalDialog';
   import type { PreparedCustomModel } from '$lib/services/customModelImport';
-  import { placeCustomModel, removeCustomModel } from '$lib/services/customModels';
+  import { removeCustomModel } from '$lib/services/customModels';
+  import { placeCustomModelAtViewCenter } from '$lib/utils/customModelPlacement';
   import type CustomModelPreview from './CustomModelPreview.svelte';
 
   let input: HTMLInputElement;
@@ -64,14 +65,10 @@
     finally { if (request === generation) saving = false; }
   }
   function place(id: string) {
-    const project = get(currentProject); if (!project) return;
+    if (!get(currentProject)) return;
     error = ''; status = '';
     try {
-      const next = placeCustomModel(project, id, { x: get(canvasCamX), y: get(canvasCamY) });
-      const floor = next.floors.find(floor => floor.id === next.activeFloorId)!;
-      const item = floor.furniture.at(-1)!;
-      commitItemDetails(project, next, 'Placed custom model');
-      selectedTool.set('select'); selectedElementId.set(item.id); selectedElementIds.set(new Set());
+      placeCustomModelAtViewCenter(id);
       status = get(t)('customModel.placed');
     } catch (e) { error = e instanceof Error ? e.message : get(t)('customModel.failed'); }
   }

@@ -23,6 +23,7 @@ test('Portuguese category filters and accent-free search retain original catalog
   await search.fill('fogao');
   await expect(stove).toHaveCount(1);
   await page.getByTitle('Limpar pesquisa', { exact: true }).click();
+  await page.getByRole('tab', { name: 'Por ambiente', exact: true }).click();
   await page.getByRole('button', { name: 'Cozinha', exact: true }).click();
   await expect(stove).toHaveCount(1);
   await expect(outlet).toHaveCount(0);

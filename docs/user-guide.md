@@ -297,12 +297,31 @@ Bay 200×150cm).
 
 ### The catalog
 
-**Objects** tab. Use **Search furniture...**, the **All** / **♥ Favorites** /
-category chips (Living Room, Bedroom, Kitchen, Bathroom, Office, Dining, Decor,
-Lighting, Outdoor Furniture, Landscaping, Fencing, Structures, Pool & Spa,
-Garage, Paths & Lawns, Outdoor Lighting, Garden Structures, Electrical,
-Plumbing, Imported) and the **Recent** row. Hovering an item shows its size
-(width × depth × height in cm). The ♥ on a card adds it to Favorites.
+**Objects** tab. Three views sit under the search box:
+
+- **By type** lists everything that can be placed, under Seating, Tables, Beds,
+  Storage, Appliances, Plumbing, Lighting, Electrical, Decor, Trees, Plants,
+  Outdoor Furniture, Garden Features, Fencing, Structures, Paths & Lawns,
+  Pool & Spa, Vehicles and Entourage.
+- **By room** shows what goes in a Living Room, Bedroom, Kitchen, Dining Room,
+  Bathroom, Laundry, Office, Hallway & Entry, Garage, Patio & Deck, Garden,
+  Yard & Driveway or Pool & Spa. An object can appear in several rooms. The
+  2D-only electrical, plumbing and entourage symbols are under **By type**.
+- **My items** holds your **Favorites**, your **Recent** objects (the last
+  ten), **My 3D models** and **My symbols**.
+
+In the first two views, **All** shows every heading in turn and a chip shows
+just that one; the three most recent objects lead the list. The ♥ on a card
+adds it to Favorites. Hovering an item shows its size (width × depth × height
+in cm).
+
+**Search furniture...** looks through all of it at once: the catalog, the
+entourage symbols, your uploaded symbols and your own 3D models. It matches
+the start of any word of a name, in the interface language or in English,
+ignoring capitals and accents ("fogao" finds Fogão, "lamp" finds Floor Lamp),
+and a heading's name finds everything under it ("kitchen"). From the search
+box, **↓** moves into the results, the arrow keys move between them, **Enter**
+picks one (in the box, the first result) and **Esc** clears the search.
 
 ### Placing and editing
 
@@ -381,15 +400,16 @@ columns; **Column Properties** has Shape, Diameter or Side Length, and colours.
 
 ### Entourage (2D symbols)
 
-At the bottom of the Objects tab, **Entourage** holds flat symbols for plans:
+In the Objects tab, **By type → Entourage** holds flat symbols for plans:
 People, Vehicles, Planting and Outdoor. Click one, then click the canvas to
 place it ("Shift-click to stamp several"). **+ Upload symbol (PNG, JPEG,
-WebP)** adds your own image (up to 2 MB); it appears under **Custom**. Symbols
-have Rotation, Opacity and a lock; they show in 2D and in 2D exports.
+WebP)** adds your own image (up to 2 MB); it appears under **Custom** there
+and under **My items → My symbols**. Symbols have Rotation, Opacity and a
+lock; they show in 2D and in 2D exports.
 
 ### My 3D models (your own GLB files)
 
-At the top of the Objects tab, **My 3D models → Import GLB model** ("Static
+In the Objects tab, **My items → My 3D models → Import GLB model** ("Static
 GLB files up to 16 MiB. Files stay in this project."):
 
 1. Choose a `.glb` file. A preview shows its size as "Width … × depth … ×
@@ -398,6 +418,7 @@ GLB files up to 16 MiB. Files stay in this project."):
    **Source URL**, then **Add to project**.
 3. Use **Place at view center** on the saved model to put a copy on the current
    floor; move and resize it like any furniture. Save the project to keep it.
+   Searching for the model's name in the Objects tab offers the same action.
 4. **Remove model** deletes the definition once no placed copies remain
    ("Remove this model’s placed furniture before removing its definition.").
 
