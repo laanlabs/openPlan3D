@@ -60,7 +60,7 @@ it('keeps the last of two quick choices', async () => {
 });
 
 it.each([
-  [['pt-PT', 'en'], 'pt', 'pt-BR'], [['zh-TW'], 'zh', 'zh-Hans'], [['de-CH', 'fr'], 'de', 'de'],
+  [['pt-PT', 'en'], 'pt', 'pt'], [['zh-TW'], 'zh', 'zh-Hans'], [['de-CH', 'fr'], 'de', 'de'],
   [['nl-NL', 'es-MX'], 'es', 'es'], [['sv'], 'en', 'en'],
 ] as const)('starts in the best match for a browser set to %j without saving it', async (languages, expected, tag) => {
   const setItem = storage(null);

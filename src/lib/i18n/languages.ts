@@ -1,7 +1,7 @@
 /** Interface languages, in the order the picker lists them. Each is named in its own language. */
 export const languages = [
   { code: 'en', tag: 'en', name: 'English' },
-  { code: 'pt', tag: 'pt-BR', name: 'Português' },
+  { code: 'pt', tag: 'pt', name: 'Português' },
   { code: 'de', tag: 'de', name: 'Deutsch' },
   { code: 'fr', tag: 'fr', name: 'Français' },
   { code: 'es', tag: 'es', name: 'Español' },
@@ -17,9 +17,9 @@ export const isLocale = (value: unknown): value is Locale => locales.includes(va
 const tags = Object.fromEntries(languages.map(language => [language.code, language.tag])) as Record<Locale, string>;
 
 /**
- * The BCP 47 tag for `<html lang>` and for date and number formatting. The dictionaries are
- * Brazilian Portuguese and Simplified Chinese; a bare `zh` lets browsers pick Japanese or
- * Traditional glyph shapes for shared characters.
+ * The BCP 47 tag for `<html lang>` and for date and number formatting. A bare `zh` lets browsers
+ * pick Japanese or Traditional glyph shapes for shared characters, so Chinese names its script.
+ * Portuguese stays `pt` as it shipped (the text is Brazilian; dates format the same either way).
  */
 export const languageTag = (language: Locale): string => tags[language] ?? 'en';
 

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 // What a reader of each language sees; written out so a wrong or missing dictionary cannot pass.
 const languages = [
-  { code: 'pt', tag: 'pt-BR', name: 'Português', settings: 'Configurações', language: 'Idioma', save: 'Salvar', objects: 'Objetos', coffeeTable: 'Mesa de centro' },
+  { code: 'pt', tag: 'pt', name: 'Português', settings: 'Configurações', language: 'Idioma', save: 'Salvar', objects: 'Objetos', coffeeTable: 'Mesa de centro' },
   { code: 'de', tag: 'de', name: 'Deutsch', settings: 'Einstellungen', language: 'Sprache', save: 'Speichern', objects: 'Objekte', coffeeTable: 'Couchtisch' },
   { code: 'fr', tag: 'fr', name: 'Français', settings: 'Paramètres', language: 'Langue', save: 'Enregistrer', objects: 'Objets', coffeeTable: 'Table basse' },
   { code: 'es', tag: 'es', name: 'Español', settings: 'Configuración', language: 'Idioma', save: 'Guardar', objects: 'Objetos', coffeeTable: 'Mesa de centro' },
@@ -39,7 +39,7 @@ test('Settings switches through all eight languages, fetching each on first use,
   // Each language is named in its own language, and marked as such for fonts and screen readers.
   await expect(picker.locator('option')).toHaveText(['English', 'Português', 'Deutsch', 'Français', 'Español', '日本語', '한국어', '简体中文']);
   expect(await picker.locator('option').evaluateAll(options => (options as HTMLOptionElement[]).map(option => `${option.value}:${option.lang}`)))
-    .toEqual(['en:en', 'pt:pt-BR', 'de:de', 'fr:fr', 'es:es', 'ja:ja', 'ko:ko', 'zh:zh-Hans']);
+    .toEqual(['en:en', 'pt:pt', 'de:de', 'fr:fr', 'es:es', 'ja:ja', 'ko:ko', 'zh:zh-Hans']);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
   // An English session has downloaded no other language.

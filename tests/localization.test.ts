@@ -29,7 +29,7 @@ describe('locale preferences', () => {
     unsubscribe();
     expect(values).toEqual(['Settings', 'Configurações']);
     expect(setItem).toHaveBeenCalledWith('o3d_locale', 'pt');
-    expect(document.documentElement.lang).toBe('pt-BR');
+    expect(document.documentElement.lang).toBe('pt');
   });
   it('restores valid preferences and ignores unknown persisted locales', () => {
     const getItem = vi.fn().mockReturnValue('pt');

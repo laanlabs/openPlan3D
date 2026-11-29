@@ -42,7 +42,7 @@ export const de = {
   "settings.howToGetGeminiKey": "So erhalten Sie einen Gemini-Schlüssel",
   "settings.goTo": "Öffnen Sie",
   "settings.goToGoogleAiStudio": "Google AI Studio",
-  "settings.createApiKeyStep": "Klicken Sie auf „API-Schlüssel erstellen“ (Create API Key)",
+  "settings.createApiKeyStep": "Klicken Sie auf „Create API Key“",
   "settings.copyPasteAbove": "Kopieren Sie den Schlüssel und fügen Sie ihn oben ein",
   "settings.openaiApiKey": "OpenAI-API-Schlüssel",
   "settings.openaiApiKeyDesc": "Optional – ermöglicht die Bilderzeugung mit OpenAI als Alternative zu Gemini. Wird nur lokal gespeichert.",

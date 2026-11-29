@@ -42,7 +42,7 @@ export const ja = {
   "settings.howToGetGeminiKey": "Geminiキーの取得方法",
   "settings.goTo": "アクセス先：",
   "settings.goToGoogleAiStudio": "Google AI Studio",
-  "settings.createApiKeyStep": "「APIキーを作成」（Create API Key）をクリック",
+  "settings.createApiKeyStep": "「Create API Key」をクリック",
   "settings.copyPasteAbove": "キーをコピーして上の欄にペースト",
   "settings.openaiApiKey": "OpenAI APIキー",
   "settings.openaiApiKeyDesc": "任意。Geminiの代わりにOpenAIの画像生成を使えるようにします。キーはこのブラウザ内にのみ保存されます。",

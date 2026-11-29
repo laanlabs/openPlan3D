@@ -4,7 +4,7 @@ import { isLocale, languageTag, languages, locales, matchLocale, type Locale } f
 it('gives every language one valid BCP 47 tag, with the script or region the text is written for', () => {
   expect(locales).toEqual(['en', 'pt', 'de', 'fr', 'es', 'ja', 'ko', 'zh']);
   expect(Object.fromEntries(locales.map(code => [code, languageTag(code)]))).toEqual({
-    en: 'en', pt: 'pt-BR', de: 'de', fr: 'fr', es: 'es', ja: 'ja', ko: 'ko', zh: 'zh-Hans',
+    en: 'en', pt: 'pt', de: 'de', fr: 'fr', es: 'es', ja: 'ja', ko: 'ko', zh: 'zh-Hans',
   });
   for (const { code, tag } of languages) {
     expect(Intl.getCanonicalLocales(tag)).toEqual([tag]);

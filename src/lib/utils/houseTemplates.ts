@@ -1,5 +1,4 @@
 import type { Project, Floor, Wall, Door, Window, FurnitureItem } from '$lib/models/types';
-import { defaultFloorName } from './floors';
 
 function uid(): string {
   return Math.random().toString(36).slice(2, 10);
@@ -29,7 +28,8 @@ function makeFloor(walls: Wall[], doors: Door[], windows: Window[], furniture: F
   const id = uid();
   return {
     id,
-    name: defaultFloorName(0),
+    // Stored in English for now, like the template's project name; new plans, Add Floor and RoomPlan imports are localized.
+    name: 'Ground Floor',
     level: 0,
     walls,
     rooms: [],
