@@ -6,6 +6,9 @@
 
 type DrawFn = (ctx: CanvasRenderingContext2D, w: number, d: number, color: string) => void;
 
+// Opaque backing of symbol plates. White everywhere except the editor's dark canvas; set on every drawFurnitureIcon call.
+let paper = '#ffffff';
+
 // Helper: rounded rect
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   r = Math.min(r, w / 2, h / 2);
@@ -669,7 +672,7 @@ const drawSymOutlet: DrawFn = (ctx, w, d, color) => {
   // Circle
   ctx.beginPath();
   ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = paper;
   ctx.fill(); ctx.stroke();
   // Two vertical slots
   ctx.lineWidth = 1.5;
@@ -686,7 +689,7 @@ const drawSymSwitch: DrawFn = (ctx, w, d, color) => {
   const r = Math.min(w, d) * 0.45;
   ctx.beginPath();
   ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = paper;
   ctx.fill(); ctx.stroke();
   // "S" text
   ctx.fillStyle = color;
@@ -748,7 +751,7 @@ const drawSymCeilingFan: DrawFn = (ctx, w, d, color) => {
   const r = Math.min(w, d) * 0.45;
   ctx.beginPath();
   ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = paper;
   ctx.fill(); ctx.stroke();
   // 4 blades
   ctx.strokeStyle = color;
@@ -770,7 +773,7 @@ const drawSymCeilingFan: DrawFn = (ctx, w, d, color) => {
 const drawSymJunction: DrawFn = (ctx, w, d, color) => {
   const s = Math.min(w, d) * 0.8;
   // Square box
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = paper;
   ctx.fillRect(-s / 2, -s / 2, s, s);
   ctx.strokeRect(-s / 2, -s / 2, s, s);
   // "J" label
@@ -785,7 +788,7 @@ const drawSymSmoke: DrawFn = (ctx, w, d, color) => {
   const r = Math.min(w, d) * 0.45;
   ctx.beginPath();
   ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = paper;
   ctx.fill();
   ctx.strokeStyle = color;
   ctx.stroke();
@@ -824,7 +827,7 @@ const drawSymDrain: DrawFn = (ctx, w, d, color) => {
   // Circle with grid pattern (drain)
   ctx.beginPath();
   ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = paper;
   ctx.fill();
   ctx.strokeStyle = color;
   ctx.stroke();
@@ -848,7 +851,7 @@ const drawSymWaterHeater: DrawFn = (ctx, w, d, color) => {
   // Circle
   ctx.beginPath();
   ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = paper;
   ctx.fill();
   ctx.strokeStyle = color;
   ctx.stroke();
@@ -864,7 +867,7 @@ const drawSymWasherHookup: DrawFn = (ctx, w, d, color) => {
   const r = Math.min(w, d) * 0.45;
   // Square with valve symbol
   const s = r * 1.4;
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = paper;
   ctx.fillRect(-s / 2, -s / 2, s, s);
   ctx.strokeStyle = color;
   ctx.strokeRect(-s / 2, -s / 2, s, s);
@@ -994,8 +997,10 @@ export function drawFurnitureIcon(
   w: number,
   d: number,
   color: string,
-  strokeColor: string
+  strokeColor: string,
+  paperColor = '#ffffff'
 ) {
+  paper = paperColor;
   ctx.fillStyle = color + '60';
   ctx.strokeStyle = strokeColor;
   ctx.lineWidth = 1;

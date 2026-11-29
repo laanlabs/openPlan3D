@@ -9,7 +9,7 @@
   import { replaceState } from '$app/navigation';
   import { page } from '$app/state';
   import { reportLoadingFailure } from '$lib/services/deployment';
-  import { currentProject, viewMode, selectedElementId, selectedRoomId, createDefaultProject, loadProject, selectedTool, placingFurnitureId, elevationWallId, elevationPickMode } from '$lib/stores/project';
+  import { currentProject, viewMode, selectedElementId, selectedRoomId, createDefaultProject, loadProject, selectedTool, placingFurnitureId, placingEntourageId, elevationWallId, elevationPickMode } from '$lib/stores/project';
   import { USER_GUIDE_URL } from '$lib/stores/exportNotice';
   import { interchangeProjectName } from '$lib/utils/interchange';
   import { localStore, storageErrorMessage, downloadLibraryBackup } from '$lib/services/datastore';
@@ -20,6 +20,8 @@
   import BuildPanel from '$lib/components/sidebar/BuildPanel.svelte';
   import PropertiesPanel from '$lib/components/sidebar/PropertiesPanel.svelte';
   import LayersPanel from '$lib/components/sidebar/LayersPanel.svelte';
+  import PropertiesTab from '$lib/components/sidebar/PropertiesTab.svelte';
+  import PropertiesEmpty from '$lib/components/sidebar/PropertiesEmpty.svelte';
 
   let showLayers = $state(false);
   import FloorPlanCanvas from '$lib/components/editor/FloorPlanCanvas.svelte';
@@ -66,6 +68,8 @@
   // Close the drawer once the user has picked a tool / item so the canvas is usable
   selectedTool.subscribe(() => { if (buildPanelOpen) buildPanelOpen = false; });
   placingFurnitureId.subscribe((id) => { if (id && buildPanelOpen) buildPanelOpen = false; });
+  // A symbol armed while the select tool is already active changes no tool, so it closes the drawer itself.
+  placingEntourageId.subscribe((id) => { if (id && buildPanelOpen) buildPanelOpen = false; });
 
   // iOS capture handoff (?import=CODE → fetch RoomPlan JSON from Firebase Storage inbox)
   let importingCapture = $state(false);
@@ -261,11 +265,13 @@
             <div class="flex items-center justify-center h-full text-slate-400">{$t('shortcuts.loading3d')}</div>
           {/if}
         {/if}
+        <PropertiesTab />
       </div>
       {#if showLayers && mode === '2d'}
         <LayersPanel />
       {/if}
       <PropertiesPanel is3D={mode === '3d'} />
+      <PropertiesEmpty is3D={mode === '3d'} />
     </div>
   </div>
 
@@ -359,6 +365,7 @@
                   "Ctrl+Y     " + $t('shortcuts.redo'),
                   "Ctrl+C     " + $t('shortcuts.copy'),
                   "Ctrl+V     " + $t('shortcuts.paste'),
+                  "Ctrl+\u21e7+V   " + $t('shortcuts.pasteProperties'),
                   "Ctrl+A     " + $t('shortcuts.selectAll'),
                   "Ctrl+D     " + $t('shortcuts.deselectAll'),
                   "Ctrl+S     " + $t('shortcuts.save'),
@@ -434,6 +441,7 @@
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.redo')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+Y</kbd></div>
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.copy')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+C</kbd></div>
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.paste')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+V</kbd></div>
+                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.pasteProperties')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+⇧+V</kbd></div>
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.selectAll')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+A</kbd></div>
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.deselectAll')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+D</kbd></div>
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.save')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+S</kbd></div>

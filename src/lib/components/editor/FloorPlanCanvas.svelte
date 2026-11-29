@@ -28,15 +28,23 @@
   import { hasOpenModal } from '$lib/utils/modalDialog';
   import { focusInlineEditor } from '$lib/utils/inlineEditorFocus';
   import ContextMenu from './ContextMenu.svelte';
+  import { stairHasHandedness } from '$lib/utils/stairPlanGeometry';
+  import { flipStair } from '$lib/utils/stairFlip';
+  import ClipboardNotice from './ClipboardNotice.svelte';
+  import { planClipboard, copyPlanSelection, pastePlanClipboard, pasteWallTarget, pasteClipboardProperties, dismissClipboardNotice } from '$lib/stores/planClipboard';
   import MoveToFloorMenu from './MoveToFloorMenu.svelte';
   import { roomPresets, placePreset } from '$lib/utils/roomPresets';
   import { roomTemplates, placeRoomTemplate } from '$lib/utils/roomTemplates';
   import { openingDropTarget } from '$lib/utils/openingDrop';
   import { getWallTextureCanvas, getFloorTextureCanvas, setTextureLoadCallback } from '$lib/utils/textureGenerator';
   import { projectSettings, formatLength, formatArea } from '$lib/stores/settings';
+  import { drawnWallEnd, drawnWallStatedLength } from '$lib/utils/wallClearSpan';
+  import { keepsPlanView } from '$lib/utils/floorViewKeeping';
   import type { ProjectSettings } from '$lib/stores/settings';
   import { snapStatus } from '$lib/utils/snapStep';
   import { angleSnapWithin, resizeFurnitureFromHandle, snap as _snap, type CanvasState } from '$lib/utils/canvasInteraction';
+  import { canvasPalette, LIGHT_CANVAS, provideLightFrame } from '$lib/utils/canvasPalette';
+  import { resolvedTheme } from '$lib/stores/theme';
   import { drawWall as _drawWall, drawDoorOnWall as _drawDoorOnWall, drawWindowOnWall as _drawWindowOnWall, drawDoorDistanceDimensions as _drawDoorDistanceDimensions, drawWindowDistanceDimensions as _drawWindowDistanceDimensions, drawFurnitureItem, drawStair as _drawStair, drawColumn as _drawColumn, drawGuides as _drawGuides, drawPersistedMeasurements as _drawPersistedMeasurements, drawTextAnnotations as _drawTextAnnotations, drawAnnotation as _drawAnnotation, drawAnnotations as _drawAnnotations, drawRooms as _drawRooms, drawWallJoints as _drawWallJoints, drawSnapPoints as _drawSnapPoints, drawMinimap as _drawMinimap, drawEntourageItems as _drawEntourageItems, drawEntourageGhost as _drawEntourageGhost, drawFloorBelowGhost as _drawFloorBelowGhost, entourageAspect } from '$lib/utils/canvasRenderer';
   import { getEntourageDef } from '$lib/utils/entourageCatalog';
   import { translatedOpeningPosition } from '$lib/utils/openingTranslation';
@@ -67,7 +75,10 @@
   let drawing: ReturnType<typeof createDrawScheduler> | undefined;
   function markDirty() { drawing?.invalidate(); }
   onDestroy(locale.subscribe(() => markDirty()));
-  function getCS(): CanvasState { return { ctx, width, height, zoom, camX, camY }; }
+  // The screen follows the theme; exports build their own CanvasState and stay light.
+  let palette = LIGHT_CANVAS;
+  onDestroy(resolvedTheme.subscribe((theme) => { palette = canvasPalette(theme); markDirty(); }));
+  function getCS(): CanvasState { return { ctx, width, height, zoom, camX, camY, palette }; }
   // Sync zoom with shared store
   onDestroy(canvasZoom.subscribe(v => { zoom = v; }));
   $effect(() => { canvasZoom.set(zoom); });
@@ -346,8 +357,11 @@
   // Multi-select drag state
   let draggingMultiSelect: { startMousePos: Point; origPositions: Map<string, { start?: Point; end?: Point; curvePoint?: Point; position?: Point; opening?: { wallId: string; position: number; kind: 'door' | 'window' } }> } | null = $state(null);
 
-  // Clipboard for copy/paste (Ctrl+C / Ctrl+V)
-  let clipboard: { floor: Floor; ids: string[]; step: number; projectId: string } | null = $state.raw(null);
+  // Copy/paste (Ctrl+C / Ctrl+V) keeps its clipboard in stores/planClipboard.
+  /** Doors and windows pasted with one wall selected land on it, under `point` or else the pointer while it is over the plan (its floating toolbars included). */
+  function pasteTarget(wallId = pasteWallTarget(fitSelectionIds()), point: Point | null = canvas?.parentElement?.matches(':hover') ? mousePos : null) {
+    return { wallId, pointer: point };
+  }
 
   // Context menu state
   let ctxMenuVisible = $state(false);
@@ -358,6 +372,8 @@
   let ctxMenuWall: Wall | null = $state(null);
   let ctxMenuFurniture: FurnitureItem | null = $state(null);
   let ctxMenuRoom: Room | null = $state(null);
+  /** Plan position of the right-click that opened the menu; null when the keyboard opened it. */
+  let ctxMenuPoint: Point | null = null;
 
   function startMultiSelectionDrag(wp: Point): boolean {
     if (currentSelectedIds.size >= 2 && currentFloor) {
@@ -519,7 +535,7 @@
     if (step < 4) return;
 
     // Minor grid
-    ctx.strokeStyle = '#e8eaed';
+    ctx.strokeStyle = palette.gridMinor;
     ctx.lineWidth = 0.5;
     const offX = (width / 2 - camX * zoom) % step;
     const offY = (height / 2 - camY * zoom) % step;
@@ -533,7 +549,7 @@
     // Major grid (every 100cm / 1m)
     const majorStep = 100 * zoom;
     if (majorStep >= 20) {
-      ctx.strokeStyle = '#d1d5db';
+      ctx.strokeStyle = palette.gridMajor;
       ctx.lineWidth = 0.8;
       const mOffX = (width / 2 - camX * zoom) % majorStep;
       const mOffY = (height / 2 - camY * zoom) % majorStep;
@@ -683,7 +699,7 @@
     ctx.translate(s.x, s.y);
     ctx.rotate(angle);
     ctx.globalAlpha = 0.5;
-    drawFurnitureIcon(ctx, currentPlacingId, w, d, cat.color, cat.color);
+    drawFurnitureIcon(ctx, currentPlacingId, w, d, palette.legible(cat.color), palette.legible(cat.color), palette.paper);
     ctx.globalAlpha = 1;
     ctx.restore();
   }
@@ -710,7 +726,7 @@
     ctx.save();
     ctx.globalAlpha = 0.5;
 
-    ctx.fillStyle = '#fafafa';
+    ctx.fillStyle = palette.gap;
     const gux = ux * halfW, guy = uy * halfW;
     const gnx = nx * (thickness / 2 + 1), gny = ny * (thickness / 2 + 1);
     ctx.beginPath();
@@ -1075,9 +1091,9 @@
     }
 
     // --- Horizontal ruler (top) ---
-    ctx.fillStyle = '#f1f3f5';
+    ctx.fillStyle = palette.rulerFill;
     ctx.fillRect(R, 0, width - R, R);
-    ctx.strokeStyle = '#d1d5db';
+    ctx.strokeStyle = palette.rulerLine;
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(R, R); ctx.lineTo(width, R); ctx.stroke();
 
@@ -1086,7 +1102,7 @@
     const worldRight = screenToWorld(width, 0).x;
     const startTick = Math.floor(worldLeft / minorStep) * minorStep;
 
-    ctx.fillStyle = '#6b7280';
+    ctx.fillStyle = palette.rulerText;
     ctx.font = `${fontSize}px sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
@@ -1100,7 +1116,7 @@
 
       // Highlight origin tick
       const isOrigin = Math.abs(wx) < 0.01;
-      ctx.strokeStyle = isOrigin ? '#ef4444' : isMajor ? '#9ca3af' : '#d1d5db';
+      ctx.strokeStyle = isOrigin ? '#ef4444' : isMajor ? palette.rulerTick : palette.rulerLine;
       ctx.lineWidth = isOrigin ? 1.5 : isMajor ? 1 : 0.5;
       ctx.beginPath();
       ctx.moveTo(sx, R);
@@ -1108,17 +1124,17 @@
       ctx.stroke();
 
       if (isMajor) {
-        ctx.fillStyle = isOrigin ? '#ef4444' : '#6b7280';
+        ctx.fillStyle = isOrigin ? '#ef4444' : palette.rulerText;
         const label = isOrigin ? '0' : rulerLabel(wx, tickStep, isImperial);
         ctx.fillText(label, sx, 2);
-        ctx.fillStyle = '#6b7280';
+        ctx.fillStyle = palette.rulerText;
       }
     }
 
     // --- Vertical ruler (left) ---
-    ctx.fillStyle = '#f1f3f5';
+    ctx.fillStyle = palette.rulerFill;
     ctx.fillRect(0, R, R, height - R);
-    ctx.strokeStyle = '#d1d5db';
+    ctx.strokeStyle = palette.rulerLine;
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(R, R); ctx.lineTo(R, height); ctx.stroke();
 
@@ -1137,7 +1153,7 @@
       const tickH = isMajor ? R * 0.7 : isMid ? R * 0.45 : R * 0.25;
 
       const isOrigin = Math.abs(wy) < 0.01;
-      ctx.strokeStyle = isOrigin ? '#ef4444' : isMajor ? '#9ca3af' : '#d1d5db';
+      ctx.strokeStyle = isOrigin ? '#ef4444' : isMajor ? palette.rulerTick : palette.rulerLine;
       ctx.lineWidth = isOrigin ? 1.5 : isMajor ? 1 : 0.5;
       ctx.beginPath();
       ctx.moveTo(R, sy);
@@ -1151,7 +1167,7 @@
         ctx.rotate(-Math.PI / 2);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillStyle = isOrigin ? '#ef4444' : '#6b7280';
+        ctx.fillStyle = isOrigin ? '#ef4444' : palette.rulerText;
         ctx.font = `${fontSize}px sans-serif`;
         ctx.fillText(label, 0, 0);
         ctx.restore();
@@ -1159,9 +1175,9 @@
     }
 
     // Corner square with origin marker
-    ctx.fillStyle = '#e5e7eb';
+    ctx.fillStyle = palette.rulerCorner;
     ctx.fillRect(0, 0, R, R);
-    ctx.strokeStyle = '#d1d5db';
+    ctx.strokeStyle = palette.rulerLine;
     ctx.lineWidth = 1;
     ctx.strokeRect(0, 0, R, R);
     // Origin crosshair in corner
@@ -1234,7 +1250,7 @@
     if (canvas) updateZoomControlsPosition();
     if (!ctx) return;
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = '#f8f9fa';
+    ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, width, height);
     drawGrid();
     if (layerVis.guides) drawGuides();
@@ -1597,7 +1613,8 @@
       }
 
       // Dimension label on the wall preview (pill style)
-      const plen = Math.hypot(endPt.x - wallStart.x, endPt.y - wallStart.y);
+      // The length the wall's dimension line will state once placed: the clear span in Edge to edge mode (#121).
+      const plen = drawnWallStatedLength(wallStart, endPt, currentFloor?.walls ?? [], dimSettings.wallMeasureMode);
       const angle = Math.atan2(endPt.y - wallStart.y, endPt.x - wallStart.x) * 180 / Math.PI;
       const displayAngle = ((angle % 360) + 360) % 360;
       const dimMidX = (s.x + e.x) / 2;
@@ -1836,6 +1853,13 @@
   onMount(() => {
     ctx = canvas.getContext('2d')!;
     drawing = createDrawScheduler(draw);
+    // The library thumbnail is copied from this canvas and must look the same in either theme.
+    provideLightFrame(canvas, (use) => {
+      const shown = palette;
+      if (!shown.dark) return use();
+      palette = LIGHT_CANVAS; draw();
+      try { use(); } finally { palette = shown; draw(); }
+    });
     resize();
     const stopTextures = setTextureLoadCallback(markDirty);
     let mounted = true;
@@ -1863,11 +1887,15 @@
       const viewKey = f ? JSON.stringify([get(currentProject)?.id, f.id]) : null;
       if (viewKey !== activeViewKey) {
         if (activeViewKey) floorViews.set(activeViewKey, { x: camX, y: camY, zoom, minimumZoom, fitted: initialFitDone });
+        // With "Keep the view when changing floors" (#161), another floor leaves pan and zoom where they are.
+        const keepView = keepsPlanView(get(projectSettings).keepViewOnFloorChange, activeViewKey, viewKey);
         activeViewKey = viewKey;
-        const saved = viewKey ? floorViews.get(viewKey) : undefined;
-        camX = saved?.x ?? 0; camY = saved?.y ?? 0; zoom = saved?.zoom ?? 1;
-        minimumZoom = saved?.minimumZoom ?? 0.1;
-        initialFitDone = saved?.fitted ?? false;
+        const saved = viewKey && !keepView ? floorViews.get(viewKey) : undefined;
+        if (!keepView) {
+          camX = saved?.x ?? 0; camY = saved?.y ?? 0; zoom = saved?.zoom ?? 1;
+          minimumZoom = saved?.minimumZoom ?? 0.1;
+          initialFitDone = saved?.fitted ?? false;
+        }
         measureStart = null;
         measureEnd = null;
         annotationStart = null;
@@ -1923,7 +1951,6 @@
     const unsub11 = placingStair.subscribe((v) => { isPlacingStair = v; markDirty(); });
     const unsubEnt1 = placingEntourageId.subscribe((id) => { currentEntourageDefId = id; if (id) { placingStair.set(false); placingColumn.set(false); } markDirty(); });
     const unsubEnt2 = currentProject.subscribe((pr) => {
-      if (clipboard && clipboard.projectId !== pr?.id) clipboard = null;
       customEntourageDefs = pr?.customEntourage;
       floorBelow = getFloorBelow(pr);
       queueInitialFit();
@@ -1982,7 +2009,7 @@
     // Clipboard image paste handler — only if no internal plan clipboard
     function handlePaste(e: ClipboardEvent) {
       if (!e.clipboardData) return;
-      if (clipboard && clipboard.ids.length > 0) return; // internal clipboard takes priority
+      if (get(planClipboard)?.ids.length) return; // internal clipboard takes priority
       const files = e.clipboardData.files;
       for (let i = 0; i < files.length; i++) {
         if (isTracingImageType(files[i].type)) {
@@ -3425,10 +3452,7 @@
   function applyTypedWallLength(endPt: Point): Point {
     const lenCm = typedWallLengthCm();
     if (!wallStart || lenCm === null) return endPt;
-    const dx = endPt.x - wallStart.x, dy = endPt.y - wallStart.y;
-    const d = Math.hypot(dx, dy);
-    if (d < 0.001) return endPt;
-    return { x: wallStart.x + (dx / d) * lenCm, y: wallStart.y + (dy / d) * lenCm };
+    return drawnWallEnd(wallStart, endPt, lenCm, currentFloor?.walls ?? [], dimSettings.wallMeasureMode);
   }
 
   function onKeyDown(e: KeyboardEvent) {
@@ -3518,6 +3542,7 @@
     // Canvas-specific Escape handling (before global shortcut eats it)
     if (e.code === 'Escape') {
       splitBlocked = false;
+      dismissClipboardNotice();
       calibrationMode.set(false);
       calibrationPoints.set([]);
       doorJoinMode.set(null);
@@ -3588,29 +3613,24 @@
 
     // Copy (Ctrl+C / Cmd+C)
     if ((e.ctrlKey || e.metaKey) && e.key === 'c' && !e.shiftKey) {
-      if (currentFloor) {
-        const copyable = [...currentFloor.walls,...currentFloor.doors,...currentFloor.windows,...currentFloor.furniture,
-          ...currentFloor.stairs ?? [],...currentFloor.columns ?? [],...currentFloor.entourage ?? [],
-          ...currentFloor.textAnnotations ?? [],...currentFloor.measurements ?? [],...currentFloor.annotations ?? []];
-        const ids = [...fitSelectionIds()].filter(id => copyable.some(item => item.id === id));
-        if (ids.length) {
-          clipboard = { floor: structuredClone(get(activeFloor)!), ids, step: 1, projectId: get(currentProject)!.id };
-          e.preventDefault();
-          return;
-        }
+      if (currentFloor && copyPlanSelection(fitSelectionIds())) {
+        e.preventDefault();
+        return;
       }
     }
 
     // Paste (Ctrl+V / Cmd+V)
     if ((e.ctrlKey || e.metaKey) && e.key === 'v' && !e.shiftKey) {
-      if (clipboard && clipboard.ids.length && currentFloor) {
+      if (currentFloor && pastePlanClipboard(pasteTarget())) {
         e.preventDefault();
-        const newIds = pasteSelection(clipboard.floor, new Set(clipboard.ids), clipboard.step);
-        if (newIds.length) {
-          clipboard = { ...clipboard, step: clipboard.step + 1 };
-          selectedElementIds.set(new Set(newIds));
-          selectedElementId.set(newIds[0]);
-        }
+        return;
+      }
+    }
+
+    // Paste Properties (Ctrl+Shift+V / Cmd+Shift+V): the copied item's properties onto the selection
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.key.toLowerCase() === 'v') {
+      if (currentFloor && pasteClipboardProperties(fitSelectionIds())) {
+        e.preventDefault();
         return;
       }
     }
@@ -3741,6 +3761,7 @@
     ctxMenuFurniture = null;
     ctxMenuWall = null;
     ctxMenuRoom = null;
+    ctxMenuPoint = null;
     let anchor: Point | null = null;
     // Use the selected element, not whatever happens to be under the pointer.
     if (currentSelectedIds.size <= 1) {
@@ -3793,6 +3814,7 @@
     // Show context menu
     const rect = canvas.getBoundingClientRect();
     const wp = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    ctxMenuPoint = wp;
 
     // Measurements, notes and dimensions lie over rooms and walls; like a click, a right-click
     // picks them first. Otherwise it would open the room's menu, whose only Delete is Delete Room.
@@ -3958,8 +3980,13 @@
 
       // Canvas actions
       case 'paste':
-        // Trigger paste via synthetic keyboard event
-        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', ctrlKey: true, metaKey: true }));
+        pastePlanClipboard(pasteTarget(undefined, ctxMenuPoint));
+        break;
+      case 'paste-on-wall':
+        if (id) pastePlanClipboard(pasteTarget(id, ctxMenuPoint));
+        break;
+      case 'paste-properties':
+        pasteClipboardProperties(_data ?? []);
         break;
       case 'select-all':
         selectAllPlanElements();
@@ -4369,6 +4396,20 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
           </button>
         {/if}
+        {#if el.type === 'object' && currentSelectedIds.size === 0}
+          {@const stair = currentFloor.stairs?.find(s => s.id === currentSelectedId)}
+          {#if stair && stairHasHandedness(stair)}
+            <button
+              class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700"
+              title={$t('stairProperties.flip')}
+              aria-label={$t('stairProperties.flip')}
+              aria-pressed={stair.flipped === true}
+              onclick={() => flipStair(stair)}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M8 7l-4 5 4 5M16 7l4 5-4 5"/></svg>
+            </button>
+          {/if}
+        {/if}
         {#if el.type === 'wall' && currentSelectedId && currentSelectedIds.size === 0}
           <button
             class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700"
@@ -4490,6 +4531,8 @@
     </div>
   {/if}
 
+  <ClipboardNotice />
+
   <!-- Context Menu -->
   <ContextMenu
     x={ctxMenuX}
@@ -4500,7 +4543,6 @@
     targetWall={ctxMenuWall}
     targetFurniture={ctxMenuFurniture}
     targetRoom={ctxMenuRoom}
-    clipboard={clipboard}
     onclose={() => { ctxMenuVisible = false; }}
     onaction={handleContextMenuAction}
   />

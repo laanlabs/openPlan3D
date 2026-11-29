@@ -1,8 +1,26 @@
 import type { Stair } from '$lib/models/types';
 
 type Rect = { x: number; y: number; width: number; height: number };
+
+/** Whether flipping changes the stair: an L turns the other way, a U returns on the other side, a spiral
+ *  winds the other way. A straight stair is its own mirror image. */
+export function stairHasHandedness(stair: Pick<Stair, 'stairType'>): boolean {
+  return (stair.stairType || 'straight') !== 'straight';
+}
+/** Whether the stair is drawn mirrored left to right (its local x negated). On a straight stair the flag
+ *  is kept in the file but changes nothing. */
+export function stairIsFlipped(stair: Pick<Stair, 'stairType' | 'flipped'>): boolean {
+  return stair.flipped === true && stairHasHandedness(stair);
+}
+const mirror = (x: number) => x === 0 ? 0 : -x;
+const mirrorRect = <T extends Rect>(r: T): T => ({ ...r, x: mirror(r.x + r.width) });
+
 /** Local filled regions drawn by the stair renderer. Spiral uses its circle. */
 export function stairPlanRegions(stair: Stair): Rect[] {
+  const regions = unflippedRegions(stair);
+  return stairIsFlipped(stair) ? regions.map(mirrorRect) : regions;
+}
+function unflippedRegions(stair: Stair): Rect[] {
   const w = stair.width, d = stair.depth;
   switch (stair.stairType) {
     case 'l-shaped': return [
@@ -47,6 +65,12 @@ export function stairContainsLocalPoint(stair: Stair, x: number, y: number) {
 /** Spiral treads on the plan start at this local angle and sweep this far, in the direction an up stair climbs. */
 export const SPIRAL_START_ANGLE = -Math.PI / 2;
 export const SPIRAL_SWEEP = Math.PI * 1.75;
+/** The plan angle of a spiral's riser `index` (0 is the bottom, `riserCount` the top). A flipped spiral
+ *  starts at the same place and winds the other way. */
+export function spiralRiserAngle(stair: Pick<Stair, 'stairType' | 'flipped' | 'riserCount'>, index: number): number {
+  const angle = SPIRAL_START_ANGLE + (index / stair.riserCount) * SPIRAL_SWEEP;
+  return stairIsFlipped(stair) ? Math.PI - angle : angle;
+}
 
 type LocalPoint = { x: number; y: number };
 /** A straight run in the stair's local plan coordinates: its bottom riser is centred on `start`, and it climbs
@@ -58,6 +82,14 @@ export interface StairLanding extends Rect { atRiser: number }
 /** The flights the plan draws, in the order an up stair climbs them: the plan's UP arrow points along each
  *  run's `dir`. Every run and landing lies inside `stairPlanRegions`. Spiral stairs have no straight runs. */
 export function stairFlights(stair: Stair): { runs: StairRun[]; landings: StairLanding[] } {
+  const flights = unflippedFlights(stair);
+  if (!stairIsFlipped(stair)) return flights;
+  return {
+    runs: flights.runs.map(run => ({ ...run, start: { x: mirror(run.start.x), y: run.start.y }, dir: { x: mirror(run.dir.x), y: run.dir.y } })),
+    landings: flights.landings.map(mirrorRect),
+  };
+}
+function unflippedFlights(stair: Stair): { runs: StairRun[]; landings: StairLanding[] } {
   const w = stair.width, d = stair.depth, n = stair.riserCount;
   const half = Math.floor(n / 2);
   const up = { x: 0, y: -1 };

@@ -39,6 +39,10 @@ references, provenance and SHA-256 metadata in `web.json`. Original GLB bytes li
 under `assets/` with the other retained attachments. The shared native furniture
 projection carries placement, angle, floor and footprint; native previews remain
 simplified. This does not introduce a new package version or native GLB renderer.
+The stored bytes are always the file the user chose. That file may use
+`KHR_draco_mesh_compression` and `EXT_texture_webp`; a reader that cannot decode
+them keeps the bytes and shows the footprint. See
+[local custom models](local-custom-models.md#compressed-models).
 
 The web bridge tests cover native-plan edits while retaining model references and
 source bytes. The dedicated simulator Swift import/edit/export test passed; a web test of its
@@ -53,7 +57,7 @@ Shared edits include wall endpoints, thickness and uniform height; door/window g
 
 New web exports mark `baseline.json` with `openplanItemDetailsVersion: 1`. For legacy exports without that marker, the current native metadata overrides stale detail fields retained by older web clients. Unknown marker versions are rejected before persistence.
 
-Web returns compare the current native projection with its saved baseline and apply only changed shared properties to `web.json`. Unchanged web fields therefore survive, including floor elevations, curves, sloped wall heights, textures, stairs, columns, dimensions, groups, custom imagery, mirrored/scaled furniture and unknown extensions. A changed native wall height sets both endpoint heights on return. Furniture dimension changes account for existing web scale/mirroring on all three axes. Unknown native materials/styles and other fields remain in the native source. Unchanged native defaults and pin-vs-styled-label choices remain unchanged on web return exports.
+Web returns compare the current native projection with its saved baseline and apply only changed shared properties to `web.json`. Unchanged web fields therefore survive, including floor elevations, curves, sloped wall heights, textures, stairs (with a custom height or flip), columns, dimensions, groups, custom imagery, mirrored/scaled furniture and unknown extensions. A changed native wall height sets both endpoint heights on return. Furniture dimension changes account for existing web scale/mirroring on all three axes. Unknown native materials/styles and other fields remain in the native source. Unchanged native defaults and pin-vs-styled-label choices remain unchanged on web return exports.
 
 The catalogs and feature sets are not yet identical. iPhone displays straight, uniform-height walls and simplified furniture; it does not edit web floor elevations, wall curves/slopes, arbitrary web opening styles or web-only annotations. Unsupported furniture uses a basic web preview while retaining its original native category. Room labels without a detected enclosure remain preserved, though the web cannot draw an enclosed room fill for them. Photos, per-item notes, furniture/opening prices, room ceiling overrides/classification and wall construction materials are editable in the web Item details panel and on iPhone. Rooms can be selected from Layers, including retained native labels without a detected enclosure. Construction material and room ceiling metadata travel to iPhone; web wall colors, textures and endpoint heights remain separately editable. The import previews disclose these limits. Use the current web release to edit these fields; older releases retain them but do not provide their editing controls.
 

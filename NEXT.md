@@ -4,9 +4,66 @@ The user-facing goal status is maintained in [STATUS.md](STATUS.md). Update it
 when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
+## Issues #121, #161, #163, #164 and the rebuild of #117 — November 29
+
+Seven pieces, each built on its own branch and merged into one. None changes a
+default for existing users except where noted.
+
+- **Dark theme (#164).** The plan canvas, grid, rulers, mini-map, status strip and
+  elevation view follow the theme (`src/lib/utils/canvasPalette.ts`); before, only the
+  panels did. Exports, the print sheet and library thumbnails keep the light palette.
+  A colour the user chose is drawn lighter on the dark canvas only when it would
+  otherwise stand out less than on the light one; nothing saved changes. The page is
+  dark from the first paint. The 3D view keeps its own sky.
+- **Properties tab (#164).** The right-hand panel exists only while something is
+  selected, which the reporter read as a toolbar that closed. A "Properties" tab on the
+  canvas edge now opens it, and it can stay open with nothing selected
+  (`o3d_properties_open`).
+- **Stair height and flip (#163, #161).** `stairs[].height` (cm, 10–2000; absent =
+  automatic, as before) and `stairs[].flipped` (absent = false). Stair Properties has
+  Height with an Automatic checkbox and the riser height, and Flip stair for L, U and
+  spiral stairs. Both fields travel only in a package's `web.json`; the iOS app keeps
+  that file byte for byte and does not draw web stairs.
+- **Paste (#161).** Ctrl/Cmd+Shift+V pastes the copied item's properties onto selected
+  items of the same kind (`src/lib/utils/pasteProperties.ts`; every field of every
+  element type must be listed there as copied or kept, or `npm run check` fails).
+  Ctrl+V with a wall selected puts copied doors and windows on that wall, under the
+  pointer when it is on the wall. A paste on another floor lands at the same
+  coordinates; loose openings go to the wall above or below, or a notice says to
+  select a wall.
+- **Wall length in Edge to edge mode (#121).** The wall's Length field, the readout
+  while drawing and the elevation state the clear span the dimension line shows, and a
+  typed length sets it (`src/lib/utils/wallClearSpan.ts`). Centreline mode is unchanged.
+  Open: a wall ending against the middle of another wall (a T-junction) gets no inset
+  in `wallEdgeInsets`; changing that changes dimension lines and every export.
+- **3D options (#161).** Settings → Appearance → Navigation: swap the mouse buttons in
+  3D, and keep the view when changing floors. Both off by default, stored in
+  `o3d_settings`.
+- **3D object editing (rebuilt from #117's description).** In Edit Mode a click selects
+  a wall, opening, furniture item, stair, column or room floor; furniture moves, turns
+  and rises with handles through the same store functions as the plan, on main's
+  elevation model (`furnitureElevation.ts`): a missing elevation stays the catalog
+  default. Going from 2D to 3D still clears the selection, as before.
+- **Objects tab (rebuilt from #117's description).** One search over furniture,
+  symbols and own models; views By type, By room and My items
+  (`src/lib/utils/objectTaxonomy.ts`, with a test that every item is reachable and no
+  heading is empty). Favourites and recents keep their storage keys.
+- **Local models (rebuilt from #117's description).** Draco-compressed and
+  WebP-textured GLB files import through the same validation and repack path; the
+  decoder is three's own, served from our origin and fetched only when needed. The
+  stored bytes are the original file. Plain-HTTP origins work (SHA-256 and UUID
+  fallbacks for content identity only). On a non-loopback dev host a dropped
+  hot-reload socket no longer reloads the page (`src/lib/utils/devReloadGuard.ts`; it
+  relies on Vite awaiting `vite:ws:disconnect` listeners, pinned by a unit test).
+
+Not checked by eye on a real GPU, a phone or Safari: the 3D handles, the new Objects
+tab at phone width, and the dark canvas. Follow-ups: the Layers panel is not
+remembered across reloads; a right-click menu for stairs, columns and symbols; moving
+walls and openings in 3D; Meshopt and Basis-compressed models are still refused.
+
 ## SvelteKit 3 upgrade — November 26–27
 
-Branch `chore/sveltekit-3` (PR #162, not merged). SvelteKit 2.70.4 → 3.4.1, adapter-node
+Merged as #162 (`ec71074`) on November 27 and live the same day (rollout `rollout-2026-11-27-001`). SvelteKit 2.70.4 → 3.4.1, adapter-node
 5.5.8 → 6.0.6, Vite 7 → 8.3.8, TypeScript 5.9 → 6.0.3, Svelte 5.59.2, Tailwind 4.3.5. It
 removes the audit exception for GHSA-3r8g-jcqq-3p5j that #159 added until 2027-01-31;
 `npm audit` reports no advisories on the branch.

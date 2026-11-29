@@ -2,7 +2,8 @@ import { selectionRotation } from '$lib/utils/selectionRotation';
 import { splitWallRoomReferences } from '$lib/utils/splitWallRooms';
 import { splitWallGeometry } from '$lib/utils/splitWallGeometry';
 import { wallPathProfile } from '$lib/utils/wallProfiles';
-import { duplicatePlanSelection, pastePlanSelection, shiftedOpeningPosition } from '$lib/utils/duplicateSelection';
+import { duplicatePlanSelection, pasteClipboardSelection, shiftedOpeningPosition, type PasteOptions, type PasteResult } from '$lib/utils/duplicateSelection';
+import { applyCopiedProperties, type PropertyPaste } from '$lib/utils/pasteProperties';
 import { settleStacks } from '$lib/utils/furnitureStacking';
 import { writable, derived, get, type Writable } from 'svelte/store';
 import type { Project, Floor, Wall, Door, Window as Win, FurnitureItem, Point, Stair, Column, BackgroundImage, GuideLine, ElementGroup, EntourageItem, InterchangeState } from '$lib/models/types';
@@ -779,12 +780,13 @@ export function moveWallGeometryDuringDrag(id: string, geometry: Pick<Wall, 'sta
   currentProject.set({ ...project });
 }
 
-/** Resize joined corners atomically. Openings keep their normalized wall positions. */
-export function resizeWallLength(id: string, length: number, fixed: WallEndpoint = 'start'): string | null {
+/** Resize joined corners atomically. Openings keep their normalized wall positions.
+ * `plan` decides what `length` means: the centreline, or with planStatedWallResize what the wall's dimension line shows. */
+export function resizeWallLength(id: string, length: number, fixed: WallEndpoint = 'start', plan: typeof planWallResize = planWallResize): string | null {
   const floor = get(activeFloor);
   if (!floor) return 'Select a floor first.';
   let changes: Map<string, Partial<Wall>>;
-  try { changes = planWallResize(floor.walls, id, length, fixed); }
+  try { changes = plan(floor.walls, id, length, fixed); }
   catch (error) { return error instanceof Error ? error.message : 'The wall could not be resized.'; }
   if (!changes.size) return null;
   mutate(f => {
@@ -1266,14 +1268,35 @@ export function duplicateSelection(ids: ReadonlySet<string>): string[] {
   return newIds;
 }
 
-/** Paste a captured selection, with one history entry and no dependence on source IDs. */
+/** Paste a captured selection into the floor it was copied from, with one history entry and no dependence on source IDs. */
 export function pasteSelection(source: Floor, ids: ReadonlySet<string>, step = 1): string[] {
-  const floor = get(activeFloor);
-  if (!floor) return [];
+  return pasteClipboard(source, ids, { step }).ids;
+}
+
+/**
+ * Paste a captured selection into the active floor, which need not be the floor it was copied
+ * from, as one history entry (see pasteClipboardSelection). Furniture whose custom model the
+ * project no longer defines is left out, and photo references the project no longer holds are dropped.
+ */
+export function pasteClipboard(source: Floor, ids: ReadonlySet<string>, options: PasteOptions = {}): PasteResult {
+  const p = get(currentProject), floor = get(activeFloor);
+  if (!p || !floor) return { ids: [], unplacedOpenings: 0, missingModels: 0 };
   const copy = structuredClone(floor);
-  const newIds = pastePlanSelection(source, copy, ids, uid, step);
-  if (newIds.length) mutate(f => Object.assign(f, copy), 'Pasted selection');
-  return newIds;
+  const result = pasteClipboardSelection(source, copy, ids, uid, { ...options,
+    modelIds: new Set(p.customModels?.map(model => model.id)),
+    assetNames: new Set(Object.keys(p.projectPackage?.assets ?? {}).map(path => path.replace(/^assets\//, ''))) });
+  if (result.ids.length) mutate(f => Object.assign(f, copy), 'Pasted selection');
+  return result;
+}
+
+/** Give the selected elements the properties of the copied item of their kind, as one history entry (see applyCopiedProperties). */
+export function pasteProperties(source: Floor, sourceIds: readonly string[], targetIds: ReadonlySet<string>): PropertyPaste {
+  const floor = get(activeFloor);
+  if (!floor) return { applied: 0, skipped: 0, hasSource: false };
+  const copy = structuredClone(floor);
+  const result = applyCopiedProperties(source, sourceIds, copy, targetIds);
+  if (result.applied) mutate(f => Object.assign(f, copy), 'Pasted properties');
+  return result;
 }
 
 /** Duplicate furniture */

@@ -31,7 +31,7 @@ accepted file formats so an assistant can write or edit a plan you open with Imp
 ### 🏗️ Drawing Tools
 - **Walls** — Click-to-place with automatic snapping and angle constraints
 - **Doors & Windows** — Multiple styles (single, double, sliding, pocket, bi-fold, french doors; casement, bay, picture windows)
-- **Stairs** — Straight, L-shaped, and U-shaped with configurable dimensions
+- **Stairs** — Straight, L-shaped, U-shaped and spiral, with a settable height and a flip for left- or right-turning stairs
 - **Rooms** — Auto-detected from walls with customizable labels and colors
 
 ### 🛋️ Furniture Library
@@ -41,6 +41,7 @@ accepted file formats so an assistant can write or edit a plan you open with Imp
 
 ### 🏠 3D View
 - **Real-time 3D preview** — Toggle with `Tab`
+- **Edit in 3D** — Select walls, openings, rooms and objects; move, turn and raise furniture with handles
 - **Walkthrough mode** — First-person navigation through your floor plan
 - **Material editor** — Apply textures to walls, floors, and ceilings (wood, tile, marble, carpet, concrete, brick, and more)
 - **Lighting** — Ambient and directional lighting with adjustable intensity
@@ -179,6 +180,8 @@ npm run preview
 | `Escape` | Deselect / cancel |
 | `Ctrl+Z` | Undo |
 | `Ctrl+Shift+Z` / `Ctrl+Y` | Redo |
+| `Ctrl+C` / `Ctrl+V` | Copy / paste (onto the selected wall for doors and windows) |
+| `Ctrl+Shift+V` | Paste properties onto the selection |
 | `Ctrl+S` | Save project |
 
 ---
