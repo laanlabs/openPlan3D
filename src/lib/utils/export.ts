@@ -1,5 +1,5 @@
 import { prepareEntourageImage } from './entourageImages';
-import { translate, type Locale, type TranslationKey } from '$lib/i18n';
+import { languageTag, translate, type Locale, type TranslationKey } from '$lib/i18n';
 import { furnitureName, customModelName } from '$lib/i18n/furnitureNames';
 import { roomHoles, traceRoomRings } from './roomNesting';
 import { getEntourageDef } from './entourageCatalog';
@@ -28,6 +28,7 @@ import { currentPlanExportVisibility } from '$lib/stores/planVisibility';
 import { visibleActiveFloor, type PlanExportVisibility } from './exportVisibility';
 import { get } from 'svelte/store';
 import jsPDF from 'jspdf';
+import { pdfText, splitPdfText } from './pdfText';
 import { escapeXml } from './exportText';
 
 /** SVG strokes for the shared door symbol parts (doorSymbol.ts). */
@@ -652,6 +653,9 @@ function renderPDF(project: Project, preparedImages: ReadonlyMap<string,HTMLImag
   const settings = get(projectSettings);
   const label = (key: TranslationKey, variables?: Record<string, string | number>) => translate(language, key, variables);
   const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  // Names and translated labels can be in any script; pdfText keeps vector text where the built-in font allows.
+  const lang = languageTag(language);
+  const text = (value: string, x: number, y: number) => pdfText(pdf, value, x, y, { lang });
   const pw = pdf.internal.pageSize.getWidth();   // ~297
   const ph = pdf.internal.pageSize.getHeight();   // ~210
   const margin = 10;
@@ -682,28 +686,28 @@ function renderPDF(project: Project, preparedImages: ReadonlyMap<string,HTMLImag
     // Project name
     pdf.setFontSize(12);
     pdf.setFont('helvetica', 'bold');
-    pdf.text(project.name || label('library.untitled'), margin + 4, tbY + 9);
+    text(project.name || label('library.untitled'), margin + 4, tbY + 9);
     pdf.setFontSize(8);
     pdf.setFont('helvetica', 'normal');
-    pdf.text(floor.name, margin + 4, tbY + 15);
+    text(floor.name, margin + 4, tbY + 15);
     if (project.description) {
       pdf.setFontSize(7);
-      pdf.text(project.description.substring(0, 60), margin + 4, tbY + 19);
+      text([...project.description].slice(0, 60).join(''), margin + 4, tbY + 19);
     }
 
     // Date / scale
-    const today = new Date().toLocaleDateString(language === 'pt' ? 'pt-BR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    const today = new Date().toLocaleDateString(languageTag(language), { year: 'numeric', month: 'long', day: 'numeric' });
     pdf.setFontSize(8);
-    pdf.text(label('pdf.date', { date: today }), col1 + 4, tbY + 9);
-    pdf.text(label('pdf.units', { units: label(settings.units === 'imperial' ? 'settings.imperial' : 'settings.metric') }), col1 + 4, tbY + 15);
+    text(label('pdf.date', { date: today }), col1 + 4, tbY + 9);
+    text(label('pdf.units', { units: label(settings.units === 'imperial' ? 'settings.imperial' : 'settings.metric') }), col1 + 4, tbY + 15);
 
     // Branding
     pdf.setFontSize(9);
     pdf.setFont('helvetica', 'bold');
-    pdf.text('openplan3d.com', col2 + 4, tbY + 9);
+    text('openplan3d.com', col2 + 4, tbY + 9);
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(7);
-    pdf.text(label('pdf.createdWith'), col2 + 4, tbY + 15);
+    text(label('pdf.createdWith'), col2 + 4, tbY + 15);
   }
 
   // ── Page 1: Floor Plan ──
@@ -844,14 +848,14 @@ function renderPDF(project: Project, preparedImages: ReadonlyMap<string,HTMLImag
       pdf.setTextColor(40);
       pdf.setFontSize(14);
       pdf.setFont('helvetica', 'bold');
-      pdf.text(label('pdf.schedule'), tX, margin + 12);
+      text(label('pdf.schedule'), tX, margin + 12);
       tY = margin + 20;
       pdf.setFillColor(50, 50, 60);
       pdf.rect(tX, tY, tableW, 8, 'F');
       pdf.setTextColor(255);
       pdf.setFontSize(9);
       let x = tX;
-      headers.forEach((header, i) => { pdf.text(header, x + 3, tY + 5.5); x += colWidths[i]; });
+      headers.forEach((header, i) => { text(header, x + 3, tY + 5.5); x += colWidths[i]; });
       tY += 8;
       pdf.setTextColor(40);
       pdf.setFont('helvetica', 'normal');
@@ -863,7 +867,7 @@ function renderPDF(project: Project, preparedImages: ReadonlyMap<string,HTMLImag
       totalArea += room.area;
       const values = [String(ri + 1), room.name, room.roomType || 'indoor',
         formatArea(room.area, settings.units), room.floorTexture || '-'];
-      const cells: string[][] = values.map((value, i) => pdf.splitTextToSize(value, colWidths[i] - 6));
+      const cells: string[][] = values.map((value, i) => splitPdfText(pdf, value, colWidths[i] - 6, { lang }));
       const lineCount = Math.max(1, ...cells.map(cell => cell.length));
       let offset = 0;
       while (offset < lineCount) {
@@ -885,7 +889,7 @@ function renderPDF(project: Project, preparedImages: ReadonlyMap<string,HTMLImag
         pdf.rect(tX, tY, tableW, height);
         let x = tX;
         cells.forEach((cell, i) => {
-          cell.slice(offset, offset + count).forEach((line, li) => pdf.text(line, x + 3, tY + 5 + li * 4));
+          cell.slice(offset, offset + count).forEach((line, li) => text(line, x + 3, tY + 5 + li * 4));
           x += colWidths[i];
         });
         tY += height;
@@ -898,13 +902,13 @@ function renderPDF(project: Project, preparedImages: ReadonlyMap<string,HTMLImag
     pdf.rect(tX, tY, tableW, 8, 'F');
     pdf.setTextColor(255);
     pdf.setFont('helvetica', 'bold');
-    pdf.text(label('pdf.total'), tX + colWidths[0] + 3, tY + 5.5);
-    pdf.text(formatArea(totalArea, settings.units), tX + colWidths[0] + colWidths[1] + colWidths[2] + 3, tY + 5.5);
+    text(label('pdf.total'), tX + colWidths[0] + 3, tY + 5.5);
+    text(formatArea(totalArea, settings.units), tX + colWidths[0] + colWidths[1] + colWidths[2] + 3, tY + 5.5);
     pdf.setFont('helvetica', 'normal');
     pdf.setTextColor(80);
     // The summary counts the whole floor, including items on hidden layers.
     const all = project.floors.find(f => f.id === floor.id) ?? floor;
-    pdf.text(label('pdf.summary', { rooms: rooms.length, walls: all.walls.length, doors: all.doors.length, windows: all.windows.length, furniture: all.furniture.length }), tX, tY + 18);
+    text(label('pdf.summary', { rooms: rooms.length, walls: all.walls.length, doors: all.doors.length, windows: all.windows.length, furniture: all.furniture.length }), tX, tY + 18);
   }
 
   let omitted3D = Boolean(capture);
@@ -919,7 +923,7 @@ function renderPDF(project: Project, preparedImages: ReadonlyMap<string,HTMLImag
         pdf.setFontSize(14);
         pdf.setFont('helvetica', 'bold');
         pdf.setTextColor(40);
-        pdf.text(label('pdf.perspective'), margin + 6, margin + 12);
+        text(label('pdf.perspective'), margin + 6, margin + 12);
 
         const da3W = pw - margin * 2 - 4;
         const da3H = ph - margin * 2 - titleBlockH - 20;
