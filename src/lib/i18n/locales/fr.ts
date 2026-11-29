@@ -906,7 +906,7 @@ export const fr = {
   "backgroundProperties.remove": "Supprimer l’image",
   "wallProperties.heading": "Propriétés du mur",
   "wallProperties.length": "Longueur",
-  "wallProperties.entryHelp": "Saisissez une valeur en {unit}, ou précisez l’unité, par exemple 2.5 m, 12\" ou 5'6\".",
+  "wallProperties.entryHelp": "Saisissez une valeur en {unit}, ou précisez l’unité, par exemple 2,5 m, 12\" ou 5'6\".",
   "wallProperties.fixed": "Extrémité fixe",
   "wallProperties.start": "Début (A)",
   "wallProperties.end": "Fin (B)",

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { byElevation } from '$lib/utils/furnitureStacking';
   import { t, locale, translate } from '$lib/i18n';
+  import { decimalPoint } from '$lib/utils/decimalComma';
   import { connectedWallGroup } from '$lib/utils/scanAlignment';
   import { dimensionAnchor, dimensionOffsetAt, lineEndAt, lineToolbarAnchor, moveLineEnd, translateLine, type LineEnd } from '$lib/utils/dimensionEditing';
   import { furnitureName, customModelName } from '$lib/i18n/furnitureNames';
@@ -2499,7 +2500,7 @@
         if (newPts.length >= 2) {
           const dist = Math.hypot(newPts[1].x - newPts[0].x, newPts[1].y - newPts[0].y);
           const realDist = prompt($t('backgroundProperties.distancePrompt'));
-          const distanceCm = Number(realDist);
+          const distanceCm = Number(realDist && decimalPoint(realDist));
           if (Number.isFinite(distanceCm) && distanceCm > 0 && Number.isFinite(dist) && dist > 0 && currentFloor?.backgroundImage) {
             const scale = currentFloor.backgroundImage.scale * (distanceCm / dist);
             if (Number.isFinite(scale) && scale > 0) updateBackgroundImage({ scale });
@@ -3415,7 +3416,7 @@
   }
 
   function typedWallLengthCm(): number | null {
-    const v = parseFloat(typedWallLength);
+    const v = parseFloat(decimalPoint(typedWallLength) ?? '');
     if (!isFinite(v) || v <= 0) return null;
     return dimSettings.units === 'imperial' ? v * 2.54 : v;
   }
@@ -3451,7 +3452,7 @@
     // Exact-length entry while drawing a wall (issue #6):
     // type a number, then Enter places the wall at exactly that length.
     if (currentTool === 'wall' && wallStart && !editingTextAnnotationId && !e.metaKey && !e.ctrlKey) {
-      if (/^[0-9.]$/.test(e.key)) {
+      if (/^[0-9.,]$/.test(e.key)) {
         typedWallLength += e.key;
         markDirty();
         e.preventDefault();

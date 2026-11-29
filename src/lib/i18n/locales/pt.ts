@@ -906,7 +906,7 @@ export const pt = {
   "backgroundProperties.remove": "Remover imagem",
   "wallProperties.heading": "Propriedades da parede",
   "wallProperties.length": "Comprimento",
-  "wallProperties.entryHelp": "Digite em {unit} ou inclua unidades como 2.5 m, 12\" ou 5'6\".",
+  "wallProperties.entryHelp": "Digite em {unit} ou inclua unidades como 2,5 m, 12\" ou 5'6\".",
   "wallProperties.fixed": "Manter fixo",
   "wallProperties.start": "Início (A)",
   "wallProperties.end": "Fim (B)",
