@@ -1,5 +1,6 @@
 import { loadedLocales, sentenceGap, translate, type Locale, type TranslationKey } from './index';
 import { projectValidationMessage } from './projectValidationMessages';
+import { roomPlanValidationMessage } from './roomPlanValidationMessages';
 
 type ServiceKey = Extract<TranslationKey, `projectService.${string}`>;
 const keys: ServiceKey[] = [
@@ -90,7 +91,7 @@ function countedMessage(message: string, language: Locale): string {
     const match = pattern.exec(message);
     if (match) return translate(language, match[1] === '1' ? one : many, { count: match[1] });
   }
-  return projectValidationMessage(packageMessage(message, language), language);
+  return roomPlanValidationMessage(projectValidationMessage(packageMessage(message, language), language), language);
 }
 const outcomeKeys = ['welcome.noImport', 'restore.retry', 'package.retry', 'projectService.historyUnchanged'] as const;
 // The dialogs append these in the language shown at the time, which is one of the loaded ones.

@@ -3,7 +3,7 @@
   import { furnitureName } from '$lib/i18n/furnitureNames';
   import { catalogCategoryLabels } from '$lib/i18n/catalogCategories';
   import { aiRenderLabels } from '$lib/i18n/aiRenderLabels';
-  import { aiRenderMessages } from '$lib/i18n/aiRenderMessages';
+  import { aiRenderMessage } from '$lib/i18n/aiRenderMessages';
   import { hasOpenModal } from '$lib/utils/modalDialog';
   import { onMount } from 'svelte';
   import { get } from 'svelte/store';
@@ -181,8 +181,8 @@
   let aiProvider = $state<'gemini' | 'openai'>('gemini');
   let aiModel = $state('gemini-2.5-flash-image');
   const AI_MODELS = [
-    { id: 'gemini-2.5-flash-image', name: 'Nano Banana (2.5 Flash)', desc: 'Fast & efficient image gen ✓' },
-    { id: 'gemini-3-pro-image-preview', name: 'Nano Banana Pro (3 Pro)', desc: 'Best quality, thinking, up to 4K ✓' },
+    { id: 'gemini-2.5-flash-image', name: 'Nano Banana (2.5 Flash)', desc: 'viewerAI.modelFast' as TranslationKey },
+    { id: 'gemini-3-pro-image-preview', name: 'Nano Banana Pro (3 Pro)', desc: 'viewerAI.modelBest' as TranslationKey },
   ];
   let openaiModel = $state('');
   let renderController: AbortController | null = null;
@@ -200,7 +200,7 @@
 
   function providerDestination(): string {
     try { return normalizeBaseUrl($openAISettings.baseUrl); }
-    catch { return 'Invalid provider URL. Update Settings → AI.'; }
+    catch { return $t('viewerAI.invalidProvider'); }
   }
 
   function buildAIPrompt(): string {
@@ -2667,7 +2667,7 @@
             <label class="block">
               <span class="text-[10px] text-gray-400 block mb-1">{$t('viewerAI.model')}</span>
               <select bind:value={aiModel} disabled={aiRendering} class="w-full bg-gray-800 text-gray-200 text-xs rounded px-1.5 py-1.5 border border-gray-700">
-                {#each AI_MODELS as m}<option value={m.id}>{m.name} — {m.desc}</option>{/each}
+                {#each AI_MODELS as m}<option value={m.id}>{m.name} — {$t(m.desc)}</option>{/each}
               </select>
             </label>
           {:else}
@@ -2729,7 +2729,7 @@
           {#if aiRenderError}
             <div class="bg-red-900/30 border border-red-700 rounded-lg p-3 space-y-2">
               <div class="text-xs font-medium text-red-400">{$t('viewerAI.failed')}</div>
-              <pre class="text-[10px] text-red-300 whitespace-pre-wrap break-all max-h-32 overflow-y-auto select-all cursor-text font-mono bg-red-950/40 rounded p-2">{aiRenderMessages[aiRenderError] ? $t(aiRenderMessages[aiRenderError]) : aiRenderError}</pre>
+              <pre class="text-[10px] text-red-300 whitespace-pre-wrap break-all max-h-32 overflow-y-auto select-all cursor-text font-mono bg-red-950/40 rounded p-2">{aiRenderMessage(aiRenderError, $locale)}</pre>
               <button
                 class="text-[10px] text-red-400 hover:text-red-300 underline"
                 onclick={() => { navigator.clipboard.writeText(aiRenderError ?? ''); }}

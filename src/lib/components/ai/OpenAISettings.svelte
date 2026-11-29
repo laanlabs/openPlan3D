@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { t } from '$lib/i18n';
+  import { t, locale } from '$lib/i18n';
+  import { aiRenderMessage } from '$lib/i18n/aiRenderMessages';
   import { get } from 'svelte/store';
   import { openAISettings, saveOpenAISettings, removeOpenAISettings } from '$lib/stores/aiKeys';
   import { normalizeBaseUrl } from '$lib/utils/openaiClient';
@@ -57,7 +58,7 @@
   </div>
   <OpenAIModelPicker config={{ apiKey, baseUrl }} bind:model id="settings-openai-model" onchange={() => { status = ''; error = ''; }} />
   {#if status}<p role="status" class="text-xs">{status}</p>{/if}
-  {#if error}<p role="alert" class="text-xs text-red-600 dark:text-red-400">{error}</p>{/if}
+  {#if error}<p role="alert" class="text-xs text-red-600 dark:text-red-400">{aiRenderMessage(error, $locale)}</p>{/if}
   <div class="flex flex-wrap gap-2">
     <button type="button" onclick={save} class="px-3 py-2 text-sm font-medium bg-slate-700 text-white rounded-lg hover:bg-slate-600">{$t('provider.save')}</button>
     <button type="button" onclick={remove} class="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">{$t('provider.remove')}</button>

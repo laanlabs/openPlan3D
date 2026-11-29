@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t, locale, languageTag } from '$lib/i18n';
+  import { assistantShareMessage } from '$lib/i18n/assistantShareMessages';
   import { onDestroy } from 'svelte';
   import { modalDialog, reconcileNativeClose } from '$lib/utils/modalDialog';
   import type { Project } from '$lib/models/types';
@@ -68,7 +69,7 @@
         </label>
         <p class="text-sm text-gray-500">{$t('assistant.privacy')}</p>
       {/if}
-      {#if error}<p role="alert" class="rounded-lg bg-red-50 p-3 text-sm text-red-900">{error}</p>{/if}
+      {#if error}<p role="alert" class="rounded-lg bg-red-50 p-3 text-sm text-red-900">{assistantShareMessage(error, $locale)}</p>{/if}
     </div>
     <div class="flex flex-wrap justify-end gap-3 border-t border-gray-100 px-5 py-4">
       <button onclick={onclose} disabled={busy} class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold disabled:opacity-40">{share ? $t('transfer.done') : $t('transfer.cancel')}</button>

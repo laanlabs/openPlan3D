@@ -1,6 +1,6 @@
 import { drawEntourageDxf } from './entourageDxf';
 import type { Locale } from '$lib/i18n';
-import { furnitureName, customModelName } from '$lib/i18n/furnitureNames';
+import { furnitureCaption } from '$lib/i18n/furnitureNames';
 import { getEntourageDef } from './entourageCatalog';
 import { canvasSymbolDxf } from './canvasSymbolDxf';
 import { drawStair } from './canvasRenderer';
@@ -217,7 +217,7 @@ export function exportDXF(project: Project, language: Locale = 'en', visibility:
     }
 
     // Label
-    d.drawText(fx, fy, 4, 0, cadText(customModelName(fi, project) ?? (cat ? furnitureName(fi.catalogId, language) : 'Unknown furniture')), 'center', 'middle');
+    d.drawText(fx, fy, 4, 0, cadText(furnitureCaption(fi, project, language)), 'center', 'middle');
   }
 
   d.addLayer('ENTOURAGE', 8, 'CONTINUOUS');

@@ -1,10 +1,11 @@
 <script lang="ts">
   import { byElevation } from '$lib/utils/furnitureStacking';
   import { t, locale, translate } from '$lib/i18n';
+  import { isDefaultNoteText } from '$lib/i18n/defaultTexts';
   import { decimalPoint } from '$lib/utils/decimalComma';
   import { connectedWallGroup } from '$lib/utils/scanAlignment';
   import { dimensionAnchor, dimensionOffsetAt, lineEndAt, lineToolbarAnchor, moveLineEnd, translateLine, type LineEnd } from '$lib/utils/dimensionEditing';
-  import { furnitureName, customModelName } from '$lib/i18n/furnitureNames';
+  import { furnitureCaption } from '$lib/i18n/furnitureNames';
   import { multiSelectionBounds } from '$lib/utils/multiSelectionBounds';
   import { onMount, onDestroy, tick } from 'svelte';
   import { get } from 'svelte/store';
@@ -657,7 +658,7 @@
   }
 
   function drawFurniture(item: FurnitureItem, selected: boolean) {
-    drawFurnitureItem(getCS(), item, selected, customModelName(item, get(currentProject)) ?? (getCatalogItem(item.catalogId) ? furnitureName(item.catalogId, get(locale)) : undefined));
+    drawFurnitureItem(getCS(), item, selected, furnitureCaption(item, get(currentProject), get(locale)));
   }
 
   // Track wall snap during placement preview
@@ -2399,7 +2400,7 @@
       }
       // Place new text annotation — show inline input
       const sp = worldToScreen(snapped.x, snapped.y);
-      const id = addTextAnnotation(snapped.x, snapped.y, 'Text', 16, '#1e293b', 0);
+      const id = addTextAnnotation(snapped.x, snapped.y, $t('annotationProperties.defaultText'), 16, '#1e293b', 0);
       editingTextAnnotationId = id;
       editingTextAnnotationPos = { x: sp.x, y: sp.y };
       editingTextAnnotationValue = '';
@@ -4177,7 +4178,7 @@
           // If it was a new annotation with default text and user cancels, remove it
           if (currentFloor?.textAnnotations) {
             const ta = currentFloor.textAnnotations.find(t => t.id === editingTextAnnotationId);
-            if (ta && ta.text === 'Text' && !editingTextAnnotationValue.trim()) {
+            if (ta && isDefaultNoteText(ta.text) && !editingTextAnnotationValue.trim()) {
               removeTextAnnotation(editingTextAnnotationId!);
               selectedTextAnnotationId = null;
               selectedElementId.set(null);

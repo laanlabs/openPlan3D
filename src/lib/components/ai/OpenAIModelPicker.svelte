@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { t } from '$lib/i18n';
+  import { t, locale } from '$lib/i18n';
+  import { aiRenderMessage } from '$lib/i18n/aiRenderMessages';
   import { onDestroy } from 'svelte';
   import { fetchOpenAIModels, DEFAULT_OPENAI_MODEL, OPENAI_MODEL_SUGGESTIONS, type OpenAIConfig } from '$lib/utils/openaiClient';
 
@@ -52,6 +53,6 @@
       <option {value}></option>
     {/each}
   </datalist>
-  {#if message}<p role="status" class="text-xs break-words">{message}</p>{/if}
+  {#if message}<p role="status" class="text-xs break-words">{aiRenderMessage(message, $locale)}</p>{/if}
   <p class="text-xs opacity-70">{$t('models.help')}</p>
 </div>

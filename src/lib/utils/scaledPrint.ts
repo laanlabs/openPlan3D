@@ -1,7 +1,7 @@
 import jsPDF from 'jspdf';
 import { pdfText, splitPdfText } from './pdfText';
 import { languageTag, translate, type Locale } from '$lib/i18n';
-import { customModelName } from '$lib/i18n/furnitureNames';
+import { furnitureCaption } from '$lib/i18n/furnitureNames';
 import { get } from 'svelte/store';
 import type { Project } from '$lib/models/types';
 import { projectSettings, formatArea } from '$lib/stores/settings';
@@ -15,19 +15,19 @@ import { activePrintFloor, printPageLayout, type PrintInk, type PrintOptions } f
 const PIXELS_PER_MM = 6;
 
 /** Labels and furniture captions are measured on the page canvas itself, at the page's pixel density. */
-function printInk(canvas: HTMLCanvasElement, project: Project, visibility: PlanExportVisibility): PrintInk | undefined {
+function printInk(canvas: HTMLCanvasElement, project: Project, visibility: PlanExportVisibility, language: Locale): PrintInk | undefined {
   const context = typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
   return context ? {
     context, pixelsPerMm: PIXELS_PER_MM, roomLabels: visibility.roomLabels, roomDimensions: visibility.roomDimensions,
     units: get(projectSettings).units, wallMeasureMode: get(projectSettings).wallMeasureMode,
-    furnitureCaption: item => customModelName(item, project),
+    furnitureCaption: item => furnitureCaption(item, project, language),
   } : undefined;
 }
 
 /** Preview and PDF use the same fixed physical page, independent of screen size/DPR. Layers hidden in the 2D view are left out. */
 export function renderPrintPage(canvas: HTMLCanvasElement, project: Project, options: PrintOptions, language: Locale = 'en', visibility: PlanExportVisibility = currentPlanExportVisibility()) {
   const source = activePrintFloor(project), floor = source && visiblePlanFloor(source, visibility);
-  const layout = floor && printPageLayout(floor, project.customEntourage, options, printInk(canvas, project, visibility));
+  const layout = floor && printPageLayout(floor, project.customEntourage, options, printInk(canvas, project, visibility, language));
   if (!floor || !layout) return null;
   const ctx = canvas.getContext('2d')!;
   const { pageWidth, pageHeight, area, center, mmPerCm } = layout;
@@ -74,7 +74,7 @@ export function renderPrintPage(canvas: HTMLCanvasElement, project: Project, opt
   for (const win of floor.windows) { const wall = floor.walls.find(w => w.id === win.wallId); if (wall) drawWindowOnWall(cs, wall, win); }
   // Under furniture, stairs and notes, as in the editor and the other exports, so an uploaded symbol cannot cover a label.
   drawEntourageItems(cs, floor, null, project.customEntourage);
-  for (const item of floor.furniture) drawFurnitureItem(cs, item, false, customModelName(item, project));
+  for (const item of floor.furniture) drawFurnitureItem(cs, item, false, furnitureCaption(item, project, language));
   for (const item of floor.stairs ?? []) drawStair(cs, item, false);
   for (const item of floor.columns ?? []) drawColumn(cs, item, false);
   drawAnnotations(cs, floor, null, settings);
@@ -94,7 +94,7 @@ export function renderPrintPage(canvas: HTMLCanvasElement, project: Project, opt
 
 export function createPrintPDF(canvas: HTMLCanvasElement, project: Project, options: PrintOptions, language: Locale = 'en', visibility: PlanExportVisibility = currentPlanExportVisibility()) {
   const source = activePrintFloor(project), floor = source && visiblePlanFloor(source, visibility);
-  const layout = floor && printPageLayout(floor, project.customEntourage, options, printInk(canvas, project, visibility));
+  const layout = floor && printPageLayout(floor, project.customEntourage, options, printInk(canvas, project, visibility, language));
   if (!floor || !layout) throw new Error(translate(language, 'print.empty'));
   if (!layout.fits) throw new Error(translate(language, 'print.pdfOverflow'));
   const pdf = new jsPDF({ unit: 'mm', format: options.pageSize, orientation: options.orientation });

@@ -1,6 +1,6 @@
 import { prepareEntourageImage } from './entourageImages';
-import { languageTag, translate, type Locale, type TranslationKey } from '$lib/i18n';
-import { furnitureName, customModelName } from '$lib/i18n/furnitureNames';
+import { languageTag, locale, translate, type Locale, type TranslationKey } from '$lib/i18n';
+import { furnitureCaption } from '$lib/i18n/furnitureNames';
 import { roomHoles, traceRoomRings } from './roomNesting';
 import { getEntourageDef } from './entourageCatalog';
 import { entouragePlanBounds } from './entouragePlanBounds';
@@ -235,7 +235,7 @@ export async function exportAsPNG(canvas: HTMLCanvasElement | null, project?: Pr
       extendBoundsForText(floor, bounds);
       extendBoundsForDimensions(floor, bounds);
       extendBoundsForMeasurements(floor, bounds);
-      extendBoundsForFurnitureCaptions(floor, bounds, item => customModelName(item, snapshot));
+      extendBoundsForFurnitureCaptions(floor, bounds, item => furnitureCaption(item, snapshot, get(locale)));
       ({ minX, minY, maxX, maxY } = bounds);
       const pad = 80;
       const w = maxX - minX + pad * 2;
@@ -309,7 +309,7 @@ export async function exportAsPNG(canvas: HTMLCanvasElement | null, project?: Pr
 
       for (const item of floor.furniture) drawFurnitureItem({
         ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY,
-      }, item, false, customModelName(item, snapshot));
+      }, item, false, furnitureCaption(item, snapshot, get(locale)));
 
       ctx.save();
       for (const stair of floor.stairs ?? []) drawStair({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, stair, false);
@@ -349,7 +349,7 @@ export function exportAsSVG(project: Project, language: Locale = 'en', visibilit
   });
   if (!hasPlanExportContent(floor) && !entourage.length) return false;
   // Catalog captions follow the export language, so the frame measures the same strings.
-  const caption = (item: FurnitureItem) => customModelName(item, project) ?? (getCatalogItem(item.catalogId) ? furnitureName(item.catalogId, language) : 'Unknown furniture');
+  const caption = (item: FurnitureItem) => furnitureCaption(item, project, language);
 
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const w of floor.walls) {
@@ -739,7 +739,7 @@ function renderPDF(project: Project, preparedImages: ReadonlyMap<string,HTMLImag
   extendBoundsForText(floor, pdfBounds);
   extendBoundsForDimensions(floor, pdfBounds);
   extendBoundsForMeasurements(floor, pdfBounds);
-  extendBoundsForFurnitureCaptions(floor, pdfBounds, item => customModelName(item, project));
+  extendBoundsForFurnitureCaptions(floor, pdfBounds, item => furnitureCaption(item, project, language));
   ({ minX, minY, maxX, maxY } = pdfBounds);
 
   const pad = 80;
@@ -809,7 +809,7 @@ function renderPDF(project: Project, preparedImages: ReadonlyMap<string,HTMLImag
 
   for (const item of floor.furniture) drawFurnitureItem({
     ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY,
-  }, item, false, customModelName(item, project));
+  }, item, false, furnitureCaption(item, project, language));
 
   ctx.save();
   for (const stair of floor.stairs ?? []) drawStair({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, stair, false);
