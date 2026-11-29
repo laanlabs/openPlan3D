@@ -779,12 +779,13 @@ export function moveWallGeometryDuringDrag(id: string, geometry: Pick<Wall, 'sta
   currentProject.set({ ...project });
 }
 
-/** Resize joined corners atomically. Openings keep their normalized wall positions. */
-export function resizeWallLength(id: string, length: number, fixed: WallEndpoint = 'start'): string | null {
+/** Resize joined corners atomically. Openings keep their normalized wall positions.
+ * `plan` decides what `length` means: the centreline, or with planStatedWallResize what the wall's dimension line shows. */
+export function resizeWallLength(id: string, length: number, fixed: WallEndpoint = 'start', plan: typeof planWallResize = planWallResize): string | null {
   const floor = get(activeFloor);
   if (!floor) return 'Select a floor first.';
   let changes: Map<string, Partial<Wall>>;
-  try { changes = planWallResize(floor.walls, id, length, fixed); }
+  try { changes = plan(floor.walls, id, length, fixed); }
   catch (error) { return error instanceof Error ? error.message : 'The wall could not be resized.'; }
   if (!changes.size) return null;
   mutate(f => {

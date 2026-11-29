@@ -20,6 +20,7 @@
   import { projectSettings, formatLength } from '$lib/stores/settings';
   import type { Door, Window as Win } from '$lib/models/types';
   import { openingOnWall } from '$lib/utils/wallProfiles';
+  import { measuresClearSpan, wallStatedSpan } from '$lib/utils/wallClearSpan';
   import { getWallStartHeight, getWallEndHeight, getWallHeightAt } from '$lib/models/types';
 
   const DEFAULT_WALL_HEIGHT = 240; // cm — fallback when a wall has no height
@@ -75,6 +76,14 @@
       return len;
     }
     return Math.hypot(wall.end.x - wall.start.x, wall.end.y - wall.start.y);
+  });
+
+  // The stated length follows Measure walls, like the plan's dimension line (#121): in Edge to edge
+  // mode it is the clear span, drawn between the faces of the walls this wall meets.
+  let lengthSpan = $derived.by(() => {
+    const f = $activeFloor;
+    if (!wall || !f || !measuresClearSpan(wall, $projectSettings.wallMeasureMode)) return { from: 0, to: wallLen, length: wallLen };
+    return wallStatedSpan(wall, f.walls, 'edge');
   });
 
   let startH = $derived(wall ? getWallStartHeight(wall) : DEFAULT_WALL_HEIGHT);
@@ -483,7 +492,7 @@
     ctx.stroke();
 
     // Overall wall dimensions
-    drawDimH(ctx, ox, wallRight, floorY + 28, formatLength(wallLen, u));
+    drawDimH(ctx, xAt(lengthSpan.from), xAt(lengthSpan.to), floorY + 28, formatLength(lengthSpan.length, u));
     if (startH === endH) {
       drawDimV(ctx, ox - 28, yStart, floorY, formatLength(startH, u));
     } else {
@@ -536,7 +545,7 @@
         title={$t('elevationView.next')}
         aria-label={$t('elevationView.next')}
       >›</button>
-      <span class="text-xs text-gray-400 ml-1">{formatLength(wallLen, units)} × {startH === endH ? formatLength(startH, units) : `${formatLength(startH, units)} → ${formatLength(endH, units)}`}</span>
+      <span class="text-xs text-gray-400 ml-1">{formatLength(lengthSpan.length, units)} × {startH === endH ? formatLength(startH, units) : `${formatLength(startH, units)} → ${formatLength(endH, units)}`}</span>
       <div class="flex-1"></div>
       <span class="text-[11px] text-gray-400 max-lg:hidden">{$t('elevationView.help')}</span>
     </div>

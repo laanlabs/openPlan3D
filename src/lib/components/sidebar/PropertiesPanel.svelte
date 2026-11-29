@@ -14,6 +14,7 @@
 
   import { currentProject, activeFloor, selectedElementId, selectedRoomId, updateWall, resizeWallLength, reverseWall, updateDoor, updateWindow, updateRoom, updateFurniture, detectedRoomsStore, updateStair, updateColumn, updateBackgroundImage, setBackgroundImage, calibrationMode, calibrationPoints, doorJoinMode, updateTextAnnotation, toggleFurnitureLock, updateEntourageItem, removeElement, elevationWallId } from '$lib/stores/project';
   import { wallLength as calcWallLength, MIN_WALL_LENGTH, type WallEndpoint } from '$lib/utils/wallEditing';
+  import { measuresClearSpan, planStatedWallResize, wallStatedLength } from '$lib/utils/wallClearSpan';
   import { openingOnWall } from '$lib/utils/wallProfiles';
   import { getEntourageDef } from '$lib/utils/entourageCatalog';
   import { floorMaterials, wallColors } from '$lib/utils/materials';
@@ -67,7 +68,10 @@
   let selectedDoorWall = $derived((selectedDoor && floor?.walls?.find(w => w.id === selectedDoor.wallId)) ?? null);
   let selectedWindowWall = $derived((selectedWindow && floor?.walls?.find(w => w.id === selectedWindow.wallId)) ?? null);
 
-  let wallLength = $derived(selectedWall ? Math.round(calcWallLength(selectedWall) * 1000) / 1000 : 0);
+  // The Length field states what the wall's dimension line states: the clear span in Edge to edge mode (#121).
+  const statedWallLength = (wall: Wall) => wallStatedLength(wall, floor?.walls ?? [], settings.wallMeasureMode);
+  let wallLength = $derived(selectedWall ? Math.round(statedWallLength(selectedWall) * 1000) / 1000 : 0);
+  let wallLengthIsClearSpan = $derived(!!selectedWall && measuresClearSpan(selectedWall, settings.wallMeasureMode));
   let fixedEndpoint = $state<WallEndpoint>('start');
   let wallLengthError = $state<string | null>(null);
   let invalidWallLength = $state(false);
@@ -84,15 +88,16 @@
   function onWallLength(e: Event) {
     if (!selectedWall) return;
     const input = e.target as HTMLInputElement;
-    const current = calcWallLength(selectedWall);
+    const current = statedWallLength(selectedWall);
     const parsed = parseLengthInput(input.value, settings.units);
     invalidWallLength = parsed === null || parsed < MIN_WALL_LENGTH;
     if (parsed === null || parsed < MIN_WALL_LENGTH) {
       wallLengthError = null;
     } else if (input.value.trim() !== String(displayValue(current))) {
-      wallLengthError = resizeWallLength(selectedWall.id, parsed, fixedEndpoint);
+      wallLengthError = resizeWallLength(selectedWall.id, parsed, fixedEndpoint,
+        (walls, id, length, fixed) => planStatedWallResize(walls, id, length, fixed, settings.wallMeasureMode));
     } else { wallLengthError = null; }
-    input.value = String(displayValue(calcWallLength(selectedWall)));
+    input.value = String(displayValue(statedWallLength(selectedWall)));
   }
 
   /** Blank/invalid drafts leave geometry untouched; restore the saved value on blur. */
@@ -391,9 +396,10 @@
     </h3>
     <div class="space-y-3">
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('wallProperties.length')} ({unitLabel()})</span>
+        <span class="text-xs text-gray-500" title={$t(wallLengthIsClearSpan ? 'wallProperties.lengthEdgeHelp' : 'wallProperties.lengthCenterlineHelp')}>{$t(wallLengthIsClearSpan ? 'wallProperties.lengthEdge' : 'wallProperties.length')} ({unitLabel()})</span>
         <input type="text" value={displayValue(wallLength)} onblur={onWallLength} onkeydown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
+      {#if wallLengthIsClearSpan}<p class="text-xs text-gray-500">{$t('wallProperties.lengthEdgeHelp')}</p>{/if}
       <p class="text-xs text-gray-500">{$t('wallProperties.entryHelp', { unit: unitLabel() })}</p>
       <label class="block">
         <span class="text-xs text-gray-500">{$t('wallProperties.fixed')}</span>
