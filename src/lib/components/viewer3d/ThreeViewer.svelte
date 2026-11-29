@@ -24,6 +24,7 @@
   import { doorFrameColor, doorOpeningSide, isDoorFrameColor, isGlazedDoor, pocketDoorTravel, swingLeaves } from '$lib/utils/doorStyle';
   import { assembleFloorStack, pickedWallId, stackedFloorMaterial, stackedFloorOccludes, type StackedFloorsStyle } from '$lib/utils/floorStack';
   import { setFloorCameraPose } from '$lib/utils/floorCamera';
+  import { orbitMouseButtons } from '$lib/utils/orbitMouseButtons';
   import { frameScene } from '$lib/utils/frameScene';
   import { updateOrbitDamping } from '$lib/utils/orbitDamping';
   import { portableRenderSceneJSON } from '$lib/utils/portableRenderScene';
@@ -2304,7 +2305,8 @@
       if (f) rebuildScene();
     });
     // Room area labels are textures and must refresh when display units change.
-    const stopSettings = projectSettings.subscribe(() => {
+    const stopSettings = projectSettings.subscribe((settings) => {
+      controls.mouseButtons = orbitMouseButtons(settings.swap3dMouseButtons);
       if (currentFloor) rebuildScene();
     });
 
