@@ -315,9 +315,25 @@ Plumbing, Imported) and the **Recent** row. Hovering an item shows its size
 ### Stairs and columns
 
 **Build → Add Stairs** ("Click to place stairs"), then set **Stair Properties**:
-Straight, L-Shaped, U-Shaped or Spiral, **Risers**, and **Direction** (Up ↑ /
-Down ↓). **Round Column** / **Square Column** place columns; **Column
-Properties** has Shape, Diameter or Side Length, and colours.
+Straight, L-Shaped, U-Shaped or Spiral, Width, Depth, **Risers**, **Height**
+and **Direction** (Up ↑ / Down ↓). **Round Column** / **Square Column** place
+columns; **Column Properties** has Shape, Diameter or Side Length, and colours.
+
+- **Height** is the stair's total rise. With **Automatic** ticked (the default)
+  an Up stair reaches the floor above and a Down stair the floor below, or
+  260 cm when there is no such floor; the field shows that value. Type a height
+  (10–2000 cm) to set your own, and tick **Automatic** to go back. Under the
+  field, "Riser height" is the height divided by the number of risers. A stair
+  with its own height stays on its floor at one end (the foot of an Up stair,
+  the head of a Down stair), so in 3D it can stop short of the next floor or
+  pass it.
+- **Flip stair**, in Stair Properties and on the small toolbar over a selected
+  stair, mirrors an L-Shaped stair so it turns the other way. It also moves a
+  U-Shaped stair's return flight to the other side and makes a Spiral wind the
+  other way. Straight stairs have nothing to flip.
+- A stair that came from an iPhone scan is a furniture item ("Imported
+  stairs"), not a building stair: set its size with Width, Depth and Height in
+  its properties.
 
 ### Entourage (2D symbols)
 
