@@ -36,6 +36,8 @@
   import type { ProjectSettings } from '$lib/stores/settings';
   import { snapStatus } from '$lib/utils/snapStep';
   import { angleSnapWithin, resizeFurnitureFromHandle, snap as _snap, type CanvasState } from '$lib/utils/canvasInteraction';
+  import { canvasPalette, LIGHT_CANVAS, provideLightFrame } from '$lib/utils/canvasPalette';
+  import { resolvedTheme } from '$lib/stores/theme';
   import { drawWall as _drawWall, drawDoorOnWall as _drawDoorOnWall, drawWindowOnWall as _drawWindowOnWall, drawDoorDistanceDimensions as _drawDoorDistanceDimensions, drawWindowDistanceDimensions as _drawWindowDistanceDimensions, drawFurnitureItem, drawStair as _drawStair, drawColumn as _drawColumn, drawGuides as _drawGuides, drawPersistedMeasurements as _drawPersistedMeasurements, drawTextAnnotations as _drawTextAnnotations, drawAnnotation as _drawAnnotation, drawAnnotations as _drawAnnotations, drawRooms as _drawRooms, drawWallJoints as _drawWallJoints, drawSnapPoints as _drawSnapPoints, drawMinimap as _drawMinimap, drawEntourageItems as _drawEntourageItems, drawEntourageGhost as _drawEntourageGhost, drawFloorBelowGhost as _drawFloorBelowGhost, entourageAspect } from '$lib/utils/canvasRenderer';
   import { getEntourageDef } from '$lib/utils/entourageCatalog';
   import { translatedOpeningPosition } from '$lib/utils/openingTranslation';
@@ -66,7 +68,10 @@
   let drawing: ReturnType<typeof createDrawScheduler> | undefined;
   function markDirty() { drawing?.invalidate(); }
   onDestroy(locale.subscribe(() => markDirty()));
-  function getCS(): CanvasState { return { ctx, width, height, zoom, camX, camY }; }
+  // The screen follows the theme; exports build their own CanvasState and stay light.
+  let palette = LIGHT_CANVAS;
+  onDestroy(resolvedTheme.subscribe((theme) => { palette = canvasPalette(theme); markDirty(); }));
+  function getCS(): CanvasState { return { ctx, width, height, zoom, camX, camY, palette }; }
   // Sync zoom with shared store
   onDestroy(canvasZoom.subscribe(v => { zoom = v; }));
   $effect(() => { canvasZoom.set(zoom); });
@@ -518,7 +523,7 @@
     if (step < 4) return;
 
     // Minor grid
-    ctx.strokeStyle = '#e8eaed';
+    ctx.strokeStyle = palette.gridMinor;
     ctx.lineWidth = 0.5;
     const offX = (width / 2 - camX * zoom) % step;
     const offY = (height / 2 - camY * zoom) % step;
@@ -532,7 +537,7 @@
     // Major grid (every 100cm / 1m)
     const majorStep = 100 * zoom;
     if (majorStep >= 20) {
-      ctx.strokeStyle = '#d1d5db';
+      ctx.strokeStyle = palette.gridMajor;
       ctx.lineWidth = 0.8;
       const mOffX = (width / 2 - camX * zoom) % majorStep;
       const mOffY = (height / 2 - camY * zoom) % majorStep;
@@ -682,7 +687,7 @@
     ctx.translate(s.x, s.y);
     ctx.rotate(angle);
     ctx.globalAlpha = 0.5;
-    drawFurnitureIcon(ctx, currentPlacingId, w, d, cat.color, cat.color);
+    drawFurnitureIcon(ctx, currentPlacingId, w, d, palette.legible(cat.color), palette.legible(cat.color), palette.paper);
     ctx.globalAlpha = 1;
     ctx.restore();
   }
@@ -709,7 +714,7 @@
     ctx.save();
     ctx.globalAlpha = 0.5;
 
-    ctx.fillStyle = '#fafafa';
+    ctx.fillStyle = palette.gap;
     const gux = ux * halfW, guy = uy * halfW;
     const gnx = nx * (thickness / 2 + 1), gny = ny * (thickness / 2 + 1);
     ctx.beginPath();
@@ -1074,9 +1079,9 @@
     }
 
     // --- Horizontal ruler (top) ---
-    ctx.fillStyle = '#f1f3f5';
+    ctx.fillStyle = palette.rulerFill;
     ctx.fillRect(R, 0, width - R, R);
-    ctx.strokeStyle = '#d1d5db';
+    ctx.strokeStyle = palette.rulerLine;
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(R, R); ctx.lineTo(width, R); ctx.stroke();
 
@@ -1085,7 +1090,7 @@
     const worldRight = screenToWorld(width, 0).x;
     const startTick = Math.floor(worldLeft / minorStep) * minorStep;
 
-    ctx.fillStyle = '#6b7280';
+    ctx.fillStyle = palette.rulerText;
     ctx.font = `${fontSize}px sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
@@ -1099,7 +1104,7 @@
 
       // Highlight origin tick
       const isOrigin = Math.abs(wx) < 0.01;
-      ctx.strokeStyle = isOrigin ? '#ef4444' : isMajor ? '#9ca3af' : '#d1d5db';
+      ctx.strokeStyle = isOrigin ? '#ef4444' : isMajor ? palette.rulerTick : palette.rulerLine;
       ctx.lineWidth = isOrigin ? 1.5 : isMajor ? 1 : 0.5;
       ctx.beginPath();
       ctx.moveTo(sx, R);
@@ -1107,17 +1112,17 @@
       ctx.stroke();
 
       if (isMajor) {
-        ctx.fillStyle = isOrigin ? '#ef4444' : '#6b7280';
+        ctx.fillStyle = isOrigin ? '#ef4444' : palette.rulerText;
         const label = isOrigin ? '0' : rulerLabel(wx, tickStep, isImperial);
         ctx.fillText(label, sx, 2);
-        ctx.fillStyle = '#6b7280';
+        ctx.fillStyle = palette.rulerText;
       }
     }
 
     // --- Vertical ruler (left) ---
-    ctx.fillStyle = '#f1f3f5';
+    ctx.fillStyle = palette.rulerFill;
     ctx.fillRect(0, R, R, height - R);
-    ctx.strokeStyle = '#d1d5db';
+    ctx.strokeStyle = palette.rulerLine;
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(R, R); ctx.lineTo(R, height); ctx.stroke();
 
@@ -1136,7 +1141,7 @@
       const tickH = isMajor ? R * 0.7 : isMid ? R * 0.45 : R * 0.25;
 
       const isOrigin = Math.abs(wy) < 0.01;
-      ctx.strokeStyle = isOrigin ? '#ef4444' : isMajor ? '#9ca3af' : '#d1d5db';
+      ctx.strokeStyle = isOrigin ? '#ef4444' : isMajor ? palette.rulerTick : palette.rulerLine;
       ctx.lineWidth = isOrigin ? 1.5 : isMajor ? 1 : 0.5;
       ctx.beginPath();
       ctx.moveTo(R, sy);
@@ -1150,7 +1155,7 @@
         ctx.rotate(-Math.PI / 2);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillStyle = isOrigin ? '#ef4444' : '#6b7280';
+        ctx.fillStyle = isOrigin ? '#ef4444' : palette.rulerText;
         ctx.font = `${fontSize}px sans-serif`;
         ctx.fillText(label, 0, 0);
         ctx.restore();
@@ -1158,9 +1163,9 @@
     }
 
     // Corner square with origin marker
-    ctx.fillStyle = '#e5e7eb';
+    ctx.fillStyle = palette.rulerCorner;
     ctx.fillRect(0, 0, R, R);
-    ctx.strokeStyle = '#d1d5db';
+    ctx.strokeStyle = palette.rulerLine;
     ctx.lineWidth = 1;
     ctx.strokeRect(0, 0, R, R);
     // Origin crosshair in corner
@@ -1233,7 +1238,7 @@
     if (canvas) updateZoomControlsPosition();
     if (!ctx) return;
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = '#f8f9fa';
+    ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, width, height);
     drawGrid();
     if (layerVis.guides) drawGuides();
@@ -1835,6 +1840,13 @@
   onMount(() => {
     ctx = canvas.getContext('2d')!;
     drawing = createDrawScheduler(draw);
+    // The library thumbnail is copied from this canvas and must look the same in either theme.
+    provideLightFrame(canvas, (use) => {
+      const shown = palette;
+      if (!shown.dark) return use();
+      palette = LIGHT_CANVAS; draw();
+      try { use(); } finally { palette = shown; draw(); }
+    });
     resize();
     const stopTextures = setTextureLoadCallback(markDirty);
     let mounted = true;

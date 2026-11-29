@@ -11,6 +11,7 @@ import { bifoldPoints } from './doorSymbol';
 import type { Point, Wall, Door, Window as Win, FurnitureItem, Stair, Column, Floor, Annotation } from '$lib/models/types';
 import type { Room } from '$lib/models/types';
 import type { CanvasState } from '$lib/utils/canvasInteraction';
+import { paletteOf } from '$lib/utils/canvasPalette';
 import type { ProjectSettings } from '$lib/stores/settings';
 import { formatLength, formatArea } from '$lib/stores/settings';
 import { getCatalogItem, getFurnitureSize } from '$lib/utils/furnitureCatalog';
@@ -122,7 +123,7 @@ export function drawGrid(
   const step = (snapToGrid ? gridSize : GRID) * zoom;
   if (step < 4) return;
 
-  ctx.strokeStyle = '#e8eaed';
+  ctx.strokeStyle = paletteOf(cs).gridMinor;
   ctx.lineWidth = 0.5;
   const offX = (width / 2 - camX * zoom) % step;
   const offY = (height / 2 - camY * zoom) % step;
@@ -135,7 +136,7 @@ export function drawGrid(
 
   const majorStep = 100 * zoom;
   if (majorStep >= 20) {
-    ctx.strokeStyle = '#d1d5db';
+    ctx.strokeStyle = paletteOf(cs).gridMajor;
     ctx.lineWidth = 0.8;
     const mOffX = (width / 2 - camX * zoom) % majorStep;
     const mOffY = (height / 2 - camY * zoom) % majorStep;
@@ -159,6 +160,8 @@ export function drawWall(
   allWalls?: Wall[],
 ): void {
   const { ctx, zoom, width, height } = cs;
+  // The saved dimension colour, as it shows on this canvas (the default near-black turns near-white on dark).
+  if (cs.palette?.dark) dimSettings = { ...dimSettings, dimensionLineColor: cs.palette.legible(dimSettings.dimensionLineColor) };
   const s = wts(cs, w.start.x, w.start.y);
   const e = wts(cs, w.end.x, w.end.y);
   const thickness = wallThicknessScreen(w, zoom);
@@ -183,8 +186,8 @@ export function drawWall(
       innerPts.push({ x: px - nx, y: py - ny });
     }
 
-    ctx.fillStyle = selected ? '#93c5fd' : '#404040';
-    ctx.strokeStyle = selected ? '#3b82f6' : '#333333';
+    ctx.fillStyle = selected ? paletteOf(cs).wallSelectedFill : paletteOf(cs).wallFill;
+    ctx.strokeStyle = selected ? paletteOf(cs).wallSelectedStroke : paletteOf(cs).wallStroke;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(outerPts[0].x, outerPts[0].y);
@@ -253,8 +256,8 @@ export function drawWall(
   const nx = (-dy / len) * thickness / 2;
   const ny = (dx / len) * thickness / 2;
 
-  ctx.fillStyle = selected ? '#93c5fd' : '#404040';
-  ctx.strokeStyle = selected ? '#3b82f6' : '#333333';
+  ctx.fillStyle = selected ? paletteOf(cs).wallSelectedFill : paletteOf(cs).wallFill;
+  ctx.strokeStyle = selected ? paletteOf(cs).wallSelectedStroke : paletteOf(cs).wallStroke;
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(s.x + nx, s.y + ny);
@@ -439,7 +442,7 @@ export function drawDoorOnWall(cs: CanvasState, wall: Wall, door: Door): void {
   const sideFlip = (door.flipSide ?? false) ? -1 : 1;
 
   // Clear wall area for door gap
-  ctx.fillStyle = '#fafafa';
+  ctx.fillStyle = paletteOf(cs).gap;
   const gux = ux * halfDoor;
   const guy = uy * halfDoor;
   const gnx = nx * (thickness / 2 + 1);
@@ -454,7 +457,7 @@ export function drawDoorOnWall(cs: CanvasState, wall: Wall, door: Door): void {
 
   // Door jamb ticks
   const jamb = thickness / 2 + 2;
-  ctx.strokeStyle = '#444';
+  ctx.strokeStyle = paletteOf(cs).door;
   ctx.lineWidth = 1.5;
   for (const sign of [-1, 1]) {
     const jx = s.x + ux * halfDoor * sign;
@@ -476,7 +479,7 @@ export function drawDoorOnWall(cs: CanvasState, wall: Wall, door: Door): void {
 
     if (doorType === 'pocket') {
       ctx.setLineDash([4, 3]);
-      ctx.strokeStyle = '#999';
+      ctx.strokeStyle = paletteOf(cs).doorHint;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(hingeX, hingeY);
@@ -484,7 +487,7 @@ export function drawDoorOnWall(cs: CanvasState, wall: Wall, door: Door): void {
       ctx.stroke();
       ctx.setLineDash([]);
     } else {
-      ctx.strokeStyle = '#666';
+      ctx.strokeStyle = paletteOf(cs).doorArc;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(hingeX, hingeY, r, Math.min(startAngle, endAngle), Math.max(startAngle, endAngle));
@@ -492,14 +495,14 @@ export function drawDoorOnWall(cs: CanvasState, wall: Wall, door: Door): void {
     }
 
     ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#444';
+    ctx.strokeStyle = paletteOf(cs).door;
     ctx.beginPath();
     ctx.moveTo(hingeX, hingeY);
     const panelAngle = doorType === 'pocket' ? startAngle : endAngle;
     ctx.lineTo(hingeX + r * Math.cos(panelAngle), hingeY + r * Math.sin(panelAngle));
     ctx.stroke();
 
-    ctx.fillStyle = '#444';
+    ctx.fillStyle = paletteOf(cs).door;
     ctx.beginPath();
     ctx.arc(hingeX, hingeY, 2.5, 0, Math.PI * 2);
     ctx.fill();
@@ -513,20 +516,20 @@ export function drawDoorOnWall(cs: CanvasState, wall: Wall, door: Door): void {
       const sa = wallAngle + Math.PI * (side === 1 ? 1 : 0);
       const ea = sa + arcSwing * sideFlip * (Math.PI / 2);
 
-      ctx.strokeStyle = '#666';
+      ctx.strokeStyle = paletteOf(cs).doorArc;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(hx, hy, r, Math.min(sa, ea), Math.max(sa, ea));
       ctx.stroke();
 
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#444';
+      ctx.strokeStyle = paletteOf(cs).door;
       ctx.beginPath();
       ctx.moveTo(hx, hy);
       ctx.lineTo(hx + r * Math.cos(ea), hy + r * Math.sin(ea));
       ctx.stroke();
 
-      ctx.fillStyle = '#444';
+      ctx.fillStyle = paletteOf(cs).door;
       ctx.beginPath();
       ctx.arc(hx, hy, 2, 0, Math.PI * 2);
       ctx.fill();
@@ -539,7 +542,7 @@ export function drawDoorOnWall(cs: CanvasState, wall: Wall, door: Door): void {
   } else if (doorType === 'sliding') {
     const panelW = halfDoor * 0.9;
     const offset = thickness * 0.15 * sideFlip;
-    ctx.strokeStyle = '#444';
+    ctx.strokeStyle = paletteOf(cs).door;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(s.x - ux * halfDoor, s.y - uy * halfDoor);
@@ -549,7 +552,7 @@ export function drawDoorOnWall(cs: CanvasState, wall: Wall, door: Door): void {
     ctx.moveTo(s.x - ux * panelW * 0.1 + nx * offset, s.y - uy * panelW * 0.1 + ny * offset);
     ctx.lineTo(s.x + ux * halfDoor + nx * offset, s.y + uy * halfDoor + ny * offset);
     ctx.stroke();
-    ctx.strokeStyle = '#999';
+    ctx.strokeStyle = paletteOf(cs).doorHint;
     ctx.lineWidth = 1;
     const arrowY2 = ny * (thickness * 0.4);
     const arrowX2 = nx * (thickness * 0.4);
@@ -570,12 +573,12 @@ export function drawDoorOnWall(cs: CanvasState, wall: Wall, door: Door): void {
   } else if (doorType === 'bifold') {
     // Same zig-zag as the exported symbol and the 3D model; dots mark the hinges.
     const points = bifoldPoints(s.x, s.y, ux, uy, door.width * zoom, swingDir, sideFlip);
-    ctx.strokeStyle = '#444';
+    ctx.strokeStyle = paletteOf(cs).door;
     ctx.lineWidth = 2;
     ctx.beginPath();
     points.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
     ctx.stroke();
-    ctx.fillStyle = '#666';
+    ctx.fillStyle = paletteOf(cs).doorArc;
     for (const p of points.slice(0, -1)) {
       ctx.beginPath();
       ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
@@ -584,7 +587,7 @@ export function drawDoorOnWall(cs: CanvasState, wall: Wall, door: Door): void {
 
   } else if (doorType === 'opening') {
     // Plain doorway (no door): dashed threshold lines along both wall faces
-    ctx.strokeStyle = '#999';
+    ctx.strokeStyle = paletteOf(cs).doorHint;
     ctx.lineWidth = 1;
     ctx.setLineDash([5, 4]);
     for (const side of [-1, 1]) {
@@ -600,7 +603,7 @@ export function drawDoorOnWall(cs: CanvasState, wall: Wall, door: Door): void {
   } else if (doorType === 'garage') {
     // Overhead/sectional garage door: panel line across the opening with
     // section ticks, plus dashed overhead-track lines into the garage.
-    ctx.strokeStyle = '#444';
+    ctx.strokeStyle = paletteOf(cs).door;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(s.x - ux * halfDoor, s.y - uy * halfDoor);
@@ -620,7 +623,7 @@ export function drawDoorOnWall(cs: CanvasState, wall: Wall, door: Door): void {
     const trackDir = (door.flipSide ?? false) ? -1 : 1;
     const trackLen = halfDoor * 0.8;
     ctx.setLineDash([4, 3]);
-    ctx.strokeStyle = '#999';
+    ctx.strokeStyle = paletteOf(cs).doorHint;
     for (const side of [-1, 1]) {
       const bx = s.x + ux * halfDoor * 0.7 * side;
       const by = s.y + uy * halfDoor * 0.7 * side;
@@ -649,7 +652,7 @@ export function drawWindowOnWall(cs: CanvasState, wall: Wall, win: Win): void {
   const thickness = wallThicknessScreen(wall, zoom);
 
   // Clear wall area
-  ctx.fillStyle = '#fafafa';
+  ctx.fillStyle = paletteOf(cs).gap;
   const gux = ux * hw;
   const guy = uy * hw;
   const gnx = nx * (thickness / 2 + 1);
@@ -670,7 +673,7 @@ export function drawWindowOnWall(cs: CanvasState, wall: Wall, win: Win): void {
     const sideW = hw * 0.3;
     const centerW = hw - sideW;
 
-    ctx.strokeStyle = '#555';
+    ctx.strokeStyle = paletteOf(cs).outline;
     ctx.lineWidth = 1.5;
 
     const lOuter = { x: s.x - ux * hw, y: s.y - uy * hw };
@@ -700,7 +703,7 @@ export function drawWindowOnWall(cs: CanvasState, wall: Wall, win: Win): void {
     ctx.stroke();
 
   } else if (winType === 'sliding') {
-    ctx.strokeStyle = '#555';
+    ctx.strokeStyle = paletteOf(cs).outline;
     ctx.lineWidth = 1.5;
     const offset = gap * 0.4;
     ctx.beginPath();
@@ -718,7 +721,7 @@ export function drawWindowOnWall(cs: CanvasState, wall: Wall, win: Win): void {
       ctx.lineTo(s.x + ux * hw * side - nx * gap, s.y + uy * hw * side - ny * gap);
       ctx.stroke();
     }
-    ctx.strokeStyle = '#999';
+    ctx.strokeStyle = paletteOf(cs).doorHint;
     ctx.lineWidth = 1;
     const aOff = gap * 1.5;
     const ax1 = s.x - ux * hw * 0.3 + nx * aOff;
@@ -733,7 +736,7 @@ export function drawWindowOnWall(cs: CanvasState, wall: Wall, win: Win): void {
     ctx.stroke();
 
   } else if (winType === 'fixed') {
-    ctx.strokeStyle = '#555';
+    ctx.strokeStyle = paletteOf(cs).outline;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(s.x - ux * hw + nx * gap, s.y - uy * hw + ny * gap);
@@ -752,7 +755,7 @@ export function drawWindowOnWall(cs: CanvasState, wall: Wall, win: Win): void {
     ctx.stroke();
 
   } else if (winType === 'casement') {
-    ctx.strokeStyle = '#555';
+    ctx.strokeStyle = paletteOf(cs).outline;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(s.x - ux * hw + nx * gap, s.y - uy * hw + ny * gap);
@@ -783,7 +786,7 @@ export function drawWindowOnWall(cs: CanvasState, wall: Wall, win: Win): void {
 
   } else {
     // Standard
-    ctx.strokeStyle = '#555';
+    ctx.strokeStyle = paletteOf(cs).outline;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(s.x - ux * hw + nx * gap, s.y - uy * hw + ny * gap);
@@ -916,17 +919,17 @@ export function drawFurnitureItem(cs: CanvasState, item: FurnitureItem, selected
   ctx.rotate(angle);
   ctx.scale(Math.sign(sx) || 1, Math.sign(sy) || 1);
 
-  const itemColor = item.color ?? cat?.color ?? '#888888';
+  const itemColor = paletteOf(cs).legible(item.color ?? cat?.color ?? '#888888');
   const strokeColor = selected ? '#3b82f6' : itemColor;
   ctx.lineWidth = selected ? 2 : 1;
-  drawFurnitureIcon(ctx, item.catalogId, w, d, itemColor, strokeColor);
+  drawFurnitureIcon(ctx, item.catalogId, w, d, itemColor, strokeColor, paletteOf(cs).paper);
 
   const fontSize = Math.max(8, Math.min(12, Math.min(w, d) * 0.2));
   if (Math.min(w, d) > 20) {
     ctx.save();
     // Mirror the symbol, while keeping its caption readable.
     ctx.scale(Math.sign(sx) || 1, Math.sign(sy) || 1);
-    ctx.fillStyle = '#374151';
+    ctx.fillStyle = paletteOf(cs).caption;
     ctx.font = `${fontSize * 0.7}px sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -1001,13 +1004,13 @@ export function drawStair(cs: CanvasState, stair: Stair, selected: boolean): voi
   ctx.translate(s.x, s.y);
   ctx.rotate(angle);
 
-  const fillCol = selected ? '#bfdbfe80' : '#e5e7eb80';
-  const strokeCol = selected ? '#3b82f6' : '#555';
+  const fillCol = selected ? paletteOf(cs).stairSelectedFill : paletteOf(cs).stairFill;
+  const strokeCol = selected ? '#3b82f6' : paletteOf(cs).outline;
   const treadCol = selected ? '#3b82f6' : '#888';
 
   function drawStairArrowLocal(direction: 'up' | 'down') {
-    ctx.fillStyle = selected ? '#3b82f6' : '#555';
-    ctx.strokeStyle = selected ? '#3b82f6' : '#555';
+    ctx.fillStyle = selected ? '#3b82f6' : paletteOf(cs).outline;
+    ctx.strokeStyle = selected ? '#3b82f6' : paletteOf(cs).outline;
     ctx.lineWidth = 1.5;
     const arrowY = direction === 'up' ? -d / 2 + d * 0.15 : d / 2 - d * 0.15;
     const arrowDir = direction === 'up' ? -1 : 1;
@@ -1024,7 +1027,7 @@ export function drawStair(cs: CanvasState, stair: Stair, selected: boolean): voi
   }
 
   function drawStairLabelLocal() {
-    ctx.fillStyle = '#374151';
+    ctx.fillStyle = paletteOf(cs).caption;
     ctx.font = `${Math.max(8, 10 * zoom)}px sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -1065,7 +1068,7 @@ export function drawStair(cs: CanvasState, stair: Stair, selected: boolean): voi
     ctx.strokeStyle = treadCol; ctx.lineWidth = 0.5;
     const t2 = run2W / run2Risers;
     for (let i = 1; i < run2Risers; i++) { const x = w / 2 + i * t2; ctx.beginPath(); ctx.moveTo(x, -w / 2); ctx.lineTo(x, w / 2); ctx.stroke(); }
-    ctx.fillStyle = selected ? '#3b82f6' : '#555'; ctx.strokeStyle = selected ? '#3b82f6' : '#555'; ctx.lineWidth = 1.5;
+    ctx.fillStyle = selected ? '#3b82f6' : paletteOf(cs).outline; ctx.strokeStyle = selected ? '#3b82f6' : paletteOf(cs).outline; ctx.lineWidth = 1.5;
     const up = stair.direction === 'up';
     const tailY = run1D * (up ? .7 : .4), tipY = run1D * (up ? .4 : .7);
     const baseY = tipY + run1D * (up ? .08 : -.08);
@@ -1089,7 +1092,7 @@ export function drawStair(cs: CanvasState, stair: Stair, selected: boolean): voi
     for (let i = 1; i < run2Risers; i++) { const y = -d / 2 + i * tU2; ctx.beginPath(); ctx.moveTo(w / 2 - runW, y); ctx.lineTo(w / 2, y); ctx.stroke(); }
     ctx.fillStyle = fillCol; ctx.strokeStyle = strokeCol; ctx.lineWidth = selected ? 2 : 1;
     ctx.fillRect(-w / 2, -d / 2 - w * 0.1, w, w * 0.1); ctx.strokeRect(-w / 2, -d / 2 - w * 0.1, w, w * 0.1);
-    ctx.fillStyle = selected ? '#3b82f6' : '#555'; ctx.strokeStyle = selected ? '#3b82f6' : '#555'; ctx.lineWidth = 1.5;
+    ctx.fillStyle = selected ? '#3b82f6' : paletteOf(cs).outline; ctx.strokeStyle = selected ? '#3b82f6' : paletteOf(cs).outline; ctx.lineWidth = 1.5;
     const sign = stair.direction === 'up' ? 1 : -1;
     for (const [x, direction] of [[-w / 2 + runW / 2, -sign], [w / 2 - runW / 2, sign]]) {
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, direction * d * .2); ctx.stroke();
@@ -1112,7 +1115,7 @@ export function drawStair(cs: CanvasState, stair: Stair, selected: boolean): voi
       const a = startAngle + (i / stair.riserCount) * totalAngle;
       ctx.beginPath(); ctx.moveTo(postR * Math.cos(a), postR * Math.sin(a)); ctx.lineTo(r * Math.cos(a), r * Math.sin(a)); ctx.stroke();
     }
-    ctx.strokeStyle = selected ? '#3b82f6' : '#555'; ctx.fillStyle = selected ? '#3b82f6' : '#555'; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = selected ? '#3b82f6' : paletteOf(cs).outline; ctx.fillStyle = selected ? '#3b82f6' : paletteOf(cs).outline; ctx.lineWidth = 1.5;
     const arrowR = r * 0.7;
     const up = stair.direction === 'up';
     const aStart = startAngle + totalAngle * (up ? .15 : .85);
@@ -1125,7 +1128,7 @@ export function drawStair(cs: CanvasState, stair: Stair, selected: boolean): voi
     ctx.lineTo(ax2 - 6 * Math.cos(tangent + 0.4), ay2 - 6 * Math.sin(tangent + 0.4));
     ctx.lineTo(ax2 - 6 * Math.cos(tangent - 0.4), ay2 - 6 * Math.sin(tangent - 0.4));
     ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#374151'; ctx.font = `${Math.max(8, 10 * zoom)}px sans-serif`;
+    ctx.fillStyle = paletteOf(cs).caption; ctx.font = `${Math.max(8, 10 * zoom)}px sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(stair.direction === 'up' ? 'UP' : 'DN', 0, r + 12 * zoom);
   }
@@ -1153,7 +1156,7 @@ export function drawColumn(cs: CanvasState, col: Column, selected: boolean): voi
   if (col.shape === 'round') {
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fillStyle = selected ? '#bfdbfe' : col.color; ctx.fill();
-    ctx.strokeStyle = selected ? '#3b82f6' : '#555'; ctx.lineWidth = selected ? 2 : 1; ctx.stroke();
+    ctx.strokeStyle = selected ? '#3b82f6' : paletteOf(cs).outline; ctx.lineWidth = selected ? 2 : 1; ctx.stroke();
     ctx.strokeStyle = selected ? '#3b82f680' : '#88888880'; ctx.lineWidth = 0.5;
     ctx.beginPath(); ctx.moveTo(-r, -r); ctx.lineTo(r, r); ctx.moveTo(-r, r); ctx.lineTo(r, -r); ctx.stroke();
   } else {
@@ -1162,7 +1165,7 @@ export function drawColumn(cs: CanvasState, col: Column, selected: boolean): voi
     const side = col.diameter * zoom;
     ctx.fillStyle = selected ? '#bfdbfe' : col.color;
     ctx.fillRect(-side / 2, -side / 2, side, side);
-    ctx.strokeStyle = selected ? '#3b82f6' : '#555'; ctx.lineWidth = selected ? 2 : 1;
+    ctx.strokeStyle = selected ? '#3b82f6' : paletteOf(cs).outline; ctx.lineWidth = selected ? 2 : 1;
     ctx.strokeRect(-side / 2, -side / 2, side, side);
     ctx.strokeStyle = selected ? '#3b82f680' : '#88888880'; ctx.lineWidth = 0.5;
     ctx.beginPath(); ctx.moveTo(-side / 2, -side / 2); ctx.lineTo(side / 2, side / 2); ctx.moveTo(-side / 2, side / 2); ctx.lineTo(side / 2, -side / 2); ctx.stroke();
@@ -1271,7 +1274,7 @@ export function drawTextAnnotations(cs: CanvasState, floor: Floor, selectedTextA
     if (ta.rotation) ctx.rotate(ta.rotation * Math.PI / 180);
     ctx.font = `${fontSize}px sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = ta.color || '#1e293b';
+    ctx.fillStyle = paletteOf(cs).legible(ta.color || '#1e293b');
     const lines = ta.text.split('\n');
     const lineHeight = fontSize * 1.2;
     const totalHeight = lines.length * lineHeight;
@@ -1522,7 +1525,7 @@ export function drawRooms(
     const sc = wts(cs, centroid.x, centroid.y);
     const fontSize = Math.max(11, 13 * zoom);
     if (showRoomLabels) {
-      ctx.fillStyle = '#9ca3af';
+      ctx.fillStyle = paletteOf(cs).roomLabel;
       ctx.font = `${fontSize}px sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const anchor = roomLabelPosition(room, poly, holes[ri]);
@@ -1540,7 +1543,7 @@ export function drawRooms(
       const roomD = (maxY - minY) / 100;
       if (roomW > 0.1 && roomD > 0.1) {
         const dimFontSize = Math.max(9, 10 * zoom);
-        ctx.fillStyle = '#b0b8c4'; ctx.font = `${dimFontSize}px sans-serif`;
+        ctx.fillStyle = paletteOf(cs).roomSize; ctx.font = `${dimFontSize}px sans-serif`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(`${formatLength(roomW * 100, dimSettings.units)} × ${formatLength(roomD * 100, dimSettings.units)}`, sc.x, sc.y + fontSize + 2);
       }
@@ -1567,8 +1570,8 @@ export function drawWallJoints(cs: CanvasState, floor: Floor, selId: string | nu
     const maxThickness = Math.max(...entries.map(e => e.thickness));
     const s = wts(cs, entries[0].x, entries[0].y);
     const r = Math.max(maxThickness * zoom, 4) / 2 + 0.5;
-    ctx.fillStyle = anySelected ? '#93c5fd' : '#404040';
-    ctx.strokeStyle = anySelected ? '#3b82f6' : '#333333';
+    ctx.fillStyle = anySelected ? paletteOf(cs).wallSelectedFill : paletteOf(cs).wallFill;
+    ctx.strokeStyle = anySelected ? paletteOf(cs).wallSelectedStroke : paletteOf(cs).wallStroke;
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
@@ -1610,7 +1613,7 @@ export function drawMinimap(
   const bbox = getWorldBBox();
   if (!bbox) return;
 
-  mctx.fillStyle = '#f0f1f3'; mctx.fillRect(0, 0, mw, mh);
+  mctx.fillStyle = paletteOf(cs).minimapFill; mctx.fillRect(0, 0, mw, mh);
 
   const bw = bbox.maxX - bbox.minX;
   const bh = bbox.maxY - bbox.minY;
@@ -1623,7 +1626,7 @@ export function drawMinimap(
     return { x: ox + (wx - bbox!.minX) * scale, y: oy + (wy - bbox!.minY) * scale };
   }
 
-  mctx.strokeStyle = '#555';
+  mctx.strokeStyle = paletteOf(cs).outline;
   mctx.lineWidth = Math.max(1, 2 * scale);
   for (const w of floor.walls) {
     const s = toMini(w.start.x, w.start.y);
@@ -1644,7 +1647,7 @@ export function drawMinimap(
     const size = getFurnitureSize(fi);
     const fw = Math.max(2, size.width * scale);
     const fd = Math.max(2, size.depth * scale);
-    mctx.fillStyle = fi.color ?? cat?.color ?? '#94a3b8';
+    mctx.fillStyle = paletteOf(cs).legible(fi.color ?? cat?.color ?? '#94a3b8');
     mctx.save();
     mctx.translate(p.x, p.y);
     mctx.rotate((fi.rotation * Math.PI) / 180);
@@ -1665,7 +1668,7 @@ export function drawMinimap(
   for (const item of floor.stairs ?? []) marker(item.position.x, item.position.y, '#64748b');
   for (const item of floor.columns ?? []) marker(item.position.x, item.position.y, item.color || '#64748b');
   for (const item of floor.entourage ?? []) marker(item.position.x, item.position.y, '#16a34a');
-  if (visibility.textAnnotations !== false) for (const item of floor.textAnnotations ?? []) marker(item.x, item.y, item.color || '#1e293b');
+  if (visibility.textAnnotations !== false) for (const item of floor.textAnnotations ?? []) marker(item.x, item.y, paletteOf(cs).legible(item.color || '#1e293b'));
   if (visibility.measurements !== false) for (const item of floor.measurements ?? []) line(item.x1, item.y1, item.x2, item.y2);
   if (visibility.annotations !== false) for (const item of floor.annotations ?? []) {
     line(item.x1, item.y1, item.x2, item.y2);
@@ -1686,7 +1689,7 @@ export function drawMinimap(
   mctx.fillRect(vtl.x, vtl.y, vw, vh);
   mctx.strokeRect(vtl.x, vtl.y, vw, vh);
 
-  mctx.strokeStyle = '#cbd5e1'; mctx.lineWidth = 1; mctx.strokeRect(0, 0, mw, mh);
+  mctx.strokeStyle = paletteOf(cs).minimapBorder; mctx.lineWidth = 1; mctx.strokeRect(0, 0, mw, mh);
 }
 
 // ── Entourage drawing (2D presentation symbols) ─────────────────────
@@ -1735,7 +1738,7 @@ export function drawEntourageItem(
       ctx.save();
       ctx.scale(scale, scale);
       ctx.translate(-50, -50 * aspect);
-      ctx.strokeStyle = '#4b5563';
+      ctx.strokeStyle = paletteOf(cs).entourage;
       ctx.lineWidth = Math.min(1.6 / scale, 4);
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';

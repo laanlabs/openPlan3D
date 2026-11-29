@@ -49,10 +49,11 @@ const load = () => import('../src/lib/stores/theme');
 async function openTab() {
   vi.resetModules();
   const known = storageListeners.length;
-  const { themePreference } = await load();
+  const { themePreference, resolvedTheme } = await load();
   const listeners = storageListeners.slice(known);
   return {
     themePreference,
+    resolvedTheme,
     /** The browser tells this tab about a write that another tab made. */
     storageChanged(key: string | null, newValue: string | null) {
       for (const listener of listeners) listener({ key, newValue } as StorageEvent);
@@ -129,6 +130,29 @@ describe('theme preference', () => {
     here.storageChanged('o3d_locale', 'pt');
     expect(get(here.themePreference)).toBe('system');
     expect(storageListeners).toHaveLength(2);
+  });
+
+  it('reports the theme in effect, so the plan canvas can redraw when it changes', async () => {
+    mockStorage();
+    const { themePreference, resolvedTheme } = await load();
+    const seen: string[] = [];
+    resolvedTheme.subscribe(theme => seen.push(theme));
+    // System preference: the operating system decides, and switching it is reported.
+    expect(seen).toEqual(['light']);
+    switchSystemTheme(true);
+    switchSystemTheme(false);
+    themePreference.set('dark');
+    // A fixed choice does not follow the system.
+    switchSystemTheme(true);
+    switchSystemTheme(false);
+    themePreference.set('light');
+    expect(seen).toEqual(['light', 'dark', 'light', 'dark', 'light']);
+    // Another tab chooses Dark.
+    const here = await openTab();
+    const reported: string[] = [];
+    here.resolvedTheme.subscribe(theme => reported.push(theme));
+    here.storageChanged('o3d_theme', 'dark');
+    expect(reported).toEqual(['light', 'dark']);
   });
 
   it('loads on the server without listening for system or storage changes', async () => {

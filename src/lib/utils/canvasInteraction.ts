@@ -3,6 +3,7 @@
  * Extracted from FloorPlanCanvas.svelte.
  */
 import type { Point, Wall } from '$lib/models/types';
+import type { CanvasPalette } from '$lib/utils/canvasPalette';
 
 /** Shared canvas state passed to rendering / hit-test functions */
 export interface CanvasState {
@@ -12,6 +13,8 @@ export interface CanvasState {
   zoom: number;
   camX: number;
   camY: number;
+  /** Colours for an on-screen canvas that follows the theme. Exports leave it out and draw light. */
+  palette?: CanvasPalette;
 }
 
 export const GRID = 20;
