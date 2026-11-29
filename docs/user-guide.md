@@ -251,10 +251,18 @@ Bay 200×150cm).
     walls**. Only walls are copied, from the floor you are on; doors, windows,
     stairs, labels and room names stay on the floor where you placed them.
   - To bring more than walls, select everything (**Ctrl+A**), copy
-    (**Ctrl+C**), switch floors and paste (**Ctrl+V**). Walls with their doors
-    and windows, stairs, labels and dimensions are pasted 30 cm down and to the
-    right of where they were, so drag the selection back into place. Room
-    names are not copied. There is no one-step "duplicate floor".
+    (**Ctrl+C**), switch floors and paste (**Ctrl+V**). Everything lands in the
+    same place on the other floor: walls with their doors and windows, objects,
+    stairs, columns, labels, measurements, dimensions and groups, and the name
+    and floor finish of each room whose walls all came along. Pasting again
+    on that floor puts the next copy 30 cm down and to the right. There is no
+    one-step "duplicate floor".
+  - A door or window copied without its wall goes to the wall lying over or
+    under its place on the other floor. Where there is none, the editor says
+    how many were left out: select a wall and paste again. So when the other
+    floor already has the walls (it was added with **Exterior walls** or **All
+    walls**), copy the doors, windows and objects without the walls; pasting
+    the walls too would put a second set on top of the first.
 - **Settings → Project → Floor elevations** sets each floor's "elevation (cm)"
   ("Set each floor's height above ground for stacked 3D. Use negative values
   for basements. Wall heights and other floors stay unchanged. Defaults are 300
@@ -311,6 +319,25 @@ Plumbing, Imported) and the **Recent** row. Hovering an item shows its size
   **Center Horizontal**, **Align Right**, **Align Top**, **Center Vertical**,
   **Align Bottom**, **Distribute Horizontally**, **Distribute Vertically**.
 - **Ctrl+C** / **Ctrl+V** copy and paste the selection; **Delete** removes it.
+  On the floor it was copied from, each paste lands 30 cm further down and to
+  the right, and a door or window copied by itself goes a tenth of the way
+  further along its own wall.
+- To put a copied door or window on another wall, select that wall and paste
+  (or right-click the wall → **Paste onto Wall**). It lands under the pointer
+  when the pointer is on or near the wall, otherwise at the same relative
+  position along it, and always wholly on the wall. Several doors and windows
+  copied from one wall keep their distances from each other.
+- **Ctrl+Shift+V** (right-click → **Paste Properties**, or **Paste Properties**
+  in the Command Palette) gives the selected items the properties of the item
+  you copied, in one Undo step, without pasting a copy. Properties are what the
+  item is and how it looks: a window's type, width, height and sill height; a
+  door's type, size, style and frame colour; a wall's thickness, heights,
+  colours and textures; a column's shape, size and colour; a stair's type,
+  size, risers and direction; a note's font size and colour; an object's
+  colour and material, plus its size when both are the same model. Position,
+  rotation, the wall a door or window is on, a door's hinge and opening side,
+  lock, notes, cost and photos stay as they are. Properties only go to items
+  of the same kind as the copied one.
 
 ### Stairs and columns
 
@@ -1020,6 +1047,7 @@ Press **?** in the editor to see this list on screen (**Copy All** copies it;
 | **Ctrl+S** | Save project |
 | **Ctrl+Z** / **Ctrl+Y** (or Ctrl+Shift+Z) | Undo / Redo |
 | **Ctrl+C** / **Ctrl+V** | Copy / Paste selection |
+| **Ctrl+Shift+V** | Paste the copied item's properties onto the selection |
 | **Ctrl+A** / **Ctrl+D** | Select all / Deselect all |
 | **Esc** | Cancel the current tool, drawing or door join, deselect |
 | **R** | Rotate selection (15° steps; walls included when several things are selected; also rotates the placement preview) |
