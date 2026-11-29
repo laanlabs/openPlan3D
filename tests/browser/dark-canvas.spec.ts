@@ -219,6 +219,40 @@ for (const visit of [
   }
 });
 
+test('in dark mode a switch shows whether it is on, and a search match in the Objects tab stays readable', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addInitScript(() => localStorage.setItem('o3d_tips_seen', JSON.stringify(['first-wall', 'first-furniture', 'first-3d', 'first-export', 'first-door'])));
+  await page.goto('/editor');
+  await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+  /** Any CSS colour as [r, g, b]: computed colours are oklch() here. */
+  const rgb = (css: string) => page.evaluate((css) => {
+    const context = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d')!;
+    context.fillStyle = css; context.fillRect(0, 0, 1, 1);
+    return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+  }, css);
+  const luminance = ([r, g, b]: number[]) => [r, g, b].map(v => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const contrast = (a: number[], b: number[]) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
+
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  const settings = page.getByRole('dialog', { name: 'Settings', exact: true });
+  await settings.getByRole('button', { name: 'Appearance', exact: true }).click();
+  const swap = settings.getByRole('checkbox', { name: 'Swap the mouse buttons in 3D' }), keep = settings.getByRole('checkbox', { name: 'Keep the view when changing floors' });
+  await swap.check();
+  await expect(keep).not.toBeChecked();
+  const track = (toggle: typeof swap) => toggle.evaluate(element => getComputedStyle(element).backgroundColor);
+  // The tracks were the same grey whether on or off; only the knob moved.
+  await expect.poll(async () => contrast(await rgb(await track(swap)), await rgb(await track(keep)))).toBeGreaterThan(1.5);
+  await swap.uncheck();
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Objects', exact: true }).first().click();
+  await page.getByRole('textbox', { name: 'Search furniture...' }).fill('sofa');
+  const match = page.locator('mark').first();
+  await expect(match).toHaveText(/sofa/i);
+  const colours = await match.evaluate(element => { const style = getComputedStyle(element); return [style.color, style.backgroundColor]; });
+  expect(contrast(await rgb(colours[0]), await rgb(colours[1]))).toBeGreaterThan(4.5);
+});
+
 test('the Properties panel leaves a tab behind when it closes, and stays open once asked to', async ({ page }) => {
   await openPlan(page);
   const canvas = page.locator('canvas[aria-label="Floor plan editor canvas"]');
