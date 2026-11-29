@@ -12,7 +12,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    setupFiles: ['tests/fixtures/indexeddb.ts'],
+    setupFiles: ['tests/fixtures/indexeddb.ts', 'tests/fixtures/locales.ts'],
     include: ['tests/**/*.test.ts'],
     restoreMocks: true,
     unstubGlobals: true,

@@ -29,17 +29,18 @@ describe('locale preferences', () => {
     unsubscribe();
     expect(values).toEqual(['Settings', 'Configurações']);
     expect(setItem).toHaveBeenCalledWith('o3d_locale', 'pt');
-    expect(document.documentElement.lang).toBe('pt');
+    expect(document.documentElement.lang).toBe('pt-BR');
   });
   it('restores valid preferences and ignores unknown persisted locales', () => {
     const getItem = vi.fn().mockReturnValue('pt');
     vi.stubGlobal('localStorage', { getItem, setItem: vi.fn() });
     initializeLocale();
     expect(get(locale)).toBe('pt');
-    getItem.mockReturnValue('fr');
+    vi.stubGlobal('navigator', { languages: ['en-US'] });
+    getItem.mockReturnValue('tlh');
     initializeLocale();
     expect(get(locale)).toBe('en');
-    locale.set('fr' as Locale);
+    locale.set('tlh' as Locale);
     expect(get(locale)).toBe('en');
   });
   it('works in memory when storage access throws', () => {

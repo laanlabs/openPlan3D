@@ -4175,11 +4175,12 @@
   {/if}
   <!-- Empty state hint -->
   {#if currentFloor && !hasPlanContent(currentFloor) && !(layerVis.floorBelow && floorBelow && hasPlanContent(floorBelow))}
+    {@const [beforeKey, afterKey = ''] = $t('canvasHints.draw').split('{key}')}
     <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
       <div class="text-center opacity-60">
         <div class="text-5xl mb-3">🏠</div>
         <div class="text-sm font-medium text-gray-500">{$t('canvasHints.start')}</div>
-        <div class="text-xs text-gray-400 mt-1">{$t('canvasHints.draw')} <span class="font-mono bg-gray-100 px-1 rounded">W</span> {$t('canvasHints.drag')}</div>
+        <div class="text-xs text-gray-400 mt-1">{beforeKey}<span class="font-mono bg-gray-100 px-1 rounded">W</span>{afterKey}</div>
       </div>
     </div>
   {/if}
