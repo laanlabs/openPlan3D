@@ -20,6 +20,8 @@
   import BuildPanel from '$lib/components/sidebar/BuildPanel.svelte';
   import PropertiesPanel from '$lib/components/sidebar/PropertiesPanel.svelte';
   import LayersPanel from '$lib/components/sidebar/LayersPanel.svelte';
+  import PropertiesTab from '$lib/components/sidebar/PropertiesTab.svelte';
+  import PropertiesEmpty from '$lib/components/sidebar/PropertiesEmpty.svelte';
 
   let showLayers = $state(false);
   import FloorPlanCanvas from '$lib/components/editor/FloorPlanCanvas.svelte';
@@ -259,11 +261,13 @@
             <div class="flex items-center justify-center h-full text-slate-400">{$t('shortcuts.loading3d')}</div>
           {/if}
         {/if}
+        <PropertiesTab />
       </div>
       {#if showLayers && mode === '2d'}
         <LayersPanel />
       {/if}
       <PropertiesPanel is3D={mode === '3d'} />
+      <PropertiesEmpty is3D={mode === '3d'} />
     </div>
   </div>
 

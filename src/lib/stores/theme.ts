@@ -20,9 +20,14 @@ function resolveTheme(pref: ThemePreference): 'light' | 'dark' {
   return pref;
 }
 
-function applyTheme(resolved: 'light' | 'dark') {
+const resolved = writable<'light' | 'dark'>('light');
+/** The theme in effect: the preference, or the system's theme while the preference is System. */
+export const resolvedTheme = { subscribe: resolved.subscribe };
+
+function applyTheme(theme: 'light' | 'dark') {
+  resolved.set(theme);
   if (typeof document === 'undefined') return;
-  document.documentElement.classList.toggle('dark', resolved === 'dark');
+  document.documentElement.classList.toggle('dark', theme === 'dark');
 }
 
 function createThemeStore() {

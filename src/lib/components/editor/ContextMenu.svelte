@@ -290,4 +290,9 @@
     background: #e5e7eb;
     margin: 4px 0;
   }
+  :global(html.dark) .ctx-item { color: #e5e7eb; }
+  :global(html.dark) .ctx-item:hover, :global(html.dark) .ctx-item:focus-visible { background: #374151; }
+  :global(html.dark) .ctx-danger { color: #f87171; }
+  :global(html.dark) .ctx-danger:hover { background: #451a1a; }
+  :global(html.dark) .ctx-sep { background: #374151; }
 </style>
