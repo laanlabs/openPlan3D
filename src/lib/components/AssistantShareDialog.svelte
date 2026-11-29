@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t } from '$lib/i18n';
+  import { t, locale, languageTag } from '$lib/i18n';
   import { onDestroy } from 'svelte';
   import { modalDialog, reconcileNativeClose } from '$lib/utils/modalDialog';
   import type { Project } from '$lib/models/types';
@@ -30,7 +30,8 @@
     if (!share) return;
     try { await navigator.clipboard.writeText(kind === 'code' ? share.code : share.secret); copied = kind; } catch { copied = null; }
   }
-  const expiry = $derived(share ? new Date(share.expiresAt).toLocaleString() : '');
+  // English keeps the browser's own regional format, as before; another interface language formats the date its way.
+  const expiry = $derived(share ? new Date(share.expiresAt).toLocaleString($locale === 'en' ? undefined : languageTag($locale)) : '');
 </script>
 <!-- The server may already hold a share whose secret is shown only here, so a close the
      browser forces during an upload shows the dialog again instead of losing the share. -->
