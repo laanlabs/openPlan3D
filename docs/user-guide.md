@@ -127,7 +127,10 @@ Useful while drawing:
   `350`) and press **Enter**; the wall is placed at exactly that length in the
   direction of the mouse. The number is in centimetres when the unit is
   "m, cm" and in inches when the unit is "ft, inch". Backspace edits the
-  number; Escape cancels.
+  number; Escape cancels. With **Measure walls** set to **Edge to edge** the
+  label on the wall being drawn and the typed number are the clear span the
+  wall's dimension line will show once it is placed (see
+  [Automatic dimensions](#automatic-dimensions)).
 - **Snapping.** Endpoints snap to nearby wall ends and walls. The top-bar
   **Snap to Grid** button turns all snapping (grid, angle and magnetic) on or
   off. The **Snap** button in the status bar (**S**) switches between the
@@ -141,7 +144,10 @@ Press **V** (Select) and click a wall. The **Wall Properties** panel shows:
 - **Length**, with the note "Enter cm, or include units such as 2.5 m, 12" or
   5'6"." Choose which end stays put under **Keep fixed**: **Start (A)** or
   **End (B)**. "Joined corners follow the moving endpoint. Openings keep their
-  relative positions." The minimum is 1 cm.
+  relative positions." The minimum is 1 cm. With **Measure walls** set to
+  **Edge to edge** the field is labelled **Length, edge to edge**: it shows
+  the clear span on the wall's dimension line, and a length you type becomes
+  that clear span.
 - **Thickness**, **Start Height** and **End Height** (a sloping wall has
   different heights; **Equalize** makes them the same), **Reverse direction**.
 - **Curved wall** (◆ On / ◇ Off).
@@ -244,6 +250,12 @@ Bay 200×150cm).
   (**Add Floor**) adds a new top floor seeded with **Exterior walls — current
   footprint**, **All walls — includes partitions** or an **Empty floor**.
   **Remove current floor** is available while there is more than one floor.
+- Each floor has its own plan view: a floor is fitted to the canvas the first
+  time you open it and comes back with the pan and zoom you left it with. To
+  compare storeys in place, turn on **Settings → Appearance → Navigation →
+  Keep the view when changing floors**: the plan then keeps its pan and zoom
+  whenever the current floor changes (the floor list, **Add Floor**, **Move to
+  floor**, removing a floor, Undo).
 - Building on a layout you already drew:
   - For a variation of the whole plan (the shell, then the shell with doors
     and windows), **Duplicate** the project in the library and edit the copy.
@@ -411,6 +423,14 @@ furniture to walls) and the **Line Color** (white or dark). **Measure walls**
 chooses **Centerline** or **Edge to edge** ("Edge to edge shows the clear span
 between adjoining wall faces"); the PNG, SVG, DXF and PDF exports print wall
 lengths the same way, and a curved wall always shows its centreline length.
+The clear span leaves out half the thickness of each wall that meets the wall
+at a corner, at either end: a 4 m wall between two 15 cm walls reads 3.85 m.
+A wall's **Length** in Wall Properties, the label while drawing it, a typed
+length and the wall's elevation all state the same number as its dimension
+line. A wall that ends against the middle of another wall (a T-junction) is
+still measured to that wall's centre line, and the **Wall Length** total in
+the area summary stays a centreline total. Walls are always drawn centred on
+the line you click.
 In the status bar's **Layers** popover, **Automatic dimensions** is the same
 switch as **Settings → Dimensions → Dimensions**, and **Room Labels** hides room
 names and areas until you turn it back on. The exports follow these switches:
@@ -463,7 +483,12 @@ exports (see [section 11](#what-the-2d-exports-show)).
 Press **Tab** or click **3D** in the top bar ("Loading 3D viewer…" appears the
 first time while the viewer downloads). Drag to orbit, scroll or pinch to zoom,
 right-drag (two fingers on touch) to pan, double-click a point to orbit around
-it. Switching floors in 3D rebuilds the scene for that floor.
+it. **Settings → Appearance → Navigation → Swap the mouse buttons in 3D** makes
+a left-drag pan and a right-drag orbit instead. Switching floors in 3D rebuilds the scene for that floor and fits the view
+to it; with **Keep the view when changing floors** (Settings → Appearance →
+Navigation) the camera stays where it is instead and, with all floors stacked,
+rises or falls by the difference in floor elevation, so you look at the same
+spot one storey up or down.
 
 The toolbar at the top right has:
 
@@ -523,7 +548,12 @@ menu) has four tabs:
   exports, and with **Dimensions** or **External Dimensions** off those exports
   leave the wall lengths out (see [section 11](#what-the-2d-exports-show)).
 - **Appearance**: **Language** (English, Português) and **Theme** (Light,
-  Dark, System).
+  Dark, System). Under **Navigation**, **Swap the mouse buttons in 3D** ("Drag
+  with the left button to pan and with the right button to orbit.") and **Keep
+  the view when changing floors** ("The plan keeps its pan and zoom. The 3D
+  view keeps its position and direction and follows the height of the
+  floor."). Both are off by default and stored in the browser, not in the
+  project.
 - **AI**: **Gemini API Key** ("Required for AI-powered photorealistic
   rendering. Your key is stored locally in your browser only - never sent to
   our servers.") and optional **OpenAI API Key** / provider settings. Only

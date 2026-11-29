@@ -24,6 +24,7 @@
   import { doorFrameColor, doorOpeningSide, isDoorFrameColor, isGlazedDoor, pocketDoorTravel, swingLeaves } from '$lib/utils/doorStyle';
   import { assembleFloorStack, stackedFloorMaterial, stackedFloorOccludes, type StackedFloorsStyle } from '$lib/utils/floorStack';
   import { setFloorCameraPose } from '$lib/utils/floorCamera';
+  import { orbitMouseButtons } from '$lib/utils/orbitMouseButtons';
   import { frameScene } from '$lib/utils/frameScene';
   import { updateOrbitDamping } from '$lib/utils/orbitDamping';
   import { portableRenderSceneJSON } from '$lib/utils/portableRenderScene';
@@ -32,6 +33,7 @@
   import { groundWithOpenings, stairwellView } from '$lib/utils/stairwell';
   import { spiralRiserAngle, stairFlights } from '$lib/utils/stairPlanGeometry';
   import { framingContext, shouldFrameScene, type FramingContext } from '$lib/utils/sceneFraming';
+  import { keepsViewpoint, raiseViewpoint } from '$lib/utils/floorViewKeeping';
   import { WalkthroughMotion } from '$lib/utils/walkthroughMotion';
   import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
   import { PointerLockControls } from 'three/examples/jsm/controls/PointerLockControls.js';
@@ -2117,6 +2119,7 @@
     if (!force && signature === renderedSignature) return;
     const walkingPosition = walkthroughMode ? camera.position.clone() : null;
     const walkingRotation = walkthroughMode ? camera.quaternion.clone() : null;
+    const previousElevation = activeFloorElevation;
     if (showAllFloors) {
       cutGround([]);
       buildAllFloorsStacked();
@@ -2130,7 +2133,12 @@
     // Fit the orbit camera only for a new project, floor or stacking choice, so edits, Undo/Redo,
     // unit changes and arriving textures keep the user's view. Walkthrough restores its pose below.
     const context = framingContext(project, currentFloor, showAllFloors);
-    if (shouldFrameScene(framedContext, context)) autoCenterCamera();
+    // With "Keep the view when changing floors", another floor keeps the viewpoint and only follows the floor's height.
+    if (keepsViewpoint(get(projectSettings).keepViewOnFloorChange, framedContext, context)) {
+      orbitGlide = null;
+      raiseViewpoint(camera.position, controls.target, activeFloorElevation - previousElevation);
+      controls.update();
+    } else if (shouldFrameScene(framedContext, context)) autoCenterCamera();
     framedContext = context;
     wallHighlight.apply(wallMeshMap, selectedWallId3D);
     editOverlay?.sceneRebuilt();
@@ -2363,7 +2371,8 @@
       if (f) rebuildScene();
     });
     // Room area labels are textures and must refresh when display units change.
-    const stopSettings = projectSettings.subscribe(() => {
+    const stopSettings = projectSettings.subscribe((settings) => {
+      controls.mouseButtons = orbitMouseButtons(settings.swap3dMouseButtons);
       if (currentFloor) rebuildScene();
     });
 

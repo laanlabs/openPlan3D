@@ -37,6 +37,8 @@
   import { openingDropTarget } from '$lib/utils/openingDrop';
   import { getWallTextureCanvas, getFloorTextureCanvas, setTextureLoadCallback } from '$lib/utils/textureGenerator';
   import { projectSettings, formatLength, formatArea } from '$lib/stores/settings';
+  import { drawnWallEnd, drawnWallStatedLength } from '$lib/utils/wallClearSpan';
+  import { keepsPlanView } from '$lib/utils/floorViewKeeping';
   import type { ProjectSettings } from '$lib/stores/settings';
   import { snapStatus } from '$lib/utils/snapStep';
   import { angleSnapWithin, resizeFurnitureFromHandle, snap as _snap, type CanvasState } from '$lib/utils/canvasInteraction';
@@ -1605,7 +1607,8 @@
       }
 
       // Dimension label on the wall preview (pill style)
-      const plen = Math.hypot(endPt.x - wallStart.x, endPt.y - wallStart.y);
+      // The length the wall's dimension line will state once placed: the clear span in Edge to edge mode (#121).
+      const plen = drawnWallStatedLength(wallStart, endPt, currentFloor?.walls ?? [], dimSettings.wallMeasureMode);
       const angle = Math.atan2(endPt.y - wallStart.y, endPt.x - wallStart.x) * 180 / Math.PI;
       const displayAngle = ((angle % 360) + 360) % 360;
       const dimMidX = (s.x + e.x) / 2;
@@ -1871,11 +1874,15 @@
       const viewKey = f ? JSON.stringify([get(currentProject)?.id, f.id]) : null;
       if (viewKey !== activeViewKey) {
         if (activeViewKey) floorViews.set(activeViewKey, { x: camX, y: camY, zoom, minimumZoom, fitted: initialFitDone });
+        // With "Keep the view when changing floors" (#161), another floor leaves pan and zoom where they are.
+        const keepView = keepsPlanView(get(projectSettings).keepViewOnFloorChange, activeViewKey, viewKey);
         activeViewKey = viewKey;
-        const saved = viewKey ? floorViews.get(viewKey) : undefined;
-        camX = saved?.x ?? 0; camY = saved?.y ?? 0; zoom = saved?.zoom ?? 1;
-        minimumZoom = saved?.minimumZoom ?? 0.1;
-        initialFitDone = saved?.fitted ?? false;
+        const saved = viewKey && !keepView ? floorViews.get(viewKey) : undefined;
+        if (!keepView) {
+          camX = saved?.x ?? 0; camY = saved?.y ?? 0; zoom = saved?.zoom ?? 1;
+          minimumZoom = saved?.minimumZoom ?? 0.1;
+          initialFitDone = saved?.fitted ?? false;
+        }
         measureStart = null;
         measureEnd = null;
         annotationStart = null;
@@ -3432,10 +3439,7 @@
   function applyTypedWallLength(endPt: Point): Point {
     const lenCm = typedWallLengthCm();
     if (!wallStart || lenCm === null) return endPt;
-    const dx = endPt.x - wallStart.x, dy = endPt.y - wallStart.y;
-    const d = Math.hypot(dx, dy);
-    if (d < 0.001) return endPt;
-    return { x: wallStart.x + (dx / d) * lenCm, y: wallStart.y + (dy / d) * lenCm };
+    return drawnWallEnd(wallStart, endPt, lenCm, currentFloor?.walls ?? [], dimSettings.wallMeasureMode);
   }
 
   function onKeyDown(e: KeyboardEvent) {
