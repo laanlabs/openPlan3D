@@ -690,8 +690,8 @@
           >♥ {$t('objectControls.favorites')}{favoriteIds.length ? ` (${favoriteIds.length})` : ''}</button>
           {#each furnitureCategories as cat}
             <button
-              class="px-2 py-0.5 rounded-full text-[10px] font-medium {selectedCategory === cat ? 'text-white' : 'text-gray-600 hover:bg-gray-200'}"
-              style={selectedCategory === cat ? `background-color: ${categoryColors[cat] ?? '#6b7280'}` : 'background-color: #f3f4f6'}
+              class="px-2 py-0.5 rounded-full text-[10px] font-medium {selectedCategory === cat ? 'text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}"
+              style={selectedCategory === cat ? `background-color: ${categoryColors[cat] ?? '#6b7280'}` : undefined}
               onclick={() => selectedCategory = cat}
             >{catalogCategoryLabels[cat] ? $t(catalogCategoryLabels[cat]) : cat}</button>
           {/each}
