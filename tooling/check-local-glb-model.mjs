@@ -7,7 +7,8 @@ const bundle = await build({ stdin: { contents: `
   export { loadLocalGLBModel } from './src/lib/services/customModelLoader.ts';
   export { Scene, Color, WebGLRenderer, PerspectiveCamera, AmbientLight, DirectionalLight, Texture } from 'three';
 `, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false,
-  format: 'iife', globalName: 'modelQA', platform: 'browser' });
+  // The Draco decoder files are Vite asset URLs; this uncompressed fixture never asks for them.
+  format: 'iife', globalName: 'modelQA', platform: 'browser', external: ['*?url'] });
 const bytes = [...await readFile('tests/fixtures/local-model-textured-box.glb')];
 const engines = { chromium, firefox, webkit };
 const selected = process.argv.slice(2);

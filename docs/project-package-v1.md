@@ -39,6 +39,10 @@ references, provenance and SHA-256 metadata in `web.json`. Original GLB bytes li
 under `assets/` with the other retained attachments. The shared native furniture
 projection carries placement, angle, floor and footprint; native previews remain
 simplified. This does not introduce a new package version or native GLB renderer.
+The stored bytes are always the file the user chose. That file may use
+`KHR_draco_mesh_compression` and `EXT_texture_webp`; a reader that cannot decode
+them keeps the bytes and shows the footprint. See
+[local custom models](local-custom-models.md#compressed-models).
 
 The web bridge tests cover native-plan edits while retaining model references and
 source bytes. The dedicated simulator Swift import/edit/export test passed; a web test of its

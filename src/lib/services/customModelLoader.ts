@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Project } from '$lib/models/types';
 import { readLocalGLB, LOCAL_GLB_FILE_LIMIT } from '$lib/utils/localGLB';
-import { validateLocalGLBExtensions } from '$lib/utils/localGLBExtensions';
+import { DRACO_EXTENSION, useLocalGLBWebPTextures, validateLocalGLBExtensions } from '$lib/utils/localGLBExtensions';
+import { inflateLocalGLBDraco } from '$lib/utils/localGLBDraco';
 import { validateLocalGLBMaterials } from '$lib/utils/localGLBMaterials';
 import { repackLocalGLBGeometry } from '$lib/utils/localGLBRepack';
 import { decodeLocalGLBImages } from '$lib/utils/localGLBImages';
@@ -32,8 +33,15 @@ function staticScene(document: Record<string, any>) {
 export async function loadLocalGLBModel(input: Uint8Array, signal?: AbortSignal) {
   canceled(signal);
   if (input.length > LOCAL_GLB_FILE_LIMIT) throw new Error('Choose a GLB file up to 16 MiB.');
-  const container = readLocalGLB(input.slice());
-  validateLocalGLBExtensions(container.document);
+  let container = readLocalGLB(input.slice());
+  const { used } = validateLocalGLBExtensions(container.document);
+  container = useLocalGLBWebPTextures(container);
+  // Compressed geometry becomes ordinary accessors first, so everything below treats it like any other file.
+  // The decoder is a separate download, made only for a model that has compressed primitives.
+  if (used.includes(DRACO_EXTENSION)) {
+    container = await inflateLocalGLBDraco(container, async request => (await import('./dracoDecoder')).decodeDraco(request, signal));
+    canceled(signal);
+  }
   validateLocalGLBMaterials(container);
   const prepared = repackLocalGLBGeometry(container);
   staticScene(container.document);
