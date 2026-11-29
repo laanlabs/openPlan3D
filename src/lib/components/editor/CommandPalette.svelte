@@ -8,6 +8,7 @@
   import { furnitureCatalog } from '$lib/utils/furnitureCatalog';
   import { selectedTool, snapEnabled, placingFurnitureId, undo, redo, currentProject, viewMode } from '$lib/stores/project';
   import { exportAsJSON } from '$lib/utils/export';
+  import { canPastePropertiesToSelection, pastePropertiesToSelection } from '$lib/stores/planClipboard';
   import { get } from 'svelte/store';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
@@ -42,6 +43,8 @@
   ]);
 
   const actions: ResultItem[] = $derived([
+    // Listed only while the copied item's properties fit something in the selection.
+    ...($canPastePropertiesToSelection ? [{ id: 'a-paste-properties', name: $t('commandPalette.pasteProperties'), icon: '⚡', category: 'action' as const, categoryLabel: `⚡ ${$t('commandPalette.action')}`, action: () => { pastePropertiesToSelection(); } }] : []),
     { id: 'a-export-svg', name: $t('commandPalette.exportSvg'), icon: '⚡', category: 'action', categoryLabel: `⚡ ${$t('commandPalette.action')}`, action: () => { const p = get(currentProject); if (p) exportSVGWithFeedback(p, get(locale)); } },
     { id: 'a-export-dxf', name: $t('commandPalette.exportDxf'), icon: '⚡', category: 'action', categoryLabel: `⚡ ${$t('commandPalette.action')}`, action: () => { const p = get(currentProject); if (p) exportDXFWithFeedback(p, get(locale)); } },
     { id: 'a-export-pdf', name: $t('commandPalette.exportPdf'), icon: '⚡', category: 'action', categoryLabel: `⚡ ${$t('commandPalette.action')}`, action: () => { const p = get(currentProject); if (p) exportPDF(p, get(locale)); } },
