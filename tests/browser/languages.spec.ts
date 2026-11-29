@@ -159,6 +159,26 @@ test('a new floor is named in the interface language when it is created and keep
     .toEqual([[-1, 'Keller'], [0, 'Erdgeschoss'], [1, '1. Obergeschoss'], [2, 'Floor 2']]);
 });
 
+test('the screens and error messages added since the first translation are in German too', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('o3d_locale', 'de'));
+  await page.goto('/editor');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  // The Objects tab's three views and its empty search.
+  await page.getByRole('button', { name: 'Objekte', exact: true }).click();
+  await expect(page.getByRole('tablist', { name: 'Objekte durchsuchen', exact: true }).getByRole('tab')).toHaveText(['Nach Art', 'Nach Raum', 'Meine Objekte']);
+  await page.getByLabel('Möbel suchen …', { exact: true }).fill('zzqx');
+  await expect(page.getByText('Kein Objekt entspricht Ihrer Suche.', { exact: true })).toBeVisible();
+  // An error the app writes in English internally reaches the screen in German.
+  await page.getByRole('button', { name: 'Einstellungen', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Einstellungen', exact: true });
+  await dialog.getByRole('button', { name: 'Darstellung', exact: true }).click();
+  await expect(dialog.getByText('Maustasten in 3D tauschen', { exact: true })).toBeVisible();
+  await dialog.getByRole('button', { name: 'KI', exact: true }).click();
+  await dialog.getByLabel('Basis-URL des Anbieters', { exact: true }).fill('https://user:password@example.com');
+  await dialog.getByRole('button', { name: 'OpenAI-Einstellungen speichern', exact: true }).click();
+  await expect(dialog.getByRole('alert')).toHaveText('Die Anbieter-URL darf keine Anmeldedaten, keine Abfrage und kein Fragment enthalten. Geben Sie den Schlüssel separat ein.');
+});
+
 /** Page content streams of a jsPDF file: uncompressed drawing operators, without the image data. */
 function contentStreams(pdf: Buffer): string[] {
   const text = pdf.toString('latin1'), streams: string[] = [];

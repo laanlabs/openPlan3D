@@ -2804,7 +2804,8 @@
   {/if}
 
   {#if editMode && !walkthroughMode}
-    <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-10">
+    <!-- w-max: centred with left-1/2, the hint would otherwise wrap at half the view's width. On a phone it sits above the export button. -->
+    <div class="absolute bottom-4 max-md:bottom-28 left-1/2 transform -translate-x-1/2 z-10 w-max max-w-[calc(100%-2rem)]">
       <div class="bg-blue-600/90 text-white text-sm px-4 py-2 rounded-lg backdrop-blur-sm flex items-center gap-2">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
