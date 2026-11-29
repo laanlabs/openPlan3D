@@ -24,6 +24,7 @@ const keys: Extract<TranslationKey, `undoAction.${string}`>[] = [
   'undoAction.joinDoors',
   'undoAction.moveFurniture',
   'undoAction.paste',
+  'undoAction.pasteProperties',
   'undoAction.removeFloor',
   'undoAction.resizeWall',
   'undoAction.reverseWall',

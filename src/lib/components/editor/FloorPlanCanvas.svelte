@@ -27,6 +27,8 @@
   import { hasOpenModal } from '$lib/utils/modalDialog';
   import { focusInlineEditor } from '$lib/utils/inlineEditorFocus';
   import ContextMenu from './ContextMenu.svelte';
+  import ClipboardNotice from './ClipboardNotice.svelte';
+  import { planClipboard, copyPlanSelection, pastePlanClipboard, pasteWallTarget, pasteClipboardProperties, dismissClipboardNotice } from '$lib/stores/planClipboard';
   import MoveToFloorMenu from './MoveToFloorMenu.svelte';
   import { roomPresets, placePreset } from '$lib/utils/roomPresets';
   import { roomTemplates, placeRoomTemplate } from '$lib/utils/roomTemplates';
@@ -345,8 +347,11 @@
   // Multi-select drag state
   let draggingMultiSelect: { startMousePos: Point; origPositions: Map<string, { start?: Point; end?: Point; curvePoint?: Point; position?: Point; opening?: { wallId: string; position: number; kind: 'door' | 'window' } }> } | null = $state(null);
 
-  // Clipboard for copy/paste (Ctrl+C / Ctrl+V)
-  let clipboard: { floor: Floor; ids: string[]; step: number; projectId: string } | null = $state.raw(null);
+  // Copy/paste (Ctrl+C / Ctrl+V) keeps its clipboard in stores/planClipboard.
+  /** Doors and windows pasted with one wall selected land on it, under `point` or else the pointer while it is over the plan (its floating toolbars included). */
+  function pasteTarget(wallId = pasteWallTarget(fitSelectionIds()), point: Point | null = canvas?.parentElement?.matches(':hover') ? mousePos : null) {
+    return { wallId, pointer: point };
+  }
 
   // Context menu state
   let ctxMenuVisible = $state(false);
@@ -357,6 +362,8 @@
   let ctxMenuWall: Wall | null = $state(null);
   let ctxMenuFurniture: FurnitureItem | null = $state(null);
   let ctxMenuRoom: Room | null = $state(null);
+  /** Plan position of the right-click that opened the menu; null when the keyboard opened it. */
+  let ctxMenuPoint: Point | null = null;
 
   function startMultiSelectionDrag(wp: Point): boolean {
     if (currentSelectedIds.size >= 2 && currentFloor) {
@@ -1922,7 +1929,6 @@
     const unsub11 = placingStair.subscribe((v) => { isPlacingStair = v; markDirty(); });
     const unsubEnt1 = placingEntourageId.subscribe((id) => { currentEntourageDefId = id; if (id) { placingStair.set(false); placingColumn.set(false); } markDirty(); });
     const unsubEnt2 = currentProject.subscribe((pr) => {
-      if (clipboard && clipboard.projectId !== pr?.id) clipboard = null;
       customEntourageDefs = pr?.customEntourage;
       floorBelow = getFloorBelow(pr);
       queueInitialFit();
@@ -1981,7 +1987,7 @@
     // Clipboard image paste handler — only if no internal plan clipboard
     function handlePaste(e: ClipboardEvent) {
       if (!e.clipboardData) return;
-      if (clipboard && clipboard.ids.length > 0) return; // internal clipboard takes priority
+      if (get(planClipboard)?.ids.length) return; // internal clipboard takes priority
       const files = e.clipboardData.files;
       for (let i = 0; i < files.length; i++) {
         if (isTracingImageType(files[i].type)) {
@@ -3517,6 +3523,7 @@
     // Canvas-specific Escape handling (before global shortcut eats it)
     if (e.code === 'Escape') {
       splitBlocked = false;
+      dismissClipboardNotice();
       calibrationMode.set(false);
       calibrationPoints.set([]);
       doorJoinMode.set(null);
@@ -3587,29 +3594,24 @@
 
     // Copy (Ctrl+C / Cmd+C)
     if ((e.ctrlKey || e.metaKey) && e.key === 'c' && !e.shiftKey) {
-      if (currentFloor) {
-        const copyable = [...currentFloor.walls,...currentFloor.doors,...currentFloor.windows,...currentFloor.furniture,
-          ...currentFloor.stairs ?? [],...currentFloor.columns ?? [],...currentFloor.entourage ?? [],
-          ...currentFloor.textAnnotations ?? [],...currentFloor.measurements ?? [],...currentFloor.annotations ?? []];
-        const ids = [...fitSelectionIds()].filter(id => copyable.some(item => item.id === id));
-        if (ids.length) {
-          clipboard = { floor: structuredClone(get(activeFloor)!), ids, step: 1, projectId: get(currentProject)!.id };
-          e.preventDefault();
-          return;
-        }
+      if (currentFloor && copyPlanSelection(fitSelectionIds())) {
+        e.preventDefault();
+        return;
       }
     }
 
     // Paste (Ctrl+V / Cmd+V)
     if ((e.ctrlKey || e.metaKey) && e.key === 'v' && !e.shiftKey) {
-      if (clipboard && clipboard.ids.length && currentFloor) {
+      if (currentFloor && pastePlanClipboard(pasteTarget())) {
         e.preventDefault();
-        const newIds = pasteSelection(clipboard.floor, new Set(clipboard.ids), clipboard.step);
-        if (newIds.length) {
-          clipboard = { ...clipboard, step: clipboard.step + 1 };
-          selectedElementIds.set(new Set(newIds));
-          selectedElementId.set(newIds[0]);
-        }
+        return;
+      }
+    }
+
+    // Paste Properties (Ctrl+Shift+V / Cmd+Shift+V): the copied item's properties onto the selection
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.key.toLowerCase() === 'v') {
+      if (currentFloor && pasteClipboardProperties(fitSelectionIds())) {
+        e.preventDefault();
         return;
       }
     }
@@ -3740,6 +3742,7 @@
     ctxMenuFurniture = null;
     ctxMenuWall = null;
     ctxMenuRoom = null;
+    ctxMenuPoint = null;
     let anchor: Point | null = null;
     // Use the selected element, not whatever happens to be under the pointer.
     if (currentSelectedIds.size <= 1) {
@@ -3792,6 +3795,7 @@
     // Show context menu
     const rect = canvas.getBoundingClientRect();
     const wp = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    ctxMenuPoint = wp;
 
     // Measurements, notes and dimensions lie over rooms and walls; like a click, a right-click
     // picks them first. Otherwise it would open the room's menu, whose only Delete is Delete Room.
@@ -3957,8 +3961,13 @@
 
       // Canvas actions
       case 'paste':
-        // Trigger paste via synthetic keyboard event
-        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', ctrlKey: true, metaKey: true }));
+        pastePlanClipboard(pasteTarget(undefined, ctxMenuPoint));
+        break;
+      case 'paste-on-wall':
+        if (id) pastePlanClipboard(pasteTarget(id, ctxMenuPoint));
+        break;
+      case 'paste-properties':
+        pasteClipboardProperties(_data ?? []);
         break;
       case 'select-all':
         selectAllPlanElements();
@@ -4488,6 +4497,8 @@
     </div>
   {/if}
 
+  <ClipboardNotice />
+
   <!-- Context Menu -->
   <ContextMenu
     x={ctxMenuX}
@@ -4498,7 +4509,6 @@
     targetWall={ctxMenuWall}
     targetFurniture={ctxMenuFurniture}
     targetRoom={ctxMenuRoom}
-    clipboard={clipboard}
     onclose={() => { ctxMenuVisible = false; }}
     onaction={handleContextMenuAction}
   />
