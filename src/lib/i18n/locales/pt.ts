@@ -1413,7 +1413,6 @@ export const pt = {
   "customModelError.file": "Escolha um arquivo GLB de até 16 MiB.",
   "customModelError.filename": "Use um nome de arquivo de até 256 caracteres.",
   "customModelError.changedFile": "O arquivo do modelo foi alterado durante a leitura.",
-  "customModelError.verify": "Este navegador não consegue verificar arquivos de modelos locais.",
   "customModelError.dimensions": "Modelos de móveis precisam ter largura, profundidade e altura maiores que zero. Exporte um modelo sólido.",
   "customModelError.expired": "Esta prévia do modelo expirou. Escolha o arquivo novamente.",
   "customModelError.damaged": "O arquivo de origem do modelo existente está ausente ou danificado.",

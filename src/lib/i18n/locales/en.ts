@@ -1413,7 +1413,6 @@ export const en = {
   "customModelError.file": "Choose a GLB file up to 16 MiB.",
   "customModelError.filename": "Use a model filename of at most 256 characters.",
   "customModelError.changedFile": "The model file changed while reading.",
-  "customModelError.verify": "This browser cannot verify local model files.",
   "customModelError.dimensions": "Furniture models need nonzero width, depth and height. Export a solid model.",
   "customModelError.expired": "This model preview has expired. Choose the file again.",
   "customModelError.damaged": "The existing model source is missing or damaged.",

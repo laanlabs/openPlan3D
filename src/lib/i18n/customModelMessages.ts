@@ -7,7 +7,6 @@ export const customModelMessages: Record<string, TranslationKey> = {
   "Choose a GLB file up to 16 MiB.": "customModelError.file",
   "Use a model filename of at most 256 characters.": "customModelError.filename",
   "The model file changed while reading.": "customModelError.changedFile",
-  "This browser cannot verify local model files.": "customModelError.verify",
   "Furniture models need nonzero width, depth and height. Export a solid model.": "customModelError.dimensions",
   "This model preview has expired. Choose the file again.": "customModelError.expired",
   "The existing model source is missing or damaged.": "customModelError.damaged",
