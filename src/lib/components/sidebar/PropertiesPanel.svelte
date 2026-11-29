@@ -9,6 +9,8 @@
   import { resolveRooms } from '$lib/utils/roomDetection';
   import { onDestroy } from 'svelte';
   import ItemDetailsPanel from './ItemDetailsPanel.svelte';
+  import StairHeightField from './StairHeightField.svelte';
+  import StairFlipControl from './StairFlipControl.svelte';
   import type { DetailTarget } from '$lib/models/types';
   import { catalogAssetUrl } from '$lib/utils/catalogAssetUrl';
 
@@ -1002,6 +1004,7 @@
         <span class="text-xs text-gray-500">{$t('stairProperties.risers')}</span>
         <input type="number" value={selectedStair.riserCount} min="3" max="30" step="1" oninput={onStairRisers} onblur={onStairRisers} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
+      <StairHeightField stair={selectedStair} />
       <div role="group" aria-label={$t('stairProperties.direction')}>
         <span class="text-xs text-gray-500">{$t('stairProperties.direction')}</span>
         <div class="flex gap-2">
@@ -1009,6 +1012,7 @@
           <button aria-pressed={selectedStair.direction === 'down'} onclick={() => updateStair(selectedStair!.id, { direction: 'down' })} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {selectedStair.direction === 'down' ? 'bg-blue-100 border-blue-400 text-blue-700' : 'border-gray-200 hover:bg-gray-50'}">{$t('stairProperties.down')}</button>
         </div>
       </div>
+      <StairFlipControl stair={selectedStair} />
       <label class="block">
         <span class="text-xs text-gray-500">{$t('furnitureProperties.rotation')}</span>
         <input type="number" value={selectedStair.rotation} step="any" oninput={onStairRotation} onblur={onStairRotation} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />

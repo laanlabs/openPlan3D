@@ -21,10 +21,38 @@ export function stairRises(floors: Floor[], floorId: string): StairRises {
   };
 }
 
+/** Limits of a custom stair height, in cm: one low step up to a 20 m flight. */
+export const MIN_STAIR_HEIGHT = 10;
+export const MAX_STAIR_HEIGHT = 2000;
+
+/** A custom height the stair can use; anything else falls back to the automatic rise. */
+export function customStairHeight(stair: Pick<Stair, 'height'>): number | undefined {
+  const height = stair.height;
+  return typeof height === 'number' && height >= MIN_STAIR_HEIGHT && height <= MAX_STAIR_HEIGHT ? height : undefined;
+}
+
+/** The stair's total rise in cm: its own height when one is set, otherwise the distance to the floor it
+ * leads to (above for an up stair, below for a down stair). */
+export function stairRise(stair: Pick<Stair, 'direction' | 'height'>, rises: StairRises): number {
+  return customStairHeight(stair) ?? (stair.direction === 'down' ? rises.down : rises.up);
+}
+
 /** Vertical extent relative to the stair's own floor surface. Direction does not change the
- * stair's shape, as on the plan: an up stair starts at its floor, a down stair ends at it. */
-export function stairSpan(stair: Pick<Stair, 'direction'>, rises: StairRises): { base: number; rise: number } {
-  return stair.direction === 'down' ? { base: -rises.down, rise: rises.down } : { base: 0, rise: rises.up };
+ * stair's shape, as on the plan: an up stair starts at its floor, a down stair ends at it. A custom
+ * height keeps that end on the floor and moves the other, so the stair may stop short of the
+ * neighbouring floor or pass it. */
+export function stairSpan(stair: Pick<Stair, 'direction' | 'height'>, rises: StairRises): { base: number; rise: number } {
+  const rise = stairRise(stair, rises);
+  return stair.direction === 'down' ? { base: -rise, rise } : { base: 0, rise };
+}
+
+/** Whether there is a floor for the stair's automatic rise to reach (otherwise it is the default rise). */
+export function stairReachesFloor(floors: Floor[], floorId: string, direction: Stair['direction']): boolean {
+  const entries = floorElevations(floors);
+  const index = entries.findIndex(entry => entry.floor.id === floorId);
+  if (index < 0) return false;
+  const here = entries[index].elevation, other = entries[index + (direction === 'down' ? -1 : 1)];
+  return !!other && (direction === 'down' ? here - other.elevation : other.elevation - here) > 0;
 }
 
 /** The floor directly below, by elevation. */

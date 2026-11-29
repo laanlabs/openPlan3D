@@ -30,7 +30,7 @@
   import { sceneSignature } from '$lib/utils/sceneSignature';
   import { stairRises, stairSpan } from '$lib/utils/stairLevels';
   import { groundWithOpenings, stairwellView } from '$lib/utils/stairwell';
-  import { SPIRAL_START_ANGLE, SPIRAL_SWEEP, stairFlights } from '$lib/utils/stairPlanGeometry';
+  import { spiralRiserAngle, stairFlights } from '$lib/utils/stairPlanGeometry';
   import { framingContext, shouldFrameScene, type FramingContext } from '$lib/utils/sceneFraming';
   import { WalkthroughMotion } from '$lib/utils/walkthroughMotion';
   import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -1182,8 +1182,8 @@
         // Spiral treads as wedge-shaped steps, over the plan's sweep. The shape is laid flat with its y
         // along -z, so a plan angle a is the shape angle -a.
         for (let i = 0; i < stair.riserCount; i++) {
-          const angle = -(SPIRAL_START_ANGLE + (i / stair.riserCount) * SPIRAL_SWEEP);
-          const nextAngle = -(SPIRAL_START_ANGLE + ((i + 1) / stair.riserCount) * SPIRAL_SWEEP);
+          const angle = -spiralRiserAngle(stair, i);
+          const nextAngle = -spiralRiserAngle(stair, i + 1);
           const y = (i + 1) * riserHeight;
           // Create wedge shape using ExtrudeGeometry
           const shape = new THREE.Shape();

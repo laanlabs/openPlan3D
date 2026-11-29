@@ -145,6 +145,10 @@ export interface Stair {
   riserCount: number; // default 14
   direction: 'up' | 'down';
   stairType: StairType; // default 'straight'
+  /** Total rise in cm. Unset: automatic, to the neighbouring floor (260 without one). */
+  height?: number;
+  /** Mirrored left to right: an L turns the other way, a U returns on the other side, a spiral winds the other way. */
+  flipped?: boolean;
 }
 
 export interface Column {
