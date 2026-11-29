@@ -1,4 +1,5 @@
 import type { Project, Floor, Wall, Door, Window, FurnitureItem } from '$lib/models/types';
+import { defaultFloorName } from './floors';
 
 function uid(): string {
   return Math.random().toString(36).slice(2, 10);
@@ -28,7 +29,7 @@ function makeFloor(walls: Wall[], doors: Door[], windows: Window[], furniture: F
   const id = uid();
   return {
     id,
-    name: 'Ground Floor',
+    name: defaultFloorName(0),
     level: 0,
     walls,
     rooms: [],

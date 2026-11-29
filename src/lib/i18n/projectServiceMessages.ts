@@ -30,6 +30,8 @@ const keys: ServiceKey[] = [
   'projectService.backupSavedJSON', 'projectService.backupSavedUnreadable',
   'projectService.backupIdMismatch', 'projectService.backupHistoryLimit',
   'projectService.backupHistoryUnreadable', 'projectService.backupPreviewUnsupported',
+  'projectService.missing', 'projectService.storageInterrupted', 'projectService.copyOutdated',
+  'projectService.zipEditedPlan', 'projectService.zipCapture', 'projectService.packageExportFailed',
 ];
 const messages = new Map(keys.map(key => [translate('en', key), key]));
 const packageKeys: ServiceKey[] = [

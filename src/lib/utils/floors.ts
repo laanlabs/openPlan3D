@@ -1,3 +1,5 @@
+import { get } from 'svelte/store';
+import { locale, translate, type Locale } from '$lib/i18n';
 import type { Floor, Project } from '$lib/models/types';
 
 export const DEFAULT_FLOOR_SPACING = 300;
@@ -29,11 +31,22 @@ export function floorLevelBelow(floors: Floor[]): number {
   return Math.min(1, ...orderedFloors(floors).map(entry => entry.level)) - 1;
 }
 
+// Japanese, Korean and Chinese count the ground floor as the first: the storey above it is "2階", not "1階".
+const GROUND_IS_FIRST: readonly Locale[] = ['ja', 'ko', 'zh'];
+
 /** Ground Floor, Floor 1, Floor 2… above ground; Basement, Basement 2… below, as scanned storeys are named. */
+export function floorNameIn(language: Locale, level: number): string {
+  if (level === 0) return translate(language, 'floorNames.ground');
+  if (level < 0) return level === -1 ? translate(language, 'floorNames.basement') : translate(language, 'floorNames.basementNumber', { number: -level });
+  return translate(language, 'floorNames.floor', { number: level + (GROUND_IS_FIRST.includes(language) ? 1 : 0) });
+}
+
+/**
+ * The name a new floor gets: the one above, in the interface language of that moment. From then on
+ * it is the user's own text: changing language renames nothing, and names read from a file stay as they are.
+ */
 export function defaultFloorName(level: number): string {
-  if (level === 0) return 'Ground Floor';
-  if (level < 0) return level === -1 ? 'Basement' : `Basement ${-level}`;
-  return `Floor ${level}`;
+  return floorNameIn(get(locale), level);
 }
 
 /** Longest floor name the editor accepts. */
