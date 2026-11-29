@@ -69,7 +69,7 @@ it('translates service messages that used to stay in English, matched by the exa
   const { readFileSync } = await import('node:fs');
   const sources: [string, string, string][] = [
     ['src/lib/services/projectOpening.ts', 'This project is no longer in your library.', 'Dieses Projekt befindet sich nicht mehr in Ihrer Bibliothek.'],
-    ['src/lib/services/localDatabase.ts', 'The storage transaction was interrupted. Try saving again.', 'Der Speichervorgang wurde unterbrochen. Versuchen Sie erneut zu speichern.'],
+    ['src/lib/services/localDatabase.ts', 'The storage transaction was interrupted. Try saving again.', 'Der Speichervorgang wurde unterbrochen. Versuchen Sie, erneut zu speichern.'],
     ['src/lib/stores/saveStatus.ts', 'A copy was saved, but you made more edits while it was saving. Save another copy to keep the latest version.', translate('de', 'projectService.copyOutdated')],
     ['src/lib/utils/roomplanImport.ts', 'This dataset contains an edited iPhone plan. On iPhone, choose Export Editable Plan (JSON) to import its edits; the room.json in this ZIP is the original scan.', translate('de', 'projectService.zipEditedPlan')],
     ['src/lib/utils/roomplanImport.ts', 'The ZIP must contain exactly one room.json capture.', 'Das ZIP muss genau eine room.json-Aufnahme enthalten.'],

@@ -138,7 +138,7 @@ test('a new floor is named in the interface language when it is created and keep
   await page.getByRole('button', { name: 'Geschoss unten hinzufügen: Leeres Geschoss', exact: true }).click();
   await page.getByRole('button', { name: 'Geschoss hinzufügen', exact: true }).click();
   await page.getByRole('button', { name: 'Leeres Geschoss', exact: true }).click();
-  await expect(floors.locator('option')).toHaveText(['Keller', 'Erdgeschoss', '1. Obergeschoss']);
+  await expect(floors.locator('option')).toHaveText(['Untergeschoss', 'Erdgeschoss', '1. Obergeschoss']);
 
   // In English the three floors keep their names; only the floor added now is named in English.
   await page.getByRole('button', { name: 'Einstellungen', exact: true }).click();
@@ -147,16 +147,16 @@ test('a new floor is named in the interface language when it is created and keep
   await dialog.getByRole('combobox', { name: 'Sprache', exact: true }).selectOption('en');
   await expect(page.getByRole('dialog', { name: 'Settings', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('combobox', { name: 'Current floor', exact: true }).locator('option')).toHaveText(['Keller', 'Erdgeschoss', '1. Obergeschoss']);
+  await expect(page.getByRole('combobox', { name: 'Current floor', exact: true }).locator('option')).toHaveText(['Untergeschoss', 'Erdgeschoss', '1. Obergeschoss']);
   await page.getByRole('button', { name: 'Add Floor', exact: true }).click();
   await page.getByRole('button', { name: 'Empty floor', exact: true }).click();
-  await expect(floors.locator('option')).toHaveText(['Keller', 'Erdgeschoss', '1. Obergeschoss', 'Floor 2']);
+  await expect(floors.locator('option')).toHaveText(['Untergeschoss', 'Erdgeschoss', '1. Obergeschoss', 'Floor 2']);
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download JSON', exact: true }).click();
   const saved = JSON.parse(await readFile((await (await pending).path())!, 'utf8'));
   expect(saved.floors.map((floor: { name: string; level: number }) => [floor.level, floor.name]).sort())
-    .toEqual([[-1, 'Keller'], [0, 'Erdgeschoss'], [1, '1. Obergeschoss'], [2, 'Floor 2']]);
+    .toEqual([[-1, 'Untergeschoss'], [0, 'Erdgeschoss'], [1, '1. Obergeschoss'], [2, 'Floor 2']]);
 });
 
 test('the screens and error messages added since the first translation are in German too', async ({ page }) => {
@@ -172,7 +172,7 @@ test('the screens and error messages added since the first translation are in Ge
   await page.getByRole('button', { name: 'Einstellungen', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Einstellungen', exact: true });
   await dialog.getByRole('button', { name: 'Darstellung', exact: true }).click();
-  await expect(dialog.getByText('Maustasten in 3D tauschen', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('Maustasten in der 3D-Ansicht tauschen', { exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'KI', exact: true }).click();
   await dialog.getByLabel('Basis-URL des Anbieters', { exact: true }).fill('https://user:password@example.com');
   await dialog.getByRole('button', { name: 'OpenAI-Einstellungen speichern', exact: true }).click();

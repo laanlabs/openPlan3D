@@ -12,7 +12,7 @@ afterEach(() => { void locale.set('en'); });
 const names: Record<Locale, string[]> = {
   en: ['Floor 2', 'Floor 1', 'Ground Floor', 'Basement', 'Basement 2'],
   pt: ['Pavimento 2', 'Pavimento 1', 'Térreo', 'Subsolo', 'Subsolo 2'],
-  de: ['2. Obergeschoss', '1. Obergeschoss', 'Erdgeschoss', 'Keller', '2. Untergeschoss'],
+  de: ['2. Obergeschoss', '1. Obergeschoss', 'Erdgeschoss', 'Untergeschoss', '2. Untergeschoss'],
   fr: ['Étage 2', 'Étage 1', 'Rez-de-chaussée', 'Sous-sol', 'Sous-sol 2'],
   es: ['Planta 2', 'Planta 1', 'Planta baja', 'Sótano', 'Sótano 2'],
   ja: ['3階', '2階', '1階', '地下1階', '地下2階'],
@@ -40,15 +40,15 @@ it('names a floor in the interface language when it is created, and never rename
   addFloor();
   addFloor(undefined, 'empty', 'below');
   const created = () => get(currentProject)!.floors.map(floor => [floor.level, floor.name]);
-  expect(created()).toEqual([[0, 'Erdgeschoss'], [1, '1. Obergeschoss'], [-1, 'Keller']]);
+  expect(created()).toEqual([[0, 'Erdgeschoss'], [1, '1. Obergeschoss'], [-1, 'Untergeschoss']]);
   // The names are the user's text now: another language, or English again, changes nothing.
   await locale.set('ja');
-  expect(created()).toEqual([[0, 'Erdgeschoss'], [1, '1. Obergeschoss'], [-1, 'Keller']]);
+  expect(created()).toEqual([[0, 'Erdgeschoss'], [1, '1. Obergeschoss'], [-1, 'Untergeschoss']]);
   addFloor();
   expect(created().at(-1)).toEqual([2, '3階']);
   await locale.set('en');
   const reread = readProject(JSON.parse(JSON.stringify(get(currentProject))));
-  expect(reread.floors.map(floor => floor.name)).toEqual(['Erdgeschoss', '1. Obergeschoss', 'Keller', '3階']);
+  expect(reread.floors.map(floor => floor.name)).toEqual(['Erdgeschoss', '1. Obergeschoss', 'Untergeschoss', '3階']);
 });
 
 it('keeps a template\'s stored floor name in English for now, while a floor added to it is localized', async () => {
