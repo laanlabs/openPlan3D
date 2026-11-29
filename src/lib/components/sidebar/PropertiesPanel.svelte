@@ -24,6 +24,7 @@
   import { projectSettings, formatLength, formatArea, parseLengthInput } from '$lib/stores/settings';
     import type { Floor, Wall, Door, Window as Win, Room, FurnitureItem, Stair, Column, RoomCategory, TextAnnotation } from '$lib/models/types';
   import { getWallStartHeight, getWallEndHeight } from '$lib/models/types';
+  import { propertiesInUse } from '$lib/stores/panelState';
 
   let floor = $state<Floor | null>(null);
   let selId: string | null = $state(null);
@@ -380,6 +381,8 @@
   ];
 
   let hasSelection = $derived(!!selectedWall || !!selectedDoor || !!selectedWindow || !!selectedFurniture || !!selectedRoom || !!selectedStair || !!selectedColumn || !!selectedTextAnnotation || !!selectedEntourage || (!is3D && hasBgImage));
+  // The tab that brings this panel back (PropertiesTab) shows while this is false.
+  $effect(() => { propertiesInUse.set(hasSelection); });
 </script>
 
 <!-- Right sidebar on md+; slides up as a bottom sheet on phones -->

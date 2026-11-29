@@ -5,7 +5,8 @@ import { DARK_CANVAS, LIGHT_CANVAS } from '../../src/lib/utils/canvasPalette';
 // Issue #164: "Fills the screen with blinding white and dark mode doesn't work … the right toolbar
 // randomly closed and I can't figure out how to get it back."
 // The panels were dark but the plan canvas, its rulers, the mini-map and the elevation view stayed
-// light.
+// light; and the Properties panel, which shows only while something is selected, left nothing
+// behind to say where it went.
 
 type Look = { background: number; ruler: number; lightWall: number; darkWall: number };
 
@@ -198,3 +199,75 @@ test('exports, the print sheet and the library thumbnail are the same in dark mo
   await page.goto('/');
   await expect(page.locator('img[src^="data:image/jpeg"]').first()).toBeVisible();
 });
+
+test('the Properties panel leaves a tab behind when it closes, and stays open once asked to', async ({ page }) => {
+  await openPlan(page);
+  const canvas = page.locator('canvas[aria-label="Floor plan editor canvas"]');
+  const properties = page.locator('[data-plan-properties]');
+  const tab = page.getByRole('button', { name: 'Show properties panel', exact: true });
+  const empty = page.getByRole('complementary', { name: 'Properties', exact: true });
+  const widthBefore = (await canvas.boundingBox())!.width;
+
+  // Nothing selected: the panel is closed, as before, but its tab says where it is. The tab overlays the canvas.
+  await expect(properties).toBeHidden();
+  await expect(tab).toBeVisible();
+  await expect(empty).toBeHidden();
+  expect((await canvas.boundingBox())!.width).toBe(widthBefore);
+
+  // What the reporter did: select something (the panel opens), then deselect (it closes).
+  const save = page.getByRole('button', { name: 'Save', exact: true });
+  await page.mouse.click(...(await noteSpot(page)));
+  await expect(properties).toBeVisible();
+  await expect(tab).toBeHidden();
+  await save.press('Escape');
+  await expect(properties).toBeHidden();
+  await expect(tab).toBeVisible();
+
+  // The tab brings the panel back, empty, saying what to do.
+  await tab.click();
+  await expect(empty).toBeVisible();
+  await expect(empty).toContainText('Nothing is selected');
+  await expect(empty).toContainText('Click a wall, door, window, room or object');
+  await expect(tab).toBeHidden();
+
+  // Selecting swaps in the properties; deselecting no longer closes the panel.
+  await page.mouse.click(...(await noteSpot(page)));
+  await expect(properties).toBeVisible();
+  await expect(empty).toBeHidden();
+  await save.press('Escape');
+  await expect(properties).toBeHidden();
+  await expect(empty).toBeVisible();
+
+  // The choice is remembered.
+  await page.reload();
+  await expect(empty).toBeVisible();
+
+  // Hiding it returns to the tab.
+  await empty.getByRole('button', { name: 'Hide properties panel', exact: true }).click();
+  await expect(empty).toBeHidden();
+  await expect(tab).toBeVisible();
+  await page.reload();
+  await expect(tab).toBeVisible();
+  await expect(empty).toBeHidden();
+});
+
+/** Page position of the plan's text note, once the imported plan has been fitted to the canvas. */
+async function noteSpot(page: Page): Promise<[number, number]> {
+  // The note is 80 cm above the centre of the 600 × 400 cm room, so the fitted view puts it near the middle of the
+  // canvas: find its ink there rather than trusting a position read before the fit.
+  const canvas = page.locator('canvas[aria-label="Floor plan editor canvas"]');
+  let spot: { x: number; y: number } | null = null;
+  await expect.poll(async () => {
+    spot = await canvas.evaluate((element: HTMLCanvasElement) => {
+      const size = 320, left = Math.floor(element.width / 2 - size / 2), top = Math.floor(element.height / 2 - size / 2);
+      const data = element.getContext('2d')!.getImageData(left, top, size, size).data;
+      let sx = 0, sy = 0, n = 0;
+      // The note's default colour, #1e293b, as drawn on the light canvas.
+      for (let i = 0; i < data.length; i += 4) if (data[i] === 0x1e && data[i + 1] === 0x29 && data[i + 2] === 0x3b) { sx += (i / 4) % size; sy += Math.floor(i / 4 / size); n++; }
+      return n > 20 ? { x: left + sx / n, y: top + sy / n } : null;
+    });
+    return spot !== null;
+  }).toBe(true);
+  const box = (await canvas.boundingBox())!;
+  return [box.x + spot!.x, box.y + spot!.y];
+}
