@@ -72,6 +72,18 @@ describe('plan canvas palette', () => {
     expect(DARK_CANVAS.wallFill).not.toBe(DARK_CANVAS.wallSelectedFill);
   });
 
+  it('draws a flipped stair in the same colours as an unflipped one', () => {
+    for (const stairType of ['l-shaped', 'u-shaped', 'spiral'] as const) for (const palette of [LIGHT_CANVAS, DARK_CANVAS]) {
+      const colours = (flipped: boolean) => {
+        const { ctx, colours } = recorder();
+        drawStair({ ctx, width: 800, height: 600, zoom: 1, camX: 0, camY: 0, palette }, { id: 's', position: { x: 0, y: 0 }, rotation: 0, width: 100, depth: 300, riserCount: 14, stairType, direction: 'up', flipped }, false);
+        return colours;
+      };
+      expect(colours(true), `${stairType} ${palette.dark ? 'dark' : 'light'}`).toEqual(colours(false));
+      expect(colours(true)).toContain(palette.outline);
+    }
+  });
+
   it('draws nothing dark on the dark canvas for a default floor', () => {
     for (const colour of drawn(DARK_CANVAS)) {
       const ratio = contrastRatio(colour.slice(0, 7), DARK_CANVAS.background);

@@ -1157,7 +1157,7 @@ export const en = {
   "propertiesDock.hide": "Hide properties panel",
   "propertiesDock.nothing": "Nothing is selected",
   "propertiesDock.select2d": "Click a wall, door, window, room or object on the plan to see and change its properties here.",
-  "propertiesDock.select3d": "Turn on Edit Mode (the pencil button at the top right of the 3D view), then click a wall to see and change its properties here.",
+  "propertiesDock.select3d": "Turn on Edit Mode (the pencil button at the top right of the 3D view), then click a wall, door, window, room floor, stair, column or piece of furniture to see and change its properties here.",
   "viewerNav.region": "3D floor plan viewer",
   "viewerNav.webglUnavailable": "The 3D view needs WebGL, which this browser could not start. Turn on hardware acceleration or try another browser. The 2D plan still works.",
   "viewerNav.activeFloor": "Active Floor Only",

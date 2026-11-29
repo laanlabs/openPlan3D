@@ -82,6 +82,8 @@ html.dark kbd {
 
 /* Checkboxes / toggle switches */
 html.dark .bg-gray-300 { background-color: #4b5563 !important; }
+/* The rule above also caught the switched-on track (checked:bg-slate-700), leaving on and off the same colour. */
+html.dark input.bg-gray-300:checked { background-color: #3b82f6 !important; }
 
 /* Min-h-screen backgrounds */
 html.dark .min-h-screen.bg-gray-50 { background-color: #111827 !important; }
@@ -147,8 +149,6 @@ html.dark .bg-green-100, html.dark .bg-emerald-100 { background-color: #14432b !
 html.dark .bg-purple-50 { background-color: #2a1a4a !important; }
 html.dark .bg-cyan-50, html.dark .bg-cyan-100 { background-color: #0e3a44 !important; }
 html.dark .bg-indigo-100 { background-color: #2b2a6b !important; }
-/* Search matches: text-gray-800 turns light, so the marker must turn dark */
-html.dark .bg-yellow-200 { background-color: #854d0e !important; }
 html.dark .border-amber-200, html.dark .border-amber-300 { border-color: #92400e !important; }
 html.dark .border-red-200, html.dark .border-red-300 { border-color: #7f1d1d !important; }
 html.dark .border-blue-200 { border-color: #1e40af !important; }

@@ -1157,7 +1157,7 @@ export const pt = {
   "propertiesDock.hide": "Ocultar painel de propriedades",
   "propertiesDock.nothing": "Nada selecionado",
   "propertiesDock.select2d": "Clique em uma parede, porta, janela, cômodo ou objeto na planta para ver e alterar as propriedades aqui.",
-  "propertiesDock.select3d": "Ative o modo de edição (o botão de lápis no canto superior direito da vista 3D) e clique em uma parede para ver e alterar as propriedades aqui.",
+  "propertiesDock.select3d": "Ative o modo de edição (o botão de lápis no canto superior direito da vista 3D) e clique em uma parede, porta, janela, piso de cômodo, escada, coluna ou móvel para ver e alterar as propriedades aqui.",
   "viewerNav.region": "Visualizador 3D da planta",
   "viewerNav.webglUnavailable": "A vista 3D precisa do WebGL, que este navegador não conseguiu iniciar. Ative a aceleração de hardware ou use outro navegador. A planta 2D continua funcionando.",
   "viewerNav.activeFloor": "Somente pavimento ativo",
