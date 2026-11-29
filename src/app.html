@@ -5,6 +5,15 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<title>open3dFloorplan</title>
+		<script>
+			// Dark before the first paint: without this the page is white until the app has loaded.
+			// The same choice as src/lib/stores/theme.ts makes once it runs.
+			try {
+				var theme = null;
+				try { theme = localStorage.getItem('o3d_theme'); } catch (e) { /* storage is blocked: follow the system */ }
+				if (theme === 'dark' || ((!theme || theme === 'system') && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+			} catch (e) { /* the app applies the theme when it loads */ }
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

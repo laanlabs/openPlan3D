@@ -200,6 +200,25 @@ test('exports, the print sheet and the library thumbnail are the same in dark mo
   await expect(page.locator('img[src^="data:image/jpeg"]').first()).toBeVisible();
 });
 
+for (const visit of [
+  { name: 'the system is dark', system: 'dark', saved: null, dark: true },
+  { name: 'Dark is saved on a light system', system: 'light', saved: 'dark', dark: true },
+  { name: 'System is saved on a dark system', system: 'dark', saved: 'system', dark: true },
+  { name: 'Light is saved on a dark system', system: 'dark', saved: 'light', dark: false },
+] as const) test(`the page is ${visit.dark ? 'dark' : 'light'} before the app has loaded when ${visit.name}`, async ({ page }) => {
+  // The white page a dark-mode visitor saw while the app was still downloading: hold the app's scripts back for good.
+  await page.route('**/_app/immutable/**', route => route.request().resourceType() === 'script' ? route.abort() : route.continue());
+  await page.emulateMedia({ colorScheme: visit.system });
+  await page.addInitScript((saved) => { if (saved) localStorage.setItem('o3d_theme', saved); }, visit.saved);
+  for (const path of ['/', '/editor']) {
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
+    const html = page.locator('html');
+    if (visit.dark) await expect(html).toHaveClass(/\bdark\b/); else await expect(html).not.toHaveClass(/\bdark\b/);
+    // The browser paints the empty page in the colour scheme the stylesheet declares for the theme.
+    await expect.poll(() => html.evaluate(element => getComputedStyle(element).colorScheme)).toBe(visit.dark ? 'dark' : 'light');
+  }
+});
+
 test('the Properties panel leaves a tab behind when it closes, and stays open once asked to', async ({ page }) => {
   await openPlan(page);
   const canvas = page.locator('canvas[aria-label="Floor plan editor canvas"]');
