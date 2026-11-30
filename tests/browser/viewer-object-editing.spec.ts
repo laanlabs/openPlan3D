@@ -165,7 +165,15 @@ test('the selected item drags with the mouse, Delete removes it, rooms are selec
   // A drag anywhere else still orbits.
   const view = await canvas.screenshot();
   const wide = (await canvas.boundingBox())!;
-  await dragBy(page, canvas, 160, 90, { x: wide.width * 0.2, y: wide.height * 0.3 });
+  // Paced like a hand: on a slow machine a drag fired within one frame did not always reach the orbit controls.
+  const from = { x: wide.x + wide.width * 0.2, y: wide.y + wide.height * 0.3 };
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  for (let step = 1; step <= 8; step++) {
+    await page.mouse.move(from.x + 20 * step, from.y + 11 * step);
+    await page.waitForTimeout(40);
+  }
+  await page.mouse.up();
   await expect.poll(async () => (await canvas.screenshot()).equals(view)).toBe(false);
   expect(await exportedItem(page)).toEqual(moved);
 });
