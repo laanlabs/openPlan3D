@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import { locale, t, type Locale, type TranslationKey } from '$lib/i18n';
+  import { languages, locale, t, type Locale, type TranslationKey } from '$lib/i18n';
   import { modalDialog } from '$lib/utils/modalDialog';
   import { projectSettings } from '$lib/stores/settings';
   import type { ProjectSettings } from '$lib/stores/settings';
@@ -56,6 +56,15 @@
     geminiKey = '';
     geminiKeySaved = true;
     setTimeout(() => { geminiKeySaved = false; }, 2000);
+  }
+
+  // A language's text is fetched on first use. If that fails, the picker goes back to the language shown.
+  let languageFailed = $state(false);
+  async function chooseLanguage(event: Event) {
+    const picker = event.currentTarget as HTMLSelectElement;
+    languageFailed = false;
+    if (await locale.set(picker.value as Locale)) return;
+    if (picker.value !== $locale) { picker.value = $locale; languageFailed = true; }
   }
 
   let currentTheme = $state<ThemePreference>('system');
@@ -273,11 +282,11 @@
         {:else if activeTab === 'appearance'}
           <label class="block mb-4 text-sm font-medium text-gray-700 dark:text-gray-300">
             {$t('settings.language')}
-            <select value={$locale} onchange={(e) => locale.set(e.currentTarget.value as Locale)} class="mt-2 block w-full rounded-lg border border-gray-300 p-2 bg-white dark:bg-gray-700 dark:border-gray-600">
-              <option value="en" lang="en">English</option>
-              <option value="pt" lang="pt">Português</option>
+            <select value={$locale} onchange={chooseLanguage} class="mt-2 block w-full rounded-lg border border-gray-300 p-2 bg-white dark:bg-gray-700 dark:border-gray-600">
+              {#each languages as language (language.code)}<option value={language.code} lang={language.tag}>{language.name}</option>{/each}
             </select>
           </label>
+          {#if languageFailed}<p role="alert" class="-mt-2 mb-4 text-xs text-red-600 dark:text-red-400">{$t('settings.languageFailed')}</p>{/if}
           <div class="space-y-4">
             <div>
               <span class="text-sm font-medium text-gray-700 dark:text-gray-300 block mb-3">{$t('settings.theme')}</span>
@@ -291,6 +300,40 @@
                     <span class="text-xs font-medium text-gray-700 dark:text-gray-300">{label}</span>
                   </button>
                 {/each}
+              </div>
+            </div>
+            <!-- Navigation preferences: kept in this browser, not in the project file -->
+            <div>
+              <span class="text-sm font-medium text-gray-700 dark:text-gray-300 block mb-3">{$t('settings.navigation')}</span>
+              <div class="bg-gray-50 dark:bg-gray-700/50 rounded-xl divide-y divide-gray-200 dark:divide-gray-600">
+                <div class="px-4 py-3.5">
+                  <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <span class="text-sm text-gray-700 dark:text-gray-300">{$t('settings.swapMouseButtons')}</span>
+                    <input
+                      type="checkbox"
+                      aria-describedby="settings-swap-mouse-buttons-help"
+                      checked={!!settings.swap3dMouseButtons}
+                      onchange={(e) => updateSetting('swap3dMouseButtons', (e.target as HTMLInputElement).checked)}
+                      class="w-10 h-5 shrink-0 rounded-full appearance-none cursor-pointer bg-gray-300 checked:bg-slate-700 relative transition-colors
+                        before:content-[''] before:absolute before:w-4 before:h-4 before:rounded-full before:bg-white before:top-0.5 before:left-0.5 before:transition-transform checked:before:translate-x-5"
+                    />
+                  </label>
+                  <p id="settings-swap-mouse-buttons-help" class="mt-1 text-xs text-gray-500 dark:text-gray-400">{$t('settings.swapMouseButtonsHelp')}</p>
+                </div>
+                <div class="px-4 py-3.5">
+                  <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <span class="text-sm text-gray-700 dark:text-gray-300">{$t('settings.keepFloorView')}</span>
+                    <input
+                      type="checkbox"
+                      aria-describedby="settings-keep-floor-view-help"
+                      checked={!!settings.keepViewOnFloorChange}
+                      onchange={(e) => updateSetting('keepViewOnFloorChange', (e.target as HTMLInputElement).checked)}
+                      class="w-10 h-5 shrink-0 rounded-full appearance-none cursor-pointer bg-gray-300 checked:bg-slate-700 relative transition-colors
+                        before:content-[''] before:absolute before:w-4 before:h-4 before:rounded-full before:bg-white before:top-0.5 before:left-0.5 before:transition-transform checked:before:translate-x-5"
+                    />
+                  </label>
+                  <p id="settings-keep-floor-view-help" class="mt-1 text-xs text-gray-500 dark:text-gray-400">{$t('settings.keepFloorViewHelp')}</p>
+                </div>
               </div>
             </div>
           </div>

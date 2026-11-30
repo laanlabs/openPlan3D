@@ -3,7 +3,7 @@
   import { furnitureName } from '$lib/i18n/furnitureNames';
   import { catalogCategoryLabels } from '$lib/i18n/catalogCategories';
   import { aiRenderLabels } from '$lib/i18n/aiRenderLabels';
-  import { aiRenderMessages } from '$lib/i18n/aiRenderMessages';
+  import { aiRenderMessage } from '$lib/i18n/aiRenderMessages';
   import { hasOpenModal } from '$lib/utils/modalDialog';
   import { onMount } from 'svelte';
   import { get } from 'svelte/store';
@@ -22,16 +22,18 @@
   import { createSlopedBoxGeometry, mapWallUVs } from '$lib/utils/slopedWallGeometry';
   import { buildWallSegments, baseboardSegment, roomCeilingHeight, wallProfileSpans, wallPathProfile, pathOpening } from '$lib/utils/wallProfiles';
   import { doorFrameColor, doorOpeningSide, isDoorFrameColor, isGlazedDoor, pocketDoorTravel, swingLeaves } from '$lib/utils/doorStyle';
-  import { assembleFloorStack, pickedWallId, stackedFloorMaterial, stackedFloorOccludes, type StackedFloorsStyle } from '$lib/utils/floorStack';
+  import { assembleFloorStack, stackedFloorMaterial, stackedFloorOccludes, type StackedFloorsStyle } from '$lib/utils/floorStack';
   import { setFloorCameraPose } from '$lib/utils/floorCamera';
+  import { orbitMouseButtons } from '$lib/utils/orbitMouseButtons';
   import { frameScene } from '$lib/utils/frameScene';
   import { updateOrbitDamping } from '$lib/utils/orbitDamping';
   import { portableRenderSceneJSON } from '$lib/utils/portableRenderScene';
   import { sceneSignature } from '$lib/utils/sceneSignature';
   import { stairRises, stairSpan } from '$lib/utils/stairLevels';
   import { groundWithOpenings, stairwellView } from '$lib/utils/stairwell';
-  import { SPIRAL_START_ANGLE, SPIRAL_SWEEP, stairFlights } from '$lib/utils/stairPlanGeometry';
+  import { spiralRiserAngle, stairFlights } from '$lib/utils/stairPlanGeometry';
   import { framingContext, shouldFrameScene, type FramingContext } from '$lib/utils/sceneFraming';
+  import { keepsViewpoint, raiseViewpoint } from '$lib/utils/floorViewKeeping';
   import { WalkthroughMotion } from '$lib/utils/walkthroughMotion';
   import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
   import { PointerLockControls } from 'three/examples/jsm/controls/PointerLockControls.js';
@@ -51,6 +53,8 @@
   import { DEPTH_ORDER, depthOffset, furnitureDepthOffsets } from '$lib/utils/depthOrder';
   import { columnGeometry } from '$lib/utils/columnGeometry';
   import { getWallTextureCanvas, getFloorTextureCanvas, setTextureLoadCallback } from '$lib/utils/textureGenerator';
+  import EditOverlay, { type EditOverlayMode, type EditViewer } from './EditOverlay.svelte';
+  import { pickedElement, roomPickId, type PickTag } from '$lib/utils/viewerPicking';
 
   let container: HTMLDivElement;
   let renderer: THREE.WebGLRenderer;
@@ -177,8 +181,8 @@
   let aiProvider = $state<'gemini' | 'openai'>('gemini');
   let aiModel = $state('gemini-2.5-flash-image');
   const AI_MODELS = [
-    { id: 'gemini-2.5-flash-image', name: 'Nano Banana (2.5 Flash)', desc: 'Fast & efficient image gen ✓' },
-    { id: 'gemini-3-pro-image-preview', name: 'Nano Banana Pro (3 Pro)', desc: 'Best quality, thinking, up to 4K ✓' },
+    { id: 'gemini-2.5-flash-image', name: 'Nano Banana (2.5 Flash)', desc: 'viewerAI.modelFast' as TranslationKey },
+    { id: 'gemini-3-pro-image-preview', name: 'Nano Banana Pro (3 Pro)', desc: 'viewerAI.modelBest' as TranslationKey },
   ];
   let openaiModel = $state('');
   let renderController: AbortController | null = null;
@@ -196,7 +200,7 @@
 
   function providerDestination(): string {
     try { return normalizeBaseUrl($openAISettings.baseUrl); }
-    catch { return 'Invalid provider URL. Update Settings → AI.'; }
+    catch { return $t('viewerAI.invalidProvider'); }
   }
 
   function buildAIPrompt(): string {
@@ -699,6 +703,8 @@
         removeGhostPreview();
         return;
       }
+      // 3D editing: Escape first stops a drag or clears the selection; pressed again it leaves edit mode.
+      if (editOverlay?.escape()) return;
       editMode = false;
       selectedElementId.set(null);
       return;
@@ -918,8 +924,8 @@
         return;
       }
 
-      // A solid stacked floor in front of a wall hides it, so the click stops there.
-      selectedElementId.set(pickedWallId(raycaster.intersectObjects(wallGroup.children, false), otherFloorsStyle));
+      // The nearest selectable element; a solid stacked floor in front hides it, so the click stops there.
+      editOverlay?.select(pickAlongRay()?.tag ?? null);
     });
 
     // Double-click: orbit around the clicked point. Camera and target move by the same offset,
@@ -993,14 +999,15 @@
       mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(mouse, camera);
-      const intersects = raycaster.intersectObjects(wallGroup.children, false);
-      const hit = pickedWallId(intersects, otherFloorsStyle) ? intersects.find(i => i.object.userData.wallId) : undefined;
+      // The nearest selectable element decides the cursor; only walls show the paint bucket.
+      const picked = pickAlongRay();
+      const hit = picked?.tag.kind === 'wall' ? picked.hit : undefined;
       if (hit && hit.object !== hoveredMesh) {
         hoveredMesh = hit.object as THREE.Mesh;
         renderer.domElement.style.cursor = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="%23fff" stroke="%23000" stroke-width="1.5" d="M16.56 8.94L7.62 0 6.21 1.41l2.38 2.38-5.15 5.15a1.49 1.49 0 0 0 0 2.12l5.5 5.5a1.49 1.49 0 0 0 2.12 0l5.5-5.5a1.49 1.49 0 0 0 0-2.12zM5.21 10L10 5.21 14.79 10H5.21zM19 11.5s-2 2.17-2 3.5a2 2 0 1 0 4 0c0-1.33-2-3.5-2-3.5z"/></svg>') + '") 2 22, pointer';
       } else if (!hit) {
         hoveredMesh = null;
-        renderer.domElement.style.cursor = editMode ? 'crosshair' : '';
+        renderer.domElement.style.cursor = editMode ? (picked ? editOverlay?.cursor(picked.tag) ?? 'pointer' : 'crosshair') : '';
       }
     });
 
@@ -1075,6 +1082,45 @@
     const distance = raycaster.ray.origin.distanceTo(target);
     return !stackedFloorOccludes(raycaster.intersectObjects(wallGroup.children, false), distance, otherFloorsStyle);
   }
+
+  // ── 3D object editing ──────────────────────────────────────────────────────────────────────
+  // Selection outline, gizmo handles, drags and the Delete/Undo keys live in EditOverlay.svelte;
+  // the maths is in utils/viewerPicking.ts, viewerGizmo.ts and viewerOverlay.ts. This file only
+  // tags what it builds (userData.pick), asks what a ray reaches, and tells the overlay when a
+  // frame was drawn or the scene rebuilt.
+  let editOverlay = $state.raw<ReturnType<typeof EditOverlay>>();
+  /** Set once the renderer exists: the overlay needs the canvas when it mounts. */
+  let editReady = $state(false);
+  let editOverlayMode = $derived<EditOverlayMode>(walkthroughMode ? 'walk' : !editMode ? 'view'
+    : cameraPlacementMode || furniturePlacementMode ? 'busy' : 'edit');
+
+  /** The nearest selectable element along the raycaster's current ray (labels are looked through). */
+  function pickAlongRay() {
+    const hits = raycaster.intersectObjects(wallGroup.children, true).filter(hit => !(hit.object instanceof THREE.Sprite));
+    return pickedElement(hits, { style: otherFloorsStyle, wallsTransparent });
+  }
+
+  /** A door or window is many scene objects. Each loop pass names its opening here first; whatever was
+   *  added since the previous call then belongs to the previous opening, whichever way that pass ended. */
+  let openParts: { from: number; tag: PickTag } | null = null;
+  function partsOf(tag: PickTag | null) {
+    if (openParts) for (let i = openParts.from; i < wallGroup.children.length; i++) wallGroup.children[i].userData.pick = openParts.tag;
+    openParts = tag && { from: wallGroup.children.length, tag };
+  }
+
+  const editViewer: EditViewer = {
+    camera: () => camera, canvas: () => renderer.domElement, root: () => wallGroup,
+    floorY: () => activeFloorElevation, controls: () => controls, render: markSceneDirty,
+    pick(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const picked = pickAlongRay();
+      return picked && { tag: picked.tag, point: picked.hit.point };
+    },
+  };
+  // ── end of 3D object editing ───────────────────────────────────────────────────────────────
 
   function createGhostPreview(catalogId: string) {
     removeGhostPreview();
@@ -1182,8 +1228,8 @@
         // Spiral treads as wedge-shaped steps, over the plan's sweep. The shape is laid flat with its y
         // along -z, so a plan angle a is the shape angle -a.
         for (let i = 0; i < stair.riserCount; i++) {
-          const angle = -(SPIRAL_START_ANGLE + (i / stair.riserCount) * SPIRAL_SWEEP);
-          const nextAngle = -(SPIRAL_START_ANGLE + ((i + 1) / stair.riserCount) * SPIRAL_SWEEP);
+          const angle = -spiralRiserAngle(stair, i);
+          const nextAngle = -spiralRiserAngle(stair, i + 1);
           const y = (i + 1) * riserHeight;
           // Create wedge shape using ExtrudeGeometry
           const shape = new THREE.Shape();
@@ -1212,6 +1258,7 @@
       // that shape and footprint and only moves down (the plan draws both with the same treads).
       stairGroup.position.set(stair.position.x, yOffset + base, stair.position.y);
       stairGroup.rotation.y = -(stair.rotation * Math.PI) / 180;
+      stairGroup.userData.pick = { kind: 'stair', id: stair.id } satisfies PickTag;
       group.add(stairGroup);
     }
   }
@@ -1225,6 +1272,7 @@
       mesh.position.set(col.position.x, h / 2, col.position.y);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
+      mesh.userData.pick = { kind: 'column', id: col.id } satisfies PickTag;
       wallGroup.add(mesh);
     }
   }
@@ -1464,6 +1512,7 @@
 
     // Doors
     for (const sourceDoor of floor.doors) {
+      partsOf({ kind: 'door', id: sourceDoor.id });
       const wall = floor.walls.find((w) => w.id === sourceDoor.wallId);
       if (!wall) continue;
       const path = wallPathProfile(wall), length = path.length;
@@ -1683,6 +1732,7 @@
 
     // Windows
     for (const sourceWindow of floor.windows) {
+      partsOf({ kind: 'window', id: sourceWindow.id });
       const wall = floor.walls.find((w) => w.id === sourceWindow.wallId);
       if (!wall) continue;
       const path = wallPathProfile(wall), length = path.length;
@@ -1724,11 +1774,13 @@
       addOpeningFrame(wall, t, win.width + 16, win.sillHeight - 4, 4, wt + 10, frameMat);
     }
 
+    partsOf(null);
+
     // Furniture
     const furnitureOffsets = furnitureDepthOffsets(floor.furniture);
     for (const [i, fi] of floor.furniture.entries()) {
       const model = createPlacedFurnitureModel(fi, markSceneDirty, get(currentProject) ?? undefined, furnitureOffsets[i]);
-      if (model) wallGroup.add(model);
+      if (model) { model.userData.pick = { kind: 'furniture', id: fi.id } satisfies PickTag; wallGroup.add(model); }
     }
 
     // Room floors with materials + floating labels
@@ -1744,6 +1796,7 @@
       if (slabGeometry) {
         const slab = new THREE.Mesh(slabGeometry, new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.9, ...depthOffset(DEPTH_ORDER.slab) }));
         slab.userData.renderMaterial = 'floor';
+        slab.userData.pick = { kind: 'room', id: roomPickId(room.walls) } satisfies PickTag;
         slab.receiveShadow = true;
         wallGroup.add(slab);
       }
@@ -1830,6 +1883,7 @@
       const mesh = new THREE.Mesh(geo, material);
       // Rotate to lie on XZ plane, slightly above base floor
       mesh.userData.renderMaterial = 'floor';
+      mesh.userData.pick = { kind: 'room', id: roomPickId(room.walls) } satisfies PickTag;
       mesh.rotation.x = -Math.PI / 2;
       mesh.position.y = 1;
       mesh.receiveShadow = true;
@@ -1923,7 +1977,10 @@
         wallGroup.add(side);
       });
     }
+    const firstBelow = wallGroup.children.length;
     if (view.stairs.length) buildStairs({ ...view.below, stairs: view.stairs }, wallGroup, below);
+    // They belong to the floor below, so nothing here selects them.
+    for (const child of wallGroup.children.slice(firstBelow)) delete child.userData.pick;
   }
 
   /** Build all floors stacked vertically in 3D */
@@ -2062,6 +2119,7 @@
     if (!force && signature === renderedSignature) return;
     const walkingPosition = walkthroughMode ? camera.position.clone() : null;
     const walkingRotation = walkthroughMode ? camera.quaternion.clone() : null;
+    const previousElevation = activeFloorElevation;
     if (showAllFloors) {
       cutGround([]);
       buildAllFloorsStacked();
@@ -2075,9 +2133,15 @@
     // Fit the orbit camera only for a new project, floor or stacking choice, so edits, Undo/Redo,
     // unit changes and arriving textures keep the user's view. Walkthrough restores its pose below.
     const context = framingContext(project, currentFloor, showAllFloors);
-    if (shouldFrameScene(framedContext, context)) autoCenterCamera();
+    // With "Keep the view when changing floors", another floor keeps the viewpoint and only follows the floor's height.
+    if (keepsViewpoint(get(projectSettings).keepViewOnFloorChange, framedContext, context)) {
+      orbitGlide = null;
+      raiseViewpoint(camera.position, controls.target, activeFloorElevation - previousElevation);
+      controls.update();
+    } else if (shouldFrameScene(framedContext, context)) autoCenterCamera();
     framedContext = context;
     wallHighlight.apply(wallMeshMap, selectedWallId3D);
+    editOverlay?.sceneRebuilt();
     if (walkingPosition && walkingRotation) {
       camera.position.copy(walkingPosition);
       camera.position.y = activeFloorElevation + eyeHeight;
@@ -2234,6 +2298,8 @@
         sceneDirty = false;
         renderer.render(scene, camera);
         renderer.domElement.dataset.rendered = 'true';
+        // The selection outline and gizmo handles follow the frame just drawn.
+        editOverlay?.refresh();
       }
     }
   }
@@ -2282,6 +2348,7 @@
     // Without WebGL nothing below may start: every listener, observer and frame reaches the renderer.
     if (!init()) { stopAISettings(); return; }
     viewerMounted = true;
+    editReady = true;
     markSceneDirty();
     // The one-time tip offers orbit and walkthrough, so only a view with a renderer uses it up.
     triggerTip('first-3d', 200, 80);
@@ -2304,7 +2371,8 @@
       if (f) rebuildScene();
     });
     // Room area labels are textures and must refresh when display units change.
-    const stopSettings = projectSettings.subscribe(() => {
+    const stopSettings = projectSettings.subscribe((settings) => {
+      controls.mouseButtons = orbitMouseButtons(settings.swap3dMouseButtons);
       if (currentFloor) rebuildScene();
     });
 
@@ -2354,6 +2422,7 @@
       <p role="alert" class="max-w-md rounded-lg bg-black/80 px-4 py-3 text-center text-sm text-white">{$t('viewerNav.webglUnavailable')}</p>
     </div>
   {:else}<!-- Every control below needs the renderer. -->
+  {#if editReady}<EditOverlay bind:this={editOverlay} viewer={editViewer} mode={editOverlayMode} />{/if}
   <div class="absolute bottom-16 left-4 z-10 max-w-xs">
     {#if renderExportMessage}<p role="status" class="mb-2 rounded bg-black/80 p-2 text-xs text-white">{renderExportLabels[renderExportMessage] ? $t(renderExportLabels[renderExportMessage]) : renderExportMessage}</p>{/if}
     <button class="rounded bg-black/70 px-3 py-2 text-sm text-white hover:bg-black/80" onclick={exportBlenderScene}
@@ -2598,7 +2667,7 @@
             <label class="block">
               <span class="text-[10px] text-gray-400 block mb-1">{$t('viewerAI.model')}</span>
               <select bind:value={aiModel} disabled={aiRendering} class="w-full bg-gray-800 text-gray-200 text-xs rounded px-1.5 py-1.5 border border-gray-700">
-                {#each AI_MODELS as m}<option value={m.id}>{m.name} — {m.desc}</option>{/each}
+                {#each AI_MODELS as m}<option value={m.id}>{m.name} — {$t(m.desc)}</option>{/each}
               </select>
             </label>
           {:else}
@@ -2660,7 +2729,7 @@
           {#if aiRenderError}
             <div class="bg-red-900/30 border border-red-700 rounded-lg p-3 space-y-2">
               <div class="text-xs font-medium text-red-400">{$t('viewerAI.failed')}</div>
-              <pre class="text-[10px] text-red-300 whitespace-pre-wrap break-all max-h-32 overflow-y-auto select-all cursor-text font-mono bg-red-950/40 rounded p-2">{aiRenderMessages[aiRenderError] ? $t(aiRenderMessages[aiRenderError]) : aiRenderError}</pre>
+              <pre class="text-[10px] text-red-300 whitespace-pre-wrap break-all max-h-32 overflow-y-auto select-all cursor-text font-mono bg-red-950/40 rounded p-2">{aiRenderMessage(aiRenderError, $locale)}</pre>
               <button
                 class="text-[10px] text-red-400 hover:text-red-300 underline"
                 onclick={() => { navigator.clipboard.writeText(aiRenderError ?? ''); }}
@@ -2735,7 +2804,8 @@
   {/if}
 
   {#if editMode && !walkthroughMode}
-    <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-10">
+    <!-- w-max: centred with left-1/2, the hint would otherwise wrap at half the view's width. On a phone it sits above the export button. -->
+    <div class="absolute bottom-4 max-md:bottom-28 left-1/2 transform -translate-x-1/2 z-10 w-max max-w-[calc(100%-2rem)]">
       <div class="bg-blue-600/90 text-white text-sm px-4 py-2 rounded-lg backdrop-blur-sm flex items-center gap-2">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
@@ -2744,7 +2814,7 @@
         {#if furniturePlacementMode}
           {$t('viewerFurniture.hint', { name: selectedCatalogId ? furnitureName(selectedCatalogId, $locale) : $t('viewerFurniture.fallback') })}
         {:else}
-          {$t('viewerFurniture.paint')}
+          {$t('viewerEdit.hint')}
         {/if}
       </div>
     </div>

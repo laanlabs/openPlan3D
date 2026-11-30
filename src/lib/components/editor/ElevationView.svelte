@@ -18,8 +18,11 @@
    */
   import { activeFloor, elevationWallId, selectedElementId, selectedElementIds, selectedRoomId, updateDoor, updateWindow, beginUndoGroup, endUndoGroup } from '$lib/stores/project';
   import { projectSettings, formatLength } from '$lib/stores/settings';
+  import { resolvedTheme } from '$lib/stores/theme';
+  import { canvasPalette } from '$lib/utils/canvasPalette';
   import type { Door, Window as Win } from '$lib/models/types';
   import { openingOnWall } from '$lib/utils/wallProfiles';
+  import { measuresClearSpan, wallStatedSpan } from '$lib/utils/wallClearSpan';
   import { getWallStartHeight, getWallEndHeight, getWallHeightAt } from '$lib/models/types';
 
   const DEFAULT_WALL_HEIGHT = 240; // cm — fallback when a wall has no height
@@ -28,6 +31,7 @@
   const GRID_STEP = 50;            // cm (0.5 m)
 
   let units = $derived($projectSettings.units);
+  let palette = $derived(canvasPalette($resolvedTheme));
 
   // The store edits walls in place, so hand on a fresh copy: a $derived that returned the same
   // object would look unchanged, and the length, heights and drawing below would keep showing the
@@ -75,6 +79,14 @@
       return len;
     }
     return Math.hypot(wall.end.x - wall.start.x, wall.end.y - wall.start.y);
+  });
+
+  // The stated length follows Measure walls, like the plan's dimension line (#121): in Edge to edge
+  // mode it is the clear span, drawn between the faces of the walls this wall meets.
+  let lengthSpan = $derived.by(() => {
+    const f = $activeFloor;
+    if (!wall || !f || !measuresClearSpan(wall, $projectSettings.wallMeasureMode)) return { from: 0, to: wallLen, length: wallLen };
+    return wallStatedSpan(wall, f.walls, 'edge');
   });
 
   let startH = $derived(wall ? getWallStartHeight(wall) : DEFAULT_WALL_HEIGHT);
@@ -328,7 +340,7 @@
   // ── Drawing ───────────────────────────────────────────────────────
 
   function drawDimH(ctx: CanvasRenderingContext2D, x1: number, x2: number, y: number, label: string) {
-    ctx.strokeStyle = '#1e293b';
+    ctx.strokeStyle = palette.elevationInk;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(x1, y); ctx.lineTo(x2, y);
@@ -338,16 +350,16 @@
     ctx.font = '11px system-ui, sans-serif';
     const tw = ctx.measureText(label).width;
     const cx = (x1 + x2) / 2;
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = palette.elevationLabel;
     ctx.fillRect(cx - tw / 2 - 3, y - 8, tw + 6, 16);
-    ctx.fillStyle = '#1e293b';
+    ctx.fillStyle = palette.elevationInk;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, cx, y);
   }
 
   function drawDimV(ctx: CanvasRenderingContext2D, x: number, y1: number, y2: number, label: string) {
-    ctx.strokeStyle = '#1e293b';
+    ctx.strokeStyle = palette.elevationInk;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(x, y1); ctx.lineTo(x, y2);
@@ -360,9 +372,9 @@
     ctx.translate(x, cy);
     ctx.rotate(-Math.PI / 2);
     const tw = ctx.measureText(label).width;
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = palette.elevationLabel;
     ctx.fillRect(-tw / 2 - 3, -8, tw + 6, 16);
-    ctx.fillStyle = '#1e293b';
+    ctx.fillStyle = palette.elevationInk;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, 0, 0);
@@ -370,7 +382,8 @@
   }
 
   $effect(() => {
-    // Reactive dependencies: geometry, openings, selection, hover, units
+    // Reactive dependencies: geometry, openings, selection, hover, units, theme
+    palette;
     const c = canvas;
     const g = geom;
     const sel = selectedOpeningId;
@@ -395,7 +408,7 @@
     const yEnd = yAt(endH);
 
     // Wall face (trapezoid polygon)
-    ctx.fillStyle = '#f8fafc';
+    ctx.fillStyle = palette.elevationFace;
     ctx.beginPath();
     ctx.moveTo(ox, floorY);
     ctx.lineTo(wallRight, floorY);
@@ -413,7 +426,7 @@
     ctx.lineTo(ox, yStart);
     ctx.closePath();
     ctx.clip();
-    ctx.strokeStyle = '#e2e8f0';
+    ctx.strokeStyle = palette.elevationGrid;
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = GRID_STEP; x < wallLen; x += GRID_STEP) {
@@ -434,20 +447,20 @@
       const pw = r.w * scale;
       const ph = r.h * scale;
       if (r.kind === 'door') {
-        ctx.fillStyle = '#fef3c7';
+        ctx.fillStyle = palette.elevationDoorFill;
         ctx.fillRect(px, py, pw, ph);
-        ctx.strokeStyle = '#b45309';
+        ctx.strokeStyle = palette.elevationDoorStroke;
         ctx.lineWidth = 1.5;
         ctx.strokeRect(px, py, pw, ph);
         // Door handle hint
-        ctx.fillStyle = '#b45309';
+        ctx.fillStyle = palette.elevationDoorStroke;
         ctx.beginPath();
         ctx.arc(px + pw - 8, py + ph / 2, 2.5, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        ctx.fillStyle = '#dbeafe';
+        ctx.fillStyle = palette.elevationWindowFill;
         ctx.fillRect(px, py, pw, ph);
-        ctx.strokeStyle = '#2563eb';
+        ctx.strokeStyle = palette.elevationWindowStroke;
         ctx.lineWidth = 1.5;
         ctx.strokeRect(px, py, pw, ph);
         // Window mullions (cross)
@@ -465,7 +478,7 @@
     }
 
     // Wall outline + heavier floor line
-    ctx.strokeStyle = '#475569';
+    ctx.strokeStyle = palette.elevationOutline;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(ox, floorY);
@@ -475,7 +488,7 @@
     ctx.closePath();
     ctx.stroke();
 
-    ctx.strokeStyle = '#1e293b';
+    ctx.strokeStyle = palette.elevationInk;
     ctx.lineWidth = 3.5;
     ctx.beginPath();
     ctx.moveTo(ox - 24, floorY);
@@ -483,7 +496,7 @@
     ctx.stroke();
 
     // Overall wall dimensions
-    drawDimH(ctx, ox, wallRight, floorY + 28, formatLength(wallLen, u));
+    drawDimH(ctx, xAt(lengthSpan.from), xAt(lengthSpan.to), floorY + 28, formatLength(lengthSpan.length, u));
     if (startH === endH) {
       drawDimV(ctx, ox - 28, yStart, floorY, formatLength(startH, u));
     } else {
@@ -536,7 +549,7 @@
         title={$t('elevationView.next')}
         aria-label={$t('elevationView.next')}
       >›</button>
-      <span class="text-xs text-gray-400 ml-1">{formatLength(wallLen, units)} × {startH === endH ? formatLength(startH, units) : `${formatLength(startH, units)} → ${formatLength(endH, units)}`}</span>
+      <span class="text-xs text-gray-400 ml-1">{formatLength(lengthSpan.length, units)} × {startH === endH ? formatLength(startH, units) : `${formatLength(startH, units)} → ${formatLength(endH, units)}`}</span>
       <div class="flex-1"></div>
       <span class="text-[11px] text-gray-400 max-lg:hidden">{$t('elevationView.help')}</span>
     </div>

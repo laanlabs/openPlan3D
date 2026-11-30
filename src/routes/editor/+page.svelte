@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t, locale } from '$lib/i18n';
+  import { t, locale, whenLocaleReady } from '$lib/i18n';
   import { projectServiceMessage } from '$lib/i18n/projectServiceMessages';
   import { CaptureImportError } from '$lib/i18n/captureImportError';
   import { modalDialog, hasOpenModal } from '$lib/utils/modalDialog';
@@ -9,7 +9,7 @@
   import { replaceState } from '$app/navigation';
   import { page } from '$app/state';
   import { reportLoadingFailure } from '$lib/services/deployment';
-  import { currentProject, viewMode, selectedElementId, selectedRoomId, createDefaultProject, loadProject, selectedTool, placingFurnitureId, elevationWallId, elevationPickMode } from '$lib/stores/project';
+  import { currentProject, viewMode, selectedElementId, selectedRoomId, createDefaultProject, loadProject, selectedTool, placingFurnitureId, placingEntourageId, elevationWallId, elevationPickMode } from '$lib/stores/project';
   import { USER_GUIDE_URL } from '$lib/stores/exportNotice';
   import { interchangeProjectName } from '$lib/utils/interchange';
   import { localStore, storageErrorMessage, downloadLibraryBackup } from '$lib/services/datastore';
@@ -20,6 +20,8 @@
   import BuildPanel from '$lib/components/sidebar/BuildPanel.svelte';
   import PropertiesPanel from '$lib/components/sidebar/PropertiesPanel.svelte';
   import LayersPanel from '$lib/components/sidebar/LayersPanel.svelte';
+  import PropertiesTab from '$lib/components/sidebar/PropertiesTab.svelte';
+  import PropertiesEmpty from '$lib/components/sidebar/PropertiesEmpty.svelte';
 
   let showLayers = $state(false);
   import FloorPlanCanvas from '$lib/components/editor/FloorPlanCanvas.svelte';
@@ -66,6 +68,8 @@
   // Close the drawer once the user has picked a tool / item so the canvas is usable
   selectedTool.subscribe(() => { if (buildPanelOpen) buildPanelOpen = false; });
   placingFurnitureId.subscribe((id) => { if (id && buildPanelOpen) buildPanelOpen = false; });
+  // A symbol armed while the select tool is already active changes no tool, so it closes the drawer itself.
+  placingEntourageId.subscribe((id) => { if (id && buildPanelOpen) buildPanelOpen = false; });
 
   // iOS capture handoff (?import=CODE → fetch RoomPlan JSON from Firebase Storage inbox)
   let importingCapture = $state(false);
@@ -132,6 +136,8 @@
   async function initializeEditor() {
     loadError = null;
     try {
+      // A new plan's first floor is named in the interface language, which arrives just after the page mounts.
+      await whenLocaleReady();
       const url = new URL(window.location.href);
 
       // iOS capture handoff: ?import=CODE
@@ -259,11 +265,13 @@
             <div class="flex items-center justify-center h-full text-slate-400">{$t('shortcuts.loading3d')}</div>
           {/if}
         {/if}
+        <PropertiesTab />
       </div>
       {#if showLayers && mode === '2d'}
         <LayersPanel />
       {/if}
       <PropertiesPanel is3D={mode === '3d'} />
+      <PropertiesEmpty is3D={mode === '3d'} />
     </div>
   </div>
 
@@ -321,14 +329,14 @@
   <!-- Shortcuts overlay -->
   {#if showHelp}
     <dialog use:modalDialog class="modal-overlay fixed inset-0 bg-black/50 flex items-center justify-center z-50" onclick={(e) => { if (e.target === e.currentTarget) showHelp = false; }} oncancel={(e) => { e.preventDefault(); showHelp = false; }} onkeydown={(e) => { if (e.key === '?') { e.preventDefault(); showHelp = false; } }} aria-label={$t('shortcuts.title')}>
-      <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full mx-4 max-h-[85vh] flex flex-col">
-        <!-- Header -->
-        <div class="flex items-center justify-between px-6 pt-5 pb-3 border-b border-gray-100">
-          <div class="flex items-center gap-2">
+      <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full min-w-0 mx-4 max-h-[85vh] flex flex-col">
+        <!-- Header: on a phone the buttons move under a long title instead of pushing Close off the screen. -->
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-6 pt-5 pb-3 border-b border-gray-100">
+          <div class="flex items-center gap-2 min-w-0">
             <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707"/></svg>
             <h2 class="text-lg font-bold text-slate-800">{$t('shortcuts.title')}</h2>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 ml-auto">
             <a
               href={USER_GUIDE_URL} target="_blank" rel="noopener"
               class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 transition-colors"
@@ -357,6 +365,7 @@
                   "Ctrl+Y     " + $t('shortcuts.redo'),
                   "Ctrl+C     " + $t('shortcuts.copy'),
                   "Ctrl+V     " + $t('shortcuts.paste'),
+                  "Ctrl+\u21e7+V   " + $t('shortcuts.pasteProperties'),
                   "Ctrl+A     " + $t('shortcuts.selectAll'),
                   "Ctrl+D     " + $t('shortcuts.deselectAll'),
                   "Ctrl+S     " + $t('shortcuts.save'),
@@ -403,7 +412,7 @@
 
         <!-- Body -->
         <div class="overflow-y-auto px-6 py-4">
-          <div class="grid grid-cols-2 gap-x-8 gap-y-0 text-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 sm:gap-y-0 text-sm [&_kbd]:shrink-0 [&_kbd]:self-start [&_kbd]:whitespace-nowrap [&_.justify-between]:gap-3">
             <!-- Left column -->
             <div>
               <!-- Tools -->
@@ -432,6 +441,7 @@
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.redo')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+Y</kbd></div>
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.copy')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+C</kbd></div>
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.paste')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+V</kbd></div>
+                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.pasteProperties')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+⇧+V</kbd></div>
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.selectAll')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+A</kbd></div>
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.deselectAll')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+D</kbd></div>
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.save')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+S</kbd></div>
@@ -528,7 +538,7 @@
     <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
     <div class="flex-1 text-sm">
       <p class="font-semibold">{$t('editorRecovery.failed')}</p>
-      <p>{importError instanceof CaptureImportError ? $t(importError.key, importError.variables) : importError}</p>
+      <p>{importError instanceof CaptureImportError ? $t(importError.key, importError.variables) : projectServiceMessage(importError, $locale)}</p>
     </div>
     <button class="text-red-400 hover:text-red-600 text-lg leading-none" onclick={() => importError = null} aria-label={$t('editorRecovery.dismiss')}>✕</button>
   </div>

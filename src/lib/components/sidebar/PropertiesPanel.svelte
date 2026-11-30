@@ -1,6 +1,7 @@
 <script lang="ts">
   import { wallMaterialLabels } from '$lib/i18n/wallMaterialLabels';
   import { entourageLabels } from '$lib/i18n/entourageLabels';
+  import { wallEditingMessage } from '$lib/i18n/wallEditingMessages';
   import { roomTypeLabels, roomColorLabels, floorGroupLabels, floorMaterialLabels } from '$lib/i18n/roomPropertyLabels';
   import { furnitureName, customModelName } from '$lib/i18n/furnitureNames';
   import { t, locale, type TranslationKey } from '$lib/i18n';
@@ -9,11 +10,14 @@
   import { resolveRooms } from '$lib/utils/roomDetection';
   import { onDestroy } from 'svelte';
   import ItemDetailsPanel from './ItemDetailsPanel.svelte';
+  import StairHeightField from './StairHeightField.svelte';
+  import StairFlipControl from './StairFlipControl.svelte';
   import type { DetailTarget } from '$lib/models/types';
   import { catalogAssetUrl } from '$lib/utils/catalogAssetUrl';
 
   import { currentProject, activeFloor, selectedElementId, selectedRoomId, updateWall, resizeWallLength, reverseWall, updateDoor, updateWindow, updateRoom, updateFurniture, detectedRoomsStore, updateStair, updateColumn, updateBackgroundImage, setBackgroundImage, calibrationMode, calibrationPoints, doorJoinMode, updateTextAnnotation, toggleFurnitureLock, updateEntourageItem, removeElement, elevationWallId } from '$lib/stores/project';
   import { wallLength as calcWallLength, MIN_WALL_LENGTH, type WallEndpoint } from '$lib/utils/wallEditing';
+  import { measuresClearSpan, planStatedWallResize, wallStatedLength } from '$lib/utils/wallClearSpan';
   import { openingOnWall } from '$lib/utils/wallProfiles';
   import { getEntourageDef } from '$lib/utils/entourageCatalog';
   import { floorMaterials, wallColors } from '$lib/utils/materials';
@@ -24,6 +28,7 @@
   import { projectSettings, formatLength, formatArea, parseLengthInput } from '$lib/stores/settings';
     import type { Floor, Wall, Door, Window as Win, Room, FurnitureItem, Stair, Column, RoomCategory, TextAnnotation } from '$lib/models/types';
   import { getWallStartHeight, getWallEndHeight } from '$lib/models/types';
+  import { propertiesInUse } from '$lib/stores/panelState';
 
   let floor = $state<Floor | null>(null);
   let selId: string | null = $state(null);
@@ -67,7 +72,10 @@
   let selectedDoorWall = $derived((selectedDoor && floor?.walls?.find(w => w.id === selectedDoor.wallId)) ?? null);
   let selectedWindowWall = $derived((selectedWindow && floor?.walls?.find(w => w.id === selectedWindow.wallId)) ?? null);
 
-  let wallLength = $derived(selectedWall ? Math.round(calcWallLength(selectedWall) * 1000) / 1000 : 0);
+  // The Length field states what the wall's dimension line states: the clear span in Edge to edge mode (#121).
+  const statedWallLength = (wall: Wall) => wallStatedLength(wall, floor?.walls ?? [], settings.wallMeasureMode);
+  let wallLength = $derived(selectedWall ? Math.round(statedWallLength(selectedWall) * 1000) / 1000 : 0);
+  let wallLengthIsClearSpan = $derived(!!selectedWall && measuresClearSpan(selectedWall, settings.wallMeasureMode));
   let fixedEndpoint = $state<WallEndpoint>('start');
   let wallLengthError = $state<string | null>(null);
   let invalidWallLength = $state(false);
@@ -84,15 +92,16 @@
   function onWallLength(e: Event) {
     if (!selectedWall) return;
     const input = e.target as HTMLInputElement;
-    const current = calcWallLength(selectedWall);
+    const current = statedWallLength(selectedWall);
     const parsed = parseLengthInput(input.value, settings.units);
     invalidWallLength = parsed === null || parsed < MIN_WALL_LENGTH;
     if (parsed === null || parsed < MIN_WALL_LENGTH) {
       wallLengthError = null;
     } else if (input.value.trim() !== String(displayValue(current))) {
-      wallLengthError = resizeWallLength(selectedWall.id, parsed, fixedEndpoint);
+      wallLengthError = resizeWallLength(selectedWall.id, parsed, fixedEndpoint,
+        (walls, id, length, fixed) => planStatedWallResize(walls, id, length, fixed, settings.wallMeasureMode));
     } else { wallLengthError = null; }
-    input.value = String(displayValue(calcWallLength(selectedWall)));
+    input.value = String(displayValue(statedWallLength(selectedWall)));
   }
 
   /** Blank/invalid drafts leave geometry untouched; restore the saved value on blur. */
@@ -380,6 +389,8 @@
   ];
 
   let hasSelection = $derived(!!selectedWall || !!selectedDoor || !!selectedWindow || !!selectedFurniture || !!selectedRoom || !!selectedStair || !!selectedColumn || !!selectedTextAnnotation || !!selectedEntourage || (!is3D && hasBgImage));
+  // The tab that brings this panel back (PropertiesTab) shows while this is false.
+  $effect(() => { propertiesInUse.set(hasSelection); });
 </script>
 
 <!-- Right sidebar on md+; slides up as a bottom sheet on phones -->
@@ -391,9 +402,10 @@
     </h3>
     <div class="space-y-3">
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('wallProperties.length')} ({unitLabel()})</span>
+        <span class="text-xs text-gray-500" title={$t(wallLengthIsClearSpan ? 'wallProperties.lengthEdgeHelp' : 'wallProperties.lengthCenterlineHelp')}>{$t(wallLengthIsClearSpan ? 'wallProperties.lengthEdge' : 'wallProperties.length')} ({unitLabel()})</span>
         <input type="text" value={displayValue(wallLength)} onblur={onWallLength} onkeydown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
+      {#if wallLengthIsClearSpan}<p class="text-xs text-gray-500">{$t('wallProperties.lengthEdgeHelp')}</p>{/if}
       <p class="text-xs text-gray-500">{$t('wallProperties.entryHelp', { unit: unitLabel() })}</p>
       <label class="block">
         <span class="text-xs text-gray-500">{$t('wallProperties.fixed')}</span>
@@ -403,7 +415,7 @@
         </select>
       </label>
       <p class="text-xs text-gray-500">{$t('wallProperties.joinedHelp')}</p>
-      {#if invalidWallLength || wallLengthError}<p role="alert" class="text-xs text-red-700">{invalidWallLength ? $t('wallProperties.minimum') : wallLengthError}</p>{/if}
+      {#if invalidWallLength || wallLengthError}<p role="alert" class="text-xs text-red-700">{invalidWallLength ? $t('wallProperties.minimum') : wallEditingMessage(wallLengthError ?? '', $locale)}</p>{/if}
       <label class="block">
         <span class="text-xs text-gray-500">{$t('wallProperties.thickness')} ({unitLabel()})</span>
         <input type="number" value={displayValue(selectedWall.thickness)} oninput={onWallThickness} onblur={onWallThickness} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
@@ -513,7 +525,7 @@
                   class="rounded-md border-2 text-[10px] text-center h-14 flex flex-col items-center justify-end overflow-hidden relative {sideTex === wc.id ? 'border-blue-500 ring-1 ring-blue-200' : 'border-gray-200 hover:border-gray-300'}"
                   style={texPath ? `background-image: url(${texPath}); background-size: cover; background-position: center;` : `background-color: ${wc.color}20`}
                   onclick={() => { if (selectedWall) updateWall(selectedWall.id, { interiorTexture: wc.id, interiorColor: wc.color }); }}
-                ><span class="bg-white/80 backdrop-blur-sm rounded px-1 py-0.5 mb-0.5 text-gray-700">{$t(wallMaterialLabels[wc.id])}</span></button>
+                ><span class="bg-white/80 backdrop-blur-sm rounded px-1 py-0.5 mb-0.5 text-gray-700 max-w-full break-words hyphens-auto leading-tight">{$t(wallMaterialLabels[wc.id])}</span></button>
               {/each}
             </div>
           </div>
@@ -548,7 +560,7 @@
                   class="rounded-md border-2 text-[10px] text-center h-14 flex flex-col items-center justify-end overflow-hidden relative {sideTex === wc.id ? 'border-blue-500 ring-1 ring-blue-200' : 'border-gray-200 hover:border-gray-300'}"
                   style={texPath ? `background-image: url(${texPath}); background-size: cover; background-position: center;` : `background-color: ${wc.color}20`}
                   onclick={() => { if (selectedWall) updateWall(selectedWall.id, { exteriorTexture: wc.id, exteriorColor: wc.color }); }}
-                ><span class="bg-white/80 backdrop-blur-sm rounded px-1 py-0.5 mb-0.5 text-gray-700">{$t(wallMaterialLabels[wc.id])}</span></button>
+                ><span class="bg-white/80 backdrop-blur-sm rounded px-1 py-0.5 mb-0.5 text-gray-700 max-w-full break-words hyphens-auto leading-tight">{$t(wallMaterialLabels[wc.id])}</span></button>
               {/each}
             </div>
           </div>
@@ -893,7 +905,7 @@
       </label>
       <p class="text-xs text-gray-500">{$t('roomProperties.openingHelp')}</p>
       <div>
-        <span class="text-xs text-gray-500 mb-1.5 block">{$t('roomProperties.color')}{selectedRoom.floorTexture === 'none' ? $t('roomProperties.floorColor') : ''}</span>
+        <span class="text-xs text-gray-500 mb-1.5 block">{$t(selectedRoom.floorTexture === 'none' ? 'roomProperties.colorAsFloor' : 'roomProperties.color')}</span>
         <div class="grid grid-cols-5 gap-1.5 mb-2">
           {#each roomColorPresets as preset}
             <button
@@ -1002,6 +1014,7 @@
         <span class="text-xs text-gray-500">{$t('stairProperties.risers')}</span>
         <input type="number" value={selectedStair.riserCount} min="3" max="30" step="1" oninput={onStairRisers} onblur={onStairRisers} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
+      <StairHeightField stair={selectedStair} />
       <div role="group" aria-label={$t('stairProperties.direction')}>
         <span class="text-xs text-gray-500">{$t('stairProperties.direction')}</span>
         <div class="flex gap-2">
@@ -1009,6 +1022,7 @@
           <button aria-pressed={selectedStair.direction === 'down'} onclick={() => updateStair(selectedStair!.id, { direction: 'down' })} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {selectedStair.direction === 'down' ? 'bg-blue-100 border-blue-400 text-blue-700' : 'border-gray-200 hover:bg-gray-50'}">{$t('stairProperties.down')}</button>
         </div>
       </div>
+      <StairFlipControl stair={selectedStair} />
       <label class="block">
         <span class="text-xs text-gray-500">{$t('furnitureProperties.rotation')}</span>
         <input type="number" value={selectedStair.rotation} step="any" oninput={onStairRotation} onblur={onStairRotation} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />

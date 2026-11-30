@@ -456,13 +456,13 @@
           </button>
           <hr class="my-1 border-gray-100" />
           <div class="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">{$t('floorControls.below')}</div>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" aria-label={`${$t('floorControls.below')}: ${$t('floorControls.exterior')}`} onclick={() => onAddFloor('outer', 'below')}>
+          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" aria-label={$t('floorControls.belowChoice', { action: $t('floorControls.below'), choice: $t('floorControls.exterior') })} onclick={() => onAddFloor('outer', 'below')}>
             {$t('floorControls.exterior')} <span class="text-gray-400">{$t('floorControls.footprint')}</span>
           </button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" aria-label={`${$t('floorControls.below')}: ${$t('floorControls.all')}`} onclick={() => onAddFloor('copy', 'below')}>
+          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" aria-label={$t('floorControls.belowChoice', { action: $t('floorControls.below'), choice: $t('floorControls.all') })} onclick={() => onAddFloor('copy', 'below')}>
             {$t('floorControls.all')} <span class="text-gray-400">{$t('floorControls.partitions')}</span>
           </button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" aria-label={`${$t('floorControls.below')}: ${$t('floorControls.empty')}`} onclick={() => onAddFloor('empty', 'below')}>
+          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" aria-label={$t('floorControls.belowChoice', { action: $t('floorControls.below'), choice: $t('floorControls.empty') })} onclick={() => onAddFloor('empty', 'below')}>
             {$t('floorControls.empty')}
           </button>
           <hr class="my-1 border-gray-100" />

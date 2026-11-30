@@ -1,5 +1,5 @@
 import type { readLocalGLB } from './localGLB';
-import { photoHeader } from './rasterHeader';
+import { photoHeader, webpHeader } from './rasterHeader';
 
 export const LOCAL_MODEL_IMAGE_PIXELS = 32 * 1024 * 1024;
 function fail(message: string): never { throw new Error(`Invalid GLB resources: ${message}`); }
@@ -48,9 +48,10 @@ export function validateLocalGLBResources(container: ReturnType<typeof readLocal
     if (image.uri !== undefined) fail('Embed all images in the GLB; external and data URLs are not supported.');
     if (!integer(image.bufferView) || image.bufferView >= ranges.length) fail('An image has no valid embedded buffer view.');
     const range = ranges[image.bufferView];
-    const header = photoHeader(binary!.subarray(range.offset, range.offset + range.length));
+    const bytes = binary!.subarray(range.offset, range.offset + range.length);
+    const header = photoHeader(bytes) ?? webpHeader(bytes);
     if (!header || header.mime !== image.mimeType || header.width <= 0 || header.height <= 0 ||
-        header.width > 4096 || header.height > 4096) fail('Use embedded JPG or PNG textures up to 4096 pixels per side.');
+        header.width > 4096 || header.height > 4096) fail('Use embedded JPG, PNG or WebP textures up to 4096 pixels per side.');
     pixels += header.width * header.height;
     if (pixels > LOCAL_MODEL_IMAGE_PIXELS) fail('The model exceeds the total texture pixel budget.');
     return header;

@@ -1,0 +1,16 @@
+/* Line breaking by interface language; <html lang> names it (see languages.ts). The rules sit on the root
+   and are inherited: `:lang()` alone would match every element and override what a control sets for its label. */
+
+/* Korean breaks between words, not inside them: "원형 기둥" must not become "원형 기 / 둥". */
+html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
+
+/* Japanese has no spaces. Where the browser can tell phrases apart (Chromium), break between them;
+   other browsers ignore the value and break between any two characters, as before. A phrase wider
+   than its box (a long notice in a narrow panel) still breaks anywhere instead of running out of it. */
+html:lang(ja) { word-break: auto-phrase; overflow-wrap: anywhere; }
+
+/* German compounds ("Holzverkleidung") outgrow narrow text. Hyphenate long words instead of clipping them. */
+html:lang(de) { hyphens: auto; hyphenate-limit-chars: 10 4 4; }
+/* Controls keep their words whole: a toolbar button must not shrink into "Expor-tieren". A label that
+   needs it opts in with the hyphens-auto class. What people type stays as typed. */
+html:lang(de) :is(button, a, [role="tab"], [role="menuitem"], summary, input, textarea, select, [contenteditable]) { hyphens: manual; }

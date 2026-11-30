@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { t } from '$lib/i18n';
+  import { t, locale, languageTag } from '$lib/i18n';
+  import { assistantShareMessage } from '$lib/i18n/assistantShareMessages';
   import { onDestroy } from 'svelte';
   import { modalDialog, reconcileNativeClose } from '$lib/utils/modalDialog';
   import type { Project } from '$lib/models/types';
@@ -30,7 +31,8 @@
     if (!share) return;
     try { await navigator.clipboard.writeText(kind === 'code' ? share.code : share.secret); copied = kind; } catch { copied = null; }
   }
-  const expiry = $derived(share ? new Date(share.expiresAt).toLocaleString() : '');
+  // English keeps the browser's own regional format, as before; another interface language formats the date its way.
+  const expiry = $derived(share ? new Date(share.expiresAt).toLocaleString($locale === 'en' ? undefined : languageTag($locale)) : '');
 </script>
 <!-- The server may already hold a share whose secret is shown only here, so a close the
      browser forces during an upload shows the dialog again instead of losing the share. -->
@@ -67,7 +69,7 @@
         </label>
         <p class="text-sm text-gray-500">{$t('assistant.privacy')}</p>
       {/if}
-      {#if error}<p role="alert" class="rounded-lg bg-red-50 p-3 text-sm text-red-900">{error}</p>{/if}
+      {#if error}<p role="alert" class="rounded-lg bg-red-50 p-3 text-sm text-red-900">{assistantShareMessage(error, $locale)}</p>{/if}
     </div>
     <div class="flex flex-wrap justify-end gap-3 border-t border-gray-100 px-5 py-4">
       <button onclick={onclose} disabled={busy} class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold disabled:opacity-40">{share ? $t('transfer.done') : $t('transfer.cancel')}</button>

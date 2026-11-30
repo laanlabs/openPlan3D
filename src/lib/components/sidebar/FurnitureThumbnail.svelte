@@ -1,9 +1,13 @@
 <script lang="ts">
   import { getModelFile } from '$lib/utils/furnitureModelFiles';
+  import { resolvedTheme } from '$lib/stores/theme';
+  import { canvasPalette } from '$lib/utils/canvasPalette';
 
   let { catalogId, name, color }: { catalogId: string; name: string; color: string } = $props();
   let element: HTMLDivElement;
   let src = $state<string | null>(null);
+  // The placeholder of an item without a preview: a near-black catalogue colour would vanish on the dark sidebar.
+  const swatch = $derived(canvasPalette($resolvedTheme).legible(color));
 
   $effect(() => {
     const file = getModelFile(catalogId);
@@ -38,8 +42,8 @@
   {#if src}
     <img {src} alt={name} class="max-h-full max-w-full object-contain" />
   {:else}
-    <div class="w-8 h-8 rounded-lg flex items-center justify-center" style:background-color={`${color}20`}>
-      <div class="w-4 h-4 rounded-sm opacity-70" style:background-color={color}></div>
+    <div class="w-8 h-8 rounded-lg flex items-center justify-center" style:background-color={`${swatch}20`}>
+      <div class="w-4 h-4 rounded-sm opacity-70" style:background-color={swatch}></div>
     </div>
   {/if}
 </div>

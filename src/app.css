@@ -82,6 +82,8 @@ html.dark kbd {
 
 /* Checkboxes / toggle switches */
 html.dark .bg-gray-300 { background-color: #4b5563 !important; }
+/* The rule above also caught the switched-on track (checked:bg-slate-700), leaving on and off the same colour. */
+html.dark input.bg-gray-300:checked { background-color: #3b82f6 !important; }
 
 /* Min-h-screen backgrounds */
 html.dark .min-h-screen.bg-gray-50 { background-color: #111827 !important; }
@@ -107,6 +109,7 @@ html.dark .bg-gradient-to-r.from-slate-800.to-slate-700 {
 
 /* Backdrop blur panels */
 html.dark .bg-white\/90 { background-color: rgba(31, 41, 55, 0.9) !important; }
+html.dark .bg-white\/80 { background-color: rgba(31, 41, 55, 0.8) !important; }
 html.dark .backdrop-blur { backdrop-filter: blur(8px); }
 
 /* Status bar / bottom bar */
@@ -123,6 +126,40 @@ html.dark .bg-rose-100 { background-color: #4c0519 !important; }
 html.dark .hover\:border-blue-400:hover { border-color: #3b82f6 !important; }
 html.dark .hover\:bg-blue-50:hover { background-color: #1e3a5f !important; }
 html.dark .bg-blue-50 { background-color: #1e3a5f !important; }
+
+/* Text that was dark-on-tint in light mode: selected segments, links, notes, summary figures */
+html.dark .text-gray-900 { color: #f9fafb !important; }
+html.dark .text-slate-600 { color: #cbd5e1 !important; }
+html.dark .text-blue-700 { color: #93c5fd !important; }
+html.dark .text-red-600 { color: #f87171 !important; }
+html.dark .text-red-700, html.dark .text-red-800, html.dark .text-red-900 { color: #fca5a5 !important; }
+html.dark .text-amber-700, html.dark .text-amber-800, html.dark .text-amber-900, html.dark .text-amber-950 { color: #fcd34d !important; }
+html.dark .text-green-700, html.dark .text-green-900 { color: #86efac !important; }
+html.dark .text-purple-700 { color: #d8b4fe !important; }
+html.dark .hover\:text-gray-600:hover, html.dark .hover\:text-gray-700:hover, html.dark .hover\:text-gray-800:hover,
+html.dark .hover\:text-gray-900:hover, html.dark .hover\:text-slate-800:hover { color: #f3f4f6 !important; }
+html.dark .hover\:text-red-600:hover { color: #fca5a5 !important; }
+html.dark .hover\:text-blue-800:hover { color: #bfdbfe !important; }
+
+/* Tinted surfaces: status notes, summary tiles, icon chips */
+html.dark .bg-amber-50 { background-color: #3a2a0d !important; }
+html.dark .bg-amber-100 { background-color: #4a3410 !important; }
+html.dark .bg-green-50 { background-color: #0f2e1d !important; }
+html.dark .bg-green-100, html.dark .bg-emerald-100 { background-color: #14432b !important; }
+html.dark .bg-purple-50 { background-color: #2a1a4a !important; }
+html.dark .bg-cyan-50, html.dark .bg-cyan-100 { background-color: #0e3a44 !important; }
+html.dark .bg-indigo-100 { background-color: #2b2a6b !important; }
+html.dark .border-amber-200, html.dark .border-amber-300 { border-color: #92400e !important; }
+html.dark .border-red-200, html.dark .border-red-300 { border-color: #7f1d1d !important; }
+html.dark .border-blue-200 { border-color: #1e40af !important; }
+html.dark .border-gray-50 { border-color: #1f2937 !important; }
+html.dark .hover\:bg-gray-200:hover, html.dark .hover\:bg-slate-200:hover { background-color: #4b5563 !important; }
+html.dark .hover\:bg-blue-100:hover { background-color: #1e3a5f !important; }
+html.dark .hover\:bg-amber-100:hover { background-color: #4a3410 !important; }
+html.dark .hover\:bg-green-50:hover { background-color: #0f2e1d !important; }
+html.dark .hover\:bg-purple-50:hover { background-color: #2a1a4a !important; }
+html.dark .focus\:bg-gray-50:focus { background-color: #374151 !important; }
+html.dark .focus\:bg-red-50:focus { background-color: #451a1a !important; }
 
 /* Full-viewport native modal surfaces retain each dialog's existing card layout. */
 dialog.modal-overlay {

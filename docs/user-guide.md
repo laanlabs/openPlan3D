@@ -2,9 +2,10 @@
 
 This guide describes the hosted editor at <https://app.openplan3d.com> as of
 October 2026. Menu, button and tool names are written exactly as they appear in
-the English interface (Settings → Appearance → Language switches the interface
-to Português). Shortcuts are written with Ctrl; on a Mac, Cmd works the same
-way.
+the English interface. The interface also exists in Português, Deutsch,
+Français, Español, 日本語, 한국어 and 简体中文: a first visit starts in the
+language of your browser, and Settings → Appearance → Language changes it.
+Shortcuts are written with Ctrl; on a Mac, Cmd works the same way.
 
 Contents
 
@@ -91,7 +92,12 @@ them as copies. **Restore a library backup** also takes a project from
   **Zoom to 100%**, **Zoom in**, **Zoom to fit**, **Fit selection**).
 - **Properties** panel on the right. It appears when something is selected and
   shows the settings for that wall, door, window, room, furniture item, stair,
-  column, text note, symbol or background image.
+  column, text note, symbol or background image. It closes again when nothing
+  is selected (after Esc, a click on empty canvas, a switch to 3D or deleting
+  the item) and leaves a **Properties** tab on the right edge of the canvas.
+  Click the tab to keep the panel open: with nothing selected it then says
+  "Nothing is selected" and what to click, and the arrow at its top right
+  hides it again. The choice is remembered in this browser.
 - **Round buttons at the bottom left**: **?** (Keyboard Shortcuts), **Layers
   Panel (L)** and **Undo History**.
 - **Command Palette**: press Ctrl+K or `/` and type to "Search furniture,
@@ -127,7 +133,10 @@ Useful while drawing:
   `350`) and press **Enter**; the wall is placed at exactly that length in the
   direction of the mouse. The number is in centimetres when the unit is
   "m, cm" and in inches when the unit is "ft, inch". Backspace edits the
-  number; Escape cancels.
+  number; Escape cancels. With **Measure walls** set to **Edge to edge** the
+  label on the wall being drawn and the typed number are the clear span the
+  wall's dimension line will show once it is placed (see
+  [Automatic dimensions](#automatic-dimensions)).
 - **Snapping.** Endpoints snap to nearby wall ends and walls. The top-bar
   **Snap to Grid** button turns all snapping (grid, angle and magnetic) on or
   off. The **Snap** button in the status bar (**S**) switches between the
@@ -141,7 +150,12 @@ Press **V** (Select) and click a wall. The **Wall Properties** panel shows:
 - **Length**, with the note "Enter cm, or include units such as 2.5 m, 12" or
   5'6"." Choose which end stays put under **Keep fixed**: **Start (A)** or
   **End (B)**. "Joined corners follow the moving endpoint. Openings keep their
-  relative positions." The minimum is 1 cm.
+  relative positions." The minimum is 1 cm. With **Measure walls** set to
+  **Edge to edge** the field is labelled **Length, edge to edge**: it shows
+  the clear span on the wall's dimension line, and a length you type becomes
+  that clear span. A decimal comma works too (`2,5 m`), here and for the
+  exact length typed while drawing a wall. `1,200` is refused because it could
+  mean 1.2 or 1200: write `1.2` or `1200`.
 - **Thickness**, **Start Height** and **End Height** (a sloping wall has
   different heights; **Equalize** makes them the same), **Reverse direction**.
 - **Curved wall** (◆ On / ◇ Off).
@@ -244,6 +258,12 @@ Bay 200×150cm).
   (**Add Floor**) adds a new top floor seeded with **Exterior walls — current
   footprint**, **All walls — includes partitions** or an **Empty floor**.
   **Remove current floor** is available while there is more than one floor.
+- Each floor has its own plan view: a floor is fitted to the canvas the first
+  time you open it and comes back with the pan and zoom you left it with. To
+  compare storeys in place, turn on **Settings → Appearance → Navigation →
+  Keep the view when changing floors**: the plan then keeps its pan and zoom
+  whenever the current floor changes (the floor list, **Add Floor**, **Move to
+  floor**, removing a floor, Undo).
 - Building on a layout you already drew:
   - For a variation of the whole plan (the shell, then the shell with doors
     and windows), **Duplicate** the project in the library and edit the copy.
@@ -251,10 +271,18 @@ Bay 200×150cm).
     walls**. Only walls are copied, from the floor you are on; doors, windows,
     stairs, labels and room names stay on the floor where you placed them.
   - To bring more than walls, select everything (**Ctrl+A**), copy
-    (**Ctrl+C**), switch floors and paste (**Ctrl+V**). Walls with their doors
-    and windows, stairs, labels and dimensions are pasted 30 cm down and to the
-    right of where they were, so drag the selection back into place. Room
-    names are not copied. There is no one-step "duplicate floor".
+    (**Ctrl+C**), switch floors and paste (**Ctrl+V**). Everything lands in the
+    same place on the other floor: walls with their doors and windows, objects,
+    stairs, columns, labels, measurements, dimensions and groups, and the name
+    and floor finish of each room whose walls all came along. Pasting again
+    on that floor puts the next copy 30 cm down and to the right. There is no
+    one-step "duplicate floor".
+  - A door or window copied without its wall goes to the wall lying over or
+    under its place on the other floor. Where there is none, the editor says
+    how many were left out: select a wall and paste again. So when the other
+    floor already has the walls (it was added with **Exterior walls** or **All
+    walls**), copy the doors, windows and objects without the walls; pasting
+    the walls too would put a second set on top of the first.
 - **Settings → Project → Floor elevations** sets each floor's "elevation (cm)"
   ("Set each floor's height above ground for stacked 3D. Use negative values
   for basements. Wall heights and other floors stay unchanged. Defaults are 300
@@ -272,12 +300,31 @@ Bay 200×150cm).
 
 ### The catalog
 
-**Objects** tab. Use **Search furniture...**, the **All** / **♥ Favorites** /
-category chips (Living Room, Bedroom, Kitchen, Bathroom, Office, Dining, Decor,
-Lighting, Outdoor Furniture, Landscaping, Fencing, Structures, Pool & Spa,
-Garage, Paths & Lawns, Outdoor Lighting, Garden Structures, Electrical,
-Plumbing, Imported) and the **Recent** row. Hovering an item shows its size
-(width × depth × height in cm). The ♥ on a card adds it to Favorites.
+**Objects** tab. Three views sit under the search box:
+
+- **By type** lists everything that can be placed, under Seating, Tables, Beds,
+  Storage, Appliances, Plumbing, Lighting, Electrical, Decor, Trees, Plants,
+  Outdoor Furniture, Garden Features, Fencing, Structures, Paths & Lawns,
+  Pool & Spa, Vehicles and Entourage.
+- **By room** shows what goes in a Living Room, Bedroom, Kitchen, Dining Room,
+  Bathroom, Laundry, Office, Hallway & Entry, Garage, Patio & Deck, Garden,
+  Yard & Driveway or Pool & Spa. An object can appear in several rooms. The
+  2D-only electrical, plumbing and entourage symbols are under **By type**.
+- **My items** holds your **Favorites**, your **Recent** objects (the last
+  ten), **My 3D models** and **My symbols**.
+
+In the first two views, **All** shows every heading in turn and a chip shows
+just that one; the three most recent objects lead the list. The ♥ on a card
+adds it to Favorites. Hovering an item shows its size (width × depth × height
+in cm).
+
+**Search furniture...** looks through all of it at once: the catalog, the
+entourage symbols, your uploaded symbols and your own 3D models. It matches
+the start of any word of a name, in the interface language or in English,
+ignoring capitals and accents ("fogao" finds Fogão, "lamp" finds Floor Lamp),
+and a heading's name finds everything under it ("kitchen"). From the search
+box, **↓** moves into the results, the arrow keys move between them, **Enter**
+picks one (in the box, the first result) and **Esc** clears the search.
 
 ### Placing and editing
 
@@ -311,25 +358,61 @@ Plumbing, Imported) and the **Recent** row. Hovering an item shows its size
   **Center Horizontal**, **Align Right**, **Align Top**, **Center Vertical**,
   **Align Bottom**, **Distribute Horizontally**, **Distribute Vertically**.
 - **Ctrl+C** / **Ctrl+V** copy and paste the selection; **Delete** removes it.
+  On the floor it was copied from, each paste lands 30 cm further down and to
+  the right, and a door or window copied by itself goes a tenth of the way
+  further along its own wall.
+- To put a copied door or window on another wall, select that wall and paste
+  (or right-click the wall → **Paste onto Wall**). It lands under the pointer
+  when the pointer is on or near the wall, otherwise at the same relative
+  position along it, and always wholly on the wall. Several doors and windows
+  copied from one wall keep their distances from each other.
+- **Ctrl+Shift+V** (right-click → **Paste Properties**, or **Paste Properties**
+  in the Command Palette) gives the selected items the properties of the item
+  you copied, in one Undo step, without pasting a copy. Properties are what the
+  item is and how it looks: a window's type, width, height and sill height; a
+  door's type, size, style and frame colour; a wall's thickness, heights,
+  colours and textures; a column's shape, size and colour; a stair's type,
+  size, risers and direction; a note's font size and colour; an object's
+  colour and material, plus its size when both are the same model. Position,
+  rotation, the wall a door or window is on, a door's hinge and opening side,
+  lock, notes, cost and photos stay as they are. Properties only go to items
+  of the same kind as the copied one.
 
 ### Stairs and columns
 
 **Build → Add Stairs** ("Click to place stairs"), then set **Stair Properties**:
-Straight, L-Shaped, U-Shaped or Spiral, **Risers**, and **Direction** (Up ↑ /
-Down ↓). **Round Column** / **Square Column** place columns; **Column
-Properties** has Shape, Diameter or Side Length, and colours.
+Straight, L-Shaped, U-Shaped or Spiral, Width, Depth, **Risers**, **Height**
+and **Direction** (Up ↑ / Down ↓). **Round Column** / **Square Column** place
+columns; **Column Properties** has Shape, Diameter or Side Length, and colours.
+
+- **Height** is the stair's total rise. With **Automatic** ticked (the default)
+  an Up stair reaches the floor above and a Down stair the floor below, or
+  260 cm when there is no such floor; the field shows that value. Type a height
+  (10–2000 cm) to set your own, and tick **Automatic** to go back. Under the
+  field, "Riser height" is the height divided by the number of risers. A stair
+  with its own height stays on its floor at one end (the foot of an Up stair,
+  the head of a Down stair), so in 3D it can stop short of the next floor or
+  pass it.
+- **Flip stair**, in Stair Properties and on the small toolbar over a selected
+  stair, mirrors an L-Shaped stair so it turns the other way. It also moves a
+  U-Shaped stair's return flight to the other side and makes a Spiral wind the
+  other way. Straight stairs have nothing to flip.
+- A stair that came from an iPhone scan is a furniture item ("Imported
+  stairs"), not a building stair: set its size with Width, Depth and Height in
+  its properties.
 
 ### Entourage (2D symbols)
 
-At the bottom of the Objects tab, **Entourage** holds flat symbols for plans:
+In the Objects tab, **By type → Entourage** holds flat symbols for plans:
 People, Vehicles, Planting and Outdoor. Click one, then click the canvas to
 place it ("Shift-click to stamp several"). **+ Upload symbol (PNG, JPEG,
-WebP)** adds your own image (up to 2 MB); it appears under **Custom**. Symbols
-have Rotation, Opacity and a lock; they show in 2D and in 2D exports.
+WebP)** adds your own image (up to 2 MB); it appears under **Custom** there
+and under **My items → My symbols**. Symbols have Rotation, Opacity and a
+lock; they show in 2D and in 2D exports.
 
 ### My 3D models (your own GLB files)
 
-At the top of the Objects tab, **My 3D models → Import GLB model** ("Static
+In the Objects tab, **My items → My 3D models → Import GLB model** ("Static
 GLB files up to 16 MiB. Files stay in this project."):
 
 1. Choose a `.glb` file. A preview shows its size as "Width … × depth … ×
@@ -338,6 +421,7 @@ GLB files up to 16 MiB. Files stay in this project."):
    **Source URL**, then **Add to project**.
 3. Use **Place at view center** on the saved model to put a copy on the current
    floor; move and resize it like any furniture. Save the project to keep it.
+   Searching for the model's name in the Objects tab offers the same action.
 4. **Remove model** deletes the definition once no placed copies remain
    ("Remove this model’s placed furniture before removing its definition.").
 
@@ -368,6 +452,14 @@ furniture to walls) and the **Line Color** (white or dark). **Measure walls**
 chooses **Centerline** or **Edge to edge** ("Edge to edge shows the clear span
 between adjoining wall faces"); the PNG, SVG, DXF and PDF exports print wall
 lengths the same way, and a curved wall always shows its centreline length.
+The clear span leaves out half the thickness of each wall that meets the wall
+at a corner, at either end: a 4 m wall between two 15 cm walls reads 3.85 m.
+A wall's **Length** in Wall Properties, the label while drawing it, a typed
+length and the wall's elevation all state the same number as its dimension
+line. A wall that ends against the middle of another wall (a T-junction) is
+still measured to that wall's centre line, and the **Wall Length** total in
+the area summary stays a centreline total. Walls are always drawn centred on
+the line you click.
 In the status bar's **Layers** popover, **Automatic dimensions** is the same
 switch as **Settings → Dimensions → Dimensions**, and **Room Labels** hides room
 names and areas until you turn it back on. The exports follow these switches:
@@ -420,7 +512,12 @@ exports (see [section 11](#what-the-2d-exports-show)).
 Press **Tab** or click **3D** in the top bar ("Loading 3D viewer…" appears the
 first time while the viewer downloads). Drag to orbit, scroll or pinch to zoom,
 right-drag (two fingers on touch) to pan, double-click a point to orbit around
-it. Switching floors in 3D rebuilds the scene for that floor.
+it. **Settings → Appearance → Navigation → Swap the mouse buttons in 3D** makes
+a left-drag pan and a right-drag orbit instead. Switching floors in 3D rebuilds the scene for that floor and fits the view
+to it; with **Keep the view when changing floors** (Settings → Appearance →
+Navigation) the camera stays where it is instead and, with all floors stacked,
+rises or falls by the difference in floor elevation, so you look at the same
+spot one storey up or down.
 
 The toolbar at the top right has:
 
@@ -479,8 +576,20 @@ menu) has four tabs:
   walls** also decides the wall lengths printed by the PNG, SVG, DXF and PDF
   exports, and with **Dimensions** or **External Dimensions** off those exports
   leave the wall lengths out (see [section 11](#what-the-2d-exports-show)).
-- **Appearance**: **Language** (English, Português) and **Theme** (Light,
-  Dark, System).
+- **Appearance**: **Language** (English, Português, Deutsch, Français,
+  Español, 日本語, 한국어, 简体中文) and **Theme** (Light, Dark, System). The
+  language is remembered in this browser. A new floor is named in the language
+  shown when it is created ("Ground Floor", "Erdgeschoss", "1階"); changing
+  the language later does not rename floors, rooms or projects. **System** follows your device and is the default. The dark
+  theme covers the whole editor, including the plan canvas, rulers, mini-map
+  and elevation view: walls, symbols and labels are drawn light on a dark
+  background. Colours you chose are not changed in the project; one that would
+  be hard to see on the dark canvas (the default near-black of dimension lines
+  and text notes, for example) is shown lighter in the same hue. Exports, the
+  print sheet and library thumbnails look the same in either theme, and the 3D
+  view keeps its own sky (**Lighting Controls → Time of Day → night** gives a
+  dark scene). The Command Palette (Ctrl+K) also has **Theme: Light**,
+  **Theme: Dark** and **Theme: System**. Under **Navigation**, **Swap the mouse buttons in 3D** ("Drag with the left button to pan and with the right button to orbit.") and **Keep the view when changing floors** ("The plan keeps its pan and zoom. The 3D view keeps its position and direction and follows the height of the floor."). Both are off by default and stored in the browser, not in the project.
 - **AI**: **Gemini API Key** ("Required for AI-powered photorealistic
   rendering. Your key is stored locally in your browser only - never sent to
   our servers.") and optional **OpenAI API Key** / provider settings. Only
@@ -662,7 +771,11 @@ title block with the project name, floor name, description, date, units,
 "openplan3d.com" and "Created with OpenPlan3D", then **Room Schedule** pages
 (#, Room Name, Type, Area, Floor Texture) and a **3D Perspective View** page
 captured from the 3D view. These labels and the date follow the interface
-language (Portuguese: "Tabela de ambientes", "Vista 3D em perspectiva"). The 3D
+language (Portuguese: "Tabela de ambientes", "Vista 3D em perspectiva"). Text
+in a script the PDF's built-in font does not have (Japanese, Chinese, Korean,
+Greek, Cyrillic and others, in labels or in your own names) is drawn with your
+device's fonts and placed as an image: it prints correctly but cannot be
+selected or searched in the PDF. The 3D
 page is only possible while the 3D view is open: switch to **3D**, wait for
 it to render, then choose **Export → Export as PDF**. Exporting from 2D gives
 "PDF exported without the 3D view — The floor plan was exported. Reopen the 3D
@@ -1020,6 +1133,7 @@ Press **?** in the editor to see this list on screen (**Copy All** copies it;
 | **Ctrl+S** | Save project |
 | **Ctrl+Z** / **Ctrl+Y** (or Ctrl+Shift+Z) | Undo / Redo |
 | **Ctrl+C** / **Ctrl+V** | Copy / Paste selection |
+| **Ctrl+Shift+V** | Paste the copied item's properties onto the selection |
 | **Ctrl+A** / **Ctrl+D** | Select all / Deselect all |
 | **Esc** | Cancel the current tool, drawing or door join, deselect |
 | **R** | Rotate selection (15° steps; walls included when several things are selected; also rotates the placement preview) |

@@ -1,6 +1,6 @@
-import { translate, type Locale, type TranslationKey } from './index';
+import { sentenceGap, translate, type Locale, type TranslationKey } from './index';
 
-const reasons: Extract<TranslationKey, `projectValidation.${string}`>[] = [
+const reasons: Exclude<Extract<TranslationKey, `projectValidation.${string}`>, 'projectValidation.prefix' | 'projectValidation.sentence'>[] = [
   'projectValidation.object',
   'projectValidation.nonempty',
   'projectValidation.text',
@@ -19,6 +19,8 @@ const reasons: Extract<TranslationKey, `projectValidation.${string}`>[] = [
   'projectValidation.duplicateSymbol',
   'projectValidation.date',
   'projectValidation.validDate',
+  'projectValidation.unsupported',
+  'projectValidation.model',
 ];
 const suffixes = reasons.map(key => ({ key, text: ` ${translate('en', key)}.` }));
 
@@ -28,7 +30,8 @@ export function projectValidationMessage(message: string, language: Locale): str
   if (!message.startsWith(prefix)) return message;
   const detail = message.slice(prefix.length);
   const reason = suffixes.find(value => detail.endsWith(value.text));
-  const body = reason
-    ? `${detail.slice(0, -reason.text.length)} ${translate(language, reason.key)}.` : detail;
-  return `${translate(language, 'projectValidation.prefix')} ${body}`;
+  // The sentence key carries each language's spacing and full stop; an unknown reason stays as written.
+  return reason
+    ? translate(language, 'projectValidation.sentence', { path: detail.slice(0, -reason.text.length), reason: translate(language, reason.key) })
+    : `${translate(language, 'projectValidation.prefix')}${sentenceGap(language)}${detail}`;
 }

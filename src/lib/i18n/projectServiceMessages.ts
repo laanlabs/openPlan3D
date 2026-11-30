@@ -1,5 +1,6 @@
-import { translate, type Locale, type TranslationKey } from './index';
+import { loadedLocales, sentenceGap, translate, type Locale, type TranslationKey } from './index';
 import { projectValidationMessage } from './projectValidationMessages';
+import { roomPlanValidationMessage } from './roomPlanValidationMessages';
 
 type ServiceKey = Extract<TranslationKey, `projectService.${string}`>;
 const keys: ServiceKey[] = [
@@ -30,6 +31,8 @@ const keys: ServiceKey[] = [
   'projectService.backupSavedJSON', 'projectService.backupSavedUnreadable',
   'projectService.backupIdMismatch', 'projectService.backupHistoryLimit',
   'projectService.backupHistoryUnreadable', 'projectService.backupPreviewUnsupported',
+  'projectService.missing', 'projectService.storageInterrupted', 'projectService.copyOutdated',
+  'projectService.zipEditedPlan', 'projectService.zipCapture', 'projectService.packageExportFailed',
 ];
 const messages = new Map(keys.map(key => [translate('en', key), key]));
 const packageKeys: ServiceKey[] = [
@@ -74,7 +77,7 @@ function packageMessage(message: string, language: Locale): string {
     ? translate(language, 'projectService.packageMissingAttachment', { name: missing[1] }) : unknown
     ? translate(language, 'projectService.packageUnknownFile', { name: unknown[1] }) : tracing
     ? translate(language, 'projectService.packageTracingImageFormat', { floor: tracing[1], format: tracing[2] }) : detail;
-  return `${translate(language, 'projectService.packageInvalid')} ${translated}`;
+  return `${translate(language, 'projectService.packageInvalid')}${sentenceGap(language)}${translated}`;
 }
 const counts: { pattern: RegExp; one: ServiceKey; many: ServiceKey }[] = [
   { pattern: /^(\d+) damaged versions? kept for recovery\.$/, one: 'projectService.backupDamagedVersionOne', many: 'projectService.backupDamagedVersionMany' },
@@ -88,14 +91,15 @@ function countedMessage(message: string, language: Locale): string {
     const match = pattern.exec(message);
     if (match) return translate(language, match[1] === '1' ? one : many, { count: match[1] });
   }
-  return projectValidationMessage(packageMessage(message, language), language);
+  return roomPlanValidationMessage(projectValidationMessage(packageMessage(message, language), language), language);
 }
-const outcomes = (['welcome.noImport', 'restore.retry', 'package.retry', 'projectService.historyUnchanged'] as const)
-  .flatMap(key => (['en', 'pt'] as const).map(locale => ({ key, text: ` ${translate(locale, key)}` })));
+const outcomeKeys = ['welcome.noImport', 'restore.retry', 'package.retry', 'projectService.historyUnchanged'] as const;
+// The dialogs append these in the language shown at the time, which is one of the loaded ones.
+const outcomes = () => outcomeKeys.flatMap(key => loadedLocales().map(locale => ({ key, text: ` ${translate(locale, key)}` })));
 
 /** Translate known service diagnostics without altering unknown error details. */
 export function projectServiceMessage(message: string, language: Locale): string {
-  const suffix = outcomes.find(value => message.endsWith(value.text));
+  const suffix = outcomes().find(value => message.endsWith(value.text));
   const body = suffix ? message.slice(0, -suffix.text.length) : message;
   const prefix = translate('en', 'projectService.openUnsaved');
   const unsaved = body.startsWith(`${prefix} `);
@@ -104,5 +108,6 @@ export function projectServiceMessage(message: string, language: Locale): string
   const repeatedKey = /^This backup repeats the key “([\s\S]*)”\. No projects were restored\.$/.exec(detail);
   const localized = key ? translate(language, key) : repeatedKey
     ? translate(language, 'projectService.backupRepeatedKey', { key: repeatedKey[1] }) : countedMessage(detail, language);
-  return `${unsaved ? `${translate(language, 'projectService.openUnsaved')} ` : ''}${localized}${suffix ? ` ${translate(language, suffix.key)}` : ''}`;
+  const gap = sentenceGap(language);
+  return `${unsaved ? `${translate(language, 'projectService.openUnsaved')}${gap}` : ''}${localized}${suffix ? `${gap}${translate(language, suffix.key)}` : ''}`;
 }

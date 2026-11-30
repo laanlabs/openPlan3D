@@ -7,6 +7,16 @@ and CI and the App Hosting rollouts for the merges of #115 and #119. Earlier,
 on October 16: full three-engine browser CI on PRs #107–#112; production
 rollout, CORS preflight and the Storage rules cutover checked; see below.
 
+## Current delivery — November 29
+
+Built and merged into one branch: the dark plan canvas and Properties tab (#164),
+stair height and flip (#163, #161), paste properties / onto a wall / across floors
+(#161), edge-to-edge wall lengths (#121), two 3D navigation options (#161), and our own
+builds of what outside PR #117 proposed (3D object editing, the Objects tab, Draco and
+WebP local models). Details and limits are in [NEXT.md](NEXT.md) and
+[FEATURES.md](FEATURES.md). Earlier in November: SvelteKit 3 (#162) and the fixes in
+#139–#160, all live.
+
 ## Current delivery — October 16
 
 All October 15–16 web work is **merged and live**. The owner merged the stack

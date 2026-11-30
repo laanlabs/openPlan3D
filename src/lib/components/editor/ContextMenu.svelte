@@ -2,6 +2,8 @@
   import { t } from '$lib/i18n';
   import { onMount } from 'svelte';
   import type { Wall, Door, Window as Win, FurnitureItem, Room } from '$lib/models/types';
+  import { activeFloor, selectedElementIds } from '$lib/stores/project';
+  import { planClipboard, clipboardHasLooseOpenings, clipboardPropertiesApply } from '$lib/stores/planClipboard';
 
   interface Props {
     x: number;
@@ -12,12 +14,16 @@
     targetWall?: Wall | null;
     targetFurniture?: FurnitureItem | null;
     targetRoom?: Room | null;
-    clipboard?: any;
     onclose: () => void;
     onaction: (action: string, data?: any) => void;
   }
 
-  let { x, y, visible, targetType, targetId, targetWall, targetFurniture, targetRoom, clipboard, onclose, onaction }: Props = $props();
+  let { x, y, visible, targetType, targetId, targetWall, targetFurniture, targetRoom, onclose, onaction }: Props = $props();
+
+  let clipboard = $derived($planClipboard);
+  // Right-clicking one of several selected items pastes properties onto them all.
+  let pasteTargets = $derived(targetId ? ($selectedElementIds.has(targetId) ? [...$selectedElementIds] : [targetId]) : []);
+  let canPasteProperties = $derived(visible && clipboardPropertiesApply(clipboard, $activeFloor, pasteTargets));
 
   let menuEl = $state<HTMLDivElement>();
 
@@ -121,6 +127,11 @@
       <button class="ctx-item" role="menuitem" onclick={() => clickItem('toggle-lock')}>
         <span class="ctx-icon">{targetFurniture?.locked ? '🔓' : '🔒'}</span> {targetFurniture?.locked ? $t('contextMenu.unlock') : $t('contextMenu.lock')}
       </button>
+      {#if clipboard}
+        <button class="ctx-item" role="menuitem" disabled={!canPasteProperties} onclick={() => clickItem('paste-properties', pasteTargets)}>
+          <span class="ctx-icon">🖌️</span> {$t('contextMenu.pasteProperties')}
+        </button>
+      {/if}
       <button class="ctx-item" role="menuitem" onclick={() => clickItem('properties')}>
         <span class="ctx-icon">⚙️</span> {$t('contextMenu.properties')}
       </button>
@@ -137,6 +148,16 @@
         <span class="ctx-icon">〰️</span> {$t(targetWall?.curvePoint ? 'contextMenu.curveOff' : 'contextMenu.curveOn')}
       </button>
       <div class="ctx-sep"></div>
+      {#if clipboardHasLooseOpenings(clipboard)}
+        <button class="ctx-item" role="menuitem" onclick={() => clickItem('paste-on-wall')}>
+          <span class="ctx-icon">📋</span> {$t('contextMenu.pasteOnWall')}
+        </button>
+      {/if}
+      {#if clipboard}
+        <button class="ctx-item" role="menuitem" disabled={!canPasteProperties} onclick={() => clickItem('paste-properties', pasteTargets)}>
+          <span class="ctx-icon">🖌️</span> {$t('contextMenu.pasteProperties')}
+        </button>
+      {/if}
       <button class="ctx-item" role="menuitem" onclick={() => clickItem('properties')}>
         <span class="ctx-icon">⚙️</span> {$t('contextMenu.properties')}
       </button>
@@ -149,6 +170,11 @@
       <button class="ctx-item" role="menuitem" onclick={() => clickItem('properties')}>
         <span class="ctx-icon">⚙️</span> {$t('contextMenu.properties')}
       </button>
+      {#if clipboard}
+        <button class="ctx-item" role="menuitem" disabled={!canPasteProperties} onclick={() => clickItem('paste-properties', pasteTargets)}>
+          <span class="ctx-icon">🖌️</span> {$t('contextMenu.pasteProperties')}
+        </button>
+      {/if}
       {#if targetType === 'door'}
         <div class="ctx-sep"></div>
         <button class="ctx-item" role="menuitem" onclick={() => clickItem('join-door')}>
@@ -185,6 +211,11 @@
         <button class="ctx-item" role="menuitem" onclick={() => clickItem('properties')}>
           <span class="ctx-icon">⚙️</span> {$t('contextMenu.properties')}
         </button>
+        {#if clipboard}
+          <button class="ctx-item" role="menuitem" disabled={!canPasteProperties} onclick={() => clickItem('paste-properties', pasteTargets)}>
+            <span class="ctx-icon">🖌️</span> {$t('contextMenu.pasteProperties')}
+          </button>
+        {/if}
         <div class="ctx-sep"></div>
       {/if}
       <button class="ctx-item ctx-danger" role="menuitem" onclick={() => clickItem('delete')}>
@@ -236,6 +267,13 @@
   .ctx-item:hover, .ctx-item:focus-visible {
     background: #f3f4f6;
   }
+  .ctx-item:disabled {
+    color: #9ca3af;
+    cursor: default;
+  }
+  .ctx-item:disabled:hover {
+    background: none;
+  }
   .ctx-danger {
     color: #dc2626;
   }
@@ -252,4 +290,11 @@
     background: #e5e7eb;
     margin: 4px 0;
   }
+  :global(html.dark) .ctx-item { color: #e5e7eb; }
+  :global(html.dark) .ctx-item:hover, :global(html.dark) .ctx-item:focus-visible { background: #374151; }
+  :global(html.dark) .ctx-item:disabled { color: #6b7280; }
+  :global(html.dark) .ctx-item:disabled:hover { background: none; }
+  :global(html.dark) .ctx-danger { color: #f87171; }
+  :global(html.dark) .ctx-danger:hover { background: #451a1a; }
+  :global(html.dark) .ctx-sep { background: #374151; }
 </style>

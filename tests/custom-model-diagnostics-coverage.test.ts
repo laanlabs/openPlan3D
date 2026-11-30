@@ -5,9 +5,9 @@ import { customModelMessages } from '$lib/i18n/customModelMessages';
 
 it('covers every fixed diagnostic emitted by the controlled GLB and custom-model pipeline', () => {
   const files = ['localGLB', 'localGLBResources', 'localGLBScene', 'localGLBAccessors', 'localGLBGeometry',
-    'localGLBRepack', 'localGLBMaterials', 'localGLBExtensions', 'localGLBImages', 'customModelDefinitions']
+    'localGLBRepack', 'localGLBMaterials', 'localGLBExtensions', 'localGLBImages', 'localGLBDraco', 'customModelDefinitions']
     .map(name => `src/lib/utils/${name}.ts`)
-    .concat(['customModelLoader', 'customModelSource', 'customModelImport', 'customModels'].map(name => `src/lib/services/${name}.ts`));
+    .concat(['customModelLoader', 'customModelSource', 'customModelImport', 'customModels', 'dracoDecoder'].map(name => `src/lib/services/${name}.ts`));
   const diagnostics = new Set<string>();
   for (const file of files) {
     const source = readFileSync(file, 'utf8');
