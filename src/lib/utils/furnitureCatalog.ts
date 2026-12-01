@@ -12,6 +12,9 @@ export interface FurnitureDef {
   height: number;
   /** If set, this is a 2D-only architectural symbol (not rendered in 3D) */
   symbol?: boolean;
+  /** Additional category pills this item should also appear under in the sidebar
+   * filter, alongside its primary `category`. Does not affect saved project data. */
+  extraCategories?: string[];
 }
 
 export const furnitureCatalog: FurnitureDef[] = [
@@ -29,6 +32,7 @@ export const furnitureCatalog: FurnitureDef[] = [
   { id: 'nightstand', name: 'Nightstand', category: 'Bedroom', icon: '🛏️', color: '#a16207', width: 50, depth: 40, height: 55 },
   { id: 'dresser', name: 'Dresser', category: 'Bedroom', icon: '🗄️', color: '#92400e', width: 120, depth: 50, height: 80 },
   { id: 'wardrobe', name: 'Wardrobe', category: 'Bedroom', icon: '🗄️', color: '#a16207', width: 120, depth: 60, height: 200 },
+  { id: 'murphy_bed_desk', name: 'Murphy Bed Desk', category: 'Bedroom', extraCategories: ['Office'], icon: '🛏️', color: '#c89666', width: 169, depth: 100, height: 215 },
   // Kitchen
   { id: 'stove', name: 'Stove', category: 'Kitchen', icon: '🍳', color: '#f87171', width: 60, depth: 60, height: 85 },
   { id: 'fridge', name: 'Fridge', category: 'Kitchen', icon: '🧊', color: '#d1d5db', width: 70, depth: 70, height: 180 },

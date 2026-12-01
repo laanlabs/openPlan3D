@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { createFurnitureModel } from './furnitureModels3d';
 import { getCatalogItem, type FurnitureDef } from './furnitureCatalog';
 import type { FurnitureItem, Project } from '$lib/models/types';
-import { getModelFile } from './furnitureModelFiles';
+import { getModelFile, getToggleModelFile } from './furnitureModelFiles';
 import { placedFurnitureY } from './furnitureElevation';
 import { furnitureFinishes } from './furnitureFinishes';
 import { disposeModel, isModelDisposed, loadCatalogModel, releaseWithModel } from './furnitureModelResources';
@@ -37,17 +37,48 @@ function applyAppearance(model: THREE.Group, appearance: FurnitureAppearance, ti
   });
 }
 
-/** Match the complete model's footprint, center it, and place its bottom at zero. */
-export function fitFurnitureModel(model: THREE.Group, def: FurnitureDef) {
+/** Match the complete model's footprint, center it, and place its bottom at zero.
+ * Returns the scale applied, so a toggled alternate state can reuse it (see
+ * `placeFurnitureModel`) instead of being independently fit to the same box. */
+export function fitFurnitureModel(model: THREE.Group, def: FurnitureDef): THREE.Vector3 {
   const bounds = new THREE.Box3().setFromObject(model), size = bounds.getSize(new THREE.Vector3());
   if ([size.x, size.y, size.z, def.width, def.height, def.depth].some(value => !Number.isFinite(value) || value <= 0)) {
     throw new Error('Furniture model has invalid dimensions.');
   }
-  model.scale.multiply(new THREE.Vector3(def.width / size.x, def.height / size.y, def.depth / size.z));
+  const scale = new THREE.Vector3(def.width / size.x, def.height / size.y, def.depth / size.z);
+  placeFurnitureModel(model, scale);
+  return scale;
+}
+
+/** Apply an already-known scale, center the result on X/Z, and drop its bottom to zero.
+ * Used to fit a toggled variant using the primary model's scale rather than refitting it
+ * to the catalog box independently — a deeper "open" state would otherwise be squashed
+ * back down to the closed state's depth. */
+export function placeFurnitureModel(model: THREE.Group, scale: THREE.Vector3) {
+  model.scale.copy(scale);
   model.updateMatrixWorld(true);
-  bounds.setFromObject(model);
+  const bounds = new THREE.Box3().setFromObject(model);
   const center = bounds.getCenter(new THREE.Vector3());
   model.position.sub(new THREE.Vector3(center.x, bounds.min.y, center.z));
+  model.updateMatrixWorld(true);
+}
+
+/** Like `placeFurnitureModel`, but anchors depth by the model's back (minimum-Z) edge
+ * landing at `backZ`, instead of centering its depth like the default state. A toggled
+ * state that isn't the same depth as the default (e.g. a bed that extends further out
+ * when pulled down) has its extra depth almost entirely on one side, not centered
+ * around the same point as the smaller state — centering both independently would
+ * visibly shift the shared, physically-fixed part (a wall-mounted back panel) between
+ * states instead of leaving it in place. X is still centered and Y still dropped to the
+ * floor, since both states agreed on those. */
+export function placeFurnitureModelAligned(model: THREE.Group, scale: THREE.Vector3, backZ: number) {
+  model.scale.copy(scale);
+  model.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(model);
+  const center = bounds.getCenter(new THREE.Vector3());
+  model.position.x -= center.x;
+  model.position.y -= bounds.min.y;
+  model.position.z += backZ - bounds.min.z;
   model.updateMatrixWorld(true);
 }
 
@@ -64,8 +95,9 @@ export function createFurnitureModelWithGLB(
   if (file) void loadCatalogModel(file).then(model => {
     if (!model) return;
     if (isModelDisposed(container)) { disposeModel(model); return; }
+    let scale: THREE.Vector3;
     try {
-      fitFurnitureModel(model, def);
+      scale = fitFurnitureModel(model, def);
       applyAppearance(model, appearance, true);
     } catch {
       disposeModel(model);
@@ -74,8 +106,47 @@ export function createFurnitureModelWithGLB(
     container.remove(procedural); disposeModel(procedural);
     container.add(model);
     onLoaded?.(container);
+    setUpToggleVariant(container, catalogId, def, appearance, model, scale);
   }).catch(error => { console.warn(`[FurnitureLoader] Model unavailable for ${catalogId}:`, error); });
   return container;
+}
+
+/** Lazily loads a second GLB state for furniture that has one (e.g. a murphy bed desk's
+ * folded vs. pulled-down view) and wires up `container.userData.toggleFurnitureVariant()`
+ * to flip between the two in place. The alternate model reuses the primary model's scale
+ * and back-edge anchor (see `placeFurnitureModelAligned`) rather than being independently
+ * fit or centered, since the two states are not expected to share the same depth — only
+ * the same fixed back edge. Both states, once loaded, stay in memory so later clicks swap
+ * instantly instead of reloading. */
+function setUpToggleVariant(
+  container: THREE.Group, catalogId: string, def: FurnitureDef, appearance: FurnitureAppearance,
+  initialModel: THREE.Group, scale: THREE.Vector3,
+) {
+  const altFile = getToggleModelFile(catalogId);
+  if (!altFile) return;
+  const backZ = -def.depth / 2;
+  let current = initialModel;
+  let hidden: THREE.Group | null = null;
+  let loading = false;
+  releaseWithModel(container, () => { if (hidden) disposeModel(hidden); });
+  container.userData.toggleFurnitureVariant = async () => {
+    if (loading || isModelDisposed(container)) return;
+    if (!hidden) {
+      loading = true;
+      const alt = await loadCatalogModel(altFile).catch(() => null);
+      loading = false;
+      if (isModelDisposed(container)) { if (alt) disposeModel(alt); return; }
+      if (!alt) return;
+      placeFurnitureModelAligned(alt, scale, backZ);
+      applyAppearance(alt, appearance, true);
+      hidden = alt;
+    }
+    const next = hidden;
+    container.remove(current);
+    container.add(next);
+    hidden = current;
+    current = next;
+  };
 }
 
 

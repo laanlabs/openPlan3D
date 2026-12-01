@@ -10,6 +10,7 @@ const MODEL_FILES: Record<string, string> = {
   television: 'televisionModern',
   storage: 'bookcaseClosed',
   table: 'tableCross',
+  murphy_bed_desk: 'murphyBedDesk',
   bed_queen: 'bedDouble',
   bed_twin: 'bedSingle',
   nightstand: 'cabinetBedDrawerTable',
@@ -116,4 +117,15 @@ const MODEL_FILES: Record<string, string> = {
 
 export function getModelFile(catalogId: string): string | null {
   return Object.hasOwn(MODEL_FILES, catalogId) ? MODEL_FILES[catalogId] : null;
+}
+
+/** Catalog items with a second GLB state the user can click to toggle to (see
+ * `createFurnitureModelWithGLB` in furnitureModelLoader.ts). The default/initial
+ * model is still whatever `MODEL_FILES` maps the id to above. */
+const TOGGLE_MODEL_FILES: Record<string, string> = {
+  murphy_bed_desk: 'murphyBedDeskOpen',
+};
+
+export function getToggleModelFile(catalogId: string): string | null {
+  return Object.hasOwn(TOGGLE_MODEL_FILES, catalogId) ? TOGGLE_MODEL_FILES[catalogId] : null;
 }

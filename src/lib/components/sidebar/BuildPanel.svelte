@@ -127,11 +127,11 @@
       let items = selectedCategory === 'Favorites'
         ? favoriteItems
         : furnitureCatalog.filter((f) => {
-            const matchCat = selectedCategory === 'All' || f.category === selectedCategory;
+            const matchCat = selectedCategory === 'All' || f.category === selectedCategory || f.extraCategories?.includes(selectedCategory);
             return matchCat;
           });
       if (s) {
-        items = items.filter(f => [f.name, furnitureName(f.id, $locale), f.category, catalogCategoryLabels[f.category] ? $t(catalogCategoryLabels[f.category]) : f.category]
+        items = items.filter(f => [f.name, furnitureName(f.id, $locale), f.category, ...(f.extraCategories ?? []), catalogCategoryLabels[f.category] ? $t(catalogCategoryLabels[f.category]) : f.category]
           .some(value => normalizeCatalogSearch(value).includes(s)));
       }
       return items;

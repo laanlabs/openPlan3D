@@ -954,6 +954,26 @@
     });
     controls.addEventListener('start', () => { orbitGlide = null; });
 
+    // Click to toggle furniture with two states (e.g. a murphy bed desk's folded vs.
+    // pulled-down view). Available in both edit and view mode; reuses pointerDownPos
+    // from the wall-select handler above to ignore drags/orbits the same way.
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (walkthroughMode || cameraPlacementMode || furniturePlacementMode) return;
+      const dx = e.clientX - pointerDownPos.x;
+      const dy = e.clientY - pointerDownPos.y;
+      if (Math.hypot(dx, dy) > 5) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const hit = raycaster.intersectObjects(wallGroup.children, true)[0];
+      if (!hit) return;
+      let obj: THREE.Object3D | null = hit.object;
+      while (obj && typeof obj.userData.toggleFurnitureVariant !== 'function') obj = obj.parent;
+      if (obj) void (obj.userData.toggleFurnitureVariant() as Promise<void>).then(markSceneDirty);
+    });
+
     // Hover highlight in edit mode
     let hoveredMesh: THREE.Mesh | null = null;
     renderer.domElement.addEventListener('mousemove', (e) => {
