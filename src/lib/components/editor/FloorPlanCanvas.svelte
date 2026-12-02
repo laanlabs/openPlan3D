@@ -4080,7 +4080,7 @@
   {#if editingRoomId}
     <input
       type="text"
-      class="absolute bg-white border-2 border-blue-500 rounded px-2 py-1 text-sm text-center shadow-lg outline-none"
+      class="absolute bg-surface border-2 border-primary rounded px-2 py-1 text-sm text-center shadow-lg outline-none"
       style="left: {editingRoomPos.x}px; top: {editingRoomPos.y}px; transform: translate(-50%, -50%); z-index: 20; min-width: 100px;"
       aria-label={$t('canvasHints.room')}
       value={editingRoomName}
@@ -4109,11 +4109,11 @@
     />
   {/if}
   {#if editingDimensionId}
-    <div class="absolute top-14 left-1/2 -translate-x-1/2 z-20 rounded-lg border border-blue-300 bg-white p-3 shadow-lg">
-      <label class="block text-xs text-gray-600" for="dimension-label">{$t('canvasHints.dimension')}</label>
+    <div class="absolute top-14 left-1/2 -translate-x-1/2 z-20 rounded-lg border border-primary/40 bg-surface p-3 shadow-lg">
+      <label class="block text-xs text-text-secondary" for="dimension-label">{$t('canvasHints.dimension')}</label>
       <input
         id="dimension-label"
-        class="mt-1 w-60 max-w-[70vw] rounded border border-gray-300 px-2 py-1 text-sm outline-blue-500"
+        class="mt-1 w-60 max-w-[70vw] rounded border border-border px-2 py-1 text-sm outline-primary"
         placeholder={$t('canvasHints.distance')}
         bind:value={dimensionLabel}
         use:focusInlineEditor
@@ -4129,7 +4129,7 @@
   {#if editingTextAnnotationId}
     <input
       type="text"
-      class="absolute bg-white border-2 border-blue-500 rounded px-2 py-1 text-sm text-center shadow-lg outline-none"
+      class="absolute bg-surface border-2 border-primary rounded px-2 py-1 text-sm text-center shadow-lg outline-none"
       style="left: {editingTextAnnotationPos.x}px; top: {editingTextAnnotationPos.y}px; transform: translate(-50%, -50%); z-index: 20; min-width: 120px;"
       aria-label={$t('canvasHints.annotation')}
       value={editingTextAnnotationValue}
@@ -4178,8 +4178,8 @@
     <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
       <div class="text-center opacity-60">
         <div class="text-5xl mb-3">🏠</div>
-        <div class="text-sm font-medium text-gray-500">{$t('canvasHints.start')}</div>
-        <div class="text-xs text-gray-400 mt-1">{$t('canvasHints.draw')} <span class="font-mono bg-gray-100 px-1 rounded">W</span> {$t('canvasHints.drag')}</div>
+        <div class="text-sm font-medium text-text-secondary">{$t('canvasHints.start')}</div>
+        <div class="text-xs text-text-tertiary mt-1">{$t('canvasHints.draw')} <span class="font-mono bg-surface-muted px-1 rounded">W</span> {$t('canvasHints.drag')}</div>
       </div>
     </div>
   {/if}
@@ -4190,17 +4190,17 @@
       aria-label={$t('canvasHints.minimap')}
       width="180"
       height="120"
-      class="absolute bottom-10 right-2 rounded-lg shadow-lg border border-gray-300 cursor-crosshair bg-white max-md:hidden"
+      class="absolute bottom-10 right-2 rounded-lg shadow-lg border border-border cursor-crosshair bg-surface max-md:hidden"
       style="z-index: 15;"
       onclick={onMinimapClick}
     ></canvas>
   {/if}
   <!-- Keep controls above classic horizontal scrollbars, which consume height on Linux. -->
-  <div style:--visible-bottom={`${zoomControlsBottom}px`} class="absolute bottom-2 right-2 max-md:bottom-[calc(var(--visible-bottom)+3rem)] max-md:left-2 max-md:overflow-x-auto max-md:min-h-12 max-md:items-center max-md:whitespace-nowrap max-md:[&>*]:shrink-0 bg-white/80 rounded px-2 py-1 text-xs text-gray-500 flex gap-3">
+  <div style:--visible-bottom={`${zoomControlsBottom}px`} class="absolute bottom-2 right-2 max-md:bottom-[calc(var(--visible-bottom)+3rem)] max-md:left-2 max-md:overflow-x-auto max-md:min-h-12 max-md:items-center max-md:whitespace-nowrap max-md:[&>*]:shrink-0 bg-surface/80 rounded px-2 py-1 text-xs text-text-secondary flex gap-3">
     {#if detectedRooms.length > 0}
       <span>{$t(detectedRooms.length === 1 ? 'canvasStatus.roomsOne' : 'canvasStatus.roomsMany', { count: detectedRooms.length })}</span>
       <span>{formatArea(detectedRooms.reduce((s, r) => s + r.area, 0), $projectSettings.units)}</span>
-      <span class="text-gray-300">|</span>
+      <span class="text-text-tertiary">|</span>
     {/if}
     {#if currentFloor}
       <span>{$t(currentFloor.walls.length === 1 ? 'canvasStatus.wallsOne' : 'canvasStatus.wallsMany', { count: currentFloor.walls.length })}</span>
@@ -4213,55 +4213,55 @@
       {#if currentFloor.furniture.length > 0}
         <span>{$t(currentFloor.furniture.length === 1 ? 'canvasStatus.objectsOne' : 'canvasStatus.objectsMany', { count: currentFloor.furniture.length })}</span>
       {/if}
-      <span class="text-gray-300">|</span>
+      <span class="text-text-tertiary">|</span>
     {/if}
     {#if currentSelectedIds.size > 1}
-      <span class="text-blue-600 font-medium">{$t('canvasStatus.selected', { count: currentSelectedIds.size })}</span>
-      <span class="text-gray-300">|</span>
+      <span class="text-primary font-medium">{$t('canvasStatus.selected', { count: currentSelectedIds.size })}</span>
+      <span class="text-text-tertiary">|</span>
     {/if}
     <span>{$t('canvasStatus.zoom', { value: Math.round(zoom * 100) })}</span>
-    <button class="hover:text-gray-700" onclick={() => zoomToFit()} title={$t('canvasZoom.fitHint')}>⊞ {$t('canvasDisplay.fit')}</button>
-    <button class="hover:text-gray-700" onclick={() => showGrid = !showGrid} title={$t('canvasDisplay.gridHint')} aria-pressed={showGrid}>
+    <button class="hover:text-text-primary" onclick={() => zoomToFit()} title={$t('canvasZoom.fitHint')}>⊞ {$t('canvasDisplay.fit')}</button>
+    <button class="hover:text-text-primary" onclick={() => showGrid = !showGrid} title={$t('canvasDisplay.gridHint')} aria-pressed={showGrid}>
       {showGrid ? '▦' : '▢'} {$t('canvasDisplay.grid')}
     </button>
     <!-- Snap (S) picks the step snapping rounds to and shows it; the top-bar Snap to Grid turns snapping off, and then this reads "Snap off". -->
-    <button class="hover:text-gray-700" onclick={() => projectSettings.update(s => ({ ...s, snapToGrid: !s.snapToGrid }))} title={snapControl.title} aria-pressed={snapControl.pressed}>
+    <button class="hover:text-text-primary" onclick={() => projectSettings.update(s => ({ ...s, snapToGrid: !s.snapToGrid }))} title={snapControl.title} aria-pressed={snapControl.pressed}>
       <span class:opacity-40={!currentSnapEnabled}>🧲</span> {snapControl.label}
     </button>
-    <button class="hover:text-gray-700" onclick={() => layerVisibility.update(v => ({ ...v, furniture: !v.furniture }))} title={$t('canvasDisplay.furnitureHint')} aria-pressed={showFurniture}>
+    <button class="hover:text-text-primary" onclick={() => layerVisibility.update(v => ({ ...v, furniture: !v.furniture }))} title={$t('canvasDisplay.furnitureHint')} aria-pressed={showFurniture}>
       {showFurniture ? '🪑' : '👻'} {$t('canvasDisplay.furniture')}
     </button>
-    <button class="hover:text-gray-700" onclick={() => showLayerPanel = !showLayerPanel} title={$t('layerVisibility.title')}>
+    <button class="hover:text-text-primary" onclick={() => showLayerPanel = !showLayerPanel} title={$t('layerVisibility.title')}>
       🗂 {$t('layers.title')}
     </button>
-    <button class="hover:text-gray-700" onclick={() => showRulers = !showRulers} title={$t('canvasDisplay.rulersHint')} aria-pressed={showRulers}>
+    <button class="hover:text-text-primary" onclick={() => showRulers = !showRulers} title={$t('canvasDisplay.rulersHint')} aria-pressed={showRulers}>
       {showRulers ? '📏' : '📐'} {$t('canvasDisplay.rulers')}
     </button>
-    <button class="hover:text-gray-700" onclick={() => showMinimap = !showMinimap} title={$t('canvasDisplay.mapHint')} aria-pressed={showMinimap}>
+    <button class="hover:text-text-primary" onclick={() => showMinimap = !showMinimap} title={$t('canvasDisplay.mapHint')} aria-pressed={showMinimap}>
       {showMinimap ? '🗺' : '🗺'} {$t('canvasDisplay.map')}
     </button>
   </div>
   <!-- Layer Visibility Panel -->
   {#if showLayerPanel}
-    <div style:--visible-bottom={`${zoomControlsBottom}px`} class="absolute bottom-12 right-2 max-md:bottom-[calc(var(--visible-bottom)+6rem)] z-20 bg-white rounded-lg shadow-lg border border-gray-200 p-3 text-xs min-w-[160px]">
-      <div class="font-semibold text-gray-700 mb-2">{$t('layers.title')}</div>
+    <div style:--visible-bottom={`${zoomControlsBottom}px`} class="absolute bottom-12 right-2 max-md:bottom-[calc(var(--visible-bottom)+6rem)] z-20 bg-surface rounded-lg shadow-lg border border-border p-3 text-xs min-w-[160px]">
+      <div class="font-semibold text-text-primary mb-2">{$t('layers.title')}</div>
       {#each [['walls',$t('layers.walls')],['doors',$t('layers.doors')],['windows',$t('layers.windows')],['furniture',$t('layers.furniture')],['stairs',$t('layers.stairs')],['columns',$t('layers.columns')],['guides',$t('layers.guides')],['measurements',$t('layers.measurements')],['annotations',$t('layerVisibility.dimensions')],['textAnnotations',$t('layers.textAnnotations')]] as [key, label]}
-        <label class="flex items-center gap-2 py-0.5 cursor-pointer hover:bg-gray-50 rounded px-1">
-          <input type="checkbox" checked={(layerVis as Record<string, boolean>)[key]} onchange={() => layerVisibility.update(v => ({ ...v, [key]: !(v as Record<string, boolean>)[key] }))} class="accent-blue-500" />
+        <label class="flex items-center gap-2 py-0.5 cursor-pointer hover:bg-surface-muted rounded px-1">
+          <input type="checkbox" checked={(layerVis as Record<string, boolean>)[key]} onchange={() => layerVisibility.update(v => ({ ...v, [key]: !(v as Record<string, boolean>)[key] }))} class="accent-primary" />
           <span>{label}</span>
         </label>
       {/each}
-      <hr class="my-1 border-gray-100" />
-      <label class="flex items-center gap-2 py-0.5 cursor-pointer hover:bg-gray-50 rounded px-1" class:opacity-40={!floorBelow}>
-        <input type="checkbox" checked={layerVis.floorBelow} disabled={!floorBelow} onchange={() => layerVisibility.update(v => ({ ...v, floorBelow: !v.floorBelow }))} class="accent-blue-500" />
+      <hr class="my-1 border-border" />
+      <label class="flex items-center gap-2 py-0.5 cursor-pointer hover:bg-surface-muted rounded px-1" class:opacity-40={!floorBelow}>
+        <input type="checkbox" checked={layerVis.floorBelow} disabled={!floorBelow} onchange={() => layerVisibility.update(v => ({ ...v, floorBelow: !v.floorBelow }))} class="accent-primary" />
         <span>{floorBelow ? $t('layerVisibility.belowNamed', { name: floorBelow.name }) : $t('layerVisibility.below')}</span>
       </label>
-      <label class="flex items-center gap-2 py-0.5 cursor-pointer hover:bg-gray-50 rounded px-1">
-        <input type="checkbox" checked={showRoomLabels} onchange={() => layerVisibility.update(v => ({ ...v, roomLabels: !v.roomLabels }))} class="accent-blue-500" />
+      <label class="flex items-center gap-2 py-0.5 cursor-pointer hover:bg-surface-muted rounded px-1">
+        <input type="checkbox" checked={showRoomLabels} onchange={() => layerVisibility.update(v => ({ ...v, roomLabels: !v.roomLabels }))} class="accent-primary" />
         <span>{$t('layerVisibility.roomLabels')}</span>
       </label>
-      <label class="flex items-center gap-2 py-0.5 cursor-pointer hover:bg-gray-50 rounded px-1">
-        <input type="checkbox" checked={showDimensions} onchange={() => projectSettings.update(s => ({ ...s, showDimensions: !s.showDimensions }))} class="accent-blue-500" />
+      <label class="flex items-center gap-2 py-0.5 cursor-pointer hover:bg-surface-muted rounded px-1">
+        <input type="checkbox" checked={showDimensions} onchange={() => projectSettings.update(s => ({ ...s, showDimensions: !s.showDimensions }))} class="accent-primary" />
         <span>{$t('layerVisibility.automaticDimensions')}</span>
       </label>
     </div>
@@ -4274,24 +4274,24 @@
       {@const anchor = selected.kind === 'annotation' ? dimensionAnchor(selected.item) : lineToolbarAnchor(selected.item)}
       {@const pos = worldToScreen(anchor.x, anchor.y)}
       <div
-        class="absolute z-40 flex items-center gap-0.5 bg-white rounded-lg shadow-lg border border-gray-200 px-1 py-0.5"
+        class="absolute z-40 flex items-center gap-0.5 bg-surface rounded-lg shadow-lg border border-border px-1 py-0.5"
         style="left: {pos.x}px; top: {pos.y < 90 ? pos.y + 18 : pos.y - 58}px; transform: translateX(-50%);"
         role="toolbar"
         aria-label={$t(selected.kind === 'annotation' ? 'dimensionActions.dimension' : 'dimensionActions.measurement')}
       >
         {#if selected.kind === 'annotation'}
           <button
-            class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700"
+            class="w-7 h-7 flex items-center justify-center rounded hover:bg-surface-muted text-text-secondary hover:text-text-primary"
             title={$t('dimensionActions.editLabel')}
             aria-label={$t('dimensionActions.editLabel')}
             onclick={() => editDimensionLabel(selected.item.id)}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           </button>
-          <div class="w-px h-5 bg-gray-200 mx-0.5"></div>
+          <div class="w-px h-5 bg-border mx-0.5"></div>
         {/if}
         <button
-          class="w-7 h-7 flex items-center justify-center rounded hover:bg-red-50 text-gray-400 hover:text-red-600"
+          class="w-7 h-7 flex items-center justify-center rounded hover:bg-error/10 text-text-tertiary hover:text-error"
           title={$t('contextMenu.delete')}
           aria-label={$t('contextMenu.delete')}
           onclick={() => deleteDimension(selected.item.id)}
@@ -4338,11 +4338,11 @@
     })()}
     {#if el}
       <div
-        class="absolute z-40 flex items-center gap-0.5 bg-white rounded-lg shadow-lg border border-gray-200 px-1 py-0.5"
+        class="absolute z-40 flex items-center gap-0.5 bg-surface rounded-lg shadow-lg border border-border px-1 py-0.5"
         style="left: {el.pos.x}px; top: {el.pos.y - 44}px; transform: translateX(-50%);"
       >
         <button
-          class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700"
+          class="w-7 h-7 flex items-center justify-center rounded hover:bg-surface-muted text-text-secondary hover:text-text-primary"
           title={$t('contextMenu.duplicate')}
           aria-label={$t('contextMenu.duplicate')}
           onclick={() => {
@@ -4359,7 +4359,7 @@
         </button>
         {#if el.type === 'door' && el.door}
           <button
-            class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700"
+            class="w-7 h-7 flex items-center justify-center rounded hover:bg-surface-muted text-text-secondary hover:text-text-primary"
             title={$t('canvasActions.flipSwing')}
             aria-label={$t('canvasActions.flipSwing')}
             onclick={() => { if (el.door) updateDoor(el.door.id, { swingDirection: el.door.swingDirection === 'left' ? 'right' : 'left' }); }}
@@ -4369,7 +4369,7 @@
         {/if}
         {#if el.type === 'wall' && currentSelectedId && currentSelectedIds.size === 0}
           <button
-            class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700"
+            class="w-7 h-7 flex items-center justify-center rounded hover:bg-surface-muted text-text-secondary hover:text-text-primary"
             title={$t('canvasActions.splitMidpoint')}
             aria-label={$t('canvasActions.splitMidpoint')}
             onclick={() => {
@@ -4385,9 +4385,9 @@
         {#if currentSelectedId && currentSelectedIds.size === 0}
           <MoveToFloorMenu ids={new Set([currentSelectedId])} />
         {/if}
-        <div class="w-px h-5 bg-gray-200 mx-0.5"></div>
+        <div class="w-px h-5 bg-border mx-0.5"></div>
         <button
-          class="w-7 h-7 flex items-center justify-center rounded hover:bg-red-50 text-gray-400 hover:text-red-600"
+          class="w-7 h-7 flex items-center justify-center rounded hover:bg-error/10 text-text-tertiary hover:text-error"
           title={$t('contextMenu.delete')}
           aria-label={$t('contextMenu.delete')}
           onclick={() => {
@@ -4409,35 +4409,35 @@
     {/if}
   {/if}
   {#if currentTool === 'wall' && wallStart}
-    <div class="absolute top-2 left-1/2 -translate-x-1/2 bg-blue-600 text-white px-3 py-1 rounded-full text-xs shadow">
+    <div class="absolute top-2 left-1/2 -translate-x-1/2 bg-primary-strong text-on-primary px-3 py-1 rounded-full text-xs shadow">
       {$t('canvasHints.wall')}
     </div>
   {/if}
   {#if currentPlacingId && currentTool === 'furniture'}
-    <div class="absolute top-2 left-1/2 -translate-x-1/2 bg-purple-600 text-white px-3 py-1 rounded-full text-xs shadow">
+    <div class="absolute top-2 left-1/2 -translate-x-1/2 bg-primary-strong text-on-primary px-3 py-1 rounded-full text-xs shadow">
       {$t('canvasHints.furniture', { angle: currentPlacingRotation })}
     </div>
   {/if}
   {#if measuring}
-    <div class="absolute top-2 left-1/2 -translate-x-1/2 bg-red-600 text-white px-3 py-1 rounded-full text-xs shadow">
+    <div class="absolute top-2 left-1/2 -translate-x-1/2 bg-primary-strong text-on-primary px-3 py-1 rounded-full text-xs shadow">
       {$t('canvasHints.measure')}
     </div>
   {/if}
   {#if textAnnotationMode}
-    <div class="absolute top-2 left-1/2 -translate-x-1/2 bg-emerald-600 text-white px-3 py-1 rounded-full text-xs shadow">
+    <div class="absolute top-2 left-1/2 -translate-x-1/2 bg-primary-strong text-on-primary px-3 py-1 rounded-full text-xs shadow">
       {$t('canvasHints.text')}
     </div>
   {/if}
   {#if annotating}
-    <div class="absolute top-2 left-1/2 -translate-x-1/2 bg-indigo-600 text-white px-3 py-1 rounded-full text-xs shadow">
+    <div class="absolute top-2 left-1/2 -translate-x-1/2 bg-primary-strong text-on-primary px-3 py-1 rounded-full text-xs shadow">
       {$t(annotationStart ? 'canvasHints.annotateEnd' : 'canvasHints.annotateStart')}
     </div>
   {/if}
 
   <!-- Zoom Controls (bottom-left) -->
-  <div style:bottom={`${zoomControlsBottom}px`} class="absolute left-3 max-md:left-20 z-20 flex items-center gap-1 bg-white rounded-lg shadow-lg border border-gray-200 px-1 py-0.5">
+  <div style:bottom={`${zoomControlsBottom}px`} class="absolute left-3 max-md:left-20 z-20 flex items-center gap-1 bg-surface rounded-lg shadow-lg border border-border px-1 py-0.5">
     <button
-      class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-600 hover:text-gray-800 font-bold text-lg"
+      class="w-7 h-7 flex items-center justify-center rounded hover:bg-surface-muted text-text-secondary hover:text-text-primary font-bold text-lg"
       title={$t('canvasZoom.outHint')}
       aria-label={$t('canvasZoom.out')}
       onclick={() => {
@@ -4451,13 +4451,13 @@
       }}
     >−</button>
     <button
-      class="min-w-[3.5rem] h-7 flex items-center justify-center rounded hover:bg-gray-100 text-xs font-medium text-gray-600 hover:text-gray-800 tabular-nums"
+      class="min-w-[3.5rem] h-7 flex items-center justify-center rounded hover:bg-surface-muted text-xs font-medium text-text-secondary hover:text-text-primary tabular-nums"
       title={$t('canvasZoom.resetHint')}
       aria-label={$t('canvasZoom.reset')}
       onclick={() => { zoom = 1; }}
     >{zoom < 0.01 ? (zoom * 100).toPrecision(2) : Math.round(zoom * 100)}%</button>
     <button
-      class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-600 hover:text-gray-800 font-bold text-lg"
+      class="w-7 h-7 flex items-center justify-center rounded hover:bg-surface-muted text-text-secondary hover:text-text-primary font-bold text-lg"
       title={$t('canvasZoom.inHint')}
       aria-label={$t('canvasZoom.in')}
       onclick={() => {
@@ -4465,15 +4465,15 @@
         zoom = newZoom;
       }}
     >+</button>
-    <div class="w-px h-5 bg-gray-200"></div>
+    <div class="w-px h-5 bg-border"></div>
     <button
-      class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700 text-sm"
+      class="w-7 h-7 flex items-center justify-center rounded hover:bg-surface-muted text-text-secondary hover:text-text-primary text-sm"
       title={$t('canvasZoom.fitHint')}
       aria-label={$t('canvasZoom.fit')}
       onclick={() => zoomToFit()}
     >⊞</button>
     <button
-      class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700 text-sm disabled:opacity-30 disabled:cursor-not-allowed"
+      class="w-7 h-7 flex items-center justify-center rounded hover:bg-surface-muted text-text-secondary hover:text-text-primary text-sm disabled:opacity-30 disabled:cursor-not-allowed"
       title={$t('canvasZoom.selectionHint')}
       aria-label={$t('canvasZoom.selection')}
       disabled={fitSelectionIds().size === 0}
@@ -4482,7 +4482,7 @@
   </div>
 
   {#if splitBlocked}
-    <div role="status" class="absolute top-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 shadow-md max-w-[90%]">
+    <div role="status" class="absolute top-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 rounded-lg border border-error/30 bg-error/10 px-4 py-3 text-sm text-error shadow-md max-w-[90%]">
       <span>{$t('canvasActions.splitBlocked')}</span>
       <button class="shrink-0 underline" onclick={() => { splitBlocked = false; }}>{$t('editorRecovery.dismiss')}</button>
     </div>

@@ -83,50 +83,50 @@
     } catch (e) { error = e instanceof Error ? e.message : get(t)('customModel.failed'); removal = null; }
   }
 </script>
-<section class="space-y-2 rounded-lg border border-gray-200 p-2" aria-label={$t('customModel.heading')}>
+<section class="space-y-2 rounded-lg border border-border p-2" aria-label={$t('customModel.heading')}>
   <h3 class="text-sm font-semibold">{$t('customModel.heading')}</h3>
   <input bind:this={input} type="file" accept=".glb,model/gltf-binary" class="hidden" onchange={choose} />
-  <button class="rounded border border-blue-600 px-3 py-1.5 text-sm text-blue-700" onclick={(event) => { event.currentTarget.focus({ preventScroll: true }); input.click(); }} disabled={!$currentProject}>{$t('customModel.import')}</button>
-  <p class="text-xs text-gray-500">{$t('customModel.help')}</p>
+  <button class="rounded border border-primary px-3 py-1.5 text-sm text-link" onclick={(event) => { event.currentTarget.focus({ preventScroll: true }); input.click(); }} disabled={!$currentProject}>{$t('customModel.import')}</button>
+  <p class="text-xs text-text-secondary">{$t('customModel.help')}</p>
   {#each $currentProject?.customModels ?? [] as model (model.id)}
-    <div class="rounded border border-gray-200 p-2 text-xs">
+    <div class="rounded border border-border p-2 text-xs">
       <strong class="break-words">{model.name}</strong>
       <p>{model.width.toFixed(1)} × {model.depth.toFixed(1)} × {model.height.toFixed(1)} cm</p>
       {#if model.attribution}<p class="break-words">{model.attribution}</p>{/if}
       {#if model.license}<p class="break-words">{model.license}</p>{/if}
-      {#if model.sourceUrl}<a class="text-blue-700 underline" href={model.sourceUrl} target="_blank" rel="noopener noreferrer">{$t('customModel.source')}</a>{/if}
+      {#if model.sourceUrl}<a class="text-link underline" href={model.sourceUrl} target="_blank" rel="noopener noreferrer">{$t('customModel.source')}</a>{/if}
       <div class="mt-1 flex flex-wrap gap-2">
-        <button class="text-blue-700 underline" onclick={() => place(model.id)}>{$t('customModel.place')}</button>
-        <button class="text-red-700 underline" onclick={() => { error = ''; removal = model.id; }}>{$t('customModel.remove')}</button>
+        <button class="text-link underline" onclick={() => place(model.id)}>{$t('customModel.place')}</button>
+        <button class="text-error underline" onclick={() => { error = ''; removal = model.id; }}>{$t('customModel.remove')}</button>
       </div>
     </div>
   {/each}
-  {#if !open && error}<p role="alert" class="text-xs text-red-700">{customModelError(error, $locale)}</p>{/if}
-  {#if status}<p role="status" class="text-xs text-gray-600">{status}</p>{/if}
+  {#if !open && error}<p role="alert" class="text-xs text-error">{customModelError(error, $locale)}</p>{/if}
+  {#if status}<p role="status" class="text-xs text-text-secondary">{status}</p>{/if}
 </section>
 {#if open}
-  <dialog use:modalDialog oncancel={event => { event.preventDefault(); close(); }} class="m-auto max-h-[90vh] w-[min(32rem,94vw)] overflow-y-auto rounded-xl p-5 shadow-xl backdrop:bg-black/40" aria-labelledby="custom-model-title">
+  <dialog use:modalDialog oncancel={event => { event.preventDefault(); close(); }} class="m-auto max-h-[90vh] w-[min(32rem,94vw)] overflow-y-auto rounded-xl bg-surface p-5 shadow-xl backdrop:bg-overlay" aria-labelledby="custom-model-title">
     <h2 id="custom-model-title" class="text-lg font-semibold">{$t('customModel.import')}</h2>
     {#if busy}<p role="status" class="my-4">{$t('customModel.loading')}</p>{/if}
     {#if prepared}
       {#if Preview}<Preview model={prepared} />{/if}
-      <p class="my-2 text-xs text-gray-600">{$t('customModel.dimensions', { width: (prepared.dimensions.width * 100).toFixed(1), depth: (prepared.dimensions.depth * 100).toFixed(1), height: (prepared.dimensions.height * 100).toFixed(1) })}</p>
+      <p class="my-2 text-xs text-text-secondary">{$t('customModel.dimensions', { width: (prepared.dimensions.width * 100).toFixed(1), depth: (prepared.dimensions.depth * 100).toFixed(1), height: (prepared.dimensions.height * 100).toFixed(1) })}</p>
       <form onsubmit={event => { event.preventDefault(); void admit(); }} class="space-y-2">
         <label class="block text-sm">{$t('customModel.name')}<input required maxlength="256" bind:value={name} class="block w-full rounded border p-2" /></label>
         <label class="block text-sm">{$t('customModel.attribution')}<textarea maxlength="2048" bind:value={attribution} class="block w-full rounded border p-2"></textarea></label>
         <label class="block text-sm">{$t('customModel.license')}<input maxlength="256" bind:value={license} class="block w-full rounded border p-2" /></label>
         <label class="block text-sm">{$t('customModel.source')}<input type="url" maxlength="2048" bind:value={sourceUrl} class="block w-full rounded border p-2" /></label>
-        <button disabled={saving} class="rounded bg-blue-700 px-3 py-2 text-sm text-white">{$t(saving ? 'customModel.saving' : 'customModel.add')}</button>
+        <button disabled={saving} class="rounded bg-primary-strong px-3 py-2 text-sm text-on-primary">{$t(saving ? 'customModel.saving' : 'customModel.add')}</button>
       </form>
     {/if}
-    {#if error}<p role="alert" class="my-2 text-sm text-red-700">{customModelError(error, $locale)}</p>{/if}
+    {#if error}<p role="alert" class="my-2 text-sm text-error">{customModelError(error, $locale)}</p>{/if}
     <button type="button" onclick={close} class="mt-3 rounded border px-3 py-2 text-sm">{$t('customModel.cancel')}</button>
   </dialog>
 {/if}
 {#if removal}
-  <dialog use:modalDialog oncancel={event => { event.preventDefault(); removal = null; }} aria-label={$t('customModel.remove')} class="m-auto max-w-sm rounded-xl p-5 shadow-xl backdrop:bg-black/40">
+  <dialog use:modalDialog oncancel={event => { event.preventDefault(); removal = null; }} aria-label={$t('customModel.remove')} class="m-auto max-w-sm rounded-xl bg-surface p-5 shadow-xl backdrop:bg-overlay">
     <p class="mb-3">{$t('customModel.removeConfirm')}</p>
-    <button onclick={remove} class="rounded bg-red-700 px-3 py-2 text-white">{$t('customModel.remove')}</button>
+    <button onclick={remove} class="rounded bg-error px-3 py-2 text-white">{$t('customModel.remove')}</button>
     <button onclick={() => removal = null} class="ml-2 rounded border px-3 py-2">{$t('customModel.cancel')}</button>
   </dialog>
 {/if}

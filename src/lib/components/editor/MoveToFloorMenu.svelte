@@ -34,7 +34,7 @@
 {#if others.length && ids.size}
   <div class="relative" bind:this={root} onkeydown={onKeydown} role="presentation">
     <button
-      class="h-7 px-1.5 flex items-center gap-1 rounded hover:bg-blue-50 text-gray-500 hover:text-blue-600 transition-colors text-xs"
+      class="h-7 px-1.5 flex items-center gap-1 rounded hover:bg-primary-soft text-text-secondary hover:text-primary transition-colors text-xs"
       title={$t('floorMove.label')}
       aria-label={$t('floorMove.label')}
       aria-haspopup="menu"
@@ -45,9 +45,9 @@
       <svg width="8" height="8" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
     </button>
     {#if open}
-      <div role="menu" aria-label={$t('floorMove.label')} class="absolute right-0 top-full mt-1 z-50 min-w-[11rem] bg-white rounded-lg shadow-lg border border-gray-200 py-1">
+      <div role="menu" aria-label={$t('floorMove.label')} class="absolute right-0 top-full mt-1 z-50 min-w-[11rem] bg-surface rounded-lg shadow-lg border border-border py-1">
         {#each others as floor (floor.id)}
-          <button role="menuitem" class="w-full px-3 py-1.5 text-sm text-left text-gray-700 hover:bg-gray-100" onclick={() => move(floor.id)}>
+          <button role="menuitem" class="w-full px-3 py-1.5 text-sm text-left text-text-primary hover:bg-surface-muted" onclick={() => move(floor.id)}>
             {$t('floorMove.to', { name: floor.name })}
           </button>
         {/each}

@@ -109,7 +109,7 @@
      browser forces anyway (a repeated Escape, or Back on Android) dismisses the welcome for
      this visit without marking it seen; reopening it would trap those close requests. -->
 <dialog use:modalDialog aria-label={$t('welcome.title')} oncancel={goBack} onclose={(event) => reconcileNativeClose(event, false, onDismiss)}
-  class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+  class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-sm">
   <!-- Inside the dialog: everything outside an open modal is inert. -->
   <input type="file" accept=".json" class="hidden" bind:this={fileInput} onchange={onFileSelected} />
 
@@ -117,19 +117,19 @@
 
   {#if showTour}
     <!-- Tour overlay -->
-    <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4 text-center">
+    <div class="bg-surface rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4 text-center">
       <div class="text-5xl mb-4">{tourSteps[tourStep].icon}</div>
-      <h2 class="text-xl font-bold text-gray-800 mb-2">{tourSteps[tourStep].title}</h2>
-      <p class="text-gray-500 mb-6">{tourSteps[tourStep].desc}</p>
+      <h2 class="text-xl font-bold text-text-primary mb-2">{tourSteps[tourStep].title}</h2>
+      <p class="text-text-secondary mb-6">{tourSteps[tourStep].desc}</p>
       <div class="flex items-center justify-between">
         <div class="flex gap-1.5">
           {#each tourSteps as _, i}
-            <div class="w-2 h-2 rounded-full {i === tourStep ? 'bg-blue-500' : 'bg-gray-300'}"></div>
+            <div class="w-2 h-2 rounded-full {i === tourStep ? 'bg-primary' : 'bg-border'}"></div>
           {/each}
         </div>
         <button
           onclick={nextTourStep}
-          class="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+          class="px-5 py-2 bg-primary-strong text-on-primary rounded-lg hover:bg-primary-strong-hover font-medium"
         >
           {tourStep < tourSteps.length - 1 ? $t('welcome.next') : $t('welcome.getStarted')}
         </button>
@@ -137,83 +137,83 @@
     </div>
   {:else if showTemplates}
     <!-- Template grid -->
-    <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-xl w-full mx-4">
-      <button onclick={() => showTemplates = false} class="text-gray-400 hover:text-gray-600 mb-4 text-sm">{$t('welcome.back')}</button>
-      <h2 class="text-2xl font-bold text-gray-800 mb-2 text-center">{$t('welcome.templatesTitle')}</h2>
-      <p class="text-sm text-gray-400 text-center mb-6">{$t('welcome.templatesSubtitle')}</p>
+    <div class="bg-surface rounded-2xl shadow-2xl p-8 max-w-xl w-full mx-4">
+      <button onclick={() => showTemplates = false} class="text-text-tertiary hover:text-text-secondary mb-4 text-sm">{$t('welcome.back')}</button>
+      <h2 class="text-2xl font-bold text-text-primary mb-2 text-center">{$t('welcome.templatesTitle')}</h2>
+      <p class="text-sm text-text-tertiary text-center mb-6">{$t('welcome.templatesSubtitle')}</p>
       <div class="space-y-3">
         {#each houseTemplates as template, i}
           <button
             onclick={() => useHouseTemplate(i)}
-            class="w-full flex items-center gap-4 p-4 rounded-xl border-2 border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left"
+            class="w-full flex items-center gap-4 p-4 rounded-xl border-2 border-border hover:border-primary/40 hover:bg-primary-soft transition-all text-left"
           >
             <span class="text-3xl">{template.icon}</span>
             <div class="flex-1 min-w-0">
-              <div class="font-semibold text-gray-800">{templateLabels[template.name] ? $t(templateLabels[template.name].name) : template.name}</div>
-              <div class="text-xs text-gray-400">{templateLabels[template.name] ? $t(templateLabels[template.name].description) : template.description}</div>
+              <div class="font-semibold text-text-primary">{templateLabels[template.name] ? $t(templateLabels[template.name].name) : template.name}</div>
+              <div class="text-xs text-text-tertiary">{templateLabels[template.name] ? $t(templateLabels[template.name].description) : template.description}</div>
             </div>
-            <span class="text-xs font-medium text-blue-500 bg-blue-50 px-2 py-1 rounded-lg shrink-0">{template.area}</span>
+            <span class="text-xs font-medium text-primary bg-primary-soft px-2 py-1 rounded-lg shrink-0">{template.area}</span>
           </button>
         {/each}
       </div>
     </div>
   {:else}
     <!-- Main welcome card -->
-    <div class="bg-white rounded-2xl shadow-2xl p-10 max-w-md w-full mx-4 text-center">
+    <div class="bg-surface rounded-2xl shadow-2xl p-10 max-w-md w-full mx-4 text-center">
       <div class="text-5xl mb-4">🏠</div>
-      <h1 class="text-3xl font-bold text-gray-800 mb-2">{$t('welcome.title')}</h1>
-      <p class="text-gray-500 mb-8">{$t('welcome.subtitle')}</p>
+      <h1 class="text-3xl font-bold text-text-primary mb-2">{$t('welcome.title')}</h1>
+      <p class="text-text-secondary mb-8">{$t('welcome.subtitle')}</p>
 
       <div class="space-y-3">
         <button
           onclick={startFromScratch}
-          class="w-full flex items-center gap-3 px-5 py-3.5 rounded-xl border-2 border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left"
+          class="w-full flex items-center gap-3 px-5 py-3.5 rounded-xl border-2 border-border hover:border-primary/40 hover:bg-primary-soft transition-all text-left"
         >
           <span class="text-2xl">✨</span>
           <div>
-            <div class="font-semibold text-gray-800">{$t('welcome.startFromScratch')}</div>
-            <div class="text-xs text-gray-400">{$t('welcome.startFromScratchDesc')}</div>
+            <div class="font-semibold text-text-primary">{$t('welcome.startFromScratch')}</div>
+            <div class="text-xs text-text-tertiary">{$t('welcome.startFromScratchDesc')}</div>
           </div>
         </button>
 
         <button
           onclick={() => showTemplates = true}
-          class="w-full flex items-center gap-3 px-5 py-3.5 rounded-xl border-2 border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left"
+          class="w-full flex items-center gap-3 px-5 py-3.5 rounded-xl border-2 border-border hover:border-primary/40 hover:bg-primary-soft transition-all text-left"
         >
           <span class="text-2xl">📐</span>
           <div>
-            <div class="font-semibold text-gray-800">{$t('welcome.useTemplate')}</div>
-            <div class="text-xs text-gray-400">{$t('welcome.useTemplateDesc')}</div>
+            <div class="font-semibold text-text-primary">{$t('welcome.useTemplate')}</div>
+            <div class="text-xs text-text-tertiary">{$t('welcome.useTemplateDesc')}</div>
           </div>
         </button>
 
         <button
           onclick={handleImport}
-          class="w-full flex items-center gap-3 px-5 py-3.5 rounded-xl border-2 border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left"
+          class="w-full flex items-center gap-3 px-5 py-3.5 rounded-xl border-2 border-border hover:border-primary/40 hover:bg-primary-soft transition-all text-left"
         >
           <span class="text-2xl">📂</span>
           <div>
-            <div class="font-semibold text-gray-800">{$t('welcome.importPlan')}</div>
-            <div class="text-xs text-gray-400">{$t('welcome.importPlanDesc')}</div>
+            <div class="font-semibold text-text-primary">{$t('welcome.importPlan')}</div>
+            <div class="text-xs text-text-tertiary">{$t('welcome.importPlanDesc')}</div>
           </div>
         </button>
 
         <button
           onclick={startTour}
-          class="w-full flex items-center gap-3 px-5 py-3.5 rounded-xl border-2 border-gray-200 hover:border-purple-400 hover:bg-purple-50 transition-all text-left"
+          class="w-full flex items-center gap-3 px-5 py-3.5 rounded-xl border-2 border-border hover:border-primary/40 hover:bg-primary-soft transition-all text-left"
         >
           <span class="text-2xl">🎓</span>
           <div>
-            <div class="font-semibold text-gray-800">{$t('welcome.quickTour')}</div>
-            <div class="text-xs text-gray-400">{$t('welcome.quickTourDesc')}</div>
+            <div class="font-semibold text-text-primary">{$t('welcome.quickTour')}</div>
+            <div class="text-xs text-text-tertiary">{$t('welcome.quickTourDesc')}</div>
           </div>
         </button>
       </div>
       {#if onRestoreLibrary}
-        <button onclick={() => onRestoreLibrary?.()} class="mt-5 text-sm font-semibold text-blue-600 underline">{$t('welcome.restore')}</button>
+        <button onclick={() => onRestoreLibrary?.()} class="mt-5 text-sm font-semibold text-link underline">{$t('welcome.restore')}</button>
       {/if}
       {#if onImportPackage}
-        <button onclick={onImportPackage} class="mt-3 block w-full text-sm font-semibold text-blue-600 underline">{$t('welcome.package')}</button>
+        <button onclick={onImportPackage} class="mt-3 block w-full text-sm font-semibold text-link underline">{$t('welcome.package')}</button>
       {/if}
     </div>
   {/if}

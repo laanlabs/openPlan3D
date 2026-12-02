@@ -23,36 +23,36 @@
   }
 </script>
 
-<section aria-label={$t('floors.title')} class="space-y-3 border-t border-gray-200 dark:border-gray-700 pt-4">
-  <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{$t('floors.title')}</h3>
-  <p id="floor-elevation-help" class="text-xs text-gray-500 dark:text-gray-400">
+<section aria-label={$t('floors.title')} class="space-y-3 border-t border-border pt-4">
+  <h3 class="text-sm font-semibold text-text-primary">{$t('floors.title')}</h3>
+  <p id="floor-elevation-help" class="text-xs text-text-secondary">
     {$t('floors.help')}
   </p>
   {#each entries as { floor, level, elevation } (floor.id)}
     <div class="space-y-1">
-      <label class="block text-sm text-gray-700 dark:text-gray-300">
+      <label class="block text-sm text-text-primary">
         {$t('floors.elevation', { name: floor.name })}
         <input type="number" step="any" value={elevation} aria-describedby="floor-elevation-help"
           oninput={(event) => editElevation(event, floor.id)} onblur={(event) => editElevation(event, floor.id)}
-          class="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm bg-white dark:bg-gray-700 dark:text-gray-100" />
+          class="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm bg-input" />
       </label>
       <button type="button" disabled={floor.elevation === undefined}
         aria-label={$t('floors.resetElevation', { name: floor.name })}
         onclick={() => updateFloorElevation(floor.id)}
-        class="text-xs text-blue-700 dark:text-blue-300 underline disabled:text-gray-400 disabled:no-underline">
+        class="text-xs text-link underline disabled:text-text-tertiary disabled:no-underline">
         {$t('floors.default', { value: level * DEFAULT_FLOOR_SPACING })}
       </button>
-      <label class="block text-sm text-gray-700 dark:text-gray-300">
+      <label class="block text-sm text-text-primary">
         {$t('floors.thickness', { name: floor.name })}
         <input type="number" min="0.01" step="any" value={floor.slabThickness ?? 5}
           oninput={(event) => editThickness(event, floor.id)} onblur={(event) => editThickness(event, floor.id)}
-          class="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm bg-white dark:bg-gray-700 dark:text-gray-100" />
+          class="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm bg-input" />
       </label>
-      <p class="text-xs text-gray-500 dark:text-gray-400">{$t('floors.slabHelp')}</p>
+      <p class="text-xs text-text-secondary">{$t('floors.slabHelp')}</p>
       <button type="button" disabled={floor.slabThickness === undefined}
         aria-label={$t('floors.resetThickness', { name: floor.name })}
         onclick={() => updateFloorSlabThickness(floor.id)}
-        class="text-xs text-blue-700 dark:text-blue-300 underline disabled:text-gray-400 disabled:no-underline">
+        class="text-xs text-link underline disabled:text-text-tertiary disabled:no-underline">
         {$t('floors.default', { value: 5 })}
       </button>
     </div>

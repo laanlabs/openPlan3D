@@ -68,13 +68,13 @@
     };
   });
 </script>
-<div bind:this={host} class="h-64 w-full overflow-hidden rounded-lg bg-gray-100"></div>
-{#if failed}<p class="text-sm text-amber-700">{$t('customModel.previewUnavailable')}</p>{/if}
+<div bind:this={host} class="h-64 w-full overflow-hidden rounded-lg bg-viewport"></div>
+{#if failed}<p class="text-sm text-error">{$t('customModel.previewUnavailable')}</p>{/if}
 {#if canvas && !failed}
   <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
     {#each actions as [action, label]}
-      <button type="button" class="min-h-11 rounded border px-2 py-1 text-sm text-blue-700 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" onclick={() => adjust(action)}>{$t(label)}</button>
+      <button type="button" class="min-h-11 rounded border px-2 py-1 text-sm text-link hover:bg-primary-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" onclick={() => adjust(action)}>{$t(label)}</button>
     {/each}
   </div>
-  <button type="button" class="min-h-11 text-sm text-blue-700 underline" onclick={() => reset()}>{$t('customModel.reset')}</button>
+  <button type="button" class="min-h-11 text-sm text-link underline" onclick={() => reset()}>{$t('customModel.reset')}</button>
 {/if}

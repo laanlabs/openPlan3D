@@ -41,9 +41,9 @@
   <div class="flex gap-2">
     <input {id} list={`${id}-models`} bind:value={model} {disabled} onblur={onchange} aria-label={$t('models.title')}
       placeholder={DEFAULT_OPENAI_MODEL} autocomplete="off" spellcheck="false"
-      class="min-w-0 flex-1 rounded-lg border border-gray-500/50 bg-transparent px-2 py-1.5 text-sm" />
+      class="min-w-0 flex-1 rounded-lg border border-border-strong/50 bg-transparent px-2 py-1.5 text-sm" />
     <button type="button" onclick={loadModels} disabled={disabled || loading}
-      class="shrink-0 rounded-lg border border-gray-500/50 px-2 py-1.5 text-xs hover:bg-gray-500/20 disabled:opacity-50">
+      class="shrink-0 rounded-lg border border-border-strong/50 px-2 py-1.5 text-xs hover:bg-surface-muted disabled:opacity-50">
       {loading ? $t('models.loading') : $t('models.load')}
     </button>
   </div>

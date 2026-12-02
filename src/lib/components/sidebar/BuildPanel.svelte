@@ -396,19 +396,19 @@
   };
 </script>
 
-<div class="w-64 bg-white border-r border-gray-200 flex flex-col h-full overflow-hidden">
+<div class="w-64 bg-surface border-r border-border flex flex-col h-full overflow-hidden">
   <!-- Tabs -->
-  <div class="flex border-b border-gray-200">
+  <div class="flex border-b border-border">
     <button
-      class="flex-1 py-2.5 text-xs font-semibold uppercase tracking-wide {activeTab === 'draw' ? 'text-slate-800 border-b-2 border-blue-500 bg-blue-50' : 'text-gray-500 hover:text-gray-700'}"
+      class="flex-1 py-2.5 text-xs font-semibold uppercase tracking-wide {activeTab === 'draw' ? 'text-text-primary border-b-2 border-primary bg-primary-soft' : 'text-text-secondary hover:text-text-primary'}"
       onclick={() => activeTab = 'draw'}
     >{$t('buildTools.build')}</button>
     <button
-      class="flex-1 py-2.5 text-xs font-semibold uppercase tracking-wide {activeTab === 'rooms' ? 'text-slate-800 border-b-2 border-blue-500 bg-blue-50' : 'text-gray-500 hover:text-gray-700'}"
+      class="flex-1 py-2.5 text-xs font-semibold uppercase tracking-wide {activeTab === 'rooms' ? 'text-text-primary border-b-2 border-primary bg-primary-soft' : 'text-text-secondary hover:text-text-primary'}"
       onclick={() => activeTab = 'rooms'}
     >{$t('buildTools.rooms')}</button>
     <button
-      class="flex-1 py-2.5 text-xs font-semibold uppercase tracking-wide {activeTab === 'objects' ? 'text-slate-800 border-b-2 border-blue-500 bg-blue-50' : 'text-gray-500 hover:text-gray-700'}"
+      class="flex-1 py-2.5 text-xs font-semibold uppercase tracking-wide {activeTab === 'objects' ? 'text-text-primary border-b-2 border-primary bg-primary-soft' : 'text-text-secondary hover:text-text-primary'}"
       onclick={() => activeTab = 'objects'}
     >{$t('buildTools.objects')}</button>
   </div>
@@ -416,54 +416,54 @@
   <div class="flex-1 overflow-y-auto p-3">
     {#if activeTab === 'draw'}
       <div class="space-y-1">
-        <h3 class="text-xs font-semibold text-gray-400 uppercase mb-2">{$t('buildTools.tools')}</h3>
+        <h3 class="text-xs font-semibold text-text-tertiary uppercase mb-2">{$t('buildTools.tools')}</h3>
         <button
-          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {currentTool === 'select' ? 'bg-blue-50 text-slate-800 ring-1 ring-blue-200' : 'hover:bg-gray-50 text-gray-700'}"
+          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {currentTool === 'select' ? 'bg-primary-soft text-text-primary ring-1 ring-primary/30' : 'hover:bg-surface-muted text-text-primary'}"
           onclick={() => setTool('select')}
         >
-          <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center {currentTool === 'select' ? 'bg-blue-100' : ''}">
+          <div class="w-9 h-9 rounded-lg bg-surface-muted flex items-center justify-center {currentTool === 'select' ? 'bg-primary-soft' : ''}">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="M13 13l6 6"/></svg>
           </div>
           <div class="text-left">
-            <div class="font-medium">{$t('buildTools.select')} <span class="text-gray-400 text-xs ml-1">V</span></div>
-            <div class="text-xs text-gray-400">{$t('buildTools.selectHelp')}</div>
+            <div class="font-medium">{$t('buildTools.select')} <span class="text-text-tertiary text-xs ml-1">V</span></div>
+            <div class="text-xs text-text-tertiary">{$t('buildTools.selectHelp')}</div>
           </div>
         </button>
         <button
-          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {currentTool === 'wall' ? 'bg-blue-50 text-slate-800 ring-1 ring-blue-200' : 'hover:bg-gray-50 text-gray-700'}"
+          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {currentTool === 'wall' ? 'bg-primary-soft text-text-primary ring-1 ring-primary/30' : 'hover:bg-surface-muted text-text-primary'}"
           onclick={() => setTool('wall')}
         >
-          <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center {currentTool === 'wall' ? 'bg-blue-100' : ''}">
+          <div class="w-9 h-9 rounded-lg bg-surface-muted flex items-center justify-center {currentTool === 'wall' ? 'bg-primary-soft' : ''}">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="1"/><line x1="7" y1="8" x2="7" y2="16"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="17" y1="8" x2="17" y2="16"/></svg>
           </div>
           <div class="text-left">
-            <div class="font-medium">{$t('buildTools.wall')} <span class="text-gray-400 text-xs ml-1">W</span></div>
-            <div class="text-xs text-gray-400">{$t('buildTools.wallHelp')}</div>
+            <div class="font-medium">{$t('buildTools.wall')} <span class="text-text-tertiary text-xs ml-1">W</span></div>
+            <div class="text-xs text-text-tertiary">{$t('buildTools.wallHelp')}</div>
           </div>
         </button>
 
-        <h3 class="text-xs font-semibold text-gray-400 uppercase mb-2 mt-3">{$t('buildTools.structure')}</h3>
+        <h3 class="text-xs font-semibold text-text-tertiary uppercase mb-2 mt-3">{$t('buildTools.structure')}</h3>
         <button
-          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {isPlacingStair ? 'bg-blue-50 text-slate-800 ring-1 ring-blue-200' : 'hover:bg-gray-50 text-gray-700'}"
+          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {isPlacingStair ? 'bg-primary-soft text-text-primary ring-1 ring-primary/30' : 'hover:bg-surface-muted text-text-primary'}"
           aria-pressed={isPlacingStair}
           onclick={toggleStairPlacement}
         >
-          <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center {isPlacingStair ? 'bg-blue-100' : ''}">
+          <div class="w-9 h-9 rounded-lg bg-surface-muted flex items-center justify-center {isPlacingStair ? 'bg-primary-soft' : ''}">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 5h-5V2h-3v6h-4V5H7v6H2v3h5v3h3v-3h4v3h3v-6h5z"/></svg>
           </div>
           <div class="text-left">
             <div class="font-medium">{$t('buildTools.stairs')}</div>
-            <div class="text-xs text-gray-400">{$t('buildTools.stairsHelp')}</div>
+            <div class="text-xs text-text-tertiary">{$t('buildTools.stairsHelp')}</div>
           </div>
         </button>
 
         <div class="flex gap-2">
           <button
-            class="flex-1 flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm transition-colors {columnArmed('round') ? 'bg-blue-50 text-slate-800 ring-1 ring-blue-200' : 'hover:bg-gray-50 text-gray-700'}"
+            class="flex-1 flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm transition-colors {columnArmed('round') ? 'bg-primary-soft text-text-primary ring-1 ring-primary/30' : 'hover:bg-surface-muted text-text-primary'}"
             aria-pressed={columnArmed('round')}
             onclick={() => toggleColumnPlacement('round')}
           >
-            <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center {columnArmed('round') ? 'bg-blue-100' : ''}">
+            <div class="w-9 h-9 rounded-lg bg-surface-muted flex items-center justify-center {columnArmed('round') ? 'bg-primary-soft' : ''}">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6"/><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
             </div>
             <div class="text-left">
@@ -471,11 +471,11 @@
             </div>
           </button>
           <button
-            class="flex-1 flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm transition-colors {columnArmed('square') ? 'bg-blue-50 text-slate-800 ring-1 ring-blue-200' : 'hover:bg-gray-50 text-gray-700'}"
+            class="flex-1 flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm transition-colors {columnArmed('square') ? 'bg-primary-soft text-text-primary ring-1 ring-primary/30' : 'hover:bg-surface-muted text-text-primary'}"
             aria-pressed={columnArmed('square')}
             onclick={() => toggleColumnPlacement('square')}
           >
-            <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center {columnArmed('square') ? 'bg-blue-100' : ''}">
+            <div class="w-9 h-9 rounded-lg bg-surface-muted flex items-center justify-center {columnArmed('square') ? 'bg-primary-soft' : ''}">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12"/><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
             </div>
             <div class="text-left">
@@ -484,80 +484,80 @@
           </button>
         </div>
 
-        <h3 class="text-xs font-semibold text-gray-400 uppercase mb-2 mt-3">{$t('buildTools.annotate')}</h3>
+        <h3 class="text-xs font-semibold text-text-tertiary uppercase mb-2 mt-3">{$t('buildTools.annotate')}</h3>
         <button
-          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {currentTool === 'text' ? 'bg-blue-50 text-slate-800 ring-1 ring-blue-200' : 'hover:bg-gray-50 text-gray-700'}"
+          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {currentTool === 'text' ? 'bg-primary-soft text-text-primary ring-1 ring-primary/30' : 'hover:bg-surface-muted text-text-primary'}"
           onclick={() => setTool('text')}
         >
-          <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center {currentTool === 'text' ? 'bg-blue-100' : ''}">
+          <div class="w-9 h-9 rounded-lg bg-surface-muted flex items-center justify-center {currentTool === 'text' ? 'bg-primary-soft' : ''}">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="8" y1="20" x2="16" y2="20"/></svg>
           </div>
           <div class="text-left">
             <div class="font-medium">{$t('buildTools.text')}</div>
-            <div class="text-xs text-gray-400">{$t('buildTools.textHelp')}</div>
+            <div class="text-xs text-text-tertiary">{$t('buildTools.textHelp')}</div>
           </div>
         </button>
 
         <button
-          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {currentTool === 'annotate' ? 'bg-blue-50 text-slate-800 ring-1 ring-blue-200' : 'hover:bg-gray-50 text-gray-700'}"
+          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {currentTool === 'annotate' ? 'bg-primary-soft text-text-primary ring-1 ring-primary/30' : 'hover:bg-surface-muted text-text-primary'}"
           onclick={() => setTool('annotate')}
         >
-          <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center {currentTool === 'annotate' ? 'bg-blue-100' : ''}">
+          <div class="w-9 h-9 rounded-lg bg-surface-muted flex items-center justify-center {currentTool === 'annotate' ? 'bg-primary-soft' : ''}">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><line x1="16" y1="5" x2="22" y2="5"/><line x1="19" y1="2" x2="19" y2="8"/><line x1="3" y1="12" x2="12" y2="12"/></svg>
           </div>
           <div class="text-left">
             <div class="font-medium">{$t('buildTools.dimension')}</div>
-            <div class="text-xs text-gray-400">{$t('buildTools.dimensionHelp')}</div>
+            <div class="text-xs text-text-tertiary">{$t('buildTools.dimensionHelp')}</div>
           </div>
         </button>
         <button
-          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {currentTool === 'measure' ? 'bg-blue-50 text-slate-800 ring-1 ring-blue-200' : 'hover:bg-gray-50 text-gray-700'}"
+          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {currentTool === 'measure' ? 'bg-primary-soft text-text-primary ring-1 ring-primary/30' : 'hover:bg-surface-muted text-text-primary'}"
           onclick={() => setTool('measure')}
         >
-          <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center {currentTool === 'measure' ? 'bg-blue-100' : ''}">
+          <div class="w-9 h-9 rounded-lg bg-surface-muted flex items-center justify-center {currentTool === 'measure' ? 'bg-primary-soft' : ''}">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2-7 4 14 2-7h7"/></svg>
           </div>
           <div class="text-left">
             <div class="font-medium">{$t('buildTools.measure')}</div>
-            <div class="text-xs text-gray-400">{$t('buildTools.measureHelp')}</div>
+            <div class="text-xs text-text-tertiary">{$t('buildTools.measureHelp')}</div>
           </div>
         </button>
 
-        <h3 class="text-xs font-semibold text-gray-400 uppercase mb-2 mt-3">{$t('buildTools.import')}</h3>
+        <h3 class="text-xs font-semibold text-text-tertiary uppercase mb-2 mt-3">{$t('buildTools.import')}</h3>
         <button
-          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors hover:bg-gray-50 text-gray-700"
+          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors hover:bg-surface-muted text-text-primary"
           onclick={onImportImage}
         >
-          <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center">
+          <div class="w-9 h-9 rounded-lg bg-surface-muted flex items-center justify-center">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
           </div>
           <div class="text-left">
             <div class="font-medium">{$t('buildTools.image')}</div>
-            <div class="text-xs text-gray-400">{$t('buildTools.imageHelp')}</div>
+            <div class="text-xs text-text-tertiary">{$t('buildTools.imageHelp')}</div>
           </div>
         </button>
         {#if largeImageWarning}
-          <div role="status" class="mb-1 flex items-start justify-between gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          <div role="status" class="mb-1 flex items-start justify-between gap-2 rounded-lg bg-error/10 px-3 py-2 text-xs text-error">
             <p><span class="font-semibold">{$t('buildTools.largeImageTitle')}</span> {$t('buildTools.largeImage')}</p>
-            <button aria-label={$t('buildTools.largeImageDismiss')} class="rounded px-1 hover:bg-amber-100" onclick={() => largeImageWarning = false}>✕</button>
+            <button aria-label={$t('buildTools.largeImageDismiss')} class="rounded px-1 hover:bg-error/20" onclick={() => largeImageWarning = false}>✕</button>
           </div>
         {/if}
         {#if unsupportedImage}
-          <div role="alert" class="mb-1 flex items-start justify-between gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          <div role="alert" class="mb-1 flex items-start justify-between gap-2 rounded-lg bg-error/10 px-3 py-2 text-xs text-error">
             <p>{$t('buildTools.imageUnsupported')}</p>
-            <button aria-label={$t('buildTools.largeImageDismiss')} class="rounded px-1 hover:bg-amber-100" onclick={() => unsupportedImage = false}>✕</button>
+            <button aria-label={$t('buildTools.largeImageDismiss')} class="rounded px-1 hover:bg-error/20" onclick={() => unsupportedImage = false}>✕</button>
           </div>
         {/if}
         <button
-          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors hover:bg-gray-50 text-gray-700"
+          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors hover:bg-surface-muted text-text-primary"
           onclick={onImportRoomPlan}
         >
-          <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center">
+          <div class="w-9 h-9 rounded-lg bg-surface-muted flex items-center justify-center">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
           </div>
           <div class="text-left">
             <div class="font-medium">{$t('buildTools.roomplan')}</div>
-            <div class="text-xs text-gray-400">{$t('buildTools.roomplanHelp')}</div>
+            <div class="text-xs text-text-tertiary">{$t('buildTools.roomplanHelp')}</div>
           </div>
         </button>
 
@@ -565,15 +565,15 @@
           class="w-full flex items-center justify-between px-1 py-2 mt-3"
           onclick={() => constructionOpen = !constructionOpen}
         >
-          <h3 class="text-xs font-semibold text-gray-400 uppercase">{$t('layers.doors')}</h3>
-          <span class="text-gray-400 text-xs">{constructionOpen ? '▼' : '▶'}</span>
+          <h3 class="text-xs font-semibold text-text-tertiary uppercase">{$t('layers.doors')}</h3>
+          <span class="text-text-tertiary text-xs">{constructionOpen ? '▼' : '▶'}</span>
         </button>
 
         {#if constructionOpen}
           <div class="grid grid-cols-2 gap-2 mb-3">
             {#each doorCatalog as dc}
               <button
-                class="flex flex-col items-center gap-1 p-2.5 rounded-lg border-2 transition-colors cursor-grab active:cursor-grabbing {currentTool === 'door' && selectedDoorType === dc.type ? 'border-blue-400 bg-blue-50' : 'border-gray-100 hover:border-gray-200'}"
+                class="flex flex-col items-center gap-1 p-2.5 rounded-lg border-2 transition-colors cursor-grab active:cursor-grabbing {currentTool === 'door' && selectedDoorType === dc.type ? 'border-primary bg-primary-soft' : 'border-border hover:border-border'}"
                 onclick={() => setDoorType(dc.type)}
                 draggable="true"
                 ondragstart={(e) => { e.dataTransfer?.setData('application/o3d-type', 'door'); e.dataTransfer?.setData('application/o3d-id', dc.type); }}
@@ -581,17 +581,17 @@
                 <div class="w-9 h-9 rounded-lg bg-amber-50 flex items-center justify-center">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#92400e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="{dc.icon}"/></svg>
                 </div>
-                <span class="text-xs font-medium text-gray-600">{dc.name}</span>
-                <span class="text-[10px] text-gray-400">{dc.desc}</span>
+                <span class="text-xs font-medium text-text-secondary">{dc.name}</span>
+                <span class="text-[10px] text-text-tertiary">{dc.desc}</span>
               </button>
             {/each}
           </div>
 
-          <h3 class="text-xs font-semibold text-gray-400 uppercase mb-2">{$t('layers.windows')}</h3>
+          <h3 class="text-xs font-semibold text-text-tertiary uppercase mb-2">{$t('layers.windows')}</h3>
           <div class="grid grid-cols-2 gap-2">
             {#each windowCatalog as wc}
               <button
-                class="flex flex-col items-center gap-1 p-2.5 rounded-lg border-2 transition-colors cursor-grab active:cursor-grabbing {currentTool === 'window' && selectedWindowType === wc.type ? 'border-blue-400 bg-blue-50' : 'border-gray-100 hover:border-gray-200'}"
+                class="flex flex-col items-center gap-1 p-2.5 rounded-lg border-2 transition-colors cursor-grab active:cursor-grabbing {currentTool === 'window' && selectedWindowType === wc.type ? 'border-primary bg-primary-soft' : 'border-border hover:border-border'}"
                 onclick={() => setWindowType(wc.type)}
                 draggable="true"
                 ondragstart={(e) => { e.dataTransfer?.setData('application/o3d-type', 'window'); e.dataTransfer?.setData('application/o3d-id', wc.type); }}
@@ -599,8 +599,8 @@
                 <div class="w-9 h-9 rounded-lg bg-cyan-50 flex items-center justify-center">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0e7490" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
                 </div>
-                <span class="text-xs font-medium text-gray-600">{wc.name}</span>
-                <span class="text-[10px] text-gray-400">{wc.desc}</span>
+                <span class="text-xs font-medium text-text-secondary">{wc.name}</span>
+                <span class="text-[10px] text-text-tertiary">{wc.desc}</span>
               </button>
             {/each}
           </div>
@@ -609,35 +609,35 @@
 
     {:else if activeTab === 'rooms'}
       <div class="space-y-2">
-        <h3 class="text-xs font-semibold text-gray-400 uppercase mb-2">{$t('roomChoices.presets')}</h3>
-        <p class="text-xs text-gray-400 mb-3">{$t('roomChoices.presetsHelp')}</p>
+        <h3 class="text-xs font-semibold text-text-tertiary uppercase mb-2">{$t('roomChoices.presets')}</h3>
+        <p class="text-xs text-text-tertiary mb-3">{$t('roomChoices.presetsHelp')}</p>
         <div class="grid grid-cols-2 gap-2">
           {#each roomPresets as preset}
             <button
-              class="flex flex-col items-center gap-1.5 p-3 rounded-lg border-2 border-gray-100 hover:border-blue-300 hover:bg-blue-50 transition-colors cursor-grab active:cursor-grabbing"
+              class="flex flex-col items-center gap-1.5 p-3 rounded-lg border-2 border-border hover:border-primary/40 hover:bg-primary-soft transition-colors cursor-grab active:cursor-grabbing"
               onclick={() => onPresetClick(preset.id)}
               draggable="true"
               ondragstart={(e) => { e.dataTransfer?.setData('application/o3d-type', 'room'); e.dataTransfer?.setData('application/o3d-id', preset.id); }}
             >
-              <div class="w-12 h-12 rounded-lg bg-gray-50 flex items-center justify-center text-2xl font-mono">{preset.icon}</div>
-              <span class="text-xs font-medium text-gray-600">{roomPresetLabels[preset.id] ? $t(roomPresetLabels[preset.id]) : preset.name}</span>
+              <div class="w-12 h-12 rounded-lg bg-surface-muted flex items-center justify-center text-2xl font-mono">{preset.icon}</div>
+              <span class="text-xs font-medium text-text-secondary">{roomPresetLabels[preset.id] ? $t(roomPresetLabels[preset.id]) : preset.name}</span>
             </button>
           {/each}
         </div>
 
-        <hr class="my-3 border-gray-200" />
+        <hr class="my-3 border-border" />
 
-        <h3 class="text-xs font-semibold text-gray-400 uppercase mb-2">{$t('roomChoices.templates')}</h3>
-        <p class="text-xs text-gray-400 mb-3">{$t('roomChoices.templatesHelp')}</p>
+        <h3 class="text-xs font-semibold text-text-tertiary uppercase mb-2">{$t('roomChoices.templates')}</h3>
+        <p class="text-xs text-text-tertiary mb-3">{$t('roomChoices.templatesHelp')}</p>
         <div class="grid grid-cols-2 gap-2">
           {#each roomTemplates as tmpl}
             <button
-              class="flex flex-col items-center gap-1.5 p-3 rounded-lg border-2 border-gray-100 hover:border-green-300 hover:bg-green-50 transition-colors cursor-grab active:cursor-grabbing"
+              class="flex flex-col items-center gap-1.5 p-3 rounded-lg border-2 border-border hover:border-primary/40 hover:bg-primary-soft transition-colors cursor-grab active:cursor-grabbing"
               onclick={() => onPresetClick(tmpl.presetId, tmpl.name)}
               draggable="true"
               ondragstart={(e) => { e.dataTransfer?.setData('application/o3d-type', 'room-template'); e.dataTransfer?.setData('application/o3d-id', tmpl.name); }}
             >
-              <div class="w-12 h-12 rounded-lg bg-green-50 flex items-center justify-center text-lg">
+              <div class="w-12 h-12 rounded-lg bg-primary-soft flex items-center justify-center text-lg">
                 {#if tmpl.name === 'Living Room'}🛋️
                 {:else if tmpl.name === 'Bedroom'}🛏️
                 {:else if tmpl.name === 'Kitchen'}🍳
@@ -647,8 +647,8 @@
                 {:else}🏠
                 {/if}
               </div>
-              <span class="text-xs font-medium text-gray-600">{roomTemplateLabels[tmpl.name] ? $t(roomTemplateLabels[tmpl.name]) : tmpl.name}</span>
-              <span class="text-[10px] text-gray-400">{$t(tmpl.furniture.length === 1 ? 'roomChoices.item' : 'roomChoices.items', { count: tmpl.furniture.length })}</span>
+              <span class="text-xs font-medium text-text-secondary">{roomTemplateLabels[tmpl.name] ? $t(roomTemplateLabels[tmpl.name]) : tmpl.name}</span>
+              <span class="text-[10px] text-text-tertiary">{$t(tmpl.furniture.length === 1 ? 'roomChoices.item' : 'roomChoices.items', { count: tmpl.furniture.length })}</span>
             </button>
           {/each}
         </div>
@@ -662,12 +662,12 @@
           <input
             type="text"
             placeholder={$t('objectControls.search')} aria-label={$t('objectControls.search')}
-            class="w-full px-3 py-2 pr-8 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-200 focus:border-blue-400 outline-none"
+            class="w-full px-3 py-2 pr-8 border border-border rounded-lg text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none"
             bind:value={search}
           />
           {#if search}
             <button
-              class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 w-5 h-5 flex items-center justify-center rounded-full hover:bg-gray-100"
+              class="absolute right-2 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-secondary w-5 h-5 flex items-center justify-center rounded-full hover:bg-surface-muted"
               onclick={() => search = ''}
               title={$t('objectControls.clear')}
             >
@@ -676,21 +676,21 @@
           {/if}
         </div>
         {#if search}
-          <div class="text-[10px] text-gray-400 px-1">{$t(filtered.length === 1 ? 'objectControls.result' : 'objectControls.results', { count: filtered.length, query: search })}</div>
+          <div class="text-[10px] text-text-tertiary px-1">{$t(filtered.length === 1 ? 'objectControls.result' : 'objectControls.results', { count: filtered.length, query: search })}</div>
         {/if}
         <!-- Category filter -->
         <div class="flex flex-wrap gap-1 max-h-24 overflow-y-auto">
           <button
-            class="px-2 py-0.5 rounded-full text-[10px] font-medium {selectedCategory === 'All' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}"
+            class="px-2 py-0.5 rounded-full text-[10px] font-medium {selectedCategory === 'All' ? 'bg-primary text-on-primary' : 'bg-surface-muted text-text-secondary hover:bg-border'}"
             onclick={() => selectedCategory = 'All'}
           >{$t('objectControls.all')}</button>
           <button
-            class="px-2 py-0.5 rounded-full text-[10px] font-medium {selectedCategory === 'Favorites' ? 'bg-pink-500 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}"
+            class="px-2 py-0.5 rounded-full text-[10px] font-medium {selectedCategory === 'Favorites' ? 'bg-rating text-text-primary' : 'bg-surface-muted text-text-secondary hover:bg-surface-muted'}"
             onclick={() => selectedCategory = 'Favorites'}
           >♥ {$t('objectControls.favorites')}{favoriteIds.length ? ` (${favoriteIds.length})` : ''}</button>
           {#each furnitureCategories as cat}
             <button
-              class="px-2 py-0.5 rounded-full text-[10px] font-medium {selectedCategory === cat ? 'text-white' : 'text-gray-600 hover:bg-gray-200'}"
+              class="px-2 py-0.5 rounded-full text-[10px] font-medium {selectedCategory === cat ? 'text-white' : 'text-text-secondary hover:bg-surface-muted'}"
               style={selectedCategory === cat ? `background-color: ${categoryColors[cat] ?? '#6b7280'}` : 'background-color: #f3f4f6'}
               onclick={() => selectedCategory = cat}
             >{catalogCategoryLabels[cat] ? $t(catalogCategoryLabels[cat]) : cat}</button>
@@ -700,12 +700,12 @@
         <!-- Recent Items -->
         {#if !search && selectedCategory === 'All' && recentItems.length > 0}
           <div class="mt-1">
-            <h4 class="text-[10px] font-semibold text-gray-400 uppercase mb-1.5">{$t('objectControls.recent')}</h4>
+            <h4 class="text-[10px] font-semibold text-text-tertiary uppercase mb-1.5">{$t('objectControls.recent')}</h4>
             <div class="grid grid-cols-2 gap-2">
               {#each recentItems as item}
                 <div class="relative">
                   <button
-                    class="w-full h-full flex flex-col items-center gap-1 p-2.5 rounded-lg border-2 transition-colors cursor-grab active:cursor-grabbing {currentPlacing === item.id ? 'border-blue-400 bg-blue-50 ring-1 ring-blue-300' : 'border-gray-100 hover:border-blue-300 hover:bg-blue-50'}"
+                    class="w-full h-full flex flex-col items-center gap-1 p-2.5 rounded-lg border-2 transition-colors cursor-grab active:cursor-grabbing {currentPlacing === item.id ? 'border-primary bg-primary-soft ring-1 ring-primary/30' : 'border-border hover:border-primary/40 hover:bg-primary-soft'}"
                     onclick={() => onFurnitureClick(item)}
                     draggable="true"
                     ondragstart={(e) => { e.dataTransfer?.setData('application/o3d-type', 'furniture'); e.dataTransfer?.setData('application/o3d-id', item.id); }}
@@ -714,10 +714,10 @@
                     onmouseleave={onItemMouseLeave}
                   >
                     <div class="w-10 h-10"><FurnitureThumbnail catalogId={item.id} name={furnitureName(item.id, $locale)} color={item.color} /></div>
-                    <span class="text-[10px] font-medium text-gray-600 leading-tight text-center">{furnitureName(item.id, $locale)}</span>
+                    <span class="text-[10px] font-medium text-text-secondary leading-tight text-center">{furnitureName(item.id, $locale)}</span>
                   </button>
                   <button
-                    class="absolute top-1 right-1 text-[12px] leading-none cursor-pointer {favoriteIds.includes(item.id) ? 'text-pink-500' : 'text-gray-300 hover:text-pink-400'}"
+                    class="absolute top-1 right-1 text-[12px] leading-none cursor-pointer {favoriteIds.includes(item.id) ? 'text-rating' : 'text-text-tertiary hover:text-rating'}"
                     onclick={() => toggleFavorite(item.id)}
                     aria-label={$t(favoriteIds.includes(item.id) ? 'objectControls.remove' : 'objectControls.add', { name: furnitureName(item.id, $locale) })}
                     aria-pressed={favoriteIds.includes(item.id)}
@@ -727,7 +727,7 @@
               {/each}
             </div>
           </div>
-          <hr class="border-gray-100" />
+          <hr class="border-border" />
         {/if}
 
         <!-- Catalog grid -->
@@ -736,7 +736,7 @@
             {@const s = search.toLowerCase()}
             <div class="relative">
               <button
-                class="w-full h-full flex flex-col items-center gap-1 p-3 rounded-lg border-2 transition-colors cursor-grab active:cursor-grabbing {currentPlacing === item.id ? 'border-blue-400 bg-blue-50 ring-1 ring-blue-300' : 'border-gray-100 hover:border-blue-300 hover:bg-blue-50'}"
+                class="w-full h-full flex flex-col items-center gap-1 p-3 rounded-lg border-2 transition-colors cursor-grab active:cursor-grabbing {currentPlacing === item.id ? 'border-primary bg-primary-soft ring-1 ring-primary/30' : 'border-border hover:border-primary/40 hover:bg-primary-soft'}"
                 onclick={() => onFurnitureClick(item)}
                 draggable="true"
                 ondragstart={(e) => { e.dataTransfer?.setData('application/o3d-type', 'furniture'); e.dataTransfer?.setData('application/o3d-id', item.id); }}
@@ -747,14 +747,14 @@
                 <div class="w-12 h-12"><FurnitureThumbnail catalogId={item.id} name={furnitureName(item.id, $locale)} color={item.color} /></div>
                 {#if s && furnitureName(item.id, $locale).toLowerCase().includes(s)}
                   {@const idx = furnitureName(item.id, $locale).toLowerCase().indexOf(s)}
-                  <span class="text-xs font-medium text-gray-600">{furnitureName(item.id, $locale).slice(0, idx)}<mark class="bg-yellow-200 text-gray-800 rounded-sm px-0.5">{furnitureName(item.id, $locale).slice(idx, idx + s.length)}</mark>{furnitureName(item.id, $locale).slice(idx + s.length)}</span>
+                  <span class="text-xs font-medium text-text-secondary">{furnitureName(item.id, $locale).slice(0, idx)}<mark class="bg-rating/30 text-text-primary rounded-sm px-0.5">{furnitureName(item.id, $locale).slice(idx, idx + s.length)}</mark>{furnitureName(item.id, $locale).slice(idx + s.length)}</span>
                 {:else}
-                  <span class="text-xs font-medium text-gray-600">{furnitureName(item.id, $locale)}</span>
+                  <span class="text-xs font-medium text-text-secondary">{furnitureName(item.id, $locale)}</span>
                 {/if}
-                <span class="text-[10px] text-gray-400">{item.width}×{item.depth}cm</span>
+                <span class="text-[10px] text-text-tertiary">{item.width}×{item.depth}cm</span>
               </button>
               <button
-                class="absolute top-1 right-1 text-[12px] leading-none cursor-pointer {favoriteIds.includes(item.id) ? 'text-pink-500' : 'text-gray-300 hover:text-pink-400'}"
+                class="absolute top-1 right-1 text-[12px] leading-none cursor-pointer {favoriteIds.includes(item.id) ? 'text-rating' : 'text-text-tertiary hover:text-rating'}"
                 onclick={() => toggleFavorite(item.id)}
                 aria-label={$t(favoriteIds.includes(item.id) ? 'objectControls.remove' : 'objectControls.add', { name: furnitureName(item.id, $locale) })}
                 aria-pressed={favoriteIds.includes(item.id)}
@@ -765,24 +765,24 @@
         </div>
 
         <!-- Entourage: 2D presentation symbols (people, cars, planting) -->
-        <div class="pt-3 mt-2 border-t border-gray-100">
-          <h3 class="text-xs font-semibold text-gray-400 uppercase mb-2">{$t('entourageLabels.title')}</h3>
+        <div class="pt-3 mt-2 border-t border-border">
+          <h3 class="text-xs font-semibold text-text-tertiary uppercase mb-2">{$t('entourageLabels.title')}</h3>
           {#each entourageCategories as cat}
             {@const defs = entourageCatalog.filter(d => d.category === cat.key)}
             <div class="mb-2">
-              <span class="text-[10px] font-medium text-gray-500">{cat.icon} {$t(`entourageLabels.${cat.key}`)}</span>
+              <span class="text-[10px] font-medium text-text-secondary">{cat.icon} {$t(`entourageLabels.${cat.key}`)}</span>
               <div class="grid grid-cols-3 gap-1.5 mt-1">
                 {#each defs as def}
                   {@const name = entourageLabels[def.id] ? $t(entourageLabels[def.id]) : def.name}
                   <button
-                    class="p-1.5 rounded-lg border text-center hover:border-blue-300 hover:bg-blue-50 transition-colors {placingEntId === def.id ? 'border-blue-500 bg-blue-50 ring-1 ring-blue-200' : 'border-gray-200'}"
+                    class="p-1.5 rounded-lg border text-center hover:border-primary/40 hover:bg-primary-soft transition-colors {placingEntId === def.id ? 'border-primary bg-primary-soft ring-1 ring-primary/30' : 'border-border'}"
                     title={$t('entourageLabels.placeHint', { name, width: def.width })}
                     onclick={() => armEntourage(def.id)}
                   >
-                    <svg viewBox="0 0 100 {Math.round(100 * def.aspect)}" class="w-full h-8 text-gray-600" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+                    <svg viewBox="0 0 100 {Math.round(100 * def.aspect)}" class="w-full h-8 text-text-secondary" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
                       {#each def.paths as d}<path d={d} />{/each}
                     </svg>
-                    <span class="text-[9px] text-gray-500 leading-tight block truncate">{name}</span>
+                    <span class="text-[9px] text-text-secondary leading-tight block truncate">{name}</span>
                   </button>
                 {/each}
               </div>
@@ -790,26 +790,26 @@
           {/each}
           {#if customEntDefs.length}
             <div class="mb-2">
-              <span class="text-[10px] font-medium text-gray-500">🖼️ {$t('entourageLabels.custom')}</span>
+              <span class="text-[10px] font-medium text-text-secondary">🖼️ {$t('entourageLabels.custom')}</span>
               <div class="grid grid-cols-3 gap-1.5 mt-1">
                 {#each customEntDefs as def}
                   <button
-                    class="p-1.5 rounded-lg border text-center hover:border-blue-300 hover:bg-blue-50 transition-colors {placingEntId === def.id ? 'border-blue-500 bg-blue-50 ring-1 ring-blue-200' : 'border-gray-200'}"
+                    class="p-1.5 rounded-lg border text-center hover:border-primary/40 hover:bg-primary-soft transition-colors {placingEntId === def.id ? 'border-primary bg-primary-soft ring-1 ring-primary/30' : 'border-border'}"
                     title={def.name}
                     onclick={() => armEntourage(def.id)}
                   >
                     <img src={def.dataUrl} alt={def.name} class="w-full h-8 object-contain" />
-                    <span class="text-[9px] text-gray-500 leading-tight block truncate">{def.name}</span>
+                    <span class="text-[9px] text-text-secondary leading-tight block truncate">{def.name}</span>
                   </button>
                 {/each}
               </div>
             </div>
           {/if}
           <button
-            class="w-full py-1.5 border border-dashed border-gray-300 rounded-lg text-xs text-gray-500 hover:border-blue-300 hover:text-blue-600 transition-colors"
+            class="w-full py-1.5 border border-dashed border-border rounded-lg text-xs text-text-secondary hover:border-primary/40 hover:text-primary transition-colors"
             onclick={() => entourageFileInput?.click()}
           >+ {$t('entourageLabels.upload')}</button>
-          {#if symbolUploadError}<p role="alert" class="text-xs text-red-700">{$t(`entourageLabels.${symbolUploadError}`)}</p>{/if}
+          {#if symbolUploadError}<p role="alert" class="text-xs text-error">{$t(`entourageLabels.${symbolUploadError}`)}</p>{/if}
           <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" bind:this={entourageFileInput} onchange={onEntourageUpload} />
         </div>
       </div>
@@ -824,19 +824,19 @@
     class="fixed z-50 pointer-events-none"
     style="left: {hoverPos.x}px; top: {hoverPos.y}px;"
   >
-    <div class="bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden" style="width: 220px;">
-      <div class="w-full h-[120px] bg-gray-50 flex items-center justify-center p-3">
+    <div class="bg-surface rounded-xl shadow-2xl border border-border overflow-hidden" style="width: 220px;">
+      <div class="w-full h-[120px] bg-surface-muted flex items-center justify-center p-3">
         <div class="w-full h-full"><FurnitureThumbnail catalogId={item.id} name={furnitureName(item.id, $locale)} color={item.color} /></div>
       </div>
       <div class="p-3 space-y-1.5">
         <div class="flex items-center gap-2">
-          <span class="text-sm font-semibold text-gray-800">{furnitureName(item.id, $locale)}</span>
+          <span class="text-sm font-semibold text-text-primary">{furnitureName(item.id, $locale)}</span>
           <span
             class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold text-white"
             style="background-color: {categoryColors[item.category] ?? '#6b7280'}"
           >{catalogCategoryLabels[item.category] ? $t(catalogCategoryLabels[item.category]) : item.category}</span>
         </div>
-        <div class="text-xs text-gray-500">
+        <div class="text-xs text-text-secondary">
           {item.width} × {item.depth} × {item.height} cm
         </div>
       </div>
@@ -846,69 +846,69 @@
 
 <!-- RoomPlan Import Options Dialog -->
 {#if showImportDialog}
-  <dialog use:modalDialog class="modal-overlay fixed inset-0 bg-black/50 z-50 flex items-center justify-center" aria-label={$t('roomPlanDialog.title')} onclick={(e) => { if (e.target === e.currentTarget) cancelImport(); }} oncancel={(e) => { e.preventDefault(); cancelImport(); }}>
-    <div class="bg-white rounded-xl shadow-2xl w-80 max-w-[calc(100vw-2rem)] max-h-[85vh] overflow-auto p-5">
-      <h3 class="text-sm font-bold text-gray-800 mb-1">{$t('roomPlanDialog.title')}</h3>
-      <p class="text-xs text-gray-400 mb-4">{importFileName}</p>
+  <dialog use:modalDialog class="modal-overlay fixed inset-0 bg-overlay z-50 flex items-center justify-center" aria-label={$t('roomPlanDialog.title')} onclick={(e) => { if (e.target === e.currentTarget) cancelImport(); }} oncancel={(e) => { e.preventDefault(); cancelImport(); }}>
+    <div class="bg-surface rounded-xl shadow-2xl w-80 max-w-[calc(100vw-2rem)] max-h-[85vh] overflow-auto p-5">
+      <h3 class="text-sm font-bold text-text-primary mb-1">{$t('roomPlanDialog.title')}</h3>
+      <p class="text-xs text-text-tertiary mb-4">{importFileName}</p>
 
       <div class="space-y-3">
-        <fieldset class="space-y-2 pb-3 border-b border-gray-100">
-          <legend class="text-xs text-gray-500 mb-1">{$t('roomPlanDialog.target')}</legend>
+        <fieldset class="space-y-2 pb-3 border-b border-border">
+          <legend class="text-xs text-text-secondary mb-1">{$t('roomPlanDialog.target')}</legend>
           <label class="flex items-start gap-2.5 cursor-pointer">
-            <input type="radio" name="roomplan-target" value="new" bind:group={importTarget} class="accent-blue-500 mt-0.5" />
+            <input type="radio" name="roomplan-target" value="new" bind:group={importTarget} class="accent-primary mt-0.5" />
             <div>
-              <div class="text-sm font-medium text-gray-700">{$t('roomPlanDialog.newProject')}</div>
-              <div class="text-xs text-gray-400">{$t('roomPlanDialog.newProjectHelp')}</div>
+              <div class="text-sm font-medium text-text-primary">{$t('roomPlanDialog.newProject')}</div>
+              <div class="text-xs text-text-tertiary">{$t('roomPlanDialog.newProjectHelp')}</div>
             </div>
           </label>
           <label class="flex items-start gap-2.5 cursor-pointer">
-            <input type="radio" name="roomplan-target" value="add" bind:group={importTarget} class="accent-blue-500 mt-0.5" />
+            <input type="radio" name="roomplan-target" value="add" bind:group={importTarget} class="accent-primary mt-0.5" />
             <div>
-              <div class="text-sm font-medium text-gray-700">{$t('roomPlanDialog.addToPlan')}</div>
-              <div class="text-xs text-gray-400">{$t('roomPlanDialog.addToPlanHelp')}</div>
+              <div class="text-sm font-medium text-text-primary">{$t('roomPlanDialog.addToPlan')}</div>
+              <div class="text-xs text-text-tertiary">{$t('roomPlanDialog.addToPlanHelp')}</div>
             </div>
           </label>
           {#if importTarget === 'add'}
             {#if importStoreyCount === 1}
               <label class="block pl-6">
-                <div class="text-xs text-gray-500 mb-1">{$t('roomPlanDialog.floor')}</div>
-                <select bind:value={importFloorId} class="w-full px-2 py-1 border border-gray-200 rounded text-sm bg-white">
+                <div class="text-xs text-text-secondary mb-1">{$t('roomPlanDialog.floor')}</div>
+                <select bind:value={importFloorId} class="w-full px-2 py-1 border border-border rounded text-sm bg-surface">
                   {#each importFloors as floor (floor.id)}
                     <option value={floor.id}>{floor.id === $currentProject?.activeFloorId ? $t('roomPlanDialog.floorCurrent', { name: floor.name }) : floor.name}</option>
                   {/each}
                 </select>
               </label>
             {:else}
-              <p class="pl-6 text-xs text-gray-400">{$t('roomPlanDialog.floorsMatched', { count: importStoreyCount })}</p>
+              <p class="pl-6 text-xs text-text-tertiary">{$t('roomPlanDialog.floorsMatched', { count: importStoreyCount })}</p>
             {/if}
           {/if}
         </fieldset>
 
         <label class="flex items-start gap-2.5 cursor-pointer">
-          <input type="checkbox" bind:checked={optStraighten} class="accent-blue-500 mt-0.5" />
+          <input type="checkbox" bind:checked={optStraighten} class="accent-primary mt-0.5" />
           <div>
-            <div class="text-sm font-medium text-gray-700">{$t('roomPlanDialog.straighten')}</div>
-            <div class="text-xs text-gray-400">{$t('roomPlanDialog.straightenHelp')}</div>
+            <div class="text-sm font-medium text-text-primary">{$t('roomPlanDialog.straighten')}</div>
+            <div class="text-xs text-text-tertiary">{$t('roomPlanDialog.straightenHelp')}</div>
           </div>
         </label>
 
         <label class="flex items-start gap-2.5 cursor-pointer">
-          <input type="checkbox" bind:checked={optOrthogonal} class="accent-blue-500 mt-0.5" />
+          <input type="checkbox" bind:checked={optOrthogonal} class="accent-primary mt-0.5" />
           <div>
-            <div class="text-sm font-medium text-gray-700">{$t('roomPlanDialog.orthogonal')} <span class="text-xs text-blue-400 font-mono">{ORTHO_VERSION}</span></div>
-            <div class="text-xs text-gray-400">{$t('roomPlanDialog.orthogonalHelp')}</div>
+            <div class="text-sm font-medium text-text-primary">{$t('roomPlanDialog.orthogonal')} <span class="text-xs text-secondary font-mono">{ORTHO_VERSION}</span></div>
+            <div class="text-xs text-text-tertiary">{$t('roomPlanDialog.orthogonalHelp')}</div>
           </div>
         </label>
 
         <label class="block">
-          <div class="text-xs text-gray-500 mb-1">{$t('roomPlanDialog.merge')}</div>
-          <input type="number" bind:value={optMergeDistance} min="0" max="50" step="5" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+          <div class="text-xs text-text-secondary mb-1">{$t('roomPlanDialog.merge')}</div>
+          <input type="number" bind:value={optMergeDistance} min="0" max="50" step="5" class="w-full px-2 py-1 border border-border rounded text-sm" />
         </label>
       </div>
 
       <div class="flex gap-2 mt-5">
-        <button onclick={cancelImport} class="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition-colors">{$t('roomPlanDialog.cancel')}</button>
-        <button onclick={confirmImport} class="flex-1 px-3 py-2 bg-blue-500 text-white rounded-lg text-sm font-medium hover:bg-blue-600 transition-colors">{$t('roomPlanDialog.import')}</button>
+        <button onclick={cancelImport} class="flex-1 px-3 py-2 border border-border rounded-lg text-sm text-text-secondary hover:bg-surface-muted transition-colors">{$t('roomPlanDialog.cancel')}</button>
+        <button onclick={confirmImport} class="flex-1 px-3 py-2 bg-primary-strong text-on-primary rounded-lg text-sm font-medium hover:bg-primary-strong-hover transition-colors">{$t('roomPlanDialog.import')}</button>
       </div>
     </div>
   </dialog>

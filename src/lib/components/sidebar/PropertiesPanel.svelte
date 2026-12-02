@@ -383,63 +383,63 @@
 </script>
 
 <!-- Right sidebar on md+; slides up as a bottom sheet on phones -->
-<div data-plan-properties class="{is3D ? 'w-80' : 'w-64'} shrink-0 bg-white border-l border-gray-200 flex flex-col overflow-y-auto p-3 fixed md:static right-0 top-12 bottom-9 z-40 shadow-lg max-md:top-auto max-md:bottom-0 max-md:left-0 max-md:w-full max-md:max-h-[45vh] max-md:border-l-0 max-md:border-t max-md:rounded-t-xl max-md:shadow-2xl" class:hidden={!hasSelection}>
+<div data-plan-properties class="{is3D ? 'w-80' : 'w-64'} shrink-0 bg-surface border-l border-border flex flex-col overflow-y-auto p-3 fixed md:static right-0 top-12 bottom-9 z-40 shadow-lg max-md:top-auto max-md:bottom-0 max-md:left-0 max-md:w-full max-md:max-h-[45vh] max-md:border-l-0 max-md:border-t max-md:rounded-t-xl max-md:shadow-2xl" class:hidden={!hasSelection}>
   {#if selectedWall}
-    <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-      <span class="w-6 h-6 bg-gray-200 rounded flex items-center justify-center text-xs">▭</span>
+    <h3 class="text-sm font-semibold text-text-primary mb-3 flex items-center gap-2">
+      <span class="w-6 h-6 bg-surface-muted rounded flex items-center justify-center text-xs">▭</span>
       {$t('wallProperties.heading')}
     </h3>
     <div class="space-y-3">
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('wallProperties.length')} ({unitLabel()})</span>
-        <input type="text" value={displayValue(wallLength)} onblur={onWallLength} onkeydown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('wallProperties.length')} ({unitLabel()})</span>
+        <input type="text" value={displayValue(wallLength)} onblur={onWallLength} onkeydown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
-      <p class="text-xs text-gray-500">{$t('wallProperties.entryHelp', { unit: unitLabel() })}</p>
+      <p class="text-xs text-text-secondary">{$t('wallProperties.entryHelp', { unit: unitLabel() })}</p>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('wallProperties.fixed')}</span>
-        <select bind:value={fixedEndpoint} class="w-full px-2 py-1 border border-gray-200 rounded text-sm">
+        <span class="text-xs text-text-secondary">{$t('wallProperties.fixed')}</span>
+        <select bind:value={fixedEndpoint} class="w-full px-2 py-1 border border-border rounded text-sm">
           <option value="start">{$t('wallProperties.start')}</option>
           <option value="end">{$t('wallProperties.end')}</option>
         </select>
       </label>
-      <p class="text-xs text-gray-500">{$t('wallProperties.joinedHelp')}</p>
-      {#if invalidWallLength || wallLengthError}<p role="alert" class="text-xs text-red-700">{invalidWallLength ? $t('wallProperties.minimum') : wallLengthError}</p>{/if}
+      <p class="text-xs text-text-secondary">{$t('wallProperties.joinedHelp')}</p>
+      {#if invalidWallLength || wallLengthError}<p role="alert" class="text-xs text-error">{invalidWallLength ? $t('wallProperties.minimum') : wallLengthError}</p>{/if}
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('wallProperties.thickness')} ({unitLabel()})</span>
-        <input type="number" value={displayValue(selectedWall.thickness)} oninput={onWallThickness} onblur={onWallThickness} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('wallProperties.thickness')} ({unitLabel()})</span>
+        <input type="number" value={displayValue(selectedWall.thickness)} oninput={onWallThickness} onblur={onWallThickness} step="any" class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <div class="grid grid-cols-2 gap-2">
         <label class="block">
-          <span class="text-xs text-gray-500">{$t('wallProperties.startHeight')} ({unitLabel()})</span>
-          <input type="number" value={displayValue(getWallStartHeight(selectedWall))} min="0" step="any" oninput={onWallStartHeight} onblur={onWallStartHeight} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+          <span class="text-xs text-text-secondary">{$t('wallProperties.startHeight')} ({unitLabel()})</span>
+          <input type="number" value={displayValue(getWallStartHeight(selectedWall))} min="0" step="any" oninput={onWallStartHeight} onblur={onWallStartHeight} class="w-full px-2 py-1 border border-border rounded text-sm" />
         </label>
         <label class="block">
-          <span class="text-xs text-gray-500">{$t('wallProperties.endHeight')} ({unitLabel()})</span>
-          <input type="number" value={displayValue(getWallEndHeight(selectedWall))} min="0" step="any" oninput={onWallEndHeight} onblur={onWallEndHeight} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+          <span class="text-xs text-text-secondary">{$t('wallProperties.endHeight')} ({unitLabel()})</span>
+          <input type="number" value={displayValue(getWallEndHeight(selectedWall))} min="0" step="any" oninput={onWallEndHeight} onblur={onWallEndHeight} class="w-full px-2 py-1 border border-border rounded text-sm" />
         </label>
       </div>
       {#if clippedOpenings}
-        <p role="status" class="text-xs text-amber-800 bg-amber-50 rounded p-2">{$t('wallProperties.clipped')}</p>
+        <p role="status" class="text-xs text-amber-700 bg-amber-500/15 rounded p-2">{$t('wallProperties.clipped')}</p>
       {/if}
       <div class="flex items-center gap-2">
         {#if getWallStartHeight(selectedWall) !== getWallEndHeight(selectedWall)}
           <button
             onclick={equalizeWallHeights}
-            class="text-xs text-blue-600 hover:text-blue-800 underline flex items-center gap-1"
+            class="text-xs text-link hover:text-primary-strong underline flex items-center gap-1"
           >
             ↔️ {$t('wallProperties.equalize', { height: displayValue(getWallStartHeight(selectedWall)), unit: unitLabel() })}
           </button>
         {/if}
         <button
           onclick={() => { if (selectedWall) reverseWall(selectedWall.id); }}
-          class="text-xs text-gray-600 hover:text-gray-900 border border-gray-200 px-2 py-0.5 rounded flex items-center gap-1 ml-auto"
+          class="text-xs text-text-secondary hover:text-text-primary border border-border px-2 py-0.5 rounded flex items-center gap-1 ml-auto"
           title={$t('wallProperties.reverseHint')}
         >
           🔄 {$t('wallProperties.reverse')}
         </button>
       </div>
       <button
-        class="w-full py-1.5 text-sm rounded-md bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors flex items-center justify-center gap-1.5"
+        class="w-full py-1.5 text-sm rounded-md bg-primary-soft text-primary border border-primary/20 hover:bg-primary/20 transition-colors flex items-center justify-center gap-1.5"
         onclick={() => { if (selectedWall) elevationWallId.set(selectedWall.id); }}
         title={$t('wallProperties.elevationHint')}
       >
@@ -447,10 +447,10 @@
         {$t('toolbarView.elevation')}
       </button>
       <div class="flex items-center gap-2">
-        <span class="text-xs text-gray-500">{$t('wallProperties.curved')}</span>
+        <span class="text-xs text-text-secondary">{$t('wallProperties.curved')}</span>
         <button
           aria-label={$t('wallProperties.curveToggle')} aria-pressed={!!selectedWall.curvePoint}
-          class="px-2 py-0.5 text-xs rounded {selectedWall.curvePoint ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-gray-100 text-gray-500 border border-gray-200'}"
+          class="px-2 py-0.5 text-xs rounded {selectedWall.curvePoint ? 'bg-amber-500/15 text-amber-700 border border-amber-500/40' : 'bg-surface-muted text-text-secondary border border-border'}"
           onclick={() => {
             if (selectedWall) {
               if (selectedWall.curvePoint) {
@@ -472,13 +472,13 @@
       </div>
       <!-- Wall Material Tabs: Interior / Exterior -->
       <div>
-        <div class="flex border-b border-gray-200 mb-3">
+        <div class="flex border-b border-border mb-3">
           <button
-            class="flex-1 py-1.5 text-xs font-medium border-b-2 transition-colors {wallSideTab === 'interior' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-400 hover:text-gray-600'}"
+            class="flex-1 py-1.5 text-xs font-medium border-b-2 transition-colors {wallSideTab === 'interior' ? 'border-primary text-primary' : 'border-transparent text-text-tertiary hover:text-text-secondary'}"
             onclick={() => wallSideTab = 'interior'}
           >{$t('wallProperties.interior')}</button>
           <button
-            class="flex-1 py-1.5 text-xs font-medium border-b-2 transition-colors {wallSideTab === 'exterior' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-400 hover:text-gray-600'}"
+            class="flex-1 py-1.5 text-xs font-medium border-b-2 transition-colors {wallSideTab === 'exterior' ? 'border-primary text-primary' : 'border-transparent text-text-tertiary hover:text-text-secondary'}"
             onclick={() => wallSideTab = 'exterior'}
           >{$t('wallProperties.exterior')}</button>
         </div>
@@ -486,11 +486,11 @@
           {@const sideColor = selectedWall.interiorColor || selectedWall.color}
           {@const sideTex = selectedWall.interiorTexture === 'none' ? undefined : (selectedWall.interiorTexture || selectedWall.texture)}
           <div class="space-y-2">
-            <span class="text-xs text-gray-500">{$t('furnitureProperties.color')}</span>
+            <span class="text-xs text-text-secondary">{$t('furnitureProperties.color')}</span>
             <div class="grid grid-cols-6 gap-1.5">
               {#each wallColors as wc}
                 <button
-                  class="w-7 h-7 rounded-md border-2 hover:border-gray-300 transition-colors {sideColor === wc.color ? 'border-blue-500 ring-1 ring-blue-200' : 'border-gray-200'}"
+                  class="w-7 h-7 rounded-md border-2 hover:border-border transition-colors {sideColor === wc.color ? 'border-primary ring-1 ring-primary/30' : 'border-border'}"
                   style="background-color: {wc.color}"
                   title={$t(wallMaterialLabels[wc.id])}
                   onclick={() => { if (selectedWall) updateWall(selectedWall.id, { interiorColor: wc.color }); }}
@@ -498,22 +498,22 @@
               {/each}
             </div>
             <label class="flex items-center gap-2">
-              <span class="text-xs text-gray-500">{$t('furnitureProperties.custom')}</span>
-              <input type="color" value={sideColor} oninput={(e) => { if (selectedWall) updateWall(selectedWall.id, { interiorColor: (e.target as HTMLInputElement).value }); }} class="w-8 h-6 rounded border border-gray-200 cursor-pointer" />
+              <span class="text-xs text-text-secondary">{$t('furnitureProperties.custom')}</span>
+              <input type="color" value={sideColor} oninput={(e) => { if (selectedWall) updateWall(selectedWall.id, { interiorColor: (e.target as HTMLInputElement).value }); }} class="w-8 h-6 rounded border border-border cursor-pointer" />
             </label>
-            <span class="text-xs text-gray-500">{$t('wallProperties.texture')}</span>
+            <span class="text-xs text-text-secondary">{$t('wallProperties.texture')}</span>
             <div class="grid grid-cols-3 gap-1.5">
               <button
-                class="p-1.5 rounded-md border-2 text-[10px] text-center h-14 {!sideTex ? 'border-blue-500 ring-1 ring-blue-200' : 'border-gray-200 hover:border-gray-300'}"
+                class="p-1.5 rounded-md border-2 text-[10px] text-center h-14 {!sideTex ? 'border-primary ring-1 ring-primary/30' : 'border-border hover:border-border'}"
                 onclick={() => { if (selectedWall) updateWall(selectedWall.id, { interiorTexture: 'none' }); }}
               >{$t('wallProperties.none')}</button>
               {#each wallColors.filter(wc => wc.texture) as wc}
                 {@const texPath = wallTexPaths[wc.id] ?? ''}
                 <button
-                  class="rounded-md border-2 text-[10px] text-center h-14 flex flex-col items-center justify-end overflow-hidden relative {sideTex === wc.id ? 'border-blue-500 ring-1 ring-blue-200' : 'border-gray-200 hover:border-gray-300'}"
+                  class="rounded-md border-2 text-[10px] text-center h-14 flex flex-col items-center justify-end overflow-hidden relative {sideTex === wc.id ? 'border-primary ring-1 ring-primary/30' : 'border-border hover:border-border'}"
                   style={texPath ? `background-image: url(${texPath}); background-size: cover; background-position: center;` : `background-color: ${wc.color}20`}
                   onclick={() => { if (selectedWall) updateWall(selectedWall.id, { interiorTexture: wc.id, interiorColor: wc.color }); }}
-                ><span class="bg-white/80 backdrop-blur-sm rounded px-1 py-0.5 mb-0.5 text-gray-700">{$t(wallMaterialLabels[wc.id])}</span></button>
+                ><span class="bg-white/80 backdrop-blur-sm rounded px-1 py-0.5 mb-0.5 text-text-primary">{$t(wallMaterialLabels[wc.id])}</span></button>
               {/each}
             </div>
           </div>
@@ -521,11 +521,11 @@
           {@const sideColor = selectedWall.exteriorColor || selectedWall.color}
           {@const sideTex = selectedWall.exteriorTexture === 'none' ? undefined : (selectedWall.exteriorTexture || selectedWall.texture)}
           <div class="space-y-2">
-            <span class="text-xs text-gray-500">{$t('furnitureProperties.color')}</span>
+            <span class="text-xs text-text-secondary">{$t('furnitureProperties.color')}</span>
             <div class="grid grid-cols-6 gap-1.5">
               {#each wallColors as wc}
                 <button
-                  class="w-7 h-7 rounded-md border-2 hover:border-gray-300 transition-colors {sideColor === wc.color ? 'border-blue-500 ring-1 ring-blue-200' : 'border-gray-200'}"
+                  class="w-7 h-7 rounded-md border-2 hover:border-border transition-colors {sideColor === wc.color ? 'border-primary ring-1 ring-primary/30' : 'border-border'}"
                   style="background-color: {wc.color}"
                   title={$t(wallMaterialLabels[wc.id])}
                   onclick={() => { if (selectedWall) updateWall(selectedWall.id, { exteriorColor: wc.color }); }}
@@ -533,22 +533,22 @@
               {/each}
             </div>
             <label class="flex items-center gap-2">
-              <span class="text-xs text-gray-500">{$t('furnitureProperties.custom')}</span>
-              <input type="color" value={sideColor} oninput={(e) => { if (selectedWall) updateWall(selectedWall.id, { exteriorColor: (e.target as HTMLInputElement).value }); }} class="w-8 h-6 rounded border border-gray-200 cursor-pointer" />
+              <span class="text-xs text-text-secondary">{$t('furnitureProperties.custom')}</span>
+              <input type="color" value={sideColor} oninput={(e) => { if (selectedWall) updateWall(selectedWall.id, { exteriorColor: (e.target as HTMLInputElement).value }); }} class="w-8 h-6 rounded border border-border cursor-pointer" />
             </label>
-            <span class="text-xs text-gray-500">{$t('wallProperties.texture')}</span>
+            <span class="text-xs text-text-secondary">{$t('wallProperties.texture')}</span>
             <div class="grid grid-cols-3 gap-1.5">
               <button
-                class="p-1.5 rounded-md border-2 text-[10px] text-center h-14 {!sideTex ? 'border-blue-500 ring-1 ring-blue-200' : 'border-gray-200 hover:border-gray-300'}"
+                class="p-1.5 rounded-md border-2 text-[10px] text-center h-14 {!sideTex ? 'border-primary ring-1 ring-primary/30' : 'border-border hover:border-border'}"
                 onclick={() => { if (selectedWall) updateWall(selectedWall.id, { exteriorTexture: 'none' }); }}
               >{$t('wallProperties.none')}</button>
               {#each wallColors.filter(wc => wc.texture) as wc}
                 {@const texPath = wallTexPaths[wc.id] ?? ''}
                 <button
-                  class="rounded-md border-2 text-[10px] text-center h-14 flex flex-col items-center justify-end overflow-hidden relative {sideTex === wc.id ? 'border-blue-500 ring-1 ring-blue-200' : 'border-gray-200 hover:border-gray-300'}"
+                  class="rounded-md border-2 text-[10px] text-center h-14 flex flex-col items-center justify-end overflow-hidden relative {sideTex === wc.id ? 'border-primary ring-1 ring-primary/30' : 'border-border hover:border-border'}"
                   style={texPath ? `background-image: url(${texPath}); background-size: cover; background-position: center;` : `background-color: ${wc.color}20`}
                   onclick={() => { if (selectedWall) updateWall(selectedWall.id, { exteriorTexture: wc.id, exteriorColor: wc.color }); }}
-                ><span class="bg-white/80 backdrop-blur-sm rounded px-1 py-0.5 mb-0.5 text-gray-700">{$t(wallMaterialLabels[wc.id])}</span></button>
+                ><span class="bg-white/80 backdrop-blur-sm rounded px-1 py-0.5 mb-0.5 text-text-primary">{$t(wallMaterialLabels[wc.id])}</span></button>
               {/each}
             </div>
           </div>
@@ -557,30 +557,30 @@
     </div>
 
   {:else if selectedDoor}
-    <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+    <h3 class="text-sm font-semibold text-text-primary mb-3 flex items-center gap-2">
       <span class="w-6 h-6 bg-amber-100 rounded flex items-center justify-center text-xs">🚪</span>
       {$t('openingProperties.door')}
     </h3>
     <div class="space-y-3">
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.width')} ({unitLabel()})</span>
-        <input type="number" value={displayValue(selectedDoor.width)} oninput={onDoorWidth} onblur={onDoorWidth} step="any" min="0" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('openingProperties.width')} ({unitLabel()})</span>
+        <input type="number" value={displayValue(selectedDoor.width)} oninput={onDoorWidth} onblur={onDoorWidth} step="any" min="0" class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.fromA')} ({unitLabel()})</span>
-        <input type="number" value={displayValue(doorDistFromA)} oninput={onDoorDistFromA} onblur={onDoorDistFromA} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('openingProperties.fromA')} ({unitLabel()})</span>
+        <input type="number" value={displayValue(doorDistFromA)} oninput={onDoorDistFromA} onblur={onDoorDistFromA} step="any" class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.fromB')} ({unitLabel()})</span>
-        <input type="number" value={displayValue(doorDistFromB)} oninput={onDoorDistFromB} onblur={onDoorDistFromB} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('openingProperties.fromB')} ({unitLabel()})</span>
+        <input type="number" value={displayValue(doorDistFromB)} oninput={onDoorDistFromB} onblur={onDoorDistFromB} step="any" class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.height')} ({unitLabel()})</span>
-        <input type="number" value={displayValue(selectedDoor.height ?? 210)} oninput={onDoorHeight} onblur={onDoorHeight} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('openingProperties.height')} ({unitLabel()})</span>
+        <input type="number" value={displayValue(selectedDoor.height ?? 210)} oninput={onDoorHeight} onblur={onDoorHeight} step="any" class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.type')}</span>
-        <select value={selectedDoor.type} onchange={onDoorType} class="w-full px-2 py-1 border border-gray-200 rounded text-sm">
+        <span class="text-xs text-text-secondary">{$t('openingProperties.type')}</span>
+        <select value={selectedDoor.type} onchange={onDoorType} class="w-full px-2 py-1 border border-border rounded text-sm">
           <option value="single">{$t('openingCatalog.single')}</option>
           <option value="double">{$t('openingCatalog.double')}</option>
           <option value="sliding">{$t('openingCatalog.sliding')}</option>
@@ -593,8 +593,8 @@
       </label>
       {#if selectedDoor.type === 'single' || selectedDoor.type === 'double'}
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.leafStyle')}</span>
-        <select value={selectedDoor.leafStyle ?? 'slab'} onchange={(e) => { if (selectedDoor) updateDoor(selectedDoor.id, { leafStyle: (e.target as HTMLSelectElement).value as NonNullable<Door['leafStyle']> }); }} class="w-full px-2 py-1 border border-gray-200 rounded text-sm">
+        <span class="text-xs text-text-secondary">{$t('openingProperties.leafStyle')}</span>
+        <select value={selectedDoor.leafStyle ?? 'slab'} onchange={(e) => { if (selectedDoor) updateDoor(selectedDoor.id, { leafStyle: (e.target as HTMLSelectElement).value as NonNullable<Door['leafStyle']> }); }} class="w-full px-2 py-1 border border-border rounded text-sm">
           <option value="slab">{$t('openingProperties.leafStyle.slab')}</option>
           <option value="shaker">{$t('openingProperties.leafStyle.shaker')}</option>
           <option value="glazedShaker">{$t('openingProperties.leafStyle.glazedShaker')}</option>
@@ -606,28 +606,28 @@
       {/if}
       {#if selectedDoor.type !== 'opening' && selectedDoor.type !== 'garage'}
       <div role="group" aria-label={$t('openingProperties.hinge')}>
-        <span class="text-xs text-gray-500">{$t('openingProperties.hinge')}</span>
+        <span class="text-xs text-text-secondary">{$t('openingProperties.hinge')}</span>
         <div class="flex gap-2">
-          <button aria-pressed={selectedDoor.swingDirection === 'left'} onclick={() => { if (selectedDoor) updateDoor(selectedDoor.id, { swingDirection: 'left' }); }} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {selectedDoor?.swingDirection === 'left' ? 'bg-blue-100 border-blue-400 text-blue-700' : 'border-gray-200 hover:bg-gray-50'}">{$t('openingProperties.left')}</button>
-          <button aria-pressed={selectedDoor.swingDirection === 'right'} onclick={() => { if (selectedDoor) updateDoor(selectedDoor.id, { swingDirection: 'right' }); }} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {selectedDoor?.swingDirection === 'right' ? 'bg-blue-100 border-blue-400 text-blue-700' : 'border-gray-200 hover:bg-gray-50'}">{$t('openingProperties.right')}</button>
+          <button aria-pressed={selectedDoor.swingDirection === 'left'} onclick={() => { if (selectedDoor) updateDoor(selectedDoor.id, { swingDirection: 'left' }); }} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {selectedDoor?.swingDirection === 'left' ? 'bg-primary-soft border-primary text-primary' : 'border-border hover:bg-surface-muted'}">{$t('openingProperties.left')}</button>
+          <button aria-pressed={selectedDoor.swingDirection === 'right'} onclick={() => { if (selectedDoor) updateDoor(selectedDoor.id, { swingDirection: 'right' }); }} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {selectedDoor?.swingDirection === 'right' ? 'bg-primary-soft border-primary text-primary' : 'border-border hover:bg-surface-muted'}">{$t('openingProperties.right')}</button>
         </div>
       </div>
       <div role="group" aria-label={$t('openingProperties.opens')}>
-        <span class="text-xs text-gray-500">{$t('openingProperties.opens')}</span>
+        <span class="text-xs text-text-secondary">{$t('openingProperties.opens')}</span>
         <div class="flex gap-2">
-          <button aria-pressed={!selectedDoor.flipSide} onclick={() => { if (selectedDoor) updateDoor(selectedDoor.id, { flipSide: false }); }} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {!(selectedDoor?.flipSide) ? 'bg-blue-100 border-blue-400 text-blue-700' : 'border-gray-200 hover:bg-gray-50'}">{$t('openingProperties.inward')}</button>
-          <button aria-pressed={!!selectedDoor.flipSide} onclick={() => { if (selectedDoor) updateDoor(selectedDoor.id, { flipSide: true }); }} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {selectedDoor?.flipSide ? 'bg-blue-100 border-blue-400 text-blue-700' : 'border-gray-200 hover:bg-gray-50'}">{$t('openingProperties.outward')}</button>
+          <button aria-pressed={!selectedDoor.flipSide} onclick={() => { if (selectedDoor) updateDoor(selectedDoor.id, { flipSide: false }); }} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {!(selectedDoor?.flipSide) ? 'bg-primary-soft border-primary text-primary' : 'border-border hover:bg-surface-muted'}">{$t('openingProperties.inward')}</button>
+          <button aria-pressed={!!selectedDoor.flipSide} onclick={() => { if (selectedDoor) updateDoor(selectedDoor.id, { flipSide: true }); }} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {selectedDoor?.flipSide ? 'bg-primary-soft border-primary text-primary' : 'border-border hover:bg-surface-muted'}">{$t('openingProperties.outward')}</button>
         </div>
       </div>
       {/if}
       {#if selectedDoor.type !== 'opening'}
       {@const frameColor = colorInputValue(doorFrameColor(selectedDoor)).toLowerCase()}
       <div role="group" aria-label={$t('openingProperties.frameColor')}>
-        <span class="text-xs text-gray-500 block mb-2">{$t('openingProperties.frameColor')}</span>
+        <span class="text-xs text-text-secondary block mb-2">{$t('openingProperties.frameColor')}</span>
         <div class="grid grid-cols-7 gap-1.5 mb-2">
           {#each DOOR_FRAME_PRESETS as { key, color }}
             <button
-              class="w-6 h-6 rounded border-2 hover:border-gray-300 transition-colors {frameColor === color.toLowerCase() ? 'border-blue-500 ring-1 ring-blue-200' : 'border-gray-200'}"
+              class="w-6 h-6 rounded border-2 hover:border-border transition-colors {frameColor === color.toLowerCase() ? 'border-primary ring-1 ring-primary/30' : 'border-border'}"
               style="background-color: {color}"
               title={$t(`doorFrameColor.${key}`)}
               aria-label={$t(`doorFrameColor.${key}`)}
@@ -637,16 +637,16 @@
           {/each}
         </div>
         <div class="flex items-center gap-2">
-          <span class="text-xs text-gray-500">{$t('furnitureProperties.custom')}</span>
+          <span class="text-xs text-text-secondary">{$t('furnitureProperties.custom')}</span>
           <input
             type="color" aria-label={$t('furnitureProperties.customColor')}
             value={frameColor}
             oninput={(e) => { if (selectedDoor) updateDoor(selectedDoor.id, { frameColor: (e.target as HTMLInputElement).value }); }}
-            class="w-8 h-6 rounded border border-gray-200 cursor-pointer"
+            class="w-8 h-6 rounded border border-border cursor-pointer"
           />
           {#if selectedDoor.frameColor}
             <button
-              class="ml-auto text-xs text-gray-500 hover:text-gray-700 underline"
+              class="ml-auto text-xs text-text-secondary hover:text-text-primary underline"
               onclick={() => { if (selectedDoor) updateDoor(selectedDoor.id, { frameColor: undefined }); }}
             >{$t('openingProperties.defaultFrameColor')}</button>
           {/if}
@@ -655,7 +655,7 @@
       {/if}
       {#if !is3D}
         <button
-          class="w-full py-1.5 text-sm rounded-md bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors flex items-center justify-center gap-1.5"
+          class="w-full py-1.5 text-sm rounded-md bg-primary-soft text-primary border border-primary/20 hover:bg-primary/20 transition-colors flex items-center justify-center gap-1.5"
           onclick={() => { if (selectedDoor) doorJoinMode.set({ firstDoorId: selectedDoor.id }); }}
           title={$t('doorJoin.hint')}
         >
@@ -665,14 +665,14 @@
     </div>
 
   {:else if selectedWindow}
-    <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+    <h3 class="text-sm font-semibold text-text-primary mb-3 flex items-center gap-2">
       <span class="w-6 h-6 bg-cyan-100 rounded flex items-center justify-center text-xs">🪟</span>
       {$t('openingProperties.window')}
     </h3>
     <div class="space-y-3">
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.type')}</span>
-        <select value={selectedWindow.type ?? 'standard'} onchange={onWindowType} class="w-full px-2 py-1 border border-gray-200 rounded text-sm">
+        <span class="text-xs text-text-secondary">{$t('openingProperties.type')}</span>
+        <select value={selectedWindow.type ?? 'standard'} onchange={onWindowType} class="w-full px-2 py-1 border border-border rounded text-sm">
           <option value="standard">{$t('openingCatalog.standard')}</option>
           <option value="fixed">{$t('openingCatalog.fixed')}</option>
           <option value="casement">{$t('openingCatalog.casement')}</option>
@@ -681,50 +681,50 @@
         </select>
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.width')} ({unitLabel()})</span>
-        <input type="number" value={displayValue(selectedWindow.width)} oninput={onWindowWidth} onblur={onWindowWidth} step="any" min="0" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('openingProperties.width')} ({unitLabel()})</span>
+        <input type="number" value={displayValue(selectedWindow.width)} oninput={onWindowWidth} onblur={onWindowWidth} step="any" min="0" class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.fromA')} ({unitLabel()})</span>
-        <input type="number" value={displayValue(windowDistFromA)} oninput={onWindowDistFromA} onblur={onWindowDistFromA} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('openingProperties.fromA')} ({unitLabel()})</span>
+        <input type="number" value={displayValue(windowDistFromA)} oninput={onWindowDistFromA} onblur={onWindowDistFromA} step="any" class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.fromB')} ({unitLabel()})</span>
-        <input type="number" value={displayValue(windowDistFromB)} oninput={onWindowDistFromB} onblur={onWindowDistFromB} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('openingProperties.fromB')} ({unitLabel()})</span>
+        <input type="number" value={displayValue(windowDistFromB)} oninput={onWindowDistFromB} onblur={onWindowDistFromB} step="any" class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.height')} ({unitLabel()})</span>
-        <input type="number" value={displayValue(selectedWindow.height)} oninput={onWindowHeight} onblur={onWindowHeight} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('openingProperties.height')} ({unitLabel()})</span>
+        <input type="number" value={displayValue(selectedWindow.height)} oninput={onWindowHeight} onblur={onWindowHeight} step="any" class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.sill')} ({unitLabel()})</span>
-        <input type="number" value={displayValue(selectedWindow.sillHeight)} oninput={onWindowSill} onblur={onWindowSill} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('openingProperties.sill')} ({unitLabel()})</span>
+        <input type="number" value={displayValue(selectedWindow.sillHeight)} oninput={onWindowSill} onblur={onWindowSill} step="any" class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
     </div>
 
   {:else if selectedFurniture}
-    <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+    <h3 class="text-sm font-semibold text-text-primary mb-3 flex items-center gap-2">
       <span class="w-6 h-6 bg-purple-100 rounded flex items-center justify-center text-xs">
         {getCatalogItem(selectedFurniture.catalogId)?.icon ?? '🪑'}
       </span>
       {$t('furnitureProperties.heading', { name: customModelName(selectedFurniture, $currentProject) ?? (getCatalogItem(selectedFurniture.catalogId) ? furnitureName(selectedFurniture.catalogId, $locale) : $t('furnitureProperties.fallback')) })}
       <button
         onclick={() => { if (selectedFurniture) toggleFurnitureLock(selectedFurniture.id); }}
-        class="ml-auto px-1.5 py-0.5 rounded text-xs border transition-colors {selectedFurniture.locked ? 'bg-amber-100 border-amber-400 text-amber-700' : 'border-gray-200 hover:bg-gray-50 text-gray-500'}"
+        class="ml-auto px-1.5 py-0.5 rounded text-xs border transition-colors {selectedFurniture.locked ? 'bg-amber-500/15 border-amber-500/40 text-amber-700' : 'border-border hover:bg-surface-muted text-text-secondary'}"
         title={selectedFurniture.locked ? $t('furnitureProperties.unlock') : $t('furnitureProperties.lock')}
       >{selectedFurniture.locked ? `🔒 ${$t('furnitureProperties.locked')}` : '🔓'}</button>
     </h3>
     {#if selectedFurniture.catalogId === 'imported_object'}
-      <p class="mb-3 text-xs text-gray-500 break-words">{$t('furnitureProperties.originalCategory', { category: selectedFurniture.sourceCategory || $t('furnitureProperties.unknown') })}</p>
+      <p class="mb-3 text-xs text-text-secondary break-words">{$t('furnitureProperties.originalCategory', { category: selectedFurniture.sourceCategory || $t('furnitureProperties.unknown') })}</p>
     {:else if selectedFurniture.catalogId === 'stairs'}
-      <p class="mb-3 text-xs text-gray-500">{$t('furnitureProperties.stairsHelp')}</p>
+      <p class="mb-3 text-xs text-text-secondary">{$t('furnitureProperties.stairsHelp')}</p>
     {/if}
     <div class="space-y-3">
       <!-- Color -->
       <div>
         <div class="flex items-center gap-1 mb-2">
-          <span class="text-xs text-gray-500">{$t('furnitureProperties.color')}</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400">
+          <span class="text-xs text-text-secondary">{$t('furnitureProperties.color')}</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-text-tertiary">
             <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
             <circle cx="9" cy="9" r="2"/>
             <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
@@ -733,7 +733,7 @@
         <div class="grid grid-cols-5 gap-1.5 mb-2">
           {#each ['#ffffff', '#f5f5dc', '#d2b48c', '#daa520', '#8b4513', '#696969', '#191970', '#000000', '#dc143c', '#228b22'] as color}
             <button
-              class="w-6 h-6 rounded border-2 hover:border-gray-300 transition-colors {(selectedFurniture.color ?? getCatalogItem(selectedFurniture.catalogId)?.color) === color ? 'border-blue-500 ring-1 ring-blue-200' : 'border-gray-200'}"
+              class="w-6 h-6 rounded border-2 hover:border-border transition-colors {(selectedFurniture.color ?? getCatalogItem(selectedFurniture.catalogId)?.color) === color ? 'border-primary ring-1 ring-primary/30' : 'border-border'}"
               style="background-color: {color}"
               title={$t('furnitureProperties.colorValue', { color })}
               onclick={() => onFurnitureColor(color)}
@@ -741,62 +741,62 @@
           {/each}
         </div>
         <div class="flex items-center gap-2">
-          <span class="text-xs text-gray-500">{$t('furnitureProperties.custom')}</span>
+          <span class="text-xs text-text-secondary">{$t('furnitureProperties.custom')}</span>
           <input 
             type="color" aria-label={$t('furnitureProperties.customColor')}
             value={selectedFurniture.color ?? getCatalogItem(selectedFurniture.catalogId)?.color ?? '#888888'} 
             oninput={(e) => onFurnitureColor((e.target as HTMLInputElement).value)} 
-            class="w-8 h-6 rounded border border-gray-200 cursor-pointer" 
+            class="w-8 h-6 rounded border border-border cursor-pointer" 
           />
         </div>
       </div>
       
       <!-- Dimensions -->
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.width')} ({unitLabel()})</span>
+        <span class="text-xs text-text-secondary">{$t('openingProperties.width')} ({unitLabel()})</span>
         <input 
           type="number" 
           value={displayValue(furnitureSize?.width ?? 50)}
           oninput={onFurnitureWidth} onblur={onFurnitureWidth} min={settings.units === 'imperial' ? 1 / 2.54 : 1} step="any"
-          class="w-full px-2 py-1 border border-gray-200 rounded text-sm" 
+          class="w-full px-2 py-1 border border-border rounded text-sm" 
         />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('furnitureProperties.depth')} ({unitLabel()})</span>
+        <span class="text-xs text-text-secondary">{$t('furnitureProperties.depth')} ({unitLabel()})</span>
         <input 
           type="number" 
           value={displayValue(furnitureSize?.depth ?? 50)}
           oninput={onFurnitureDepth} onblur={onFurnitureDepth} min={settings.units === 'imperial' ? 1 / 2.54 : 1} step="any"
-          class="w-full px-2 py-1 border border-gray-200 rounded text-sm" 
+          class="w-full px-2 py-1 border border-border rounded text-sm" 
         />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.height')} ({unitLabel()})</span>
+        <span class="text-xs text-text-secondary">{$t('openingProperties.height')} ({unitLabel()})</span>
         <input 
           type="number" 
           value={displayValue(furnitureSize?.height ?? 50)}
           oninput={onFurnitureHeight} onblur={onFurnitureHeight} min={settings.units === 'imperial' ? 1 / 2.54 : 1} step="any"
-          class="w-full px-2 py-1 border border-gray-200 rounded text-sm" 
+          class="w-full px-2 py-1 border border-border rounded text-sm" 
         />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('furnitureProperties.elevation')} ({unitLabel()})</span>
+        <span class="text-xs text-text-secondary">{$t('furnitureProperties.elevation')} ({unitLabel()})</span>
         <input
           type="number"
           value={displayValue(furnitureElevation(selectedFurniture))}
           oninput={onFurnitureElevation} onblur={onFurnitureElevation} min="0" step="any"
           title={$t('furnitureProperties.elevationHelp')}
-          class="w-full px-2 py-1 border border-gray-200 rounded text-sm"
+          class="w-full px-2 py-1 border border-border rounded text-sm"
         />
       </label>
       
       <!-- Material -->
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('furnitureProperties.material')}</span>
+        <span class="text-xs text-text-secondary">{$t('furnitureProperties.material')}</span>
         <select 
           value={selectedFurniture.material ?? ''}
           onchange={onFurnitureMaterial} 
-          class="w-full px-2 py-1 border border-gray-200 rounded text-sm"
+          class="w-full px-2 py-1 border border-border rounded text-sm"
         >
           <option value="">{$t('furnitureProperties.original')}</option>
           {#if selectedFurniture.material && !Object.hasOwn(furnitureFinishes, selectedFurniture.material)}
@@ -806,16 +806,16 @@
         </select>
       </label>
 
-      <p class="text-xs text-gray-500">{$t('furnitureProperties.appearanceHelp')}</p>
+      <p class="text-xs text-text-secondary">{$t('furnitureProperties.appearanceHelp')}</p>
       
       <!-- Rotation -->
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('furnitureProperties.rotation')}</span>
+        <span class="text-xs text-text-secondary">{$t('furnitureProperties.rotation')}</span>
         <input 
           type="number" 
           value={selectedFurniture.rotation}
           oninput={onFurnitureRotation} onblur={onFurnitureRotation} step="any"
-          class="w-full px-2 py-1 border border-gray-200 rounded text-sm" 
+          class="w-full px-2 py-1 border border-border rounded text-sm" 
         />
       </label>
 
@@ -823,24 +823,24 @@
       <div class="flex gap-1">
         <button
           onclick={() => { if (selectedFurniture) updateFurniture(selectedFurniture.id, { rotation: selectedFurniture.rotation - 90 }); }}
-          class="flex-1 px-2 py-1.5 border border-gray-200 rounded text-sm hover:bg-gray-50 transition-colors"
+          class="flex-1 px-2 py-1.5 border border-border rounded text-sm hover:bg-surface-muted transition-colors"
           title={$t('furnitureProperties.rotateLeft')}
         >↺ 90°</button>
         <button
           onclick={() => { if (selectedFurniture) updateFurniture(selectedFurniture.id, { rotation: selectedFurniture.rotation + 90 }); }}
-          class="flex-1 px-2 py-1.5 border border-gray-200 rounded text-sm hover:bg-gray-50 transition-colors"
+          class="flex-1 px-2 py-1.5 border border-border rounded text-sm hover:bg-surface-muted transition-colors"
           title={$t('furnitureProperties.rotateRight')}
         >↻ 90°</button>
       </div>
       <div class="flex gap-1">
         <button
           onclick={() => { if (selectedFurniture) { const s = selectedFurniture.scale; updateFurniture(selectedFurniture.id, { scale: { x: s.x * -1, y: s.y, z: s.z } }); } }}
-          class="flex-1 px-2 py-1.5 border border-gray-200 rounded text-sm hover:bg-gray-50 transition-colors"
+          class="flex-1 px-2 py-1.5 border border-border rounded text-sm hover:bg-surface-muted transition-colors"
           title={$t('furnitureProperties.flipHorizontal')}
         >↔ {$t('furnitureProperties.flipH')}</button>
         <button
           onclick={() => { if (selectedFurniture) { const s = selectedFurniture.scale; updateFurniture(selectedFurniture.id, { scale: { x: s.x, y: s.y * -1, z: s.z } }); } }}
-          class="flex-1 px-2 py-1.5 border border-gray-200 rounded text-sm hover:bg-gray-50 transition-colors"
+          class="flex-1 px-2 py-1.5 border border-border rounded text-sm hover:bg-surface-muted transition-colors"
           title={$t('furnitureProperties.flipVertical')}
         >↕ {$t('furnitureProperties.flipV')}</button>
       </div>
@@ -848,33 +848,33 @@
       <!-- Reset button -->
       <button
         onclick={resetFurnitureDefaults}
-        class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm text-gray-600 hover:bg-gray-50 transition-colors"
+        class="w-full px-2 py-1.5 border border-border rounded text-sm text-text-secondary hover:bg-surface-muted transition-colors"
       >
         {$t('furnitureProperties.reset')}
       </button>
     </div>
 
   {:else if selectedRoom}
-    <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+    <h3 class="text-sm font-semibold text-text-primary mb-3 flex items-center gap-2">
       <span class="w-6 h-6 bg-green-100 rounded flex items-center justify-center text-xs">⬜</span>
       {$t('roomProperties.heading')}
     </h3>
     <div class="space-y-3">
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('roomProperties.type')}</span>
-        <select value={selectedRoomType()} onchange={onRoomType} class="w-full px-2 py-1 border border-gray-200 rounded text-sm">
+        <span class="text-xs text-text-secondary">{$t('roomProperties.type')}</span>
+        <select value={selectedRoomType()} onchange={onRoomType} class="w-full px-2 py-1 border border-border rounded text-sm">
           {#each roomTypes as rt}
             <option value={rt.id}>{rt.icon} {$t(roomTypeLabels[rt.id])}</option>
           {/each}
         </select>
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('roomProperties.name')}</span>
-        <input type="text" value={selectedRoom.name} oninput={onRoomName} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('roomProperties.name')}</span>
+        <input type="text" value={selectedRoom.name} oninput={onRoomName} class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('roomProperties.category')}</span>
-        <select value={selectedRoom.roomType ?? 'indoor'} onchange={(e) => { if (selectedRoom) { const v = (e.target as HTMLSelectElement).value as RoomCategory; updateRoom(selectedRoom.id, { roomType: v }); updateDetectedRoom(selectedRoom.id, { roomType: v } as any); } }} class="w-full px-2 py-1 border border-gray-200 rounded text-sm">
+        <span class="text-xs text-text-secondary">{$t('roomProperties.category')}</span>
+        <select value={selectedRoom.roomType ?? 'indoor'} onchange={(e) => { if (selectedRoom) { const v = (e.target as HTMLSelectElement).value as RoomCategory; updateRoom(selectedRoom.id, { roomType: v }); updateDetectedRoom(selectedRoom.id, { roomType: v } as any); } }} class="w-full px-2 py-1 border border-border rounded text-sm">
           <option value="indoor">🏠 {$t('areaSummary.indoor')}</option>
           <option value="outdoor">🌳 {$t('areaSummary.outdoor')}</option>
           <option value="garage">🚗 {$t('areaSummary.garage')}</option>
@@ -882,22 +882,22 @@
         </select>
       </label>
       <div>
-        <span class="text-xs text-gray-500">{$t('roomProperties.area')}</span>
-        <p class="text-sm text-gray-700">{formatArea(selectedRoom.area, settings.units)}</p>
+        <span class="text-xs text-text-secondary">{$t('roomProperties.area')}</span>
+        <p class="text-sm text-text-primary">{formatArea(selectedRoom.area, settings.units)}</p>
       </div>
       <!-- Room Color -->
-      <label class="flex items-center gap-2 text-sm text-gray-700">
+      <label class="flex items-center gap-2 text-sm text-text-primary">
         <input type="checkbox" checked={selectedRoom.floorOpening ?? false}
           onchange={(e) => { if (selectedRoom) updateRoom(selectedRoom.id, { floorOpening: e.currentTarget.checked }); }} />
         {$t('roomProperties.opening')}
       </label>
-      <p class="text-xs text-gray-500">{$t('roomProperties.openingHelp')}</p>
+      <p class="text-xs text-text-secondary">{$t('roomProperties.openingHelp')}</p>
       <div>
-        <span class="text-xs text-gray-500 mb-1.5 block">{$t('roomProperties.color')}{selectedRoom.floorTexture === 'none' ? $t('roomProperties.floorColor') : ''}</span>
+        <span class="text-xs text-text-secondary mb-1.5 block">{$t('roomProperties.color')}{selectedRoom.floorTexture === 'none' ? $t('roomProperties.floorColor') : ''}</span>
         <div class="grid grid-cols-5 gap-1.5 mb-2">
           {#each roomColorPresets as preset}
             <button
-              class="w-7 h-7 rounded-md border-2 hover:border-gray-300 transition-colors {selectedRoom.color === preset.color ? 'border-blue-500 ring-1 ring-blue-200' : 'border-gray-200'}"
+              class="w-7 h-7 rounded-md border-2 hover:border-border transition-colors {selectedRoom.color === preset.color ? 'border-primary ring-1 ring-primary/30' : 'border-border'}"
               style="background-color: {preset.color}"
               title={$t(roomColorLabels[preset.name])}
               onclick={() => onRoomColor(preset.color)}
@@ -905,14 +905,14 @@
           {/each}
         </div>
         <div class="flex items-center gap-2">
-          <span class="text-xs text-gray-500">{$t('furnitureProperties.custom')}</span>
-          <input type="color" aria-label={$t('furnitureProperties.customColor')} value={selectedRoom.color ?? '#ffffff'} oninput={(e) => onRoomColor((e.target as HTMLInputElement).value)} class="w-8 h-6 rounded border border-gray-200 cursor-pointer" />
+          <span class="text-xs text-text-secondary">{$t('furnitureProperties.custom')}</span>
+          <input type="color" aria-label={$t('furnitureProperties.customColor')} value={selectedRoom.color ?? '#ffffff'} oninput={(e) => onRoomColor((e.target as HTMLInputElement).value)} class="w-8 h-6 rounded border border-border cursor-pointer" />
         </div>
       </div>
       <div data-room-floor-materials role="group" aria-label={$t('roomProperties.floorMaterial')}>
         <div class="flex items-center gap-1 mb-2">
-          <span class="text-xs text-gray-500">{$t('roomProperties.floorMaterial')}</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400">
+          <span class="text-xs text-text-secondary">{$t('roomProperties.floorMaterial')}</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-text-tertiary">
             <path d="M3 3h18v18H3z"/>
             <path d="M8 8h8v8H8z"/>
           </svg>
@@ -920,14 +920,14 @@
         <div class="space-y-3">
           {#each textureGroups as group}
             <div>
-              <span class="text-xs font-medium text-gray-600 mb-1.5 block">{$t(floorGroupLabels[group.label])}</span>
+              <span class="text-xs font-medium text-text-secondary mb-1.5 block">{$t(floorGroupLabels[group.label])}</span>
               <div class="grid grid-cols-3 gap-1.5">
                 {#each group.ids as matId}
                   {@const mat = floorMaterials.find(m => m.id === matId)}
                   {#if mat}
                     {@const texPath = floorTexPaths[mat.id] ?? ''}
                     <button
-                      class="p-1 rounded-lg border-2 hover:border-gray-300 transition-all text-xs {selectedRoom.floorTexture === mat.id ? 'border-blue-500 ring-2 ring-blue-200 shadow-sm' : 'border-gray-200'}"
+                      class="p-1 rounded-lg border-2 hover:border-border transition-all text-xs {selectedRoom.floorTexture === mat.id ? 'border-primary ring-2 ring-primary/30 shadow-sm' : 'border-border'}"
                       title={$t(floorMaterialLabels[mat.id])}
                       aria-pressed={selectedRoom.floorTexture === mat.id}
                       onclick={() => onRoomFloor(mat.id)}
@@ -936,7 +936,7 @@
                         class="w-full h-12 rounded-md mb-1 overflow-hidden"
                         style={texPath ? `background-image: url(${texPath}); background-size: cover; background-position: center;` : `background-color: ${mat.id === 'none' ? (selectedRoom.color ?? mat.color) : mat.color}`}
                       ></div>
-                      <div class="text-center leading-3 text-[10px] text-gray-600 truncate">{$t(floorMaterialLabels[mat.id])}</div>
+                      <div class="text-center leading-3 text-[10px] text-text-secondary truncate">{$t(floorMaterialLabels[mat.id])}</div>
                     </button>
                   {/if}
                 {/each}
@@ -948,42 +948,42 @@
     </div>
 
   {:else if selectedEntourage}
-    <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+    <h3 class="text-sm font-semibold text-text-primary mb-3 flex items-center gap-2">
       <span class="w-6 h-6 bg-green-100 rounded flex items-center justify-center text-xs">🌳</span>
       {$t('entourageLabels.title')}
     </h3>
     <div class="space-y-3">
       <div>
-        <span class="text-xs text-gray-500">{$t('symbolProperties.symbol')}</span>
-        <p class="text-sm text-gray-700">{entourageLabels[selectedEntourage.defId] ? $t(entourageLabels[selectedEntourage.defId]) : getEntourageDef(selectedEntourage.defId)?.name ?? $t('symbolProperties.custom')}</p>
+        <span class="text-xs text-text-secondary">{$t('symbolProperties.symbol')}</span>
+        <p class="text-sm text-text-primary">{entourageLabels[selectedEntourage.defId] ? $t(entourageLabels[selectedEntourage.defId]) : getEntourageDef(selectedEntourage.defId)?.name ?? $t('symbolProperties.custom')}</p>
       </div>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.width')} ({unitLabel()})</span>
-        <input type="number" value={displayValue(selectedEntourage.width)} oninput={(e) => dimensionInput(e, selectedEntourage!.width, value => updateEntourageItem(selectedEntourage!.id, { width: value }))} onblur={(e) => dimensionInput(e, selectedEntourage!.width, value => updateEntourageItem(selectedEntourage!.id, { width: value }))} min={settings.units === 'imperial' ? 1 / 2.54 : 1} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('openingProperties.width')} ({unitLabel()})</span>
+        <input type="number" value={displayValue(selectedEntourage.width)} oninput={(e) => dimensionInput(e, selectedEntourage!.width, value => updateEntourageItem(selectedEntourage!.id, { width: value }))} onblur={(e) => dimensionInput(e, selectedEntourage!.width, value => updateEntourageItem(selectedEntourage!.id, { width: value }))} min={settings.units === 'imperial' ? 1 / 2.54 : 1} step="any" class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('symbolProperties.rotation')}</span>
-        <input type="number" value={selectedEntourage.rotation} oninput={(e) => scalarInput(e, selectedEntourage!.rotation, value => updateEntourageItem(selectedEntourage!.id, { rotation: value }))} onblur={(e) => scalarInput(e, selectedEntourage!.rotation, value => updateEntourageItem(selectedEntourage!.id, { rotation: value }))} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('symbolProperties.rotation')}</span>
+        <input type="number" value={selectedEntourage.rotation} oninput={(e) => scalarInput(e, selectedEntourage!.rotation, value => updateEntourageItem(selectedEntourage!.id, { rotation: value }))} onblur={(e) => scalarInput(e, selectedEntourage!.rotation, value => updateEntourageItem(selectedEntourage!.id, { rotation: value }))} step="any" class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('symbolProperties.opacity', { percent: Math.round((selectedEntourage.opacity ?? 1) * 100) })}</span>
+        <span class="text-xs text-text-secondary">{$t('symbolProperties.opacity', { percent: Math.round((selectedEntourage.opacity ?? 1) * 100) })}</span>
         <input type="range" min="0.1" max="1" step="0.05" value={selectedEntourage.opacity ?? 1} oninput={(e) => { if (selectedEntourage) updateEntourageItem(selectedEntourage.id, { opacity: Number((e.target as HTMLInputElement).value) }); }} class="w-full" />
       </label>
       <div class="flex gap-2">
-        <button onclick={() => { if (selectedEntourage) updateEntourageItem(selectedEntourage.id, { locked: !selectedEntourage.locked }); }} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {selectedEntourage.locked ? 'bg-amber-50 border-amber-300 text-amber-700' : 'border-gray-200 hover:bg-gray-50'}">{selectedEntourage.locked ? $t('symbolProperties.locked') : $t('symbolProperties.unlocked')}</button>
-        <button onclick={() => { if (selectedEntourage) { removeElement(selectedEntourage.id); selectedElementId.set(null); } }} class="flex-1 px-2 py-1.5 border border-red-200 text-red-600 rounded text-sm hover:bg-red-50 transition-colors">{$t('symbolProperties.delete')}</button>
+        <button onclick={() => { if (selectedEntourage) updateEntourageItem(selectedEntourage.id, { locked: !selectedEntourage.locked }); }} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {selectedEntourage.locked ? 'bg-amber-500/15 border-amber-500/40 text-amber-700' : 'border-border hover:bg-surface-muted'}">{selectedEntourage.locked ? $t('symbolProperties.locked') : $t('symbolProperties.unlocked')}</button>
+        <button onclick={() => { if (selectedEntourage) { removeElement(selectedEntourage.id); selectedElementId.set(null); } }} class="flex-1 px-2 py-1.5 border border-error/30 text-error rounded text-sm hover:bg-error/10 transition-colors">{$t('symbolProperties.delete')}</button>
       </div>
     </div>
 
   {:else if selectedStair}
-    <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-      <span class="w-6 h-6 bg-gray-200 rounded flex items-center justify-center text-xs">🪜</span>
+    <h3 class="text-sm font-semibold text-text-primary mb-3 flex items-center gap-2">
+      <span class="w-6 h-6 bg-surface-muted rounded flex items-center justify-center text-xs">🪜</span>
       {$t('stairProperties.heading')}
     </h3>
     <div class="space-y-3">
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.type')}</span>
-        <select value={selectedStair.stairType || 'straight'} onchange={(e) => updateStair(selectedStair!.id, { stairType: (e.target as HTMLSelectElement).value as any })} class="w-full px-2 py-1 border border-gray-200 rounded text-sm">
+        <span class="text-xs text-text-secondary">{$t('openingProperties.type')}</span>
+        <select value={selectedStair.stairType || 'straight'} onchange={(e) => updateStair(selectedStair!.id, { stairType: (e.target as HTMLSelectElement).value as any })} class="w-full px-2 py-1 border border-border rounded text-sm">
           <option value="straight">{$t('stairProperties.straight')}</option>
           <option value="l-shaped">{$t('stairProperties.l')}</option>
           <option value="u-shaped">{$t('stairProperties.u')}</option>
@@ -991,56 +991,56 @@
         </select>
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.width')} ({unitLabel()})</span>
-        <input type="number" value={displayValue(selectedStair.width)} oninput={onStairWidth} onblur={onStairWidth} min="0" step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('openingProperties.width')} ({unitLabel()})</span>
+        <input type="number" value={displayValue(selectedStair.width)} oninput={onStairWidth} onblur={onStairWidth} min="0" step="any" class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('furnitureProperties.depth')} ({unitLabel()})</span>
-        <input type="number" value={displayValue(selectedStair.depth)} oninput={onStairDepth} onblur={onStairDepth} min="0" step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('furnitureProperties.depth')} ({unitLabel()})</span>
+        <input type="number" value={displayValue(selectedStair.depth)} oninput={onStairDepth} onblur={onStairDepth} min="0" step="any" class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('stairProperties.risers')}</span>
-        <input type="number" value={selectedStair.riserCount} min="3" max="30" step="1" oninput={onStairRisers} onblur={onStairRisers} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('stairProperties.risers')}</span>
+        <input type="number" value={selectedStair.riserCount} min="3" max="30" step="1" oninput={onStairRisers} onblur={onStairRisers} class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <div role="group" aria-label={$t('stairProperties.direction')}>
-        <span class="text-xs text-gray-500">{$t('stairProperties.direction')}</span>
+        <span class="text-xs text-text-secondary">{$t('stairProperties.direction')}</span>
         <div class="flex gap-2">
-          <button aria-pressed={selectedStair.direction === 'up'} onclick={() => updateStair(selectedStair!.id, { direction: 'up' })} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {selectedStair.direction === 'up' ? 'bg-blue-100 border-blue-400 text-blue-700' : 'border-gray-200 hover:bg-gray-50'}">{$t('stairProperties.up')}</button>
-          <button aria-pressed={selectedStair.direction === 'down'} onclick={() => updateStair(selectedStair!.id, { direction: 'down' })} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {selectedStair.direction === 'down' ? 'bg-blue-100 border-blue-400 text-blue-700' : 'border-gray-200 hover:bg-gray-50'}">{$t('stairProperties.down')}</button>
+          <button aria-pressed={selectedStair.direction === 'up'} onclick={() => updateStair(selectedStair!.id, { direction: 'up' })} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {selectedStair.direction === 'up' ? 'bg-primary-soft border-primary text-primary' : 'border-border hover:bg-surface-muted'}">{$t('stairProperties.up')}</button>
+          <button aria-pressed={selectedStair.direction === 'down'} onclick={() => updateStair(selectedStair!.id, { direction: 'down' })} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {selectedStair.direction === 'down' ? 'bg-primary-soft border-primary text-primary' : 'border-border hover:bg-surface-muted'}">{$t('stairProperties.down')}</button>
         </div>
       </div>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('furnitureProperties.rotation')}</span>
-        <input type="number" value={selectedStair.rotation} step="any" oninput={onStairRotation} onblur={onStairRotation} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('furnitureProperties.rotation')}</span>
+        <input type="number" value={selectedStair.rotation} step="any" oninput={onStairRotation} onblur={onStairRotation} class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
     </div>
   {:else if selectedColumn}
-    <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-      <span class="w-6 h-6 bg-gray-200 rounded flex items-center justify-center text-xs">🏛️</span>
+    <h3 class="text-sm font-semibold text-text-primary mb-3 flex items-center gap-2">
+      <span class="w-6 h-6 bg-surface-muted rounded flex items-center justify-center text-xs">🏛️</span>
       {$t('columnProperties.heading')}
     </h3>
     <div class="space-y-3">
       <div role="group" aria-label={$t('columnProperties.shape')}>
-        <span class="text-xs text-gray-500">{$t('columnProperties.shape')}</span>
+        <span class="text-xs text-text-secondary">{$t('columnProperties.shape')}</span>
         <div class="flex gap-2">
-          <button aria-pressed={selectedColumn.shape === 'round'} onclick={() => updateColumn(selectedColumn!.id, { shape: 'round' })} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {selectedColumn.shape === 'round' ? 'bg-blue-100 border-blue-400 text-blue-700' : 'border-gray-200 hover:bg-gray-50'}">⭕ {$t('columnProperties.round')}</button>
-          <button aria-pressed={selectedColumn.shape === 'square'} onclick={() => updateColumn(selectedColumn!.id, { shape: 'square' })} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {selectedColumn.shape === 'square' ? 'bg-blue-100 border-blue-400 text-blue-700' : 'border-gray-200 hover:bg-gray-50'}">⬜ {$t('columnProperties.square')}</button>
+          <button aria-pressed={selectedColumn.shape === 'round'} onclick={() => updateColumn(selectedColumn!.id, { shape: 'round' })} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {selectedColumn.shape === 'round' ? 'bg-primary-soft border-primary text-primary' : 'border-border hover:bg-surface-muted'}">⭕ {$t('columnProperties.round')}</button>
+          <button aria-pressed={selectedColumn.shape === 'square'} onclick={() => updateColumn(selectedColumn!.id, { shape: 'square' })} class="flex-1 px-2 py-1.5 border rounded text-sm transition-colors {selectedColumn.shape === 'square' ? 'bg-primary-soft border-primary text-primary' : 'border-border hover:bg-surface-muted'}">⬜ {$t('columnProperties.square')}</button>
         </div>
       </div>
       <label class="block">
-        <span class="text-xs text-gray-500">{selectedColumn.shape === 'round' ? $t('columnProperties.diameter') : $t('columnProperties.side')} ({unitLabel()})</span>
-        <input type="number" value={displayValue(selectedColumn.diameter)} min={settings.units === 'imperial' ? 10 / 2.54 : 10} max={settings.units === 'imperial' ? 200 / 2.54 : 200} step="any" oninput={onColumnDiameter} onblur={onColumnDiameter} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{selectedColumn.shape === 'round' ? $t('columnProperties.diameter') : $t('columnProperties.side')} ({unitLabel()})</span>
+        <input type="number" value={displayValue(selectedColumn.diameter)} min={settings.units === 'imperial' ? 10 / 2.54 : 10} max={settings.units === 'imperial' ? 200 / 2.54 : 200} step="any" oninput={onColumnDiameter} onblur={onColumnDiameter} class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.height')} ({unitLabel()})</span>
-        <input type="number" value={displayValue(selectedColumn.height)} min={settings.units === 'imperial' ? 50 / 2.54 : 50} max={settings.units === 'imperial' ? 1000 / 2.54 : 1000} step="any" oninput={onColumnHeight} onblur={onColumnHeight} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('openingProperties.height')} ({unitLabel()})</span>
+        <input type="number" value={displayValue(selectedColumn.height)} min={settings.units === 'imperial' ? 50 / 2.54 : 50} max={settings.units === 'imperial' ? 1000 / 2.54 : 1000} step="any" oninput={onColumnHeight} onblur={onColumnHeight} class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <div>
-        <span class="text-xs text-gray-500 mb-1.5 block">{$t('furnitureProperties.color')}</span>
+        <span class="text-xs text-text-secondary mb-1.5 block">{$t('furnitureProperties.color')}</span>
         <div class="grid grid-cols-5 gap-1.5 mb-2">
           {#each columnColorPresets as preset}
             <button
-              class="w-7 h-7 rounded-md border-2 hover:border-gray-300 transition-colors {selectedColumn.color === preset.color ? 'border-blue-500 ring-1 ring-blue-200' : 'border-gray-200'}"
+              class="w-7 h-7 rounded-md border-2 hover:border-border transition-colors {selectedColumn.color === preset.color ? 'border-primary ring-1 ring-primary/30' : 'border-border'}"
               style="background-color: {preset.color}"
               title={$t(columnColorLabels[preset.name])}
               onclick={() => updateColumn(selectedColumn!.id, { color: preset.color })}
@@ -1048,49 +1048,49 @@
           {/each}
         </div>
         <div class="flex items-center gap-2">
-          <span class="text-xs text-gray-500">{$t('furnitureProperties.custom')}</span>
-          <input type="color" aria-label={$t('furnitureProperties.customColor')} value={selectedColumn.color} oninput={(e) => updateColumn(selectedColumn!.id, { color: (e.target as HTMLInputElement).value })} class="w-8 h-6 rounded border border-gray-200 cursor-pointer" />
+          <span class="text-xs text-text-secondary">{$t('furnitureProperties.custom')}</span>
+          <input type="color" aria-label={$t('furnitureProperties.customColor')} value={selectedColumn.color} oninput={(e) => updateColumn(selectedColumn!.id, { color: (e.target as HTMLInputElement).value })} class="w-8 h-6 rounded border border-border cursor-pointer" />
         </div>
       </div>
       {#if selectedColumn.shape === 'square'}
         <label class="block">
-          <span class="text-xs text-gray-500">{$t('furnitureProperties.rotation')}</span>
-          <input type="number" value={selectedColumn.rotation} oninput={(e) => scalarInput(e, selectedColumn!.rotation, value => updateColumn(selectedColumn!.id, { rotation: value }))} onblur={(e) => scalarInput(e, selectedColumn!.rotation, value => updateColumn(selectedColumn!.id, { rotation: value }))} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+          <span class="text-xs text-text-secondary">{$t('furnitureProperties.rotation')}</span>
+          <input type="number" value={selectedColumn.rotation} oninput={(e) => scalarInput(e, selectedColumn!.rotation, value => updateColumn(selectedColumn!.id, { rotation: value }))} onblur={(e) => scalarInput(e, selectedColumn!.rotation, value => updateColumn(selectedColumn!.id, { rotation: value }))} step="any" class="w-full px-2 py-1 border border-border rounded text-sm" />
         </label>
       {/if}
     </div>
   {:else if selectedTextAnnotation}
     <div class="space-y-3">
-      <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+      <h3 class="text-sm font-semibold text-text-primary mb-3 flex items-center gap-2">
         <span class="w-6 h-6 bg-emerald-100 rounded flex items-center justify-center text-xs">🏷️</span>
         {$t('annotationProperties.heading')}
       </h3>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('annotationProperties.text')}</span>
-        <textarea rows="3" value={selectedTextAnnotation.text} oninput={(e) => updateTextAnnotation(selectedTextAnnotation!.id, { text: (e.target as HTMLTextAreaElement).value })} class="w-full px-2 py-1 border border-gray-200 rounded text-sm resize-y"></textarea>
+        <span class="text-xs text-text-secondary">{$t('annotationProperties.text')}</span>
+        <textarea rows="3" value={selectedTextAnnotation.text} oninput={(e) => updateTextAnnotation(selectedTextAnnotation!.id, { text: (e.target as HTMLTextAreaElement).value })} class="w-full px-2 py-1 border border-border rounded text-sm resize-y"></textarea>
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('annotationProperties.fontSize')}</span>
-        <input type="number" value={selectedTextAnnotation.fontSize} min="8" max="72" oninput={(e) => scalarInput(e, selectedTextAnnotation!.fontSize, value => updateTextAnnotation(selectedTextAnnotation!.id, { fontSize: value }))} onblur={(e) => scalarInput(e, selectedTextAnnotation!.fontSize, value => updateTextAnnotation(selectedTextAnnotation!.id, { fontSize: value }))} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('annotationProperties.fontSize')}</span>
+        <input type="number" value={selectedTextAnnotation.fontSize} min="8" max="72" oninput={(e) => scalarInput(e, selectedTextAnnotation!.fontSize, value => updateTextAnnotation(selectedTextAnnotation!.id, { fontSize: value }))} onblur={(e) => scalarInput(e, selectedTextAnnotation!.fontSize, value => updateTextAnnotation(selectedTextAnnotation!.id, { fontSize: value }))} step="any" class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('furnitureProperties.color')}</span>
+        <span class="text-xs text-text-secondary">{$t('furnitureProperties.color')}</span>
         <div class="flex items-center gap-2">
-          <input type="color" value={selectedTextAnnotation.color} oninput={(e) => updateTextAnnotation(selectedTextAnnotation!.id, { color: (e.target as HTMLInputElement).value })} class="w-8 h-6 rounded border border-gray-200 cursor-pointer" />
-          <span class="text-xs text-gray-400">{selectedTextAnnotation.color}</span>
+          <input type="color" value={selectedTextAnnotation.color} oninput={(e) => updateTextAnnotation(selectedTextAnnotation!.id, { color: (e.target as HTMLInputElement).value })} class="w-8 h-6 rounded border border-border cursor-pointer" />
+          <span class="text-xs text-text-tertiary">{selectedTextAnnotation.color}</span>
         </div>
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('symbolProperties.rotation')}</span>
-        <input type="number" value={selectedTextAnnotation.rotation} oninput={(e) => scalarInput(e, selectedTextAnnotation!.rotation, value => updateTextAnnotation(selectedTextAnnotation!.id, { rotation: value }))} onblur={(e) => scalarInput(e, selectedTextAnnotation!.rotation, value => updateTextAnnotation(selectedTextAnnotation!.id, { rotation: value }))} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">{$t('symbolProperties.rotation')}</span>
+        <input type="number" value={selectedTextAnnotation.rotation} oninput={(e) => scalarInput(e, selectedTextAnnotation!.rotation, value => updateTextAnnotation(selectedTextAnnotation!.id, { rotation: value }))} onblur={(e) => scalarInput(e, selectedTextAnnotation!.rotation, value => updateTextAnnotation(selectedTextAnnotation!.id, { rotation: value }))} step="any" class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">X</span>
-        <input type="number" value={selectedTextAnnotation.x} oninput={(e) => scalarInput(e, selectedTextAnnotation!.x, value => updateTextAnnotation(selectedTextAnnotation!.id, { x: value }))} onblur={(e) => scalarInput(e, selectedTextAnnotation!.x, value => updateTextAnnotation(selectedTextAnnotation!.id, { x: value }))} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">X</span>
+        <input type="number" value={selectedTextAnnotation.x} oninput={(e) => scalarInput(e, selectedTextAnnotation!.x, value => updateTextAnnotation(selectedTextAnnotation!.id, { x: value }))} onblur={(e) => scalarInput(e, selectedTextAnnotation!.x, value => updateTextAnnotation(selectedTextAnnotation!.id, { x: value }))} step="any" class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">Y</span>
-        <input type="number" value={selectedTextAnnotation.y} oninput={(e) => scalarInput(e, selectedTextAnnotation!.y, value => updateTextAnnotation(selectedTextAnnotation!.id, { y: value }))} onblur={(e) => scalarInput(e, selectedTextAnnotation!.y, value => updateTextAnnotation(selectedTextAnnotation!.id, { y: value }))} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <span class="text-xs text-text-secondary">Y</span>
+        <input type="number" value={selectedTextAnnotation.y} oninput={(e) => scalarInput(e, selectedTextAnnotation!.y, value => updateTextAnnotation(selectedTextAnnotation!.id, { y: value }))} onblur={(e) => scalarInput(e, selectedTextAnnotation!.y, value => updateTextAnnotation(selectedTextAnnotation!.id, { y: value }))} step="any" class="w-full px-2 py-1 border border-border rounded text-sm" />
       </label>
     </div>
   {/if}
@@ -1103,37 +1103,37 @@
 
   <!-- Background Image Controls (always show when bg image exists) -->
   {#if hasBgImage && floor?.backgroundImage}
-    <div class="mt-4 pt-3 border-t border-gray-200">
-      <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-        <span class="w-6 h-6 bg-blue-100 rounded flex items-center justify-center text-xs">🖼️</span>
+    <div class="mt-4 pt-3 border-t border-border">
+      <h3 class="text-sm font-semibold text-text-primary mb-3 flex items-center gap-2">
+        <span class="w-6 h-6 bg-primary-soft rounded flex items-center justify-center text-xs">🖼️</span>
         {$t('backgroundProperties.heading')}
       </h3>
       <div class="space-y-3">
         <label class="block">
-          <span class="text-xs text-gray-500">{$t('backgroundProperties.opacity')}</span>
+          <span class="text-xs text-text-secondary">{$t('backgroundProperties.opacity')}</span>
           <input type="range" min="0.05" max="1" step="0.05" value={floor.backgroundImage.opacity} oninput={(e) => updateBackgroundImage({ opacity: Number((e.target as HTMLInputElement).value) })} class="w-full" />
         </label>
         <label class="block">
-          <span class="text-xs text-gray-500">{$t('backgroundProperties.scale')}</span>
+          <span class="text-xs text-text-secondary">{$t('backgroundProperties.scale')}</span>
           <input type="range" min="0.1" max="5" step="0.05" value={floor.backgroundImage.scale} oninput={(e) => updateBackgroundImage({ scale: Number((e.target as HTMLInputElement).value) })} class="w-full" />
         </label>
         <label class="block">
-          <span class="text-xs text-gray-500">{$t('backgroundProperties.rotation')}</span>
-          <input type="number" value={floor.backgroundImage.rotation} oninput={(e) => scalarInput(e, floor!.backgroundImage!.rotation, value => updateBackgroundImage({ rotation: value }))} onblur={(e) => scalarInput(e, floor!.backgroundImage!.rotation, value => updateBackgroundImage({ rotation: value }))} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+          <span class="text-xs text-text-secondary">{$t('backgroundProperties.rotation')}</span>
+          <input type="number" value={floor.backgroundImage.rotation} oninput={(e) => scalarInput(e, floor!.backgroundImage!.rotation, value => updateBackgroundImage({ rotation: value }))} onblur={(e) => scalarInput(e, floor!.backgroundImage!.rotation, value => updateBackgroundImage({ rotation: value }))} step="any" class="w-full px-2 py-1 border border-border rounded text-sm" />
         </label>
         <div class="flex gap-2">
           <button
             onclick={() => updateBackgroundImage({ locked: !floor!.backgroundImage!.locked })}
-            class="flex-1 px-2 py-1.5 border rounded text-sm {floor.backgroundImage.locked ? 'bg-amber-100 border-amber-400 text-amber-700' : 'border-gray-200 hover:bg-gray-50'}"
+            class="flex-1 px-2 py-1.5 border rounded text-sm {floor.backgroundImage.locked ? 'bg-amber-500/15 border-amber-500/40 text-amber-700' : 'border-border hover:bg-surface-muted'}"
           >{floor.backgroundImage.locked ? $t('symbolProperties.locked') : $t('symbolProperties.unlocked')}</button>
           <button
             onclick={() => { calibrationPoints.set([]); calibrationMode.set(true); }}
-            class="flex-1 px-2 py-1.5 border rounded text-sm border-gray-200 hover:bg-gray-50"
+            class="flex-1 px-2 py-1.5 border rounded text-sm border-border hover:bg-surface-muted"
           >📏 {$t('backgroundProperties.calibrate')}</button>
         </div>
         <button
           onclick={() => setBackgroundImage(undefined)}
-          class="w-full px-2 py-1.5 border border-red-300 rounded text-sm text-red-600 hover:bg-red-50"
+          class="w-full px-2 py-1.5 border border-error/30 rounded text-sm text-error hover:bg-error/10"
         >{$t('backgroundProperties.remove')}</button>
       </div>
     </div>

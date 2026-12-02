@@ -2,11 +2,166 @@
 
 @custom-variant dark (&.dark);
 
+/* ── Design tokens (see DESIGN.md) ──────────────────────────────
+ * `:root` holds light values and mode-independent tokens; `.dark`
+ * (toggled on <html> by src/lib/stores/theme.ts, which also resolves
+ * "system" via prefers-color-scheme) overrides with the dark set.
+ * Components should reference the Tailwind classes mapped below
+ * (bg-surface, text-text-secondary, rounded-md, …), not these
+ * variables or raw hex values, directly. */
+:root {
+  /* Mode-independent brand and status colors. Prefixed `--token-*` (rather
+   * than Tailwind's `--color-*` theme namespace) so the `@theme` block below
+   * can reference them without a variable referencing its own name. */
+  --token-brand-50: #FBEFF1;
+  --token-brand-100: #F4D3D9;
+  --token-brand-300: #E795A1;
+  --token-brand-400: #E27788;
+  --token-brand-500: #DA4A5C;
+  --token-brand-600: #C2384B;
+  --token-brand-700: #AE3B49;
+  --token-brand-900: #5E2029;
+  --token-accent-100: #DCE7FC;
+  --token-accent-400: #6692F1;
+  --token-accent-600: #4F8BE2;
+  --token-success-500: #2FA866;
+  --token-amber-500: #EDB310;
+  --token-red-error: #D92D20;
+  --token-on-primary: #FFFFFF;
+  --token-primary-strong: #C2384B;
+  --token-primary-strong-hover: #AE3B49;
+
+  /* Light mode */
+  --token-primary: #DA4A5C;
+  --token-primary-soft: #FBE4E8;
+  --token-secondary: #4F8BE2;
+  --token-secondary-soft: #E6EEFC;
+  --token-success: #2FA866;
+  --token-error: #D92D20;
+  --token-rating: #EDB310;
+  --token-background: #F5F5F5;
+  --token-surface: #FFFFFF;
+  --token-surface-muted: #F9F9F9;
+  --token-surface-raised: #FFFFFF;
+  --token-input: #F3F3F3;
+  --token-border: #E4E4E6;
+  --token-border-strong: #A8A8A9;
+  --token-text-primary: #1D1D1F;
+  --token-text-secondary: #6D6C6D;
+  --token-text-tertiary: #A8A8A9;
+  --token-link: #C2384B;
+  --token-viewport: #EEEEF0;
+  --token-viewport-grid: #DCDCE0;
+  --token-hero-tint: #F4D3D9;
+  --token-overlay: rgba(0, 0, 0, 0.45);
+
+  /* Radii */
+  --token-radius-xs: 4px;
+  --token-radius-sm: 6px;
+  --token-radius-md: 8px;
+  --token-radius-lg: 12px;
+  --token-radius-xl: 16px;
+  --token-radius-2xl: 24px;
+
+  /* Motion */
+  --token-duration-fast: 120ms;
+  --token-duration-base: 200ms;
+  --token-duration-slow: 320ms;
+  --token-ease-base: cubic-bezier(0.2, 0, 0, 1);
+}
+
+html.dark {
+  --token-primary: #F06C7E;
+  --token-primary-soft: #3A1D23;
+  --token-secondary: #7FA6F4;
+  --token-secondary-soft: #1C2840;
+  --token-success: #45C07D;
+  --token-error: #F2675C;
+  --token-rating: #F2C230;
+  --token-background: #121214;
+  --token-surface: #1C1C1F;
+  --token-surface-muted: #242428;
+  --token-surface-raised: #2A2A2F;
+  --token-input: #2A2A2E;
+  --token-border: #333338;
+  --token-border-strong: #4A4A50;
+  --token-text-primary: #F2F2F4;
+  --token-text-secondary: #A9A9AF;
+  --token-text-tertiary: #6E6E75;
+  --token-link: #F06C7E;
+  --token-viewport: #18181B;
+  --token-viewport-grid: #2A2A2F;
+  --token-hero-tint: #2B171C;
+  --token-overlay: rgba(0, 0, 0, 0.65);
+}
+
+/* Map tokens into the Tailwind theme so components use classes
+ * (bg-surface, text-text-secondary, rounded-md, duration-base, …)
+ * instead of raw values. Each resolves through the `--token-*` CSS
+ * variables above, so dark mode applies automatically without a
+ * `dark:` variant anywhere components use these classes. */
+@theme {
+  --color-brand-50: var(--token-brand-50);
+  --color-brand-100: var(--token-brand-100);
+  --color-brand-300: var(--token-brand-300);
+  --color-brand-400: var(--token-brand-400);
+  --color-brand-500: var(--token-brand-500);
+  --color-brand-600: var(--token-brand-600);
+  --color-brand-700: var(--token-brand-700);
+  --color-brand-900: var(--token-brand-900);
+  --color-accent-100: var(--token-accent-100);
+  --color-accent-400: var(--token-accent-400);
+  --color-accent-600: var(--token-accent-600);
+  --color-success-500: var(--token-success-500);
+  --color-amber-500: var(--token-amber-500);
+  --color-red-error: var(--token-red-error);
+  --color-on-primary: var(--token-on-primary);
+  --color-primary-strong: var(--token-primary-strong);
+  --color-primary-strong-hover: var(--token-primary-strong-hover);
+
+  --color-primary: var(--token-primary);
+  --color-primary-soft: var(--token-primary-soft);
+  --color-secondary: var(--token-secondary);
+  --color-secondary-soft: var(--token-secondary-soft);
+  --color-success: var(--token-success);
+  --color-error: var(--token-error);
+  --color-rating: var(--token-rating);
+  --color-background: var(--token-background);
+  --color-surface: var(--token-surface);
+  --color-surface-muted: var(--token-surface-muted);
+  --color-surface-raised: var(--token-surface-raised);
+  --color-input: var(--token-input);
+  --color-border: var(--token-border);
+  --color-border-strong: var(--token-border-strong);
+  --color-text-primary: var(--token-text-primary);
+  --color-text-secondary: var(--token-text-secondary);
+  --color-text-tertiary: var(--token-text-tertiary);
+  --color-link: var(--token-link);
+  --color-viewport: var(--token-viewport);
+  --color-viewport-grid: var(--token-viewport-grid);
+  --color-hero-tint: var(--token-hero-tint);
+  --color-overlay: var(--token-overlay);
+
+  --radius-xs: var(--token-radius-xs);
+  --radius-sm: var(--token-radius-sm);
+  --radius-md: var(--token-radius-md);
+  --radius-lg: var(--token-radius-lg);
+  --radius-xl: var(--token-radius-xl);
+  --radius-2xl: var(--token-radius-2xl);
+
+  --duration-fast: var(--token-duration-fast);
+  --duration-base: var(--token-duration-base);
+  --duration-slow: var(--token-duration-slow);
+  --ease-base: var(--token-ease-base);
+
+  --font-sans: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
 html, body {
   margin: 0;
   padding: 0;
   height: 100%;
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* ── Dark mode transitions ──────────────────────────────────── */
@@ -17,112 +172,9 @@ html.dark {
   color-scheme: dark;
 }
 
-/* ── Dark mode overrides ────────────────────────────────────── */
-html.dark {
-  /* Global background and text */
-  --tw-bg-opacity: 1;
-}
-
-/* Override common bg/text patterns in dark mode */
-html.dark .bg-white { background-color: #1f2937 !important; }
-html.dark .bg-gray-50 { background-color: #111827 !important; }
-html.dark .bg-gray-100 { background-color: #1f2937 !important; }
-html.dark .bg-gray-200 { background-color: #374151 !important; }
-
-html.dark .text-gray-800 { color: #f3f4f6 !important; }
-html.dark .text-gray-700 { color: #d1d5db !important; }
-html.dark .text-gray-600 { color: #d1d5db !important; }
-html.dark .text-gray-500 { color: #9ca3af !important; }
-html.dark .text-gray-400 { color: #9ca3af !important; }
-html.dark .text-gray-300 { color: #d1d5db !important; }
-
-html.dark .text-slate-800 { color: #e2e8f0 !important; }
-html.dark .text-slate-700 { color: #cbd5e1 !important; }
-
-html.dark .border-gray-200 { border-color: #374151 !important; }
-html.dark .border-gray-300 { border-color: #4b5563 !important; }
-html.dark .border-gray-100 { border-color: #374151 !important; }
-
-html.dark .divide-gray-200 > :not(:last-child) { border-color: #374151 !important; }
-html.dark .divide-gray-100 > :not(:last-child) { border-color: #374151 !important; }
-
-/* Inputs and form elements */
-html.dark input, html.dark textarea, html.dark select {
-  background-color: #374151;
-  color: #f3f4f6;
-  border-color: #4b5563;
-}
-html.dark input::placeholder, html.dark textarea::placeholder {
-  color: #6b7280;
-}
-
-/* Hover states */
-html.dark .hover\:bg-gray-50:hover { background-color: #374151 !important; }
-html.dark .hover\:bg-gray-100:hover { background-color: #374151 !important; }
-
-/* Sidebar and panels */
-html.dark .bg-slate-50 { background-color: #1e293b !important; }
-html.dark .bg-slate-100 { background-color: #1e293b !important; }
-html.dark .border-slate-200 { border-color: #334155 !important; }
-
 /* Scroll bars */
-html.dark ::-webkit-scrollbar-track { background: #1f2937; }
-html.dark ::-webkit-scrollbar-thumb { background: #4b5563; }
-
-/* Context menus and dropdowns */
-html.dark .shadow-xl { --tw-shadow-color: rgba(0,0,0,0.5); }
-html.dark .shadow-2xl { --tw-shadow-color: rgba(0,0,0,0.6); }
-
-/* Kbd elements */
-html.dark kbd {
-  background-color: #374151 !important;
-  border-color: #4b5563 !important;
-  color: #d1d5db !important;
-}
-
-/* Checkboxes / toggle switches */
-html.dark .bg-gray-300 { background-color: #4b5563 !important; }
-
-/* Min-h-screen backgrounds */
-html.dark .min-h-screen.bg-gray-50 { background-color: #111827 !important; }
-
-/* Blue accent states in dark mode */
-html.dark .bg-blue-50 { background-color: #1e3a5f !important; }
-html.dark .bg-blue-100 { background-color: #1e3a5f !important; }
-html.dark .text-blue-500 { color: #60a5fa !important; }
-html.dark .text-blue-600 { color: #60a5fa !important; }
-html.dark .ring-blue-200 { --tw-ring-color: #1e40af !important; }
-html.dark .border-blue-300 { border-color: #2563eb !important; }
-html.dark .border-blue-400 { border-color: #3b82f6 !important; }
-
-/* Red states */
-html.dark .bg-red-50 { background-color: #451a1a !important; }
-html.dark .text-red-500 { color: #f87171 !important; }
-html.dark .hover\:bg-red-50:hover { background-color: #451a1a !important; }
-
-/* Gradient header - already dark, but ensure consistency */
-html.dark .bg-gradient-to-r.from-slate-800.to-slate-700 {
-  background: linear-gradient(to right, #0f172a, #1e293b) !important;
-}
-
-/* Backdrop blur panels */
-html.dark .bg-white\/90 { background-color: rgba(31, 41, 55, 0.9) !important; }
-html.dark .backdrop-blur { backdrop-filter: blur(8px); }
-
-/* Status bar / bottom bar */
-html.dark .bg-slate-700 { background-color: #1e293b !important; }
-html.dark .bg-slate-800 { background-color: #0f172a !important; }
-
-/* Purple/rose section headers */
-html.dark .text-purple-500 { color: #a78bfa !important; }
-html.dark .text-rose-500 { color: #fb7185 !important; }
-html.dark .bg-purple-100 { background-color: #2e1065 !important; }
-html.dark .bg-rose-100 { background-color: #4c0519 !important; }
-
-/* Template modal */
-html.dark .hover\:border-blue-400:hover { border-color: #3b82f6 !important; }
-html.dark .hover\:bg-blue-50:hover { background-color: #1e3a5f !important; }
-html.dark .bg-blue-50 { background-color: #1e3a5f !important; }
+html.dark ::-webkit-scrollbar-track { background: var(--color-surface-muted); }
+html.dark ::-webkit-scrollbar-thumb { background: var(--color-border-strong); }
 
 /* Full-viewport native modal surfaces retain each dialog's existing card layout. */
 dialog.modal-overlay {

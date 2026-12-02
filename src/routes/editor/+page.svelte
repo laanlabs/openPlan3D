@@ -235,7 +235,7 @@
         <!-- Build panel: inline sidebar on md+, off-canvas drawer on phones -->
         {#if buildPanelOpen}
           <div
-            class="md:hidden fixed inset-x-0 top-12 bottom-0 bg-black/40 z-40"
+            class="md:hidden fixed inset-x-0 top-12 bottom-0 bg-overlay z-40"
             onclick={() => buildPanelOpen = false}
             aria-hidden="true"
           ></div>
@@ -256,7 +256,7 @@
           {#if ThreeViewer}
             <ThreeViewer />
           {:else}
-            <div class="flex items-center justify-center h-full text-slate-400">{$t('shortcuts.loading3d')}</div>
+            <div class="flex items-center justify-center h-full text-text-tertiary">{$t('shortcuts.loading3d')}</div>
           {/if}
         {/if}
       </div>
@@ -270,7 +270,7 @@
   <!-- Tools drawer FAB (mobile only) -->
   {#if mode === '2d'}
     <button
-      class="md:hidden fixed bottom-4 left-4 w-12 h-12 rounded-full bg-blue-600 text-white shadow-lg active:bg-blue-700 transition-colors z-40 flex items-center justify-center"
+      class="md:hidden fixed bottom-4 left-4 w-12 h-12 rounded-full bg-primary-strong text-on-primary shadow-lg active:bg-primary-strong-hover transition-colors z-40 flex items-center justify-center"
       onclick={() => buildPanelOpen = !buildPanelOpen}
       title={$t('buildTools.tools')}
       aria-label={$t('editorPanels.tools')}
@@ -283,11 +283,11 @@
   <!-- Layers toggle button -->
   {#if mode === '2d'}
     <button
-      class="max-md:hidden fixed bottom-4 left-14 w-8 h-8 rounded-full shadow-lg hover:bg-slate-600 transition-colors z-50 text-sm"
-      class:bg-blue-600={showLayers}
-      class:text-white={showLayers}
-      class:bg-slate-700={!showLayers}
-      class:text-gray-300={!showLayers}
+      class="max-md:hidden fixed bottom-4 left-14 w-8 h-8 rounded-full shadow-lg bg-surface hover:bg-surface-muted transition-colors z-50 text-sm"
+      class:bg-primary-strong={showLayers}
+      class:text-on-primary={showLayers}
+      class:bg-surface={!showLayers}
+      class:text-text-tertiary={!showLayers}
       onclick={() => showLayers = !showLayers}
       title={$t('editorPanels.layersTitle')}
       aria-label={$t('editorPanels.layers')}
@@ -297,11 +297,11 @@
 
   <!-- Undo History toggle button -->
   <button
-    class="max-md:hidden fixed bottom-4 left-24 w-8 h-8 rounded-full shadow-lg hover:bg-slate-600 transition-colors z-50 text-sm"
-    class:bg-blue-600={showUndoHistory}
-    class:text-white={showUndoHistory}
-    class:bg-slate-700={!showUndoHistory}
-    class:text-gray-300={!showUndoHistory}
+    class="max-md:hidden fixed bottom-4 left-24 w-8 h-8 rounded-full shadow-lg bg-surface hover:bg-surface-muted transition-colors z-50 text-sm"
+    class:bg-primary-strong={showUndoHistory}
+    class:text-on-primary={showUndoHistory}
+    class:bg-surface={!showUndoHistory}
+    class:text-text-tertiary={!showUndoHistory}
     onclick={(event) => toggleHistory(event.currentTarget)}
     title={$t('undoHistory.title')}
     aria-label={$t('editorPanels.history')}
@@ -312,7 +312,7 @@
 
   <!-- Help button (desktop only — keyboard shortcuts are meaningless on touch) -->
   <button
-    class="max-md:hidden fixed bottom-4 left-4 w-8 h-8 rounded-full bg-slate-700 text-white text-sm font-bold shadow-lg hover:bg-slate-600 transition-colors z-50"
+    class="max-md:hidden fixed bottom-4 left-4 w-8 h-8 rounded-full bg-surface text-text-primary text-sm font-bold shadow-lg hover:bg-surface-muted transition-colors z-50"
     onclick={() => showHelp = !showHelp}
     title={`${$t('shortcuts.title')} (?)`}
     aria-label={$t('shortcuts.title')}
@@ -320,21 +320,21 @@
 
   <!-- Shortcuts overlay -->
   {#if showHelp}
-    <dialog use:modalDialog class="modal-overlay fixed inset-0 bg-black/50 flex items-center justify-center z-50" onclick={(e) => { if (e.target === e.currentTarget) showHelp = false; }} oncancel={(e) => { e.preventDefault(); showHelp = false; }} onkeydown={(e) => { if (e.key === '?') { e.preventDefault(); showHelp = false; } }} aria-label={$t('shortcuts.title')}>
-      <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full mx-4 max-h-[85vh] flex flex-col">
+    <dialog use:modalDialog class="modal-overlay fixed inset-0 bg-overlay flex items-center justify-center z-50" onclick={(e) => { if (e.target === e.currentTarget) showHelp = false; }} oncancel={(e) => { e.preventDefault(); showHelp = false; }} onkeydown={(e) => { if (e.key === '?') { e.preventDefault(); showHelp = false; } }} aria-label={$t('shortcuts.title')}>
+      <div class="bg-surface rounded-2xl shadow-2xl max-w-2xl w-full mx-4 max-h-[85vh] flex flex-col">
         <!-- Header -->
-        <div class="flex items-center justify-between px-6 pt-5 pb-3 border-b border-gray-100">
+        <div class="flex items-center justify-between px-6 pt-5 pb-3 border-b border-border">
           <div class="flex items-center gap-2">
-            <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707"/></svg>
-            <h2 class="text-lg font-bold text-slate-800">{$t('shortcuts.title')}</h2>
+            <svg class="w-5 h-5 text-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707"/></svg>
+            <h2 class="text-lg font-bold text-text-primary">{$t('shortcuts.title')}</h2>
           </div>
           <div class="flex items-center gap-2">
             <a
               href={USER_GUIDE_URL} target="_blank" rel="noopener"
-              class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 transition-colors"
+              class="text-xs px-3 py-1.5 rounded-lg bg-surface-muted hover:bg-border text-text-secondary hover:text-text-primary transition-colors"
             >{$t('help.userGuide')}</a>
             <button
-              class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 transition-colors flex items-center gap-1.5"
+              class="text-xs px-3 py-1.5 rounded-lg bg-surface-muted hover:bg-border text-text-secondary hover:text-text-primary transition-colors flex items-center gap-1.5"
               disabled={shortcutCopyState === 'copying'}
               onclick={async () => {
                 const generation = ++shortcutCopyGeneration;
@@ -397,7 +397,7 @@
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
               {$t('shortcuts.copyAll')}
             </button>
-            <button class="text-gray-400 hover:text-gray-600 text-xl leading-none" onclick={() => showHelp = false} aria-label={$t('shortcuts.close')}>✕</button>
+            <button class="text-text-tertiary hover:text-text-secondary text-xl leading-none" onclick={() => showHelp = false} aria-label={$t('shortcuts.close')}>✕</button>
           </div>
         </div>
 
@@ -409,33 +409,33 @@
               <!-- Tools -->
               <div class="flex items-center gap-2 mb-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-indigo-500">{$t('shortcuts.tools')}</span>
-                <div class="flex-1 h-px bg-indigo-100"></div>
+                <div class="flex-1 h-px bg-indigo-500/20"></div>
               </div>
               <div class="space-y-1.5 mb-5">
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.select')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">V</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.wall')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">W</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.door')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">D</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.pan')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">H</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.measure')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">M</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.annotate')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">N</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.text')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">T</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.snap')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">S</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.select')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">V</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.wall')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">W</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.door')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">D</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.pan')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">H</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.measure')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">M</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.annotate')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">N</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.text')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">T</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.snap')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">S</kbd></div>
               </div>
 
               <!-- Edit -->
               <div class="flex items-center gap-2 mb-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-amber-500">{$t('shortcuts.edit')}</span>
-                <div class="flex-1 h-px bg-amber-100"></div>
+                <div class="flex-1 h-px bg-amber-500/20"></div>
               </div>
               <div class="space-y-1.5 mb-5">
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.undo')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+Z</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.redo')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+Y</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.copy')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+C</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.paste')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+V</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.selectAll')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+A</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.deselectAll')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+D</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.save')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+S</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.cancel')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Esc</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.undo')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">Ctrl+Z</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.redo')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">Ctrl+Y</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.copy')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">Ctrl+C</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.paste')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">Ctrl+V</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.selectAll')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">Ctrl+A</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.deselectAll')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">Ctrl+D</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.save')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">Ctrl+S</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.cancel')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">Esc</kbd></div>
               </div>
             </div>
 
@@ -444,60 +444,60 @@
               <!-- Elements -->
               <div class="flex items-center gap-2 mb-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-emerald-500">{$t('shortcuts.elements')}</span>
-                <div class="flex-1 h-px bg-emerald-100"></div>
+                <div class="flex-1 h-px bg-emerald-500/20"></div>
               </div>
               <div class="space-y-1.5 mb-5">
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.rotate')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">R</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.delete')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Del</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.lock')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+L</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.group')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+G</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.ungroup')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+⇧+G</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.rotate')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">R</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.delete')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">Del</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.lock')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">Ctrl+L</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.group')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">Ctrl+G</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.ungroup')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">Ctrl+⇧+G</kbd></div>
               </div>
 
               <!-- View -->
               <div class="flex items-center gap-2 mb-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-blue-500">{$t('shortcuts.view')}</span>
-                <div class="flex-1 h-px bg-blue-100"></div>
+                <div class="flex-1 h-px bg-blue-500/20"></div>
               </div>
               <div class="space-y-1.5 mb-5">
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.mode')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Tab</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.fit')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">F</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.grid')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">G</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.layers')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">L</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.show')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">?</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.mode')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">Tab</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.fit')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">F</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.grid')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">G</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.layers')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">L</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.show')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">?</kbd></div>
               </div>
 
               <!-- Canvas -->
               <div class="flex items-center gap-2 mb-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-purple-500">{$t('shortcuts.canvas')}</span>
-                <div class="flex-1 h-px bg-purple-100"></div>
+                <div class="flex-1 h-px bg-purple-500/20"></div>
               </div>
               <div class="space-y-1.5 mb-5">
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.zoom')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">{$t('shortcuts.scroll')}</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.zoom')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">+ / −</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.panCanvas')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">{$t('shortcuts.spaceDrag')}</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.zoom')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">{$t('shortcuts.scroll')}</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.zoom')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">+ / −</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.panCanvas')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">{$t('shortcuts.spaceDrag')}</kbd></div>
               </div>
 
               <!-- Walls -->
               <div class="flex items-center gap-2 mb-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-rose-500">{$t('shortcuts.walls')}</span>
-                <div class="flex-1 h-px bg-rose-100"></div>
+                <div class="flex-1 h-px bg-rose-500/20"></div>
               </div>
               <div class="space-y-1.5">
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.finishWall')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">{$t('shortcuts.doubleClick')}</kbd></div>
-                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.closeWall')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">C</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.finishWall')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">{$t('shortcuts.doubleClick')}</kbd></div>
+                <div class="flex justify-between"><span class="text-text-secondary">{$t('shortcuts.closeWall')}</span><kbd class="px-1.5 py-0.5 bg-surface-muted rounded text-xs font-mono text-text-primary border border-border">C</kbd></div>
               </div>
             </div>
           </div>
         </div>
 
         {#if shortcutCopyState !== 'idle'}
-          <p role="status" class="px-6 py-2 text-xs text-slate-600">{$t(`shortcuts.${shortcutCopyState}`)}</p>
+          <p role="status" class="px-6 py-2 text-xs text-text-secondary">{$t(`shortcuts.${shortcutCopyState}`)}</p>
         {/if}
 
         <!-- Footer -->
-        <div class="px-6 py-3 border-t border-gray-100 text-center">
-          <p class="text-xs text-gray-400">{$t('shortcuts.footer')}</p>
+        <div class="px-6 py-3 border-t border-border text-center">
+          <p class="text-xs text-text-tertiary">{$t('shortcuts.footer')}</p>
         </div>
       </div>
     </dialog>
@@ -509,27 +509,27 @@
 {:else}
   <div class="h-screen flex flex-col items-center justify-center gap-3">
     {#if loadError}
-      <p role="alert" class="max-w-lg px-6 text-center text-red-700">{projectServiceMessage(loadError, $locale)}</p>
-      <button class="text-blue-700 underline" onclick={initializeEditor}>{$t('library.retry')}</button>
-      <button class="text-blue-700 underline" onclick={backupLibrary}>{$t('library.backup')}</button>
-      <a class="text-blue-700 underline" href={resolve('/')}>{$t('editorRecovery.back')}</a>
+      <p role="alert" class="max-w-lg px-6 text-center text-error">{projectServiceMessage(loadError, $locale)}</p>
+      <button class="text-link underline" onclick={initializeEditor}>{$t('library.retry')}</button>
+      <button class="text-link underline" onclick={backupLibrary}>{$t('library.backup')}</button>
+      <a class="text-link underline" href={resolve('/')}>{$t('editorRecovery.back')}</a>
     {:else if importingCapture}
-      <div class="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" aria-hidden="true"></div>
-      <p class="text-gray-400">{$t('editorRecovery.importing')}</p>
+      <div class="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" aria-hidden="true"></div>
+      <p class="text-text-tertiary">{$t('editorRecovery.importing')}</p>
     {:else}
-      <p class="text-gray-400">{$t('editorRecovery.loading')}</p>
+      <p class="text-text-tertiary">{$t('editorRecovery.loading')}</p>
     {/if}
   </div>
 {/if}
 
 <!-- iOS capture import error toast -->
 {#if importError}
-  <div class="fixed top-16 left-1/2 -translate-x-1/2 z-[100] w-[calc(100vw-2rem)] max-w-md bg-red-50 border border-red-200 text-red-700 rounded-lg shadow-lg px-4 py-3 flex items-start gap-3" role="alert">
+  <div class="fixed top-16 left-1/2 -translate-x-1/2 z-[100] w-[calc(100vw-2rem)] max-w-md bg-red-50 border border-red-200 text-error rounded-lg shadow-lg px-4 py-3 flex items-start gap-3" role="alert">
     <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
     <div class="flex-1 text-sm">
       <p class="font-semibold">{$t('editorRecovery.failed')}</p>
       <p>{importError instanceof CaptureImportError ? $t(importError.key, importError.variables) : importError}</p>
     </div>
-    <button class="text-red-400 hover:text-red-600 text-lg leading-none" onclick={() => importError = null} aria-label={$t('editorRecovery.dismiss')}>✕</button>
+    <button class="text-error/70 hover:text-error text-lg leading-none" onclick={() => importError = null} aria-label={$t('editorRecovery.dismiss')}>✕</button>
   </div>
 {/if}

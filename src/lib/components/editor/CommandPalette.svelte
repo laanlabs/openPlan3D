@@ -122,22 +122,22 @@
 
 {#if open}
   <dialog use:modalDialog
-    class="modal-overlay fixed inset-0 bg-black/40 z-[100] flex justify-center"
+    class="modal-overlay fixed inset-0 bg-overlay z-[100] flex justify-center"
     onclick={(e) => { if (e.target === e.currentTarget) open = false; }}
     oncancel={(e) => { e.preventDefault(); open = false; }}
     aria-label={$t('commandPalette.title')}
   >
     <div
-      class="mt-[15vh] mx-4 w-full max-w-lg h-fit bg-white rounded-xl shadow-2xl overflow-hidden"
+      class="mt-[15vh] mx-4 w-full max-w-lg h-fit bg-surface rounded-xl shadow-2xl overflow-hidden"
     >
       <!-- Search input -->
-      <div class="flex items-center gap-2 px-4 py-3 border-b border-gray-200">
-        <span class="text-gray-400 text-lg">🔍</span>
+      <div class="flex items-center gap-2 px-4 py-3 border-b border-border">
+        <span class="text-text-tertiary text-lg">🔍</span>
         <input
           bind:this={inputEl}
           bind:value={query}
           onkeydown={onKeydown}
-          class="flex-1 bg-transparent outline-none text-sm text-gray-800 placeholder-gray-400"
+          class="flex-1 bg-transparent outline-none text-sm text-text-primary placeholder-text-tertiary"
           placeholder={$t('commandPalette.searchPlaceholder')}
           type="text"
           spellcheck="false"
@@ -148,22 +148,22 @@
           aria-autocomplete="list"
           aria-activedescendant={results[selectedIndex] ? `command-result-${results[selectedIndex].id}` : undefined}
         />
-        <kbd class="text-[10px] px-1.5 py-0.5 bg-gray-100 rounded border border-gray-200 text-gray-400">ESC</kbd>
+        <kbd class="text-[10px] px-1.5 py-0.5 bg-surface-muted rounded border border-border text-text-tertiary">ESC</kbd>
       </div>
 
       <!-- Results -->
       <div id="command-results" role="listbox" aria-label={$t('commandPalette.resultsLabel')} tabindex="-1" class="max-h-[50vh] overflow-y-auto">
         {#if results.length === 0}
-          <div class="px-4 py-6 text-center text-sm text-gray-400">{$t('commandPalette.noResults')}</div>
+          <div class="px-4 py-6 text-center text-sm text-text-tertiary">{$t('commandPalette.noResults')}</div>
         {:else}
           {#each results as item, i}
             <button
               id={`command-result-${item.id}`}
               tabindex="-1"
               class="flex w-full text-left items-center gap-3 px-4 py-2 cursor-pointer text-sm transition-colors"
-              class:bg-blue-50={i === selectedIndex}
-              class:text-blue-700={i === selectedIndex}
-              class:text-gray-700={i !== selectedIndex}
+              class:bg-primary-soft={i === selectedIndex}
+              class:text-primary={i === selectedIndex}
+              class:text-text-primary={i !== selectedIndex}
               onmouseenter={() => selectedIndex = i}
               onclick={() => execute(item)}
               role="option"
@@ -171,17 +171,17 @@
             >
               <span class="text-base w-6 text-center flex-shrink-0">{item.icon}</span>
               <span class="flex-1 truncate">{item.name}</span>
-              <span class="text-xs text-gray-400 flex-shrink-0">{item.categoryLabel}</span>
+              <span class="text-xs text-text-tertiary flex-shrink-0">{item.categoryLabel}</span>
             </button>
           {/each}
         {/if}
       </div>
 
       <!-- Footer hint -->
-      <div class="px-4 py-2 border-t border-gray-100 flex items-center gap-3 text-[10px] text-gray-400">
-        <span><kbd class="px-1 py-0.5 bg-gray-100 rounded border border-gray-200">↑↓</kbd> {$t('commandPalette.navigate')}</span>
-        <span><kbd class="px-1 py-0.5 bg-gray-100 rounded border border-gray-200">↵</kbd> {$t('commandPalette.select')}</span>
-        <span><kbd class="px-1 py-0.5 bg-gray-100 rounded border border-gray-200">esc</kbd> {$t('commandPalette.close')}</span>
+      <div class="px-4 py-2 border-t border-border flex items-center gap-3 text-[10px] text-text-tertiary">
+        <span><kbd class="px-1 py-0.5 bg-surface-muted rounded border border-border">↑↓</kbd> {$t('commandPalette.navigate')}</span>
+        <span><kbd class="px-1 py-0.5 bg-surface-muted rounded border border-border">↵</kbd> {$t('commandPalette.select')}</span>
+        <span><kbd class="px-1 py-0.5 bg-surface-muted rounded border border-border">esc</kbd> {$t('commandPalette.close')}</span>
       </div>
     </div>
   </dialog>

@@ -25,12 +25,12 @@
 </script>
 
 {#if multiCount >= 2}
-  <div class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex items-center gap-0.5 bg-white rounded-lg shadow-lg border border-gray-200 px-1.5 py-1">
-    <span class="text-xs text-gray-400 px-1 select-none">{$t('alignment.selected', { count: multiCount })}</span>
-    <div class="w-px h-5 bg-gray-200 mx-0.5"></div>
+  <div class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex items-center gap-0.5 bg-surface rounded-lg shadow-lg border border-border px-1.5 py-1">
+    <span class="text-xs text-text-tertiary px-1 select-none">{$t('alignment.selected', { count: multiCount })}</span>
+    <div class="w-px h-5 bg-border mx-0.5"></div>
     {#each buttons as btn}
       <button
-        class="w-7 h-7 flex items-center justify-center rounded hover:bg-blue-50 text-gray-500 hover:text-blue-600 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+        class="w-7 h-7 flex items-center justify-center rounded hover:bg-primary-soft text-text-secondary hover:text-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
         disabled={!movable || supported.length < (btn.op.startsWith('distribute') ? 3 : 2)}
         title={btn.title}
         aria-label={btn.title}
@@ -39,10 +39,10 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d={btn.icon}/></svg>
       </button>
       {#if btn.op === 'align-right' || btn.op === 'align-bottom'}
-        <div class="w-px h-5 bg-gray-200 mx-0.5"></div>
+        <div class="w-px h-5 bg-border mx-0.5"></div>
       {/if}
     {/each}
-    <div class="w-px h-5 bg-gray-200 mx-0.5"></div>
+    <div class="w-px h-5 bg-border mx-0.5"></div>
     <MoveToFloorMenu ids={$selectedElementIds} />
   </div>
 {/if}

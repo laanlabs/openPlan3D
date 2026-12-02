@@ -63,16 +63,16 @@
   }}
   aria-label={$t('library.actions', { name: name || $t('library.untitled') })}
   aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
-  class="absolute top-3 right-3 w-8 h-8 bg-white/90 backdrop-blur rounded-lg shadow-sm border border-gray-200 flex items-center justify-center md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity hover:bg-gray-50 disabled:opacity-40">
-  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="text-gray-500"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+  class="absolute top-3 right-3 w-8 h-8 bg-surface/90 backdrop-blur rounded-lg shadow-sm border border-border flex items-center justify-center md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity hover:bg-surface-muted disabled:opacity-40">
+  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="text-text-secondary"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
 </button>
 {#if open}
   <div bind:this={menu} {id} role="menu" tabindex="-1" aria-label={$t('library.actions', { name: name || $t('library.untitled') })}
-    onkeydown={keydown} class="absolute top-12 right-3 bg-white rounded-lg shadow-xl border border-gray-200 py-1 w-40 z-50">
+    onkeydown={keydown} class="absolute top-12 right-3 bg-surface rounded-lg shadow-xl border border-border py-1 w-40 z-50">
     {#each actions as action}
       <button type="button" role="menuitem" tabindex="-1"
         onclick={() => { close(true); onaction(action); }}
-        class="w-full px-3 py-2 text-sm text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500 {action === 'delete' ? 'text-red-500 hover:bg-red-50 focus:bg-red-50' : 'text-gray-700 hover:bg-gray-50 focus:bg-gray-50'}">
+        class="w-full px-3 py-2 text-sm text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary {action === 'delete' ? 'text-error hover:bg-error/10 focus:bg-error/10' : 'text-text-primary hover:bg-surface-muted focus:bg-surface-muted'}">
         {$t(`library.${action}`)}
       </button>
     {/each}

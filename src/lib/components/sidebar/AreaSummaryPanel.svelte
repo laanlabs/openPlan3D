@@ -79,28 +79,28 @@
 </script>
 
 <div class="space-y-3">
-  <div class="rounded-lg bg-gray-50 p-2 text-xs text-gray-700" data-testid="interior-area-summary">
+  <div class="rounded-lg bg-surface-muted p-2 text-xs text-text-primary" data-testid="interior-area-summary">
     <div class="flex justify-between gap-2">
       <span>{$t('areaSummary.interiorArea')}</span>
       <strong>{interiorArea === null ? $t('areaSummary.unavailable') : formatArea(interiorArea, settings.units)}</strong>
     </div>
-    <p class="mt-1 text-gray-500">{$t('areaSummary.boundaryExplanation')}</p>
+    <p class="mt-1 text-text-secondary">{$t('areaSummary.boundaryExplanation')}</p>
   </div>
   <!-- Quick Stats -->
   <div class="grid grid-cols-2 gap-2">
-    <div class="bg-blue-50 rounded-lg p-2 text-center">
+    <div class="bg-blue-500/10 rounded-lg p-2 text-center">
       <div class="text-lg font-bold text-blue-700">{allRooms.length}</div>
       <div class="text-[10px] text-blue-500">{$t('areaSummary.rooms')}</div>
     </div>
-    <div class="bg-green-50 rounded-lg p-2 text-center">
+    <div class="bg-green-500/10 rounded-lg p-2 text-center">
       <div class="text-lg font-bold text-green-700">{formatArea(totalArea, settings.units)}</div>
       <div class="text-[10px] text-green-500">{$t('areaSummary.totalArea')}</div>
     </div>
-    <div class="bg-amber-50 rounded-lg p-2 text-center">
+    <div class="bg-amber-500/10 rounded-lg p-2 text-center">
       <div class="text-sm font-bold text-amber-700">{$t('areaSummary.openingCounts', { doors: totalDoors, windows: totalWindows })}</div>
       <div class="text-[10px] text-amber-500">{$t('areaSummary.doorsWindows')}</div>
     </div>
-    <div class="bg-purple-50 rounded-lg p-2 text-center">
+    <div class="bg-purple-500/10 rounded-lg p-2 text-center">
       <div class="text-sm font-bold text-purple-700">{formatLength(totalWallLength, settings.units)}</div>
       <div class="text-[10px] text-purple-500">{$t('areaSummary.wallLength')}</div>
     </div>
@@ -109,12 +109,12 @@
   <!-- Category Breakdown -->
   {#if categoryTotals.length > 0}
     <div>
-      <h4 class="text-xs font-semibold text-gray-500 uppercase mb-1.5">{$t('areaSummary.byCategory')}</h4>
+      <h4 class="text-xs font-semibold text-text-secondary uppercase mb-1.5">{$t('areaSummary.byCategory')}</h4>
       <div class="space-y-1">
         {#each categoryTotals as cat}
-          <div class="flex items-center justify-between text-xs bg-gray-50 rounded px-2 py-1.5">
-            <span class="text-gray-700">{cat.label} <span class="text-gray-400">({cat.count})</span></span>
-            <span class="font-medium text-gray-800">{formatArea(cat.area, settings.units)}</span>
+          <div class="flex items-center justify-between text-xs bg-surface-muted rounded px-2 py-1.5">
+            <span class="text-text-primary">{cat.label} <span class="text-text-tertiary">({cat.count})</span></span>
+            <span class="font-medium text-text-primary">{formatArea(cat.area, settings.units)}</span>
           </div>
         {/each}
       </div>
@@ -124,26 +124,26 @@
   <!-- Per-Room Breakdown -->
   {#if allRooms.length > 0}
     <div>
-      <h4 class="text-xs font-semibold text-gray-500 uppercase mb-1.5">{$t('areaSummary.roomBreakdown')}</h4>
+      <h4 class="text-xs font-semibold text-text-secondary uppercase mb-1.5">{$t('areaSummary.roomBreakdown')}</h4>
       <div class="space-y-0.5">
         {#each allRooms as room}
           {@const pct = totalArea > 0 ? (room.area / totalArea * 100) : 0}
           <div class="flex items-center gap-1.5 text-xs px-1 py-1">
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between">
-                <span class="text-gray-700 truncate">{room.name}</span>
-                <span class="text-gray-500 ml-1 shrink-0">{formatArea(room.area, settings.units)}</span>
+                <span class="text-text-primary truncate">{room.name}</span>
+                <span class="text-text-secondary ml-1 shrink-0">{formatArea(room.area, settings.units)}</span>
               </div>
-              <div class="w-full bg-gray-200 rounded-full h-1 mt-0.5">
-                <div class="bg-blue-400 h-1 rounded-full" style="width: {Math.min(pct, 100)}%"></div>
+              <div class="w-full bg-border rounded-full h-1 mt-0.5">
+                <div class="bg-primary h-1 rounded-full" style="width: {Math.min(pct, 100)}%"></div>
               </div>
             </div>
-            <span class="text-[10px] text-gray-400 w-8 text-right shrink-0">{pct.toFixed(0)}%</span>
+            <span class="text-[10px] text-text-tertiary w-8 text-right shrink-0">{pct.toFixed(0)}%</span>
           </div>
         {/each}
       </div>
     </div>
   {:else}
-    <p class="text-xs text-gray-400 text-center py-4">{$t('areaSummary.noRooms')}<br/>{$t('areaSummary.drawWalls')}</p>
+    <p class="text-xs text-text-tertiary text-center py-4">{$t('areaSummary.noRooms')}<br/>{$t('areaSummary.drawWalls')}</p>
   {/if}
 </div>

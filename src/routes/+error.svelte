@@ -12,12 +12,12 @@
   }
 </script>
 
-<main class="mx-auto max-w-xl p-8 text-slate-700">
+<main class="mx-auto max-w-xl p-8 text-text-primary">
   <h1 class="text-2xl font-semibold">{$t(page.status === 404 ? 'errorPage.notFound' : 'errorPage.failed')}</h1>
   <p class="mt-3">{$t('errorPage.help')}</p>
-  {#if saveFailed}<p role="alert" class="mt-3 text-red-700">{$t('errorPage.saveFailed')}</p>{/if}
+  {#if saveFailed}<p role="alert" class="mt-3 text-error">{$t('errorPage.saveFailed')}</p>{/if}
   <div class="mt-5 flex gap-4">
-    <button class="rounded bg-blue-600 px-4 py-2 text-white" onclick={retry}>{$t('errorPage.retry')}</button>
+    <button class="rounded bg-primary-strong px-4 py-2 text-on-primary" onclick={retry}>{$t('errorPage.retry')}</button>
     {#if $currentProject}<button onclick={() => { if ($currentProject) exportAsJSON($currentProject); }}>{$t('errorPage.backup')}</button>{/if}
     <a class="p-2 underline" href={resolve('/')}>{$t('errorPage.library')}</a>
   </div>

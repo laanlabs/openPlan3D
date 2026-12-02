@@ -20,9 +20,9 @@
 </script>
 
 {#if showStorageNote($storagePersistence, dismissed, active)}
-  <div role="note" class="mb-6 flex items-start justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+  <div role="note" class="mb-6 flex items-start justify-between gap-3 rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error">
     <p class="min-w-0">{$t('library.storageNote', { backup: $t('library.backup') })}</p>
     <button type="button" aria-label={$t('library.storageNoteDismiss')} onclick={dismiss}
-      class="shrink-0 rounded px-2 text-amber-900 hover:bg-amber-100">✕</button>
+      class="shrink-0 rounded px-2 text-error hover:bg-error/20">✕</button>
   </div>
 {/if}

@@ -518,27 +518,27 @@
 {#if wall}
   <!-- Integrated view: fills the canvas area over the plan canvas; right padding
        leaves room for the fixed PropertiesPanel (w-64) that stays visible on md+ -->
-  <div class="absolute inset-0 z-30 bg-white flex flex-col md:pr-64">
+  <div class="absolute inset-0 z-30 bg-surface flex flex-col md:pr-64">
     <!-- Slim header: wall index, cycling, dimensions -->
-    <div class="flex items-center gap-2 px-3 h-10 border-b border-gray-200 bg-slate-50 shrink-0">
+    <div class="flex items-center gap-2 px-3 h-10 border-b border-border bg-surface-muted shrink-0">
       <button
-        class="w-7 h-7 flex items-center justify-center rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-200 transition-colors disabled:opacity-30 disabled:pointer-events-none text-lg leading-none"
+        class="w-7 h-7 flex items-center justify-center rounded-md text-text-secondary hover:text-text-primary hover:bg-border transition-colors disabled:opacity-30 disabled:pointer-events-none text-lg leading-none"
         onclick={() => cycleWall(-1)}
         disabled={wallCount < 2}
         title={$t('elevationView.previous')}
         aria-label={$t('elevationView.previous')}
       >‹</button>
-      <span class="text-sm font-semibold text-slate-700 tabular-nums">{$t('elevationView.wall', { index: wallIndex + 1, count: wallCount })}</span>
+      <span class="text-sm font-semibold text-text-primary tabular-nums">{$t('elevationView.wall', { index: wallIndex + 1, count: wallCount })}</span>
       <button
-        class="w-7 h-7 flex items-center justify-center rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-200 transition-colors disabled:opacity-30 disabled:pointer-events-none text-lg leading-none"
+        class="w-7 h-7 flex items-center justify-center rounded-md text-text-secondary hover:text-text-primary hover:bg-border transition-colors disabled:opacity-30 disabled:pointer-events-none text-lg leading-none"
         onclick={() => cycleWall(1)}
         disabled={wallCount < 2}
         title={$t('elevationView.next')}
         aria-label={$t('elevationView.next')}
       >›</button>
-      <span class="text-xs text-gray-400 ml-1">{formatLength(wallLen, units)} × {startH === endH ? formatLength(startH, units) : `${formatLength(startH, units)} → ${formatLength(endH, units)}`}</span>
+      <span class="text-xs text-text-tertiary ml-1">{formatLength(wallLen, units)} × {startH === endH ? formatLength(startH, units) : `${formatLength(startH, units)} → ${formatLength(endH, units)}`}</span>
       <div class="flex-1"></div>
-      <span class="text-[11px] text-gray-400 max-lg:hidden">{$t('elevationView.help')}</span>
+      <span class="text-[11px] text-text-tertiary max-lg:hidden">{$t('elevationView.help')}</span>
     </div>
 
     <!-- Elevation canvas: focused only by pressing it (not a Tab stop), so it draws no focus ring -->

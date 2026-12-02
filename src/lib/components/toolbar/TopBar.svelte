@@ -374,18 +374,18 @@
   }
 </script>
 
-<div class="h-12 bg-gradient-to-r from-slate-800 to-slate-700 flex items-center px-4 gap-2 max-xl:px-2 max-xl:gap-1 shrink-0 shadow-sm">
+<div class="h-12 bg-surface border-b border-border flex items-center px-4 gap-2 max-xl:px-2 max-xl:gap-1 shrink-0 shadow-sm">
   <!-- Back to Projects -->
   <a
     href={resolve('/')}
-    class="flex items-center gap-1 text-white/70 hover:text-white text-sm transition-colors"
+    class="flex items-center gap-1 text-text-secondary hover:text-text-primary text-sm transition-colors"
     title={$t('projectToolbar.back')}
   >
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
     <span class="hidden sm:inline">{$t('projectToolbar.projects')}</span>
   </a>
 
-  <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>
+  <div class="h-5 w-px bg-border max-xl:hidden"></div>
 
   {#if editingName}
     <input
@@ -395,17 +395,17 @@
       bind:value={projectName}
       onblur={onNameBlur}
       onkeydown={onNameKeydown}
-      class="bg-white/20 text-white font-semibold px-2 py-0.5 rounded border border-white/30 outline-none text-sm w-40"
+      class="bg-input text-text-primary font-semibold px-2 py-0.5 rounded border border-border outline-none text-sm w-40"
     />
   {:else}
     <button
-      class="font-semibold text-white text-sm hover:bg-white/10 px-2 py-0.5 rounded transition-colors max-w-[12rem] truncate max-xl:max-w-[4rem]"
+      class="font-semibold text-text-primary text-sm hover:bg-surface-muted px-2 py-0.5 rounded transition-colors max-w-[12rem] truncate max-xl:max-w-[4rem]"
       onclick={() => editingName = true}
       title={$t('projectToolbar.rename')}
     >{projectName}</button>
   {/if}
 
-  <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>
+  <div class="h-5 w-px bg-border max-xl:hidden"></div>
 
   <!-- Floor selector as buttons (in overflow menu on mobile) -->
   <div class="flex items-center gap-1 max-xl:hidden">
@@ -418,16 +418,16 @@
         bind:value={floorName}
         onblur={onFloorNameBlur}
         onkeydown={onFloorNameKeydown}
-        class="w-32 rounded bg-white/20 px-2 py-1 text-xs text-white border border-white/30 outline-none"
+        class="w-32 rounded bg-input px-2 py-1 text-xs text-text-primary border border-border outline-none"
       />
     {:else}
       <select aria-label={$t('floorControls.current')} value={activeFloorId} onchange={(e) => setActiveFloor(e.currentTarget.value)}
-        class="w-32 rounded bg-slate-700 px-2 py-1 text-xs text-white" title={$t('floorControls.switch')}>
+        class="w-32 rounded bg-input px-2 py-1 text-xs text-text-primary" title={$t('floorControls.switch')}>
         {#each floors as fl}<option value={fl.id}>{fl.name}</option>{/each}
       </select>
       <button
         onclick={startFloorRename}
-        class="p-1 text-white/60 hover:text-white hover:bg-white/10 rounded transition-colors"
+        class="p-1 text-text-secondary hover:text-text-primary hover:bg-surface-muted rounded transition-colors"
         title={$t('floorControls.rename')}
         aria-label={$t('floorControls.rename')}
       >
@@ -437,58 +437,58 @@
     <div class="relative" bind:this={floorMenuRef}>
       <button
         onclick={() => floorMenuOpen = !floorMenuOpen}
-        class="text-white/80 hover:text-white text-xs hover:bg-white/10 px-1.5 py-0.5 rounded transition-colors"
+        class="text-text-secondary hover:text-text-primary text-xs hover:bg-surface-muted px-1.5 py-0.5 rounded transition-colors"
         title={$t('floorControls.add')}
         aria-label={$t('floorControls.add')}
         aria-expanded={floorMenuOpen}
       >+</button>
       {#if floorMenuOpen}
-        <div data-popup="menu" class="absolute left-0 top-full mt-1 bg-white rounded-lg shadow-lg border border-gray-200 py-1 w-64 z-50">
-          <div class="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">{$t('floorControls.top')}</div>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => onAddFloor('outer')}>
-            {$t('floorControls.exterior')} <span class="text-gray-400">{$t('floorControls.footprint')}</span>
+        <div data-popup="menu" class="absolute left-0 top-full mt-1 bg-surface rounded-lg shadow-lg border border-border py-1 w-64 z-50">
+          <div class="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-text-tertiary">{$t('floorControls.top')}</div>
+          <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={() => onAddFloor('outer')}>
+            {$t('floorControls.exterior')} <span class="text-text-tertiary">{$t('floorControls.footprint')}</span>
           </button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => onAddFloor('copy')}>
-            {$t('floorControls.all')} <span class="text-gray-400">{$t('floorControls.partitions')}</span>
+          <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={() => onAddFloor('copy')}>
+            {$t('floorControls.all')} <span class="text-text-tertiary">{$t('floorControls.partitions')}</span>
           </button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => onAddFloor('empty')}>
+          <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={() => onAddFloor('empty')}>
             {$t('floorControls.empty')}
           </button>
-          <hr class="my-1 border-gray-100" />
-          <div class="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">{$t('floorControls.below')}</div>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" aria-label={`${$t('floorControls.below')}: ${$t('floorControls.exterior')}`} onclick={() => onAddFloor('outer', 'below')}>
-            {$t('floorControls.exterior')} <span class="text-gray-400">{$t('floorControls.footprint')}</span>
+          <hr class="my-1 border-border" />
+          <div class="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-text-tertiary">{$t('floorControls.below')}</div>
+          <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" aria-label={`${$t('floorControls.below')}: ${$t('floorControls.exterior')}`} onclick={() => onAddFloor('outer', 'below')}>
+            {$t('floorControls.exterior')} <span class="text-text-tertiary">{$t('floorControls.footprint')}</span>
           </button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" aria-label={`${$t('floorControls.below')}: ${$t('floorControls.all')}`} onclick={() => onAddFloor('copy', 'below')}>
-            {$t('floorControls.all')} <span class="text-gray-400">{$t('floorControls.partitions')}</span>
+          <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" aria-label={`${$t('floorControls.below')}: ${$t('floorControls.all')}`} onclick={() => onAddFloor('copy', 'below')}>
+            {$t('floorControls.all')} <span class="text-text-tertiary">{$t('floorControls.partitions')}</span>
           </button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" aria-label={`${$t('floorControls.below')}: ${$t('floorControls.empty')}`} onclick={() => onAddFloor('empty', 'below')}>
+          <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" aria-label={`${$t('floorControls.below')}: ${$t('floorControls.empty')}`} onclick={() => onAddFloor('empty', 'below')}>
             {$t('floorControls.empty')}
           </button>
-          <hr class="my-1 border-gray-100" />
-          <button class="w-full px-3 py-2 text-sm text-red-700 hover:bg-gray-100 text-left disabled:opacity-40" disabled={floors.length <= 1}
+          <hr class="my-1 border-border" />
+          <button class="w-full px-3 py-2 text-sm text-error hover:bg-surface-muted text-left disabled:opacity-40" disabled={floors.length <= 1}
             onclick={() => { onRemoveFloor(activeFloorId); floorMenuOpen = false; }}>{$t('floorControls.remove')}</button>
         </div>
       {/if}
     </div>
-    <span class="text-white/40 text-[10px] ml-1">{floors.length}F</span>
+    <span class="text-text-tertiary text-[10px] ml-1">{floors.length}F</span>
   </div>
 
   <div class="flex-1"></div>
 
-  <button onclick={undo} class="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors" title={$t('projectToolbar.undoHint')} aria-label={$t('projectToolbar.undo')}>
+  <button onclick={undo} class="p-1.5 text-text-secondary hover:text-text-primary hover:bg-surface-muted rounded transition-colors" title={$t('projectToolbar.undoHint')} aria-label={$t('projectToolbar.undo')}>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
   </button>
-  <button onclick={redo} class="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors" title={$t('projectToolbar.redoHint')} aria-label={$t('projectToolbar.redo')}>
+  <button onclick={redo} class="p-1.5 text-text-secondary hover:text-text-primary hover:bg-surface-muted rounded transition-colors" title={$t('projectToolbar.redoHint')} aria-label={$t('projectToolbar.redo')}>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.13-9.36L23 10"/></svg>
   </button>
 
-  <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>
+  <div class="h-5 w-px bg-border max-xl:hidden"></div>
 
   <!-- Snap to grid toggle: drawn from the store, which the Command Palette also toggles -->
   <button
     onclick={() => snapEnabled.update(v => !v)}
-    class="p-1.5 rounded transition-colors max-xl:hidden {$snapEnabled ? 'text-white bg-white/20' : 'text-white/40 hover:text-white/70 hover:bg-white/10'}"
+    class="p-1.5 rounded transition-colors max-xl:hidden {$snapEnabled ? 'text-text-primary bg-input' : 'text-text-tertiary hover:text-text-secondary hover:bg-surface-muted'}"
     title={`${$t('toolbarView.snap')} (${$snapEnabled ? $t('toolbarView.on') : $t('toolbarView.off')})`}
     aria-label={$t('toolbarView.snap')}
     aria-pressed={$snapEnabled}
@@ -500,10 +500,10 @@
 
   <!-- Select / Pan toggle (mobile pans with two fingers; toggle lives in overflow menu) -->
   {#if mode === '2d'}
-  <div class="flex bg-white/15 rounded-full p-0.5 max-xl:hidden">
+  <div class="flex bg-surface-muted rounded-full p-0.5 max-xl:hidden">
     <button
       onclick={() => panMode.set(false)}
-      class="px-2 py-1 text-xs font-semibold rounded-full transition-colors {!$panMode ? 'bg-white text-slate-800' : 'text-white/80 hover:text-white'}"
+      class="px-2 py-1 text-xs font-semibold rounded-full transition-colors {!$panMode ? 'bg-surface text-text-primary' : 'text-text-secondary hover:text-text-primary'}"
       title={$t('toolbarView.selectHint')}
       aria-label={$t('toolbarView.selectLabel')}
     >
@@ -511,7 +511,7 @@
     </button>
     <button
       onclick={() => panMode.set(true)}
-      class="px-2 py-1 text-xs font-semibold rounded-full transition-colors {$panMode ? 'bg-white text-slate-800' : 'text-white/80 hover:text-white'}"
+      class="px-2 py-1 text-xs font-semibold rounded-full transition-colors {$panMode ? 'bg-surface text-text-primary' : 'text-text-secondary hover:text-text-primary'}"
       title={$t('toolbarView.panHint')}
       aria-label={$t('toolbarView.panLabel')}
     >
@@ -523,7 +523,7 @@
   <!-- Furniture visibility toggle -->
   <button
     onclick={() => layerVisibility.update(v => ({ ...v, furniture: !v.furniture }))}
-    class="p-1.5 rounded transition-colors max-xl:hidden {$showFurnitureStore ? 'text-white bg-white/20' : 'text-white/40 hover:text-white/70 hover:bg-white/10'}"
+    class="p-1.5 rounded transition-colors max-xl:hidden {$showFurnitureStore ? 'text-text-primary bg-input' : 'text-text-tertiary hover:text-text-secondary hover:bg-surface-muted'}"
     title={`${$t('toolbarView.toggleFurniture')} (${$showFurnitureStore ? $t('toolbarView.visible') : $t('toolbarView.hidden')})`}
     aria-label={$t('toolbarView.toggleFurniture')}
   >
@@ -532,15 +532,15 @@
     </svg>
   </button>
 
-  <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>
+  <div class="h-5 w-px bg-border max-xl:hidden"></div>
 
   <!-- Plan / Elevation sub-toggle (2D only) — sits left of the 2D/3D pill so the
        two switches read as a family; mobile (<md) uses the overflow menu instead -->
   {#if mode === '2d'}
-    <div class="flex bg-white/15 rounded-full p-0.5 max-xl:hidden">
+    <div class="flex bg-surface-muted rounded-full p-0.5 max-xl:hidden">
       <button
         onclick={exitElevation}
-        class="px-3 py-1 text-xs font-semibold rounded-full transition-colors flex items-center gap-1.5 {!$elevationWallId ? 'bg-white text-slate-800' : 'text-white/80 hover:text-white'}"
+        class="px-3 py-1 text-xs font-semibold rounded-full transition-colors flex items-center gap-1.5 {!$elevationWallId ? 'bg-surface text-text-primary' : 'text-text-secondary hover:text-text-primary'}"
         title={$t('toolbarView.planHint')}
         aria-pressed={!$elevationWallId}
       >
@@ -549,7 +549,7 @@
       </button>
       <button
         onclick={enterElevation}
-        class="px-3 py-1 text-xs font-semibold rounded-full transition-colors flex items-center gap-1.5 {$elevationWallId ? 'bg-white text-slate-800' : $elevationPickMode ? 'bg-blue-500 text-white' : 'text-white/80 hover:text-white'}"
+        class="px-3 py-1 text-xs font-semibold rounded-full transition-colors flex items-center gap-1.5 {$elevationWallId ? 'bg-surface text-text-primary' : $elevationPickMode ? 'bg-primary text-text-primary' : 'text-text-secondary hover:text-text-primary'}"
         title={$elevationPickMode ? $t('toolbarView.pickHint') : $t('toolbarView.elevationHint')}
         aria-pressed={!!$elevationWallId || $elevationPickMode}
       >
@@ -560,14 +560,14 @@
   {/if}
 
   <!-- 2D/3D pill toggle -->
-  <div class="flex bg-white/15 rounded-full p-0.5">
+  <div class="flex bg-surface-muted rounded-full p-0.5">
     <button
       onclick={() => setMode('2d')}
-      class="px-3 max-xl:px-2 py-1 text-xs font-semibold rounded-full transition-colors {mode === '2d' ? 'bg-white text-slate-800' : 'text-white/80 hover:text-white'}"
+      class="px-3 max-xl:px-2 py-1 text-xs font-semibold rounded-full transition-colors {mode === '2d' ? 'bg-surface text-text-primary' : 'text-text-secondary hover:text-text-primary'}"
     >2D</button>
     <button
       onclick={() => setMode('3d')}
-      class="px-3 max-xl:px-2 py-1 text-xs font-semibold rounded-full transition-colors {mode === '3d' ? 'bg-white text-slate-800' : 'text-white/80 hover:text-white'}"
+      class="px-3 max-xl:px-2 py-1 text-xs font-semibold rounded-full transition-colors {mode === '3d' ? 'bg-surface text-text-primary' : 'text-text-secondary hover:text-text-primary'}"
     >3D</button>
   </div>
 
@@ -576,7 +576,7 @@
   <!-- Version History button -->
   <button
     onclick={() => versionHistoryOpen = true}
-    class="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors max-xl:hidden"
+    class="p-1.5 text-text-secondary hover:text-text-primary hover:bg-surface-muted rounded transition-colors max-xl:hidden"
     title={$t('versions.title')}
     aria-label={$t('versions.title')}
   >
@@ -586,7 +586,7 @@
   <!-- Area summary button -->
   <button
     onclick={() => areaOpen = true}
-    class="px-2 py-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors max-xl:hidden"
+    class="px-2 py-1.5 text-text-secondary hover:text-text-primary hover:bg-surface-muted rounded transition-colors max-xl:hidden"
     title={$t('areaSummary.title')}
     aria-label={$t('areaSummary.title')}
   >
@@ -596,7 +596,7 @@
   <!-- Settings button -->
   <button
     onclick={() => settingsOpen = true}
-    class="px-2 py-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors max-xl:hidden"
+    class="px-2 py-1.5 text-text-secondary hover:text-text-primary hover:bg-surface-muted rounded transition-colors max-xl:hidden"
     title={$t('settings.title')}
     aria-label={$t('settings.title')}
   >
@@ -608,26 +608,26 @@
     <button
       bind:this={moreButton}
       onclick={() => moreOpen = !moreOpen}
-      class="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors"
+      class="p-1.5 text-text-secondary hover:text-text-primary hover:bg-surface-muted rounded transition-colors"
       title={$t('toolbarView.more')}
       aria-label={$t('toolbarView.moreActions')}
     >
       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
     </button>
     {#if moreOpen}
-      <div data-popup="menu" class="absolute right-0 top-full mt-1 bg-white rounded-lg shadow-lg border border-gray-200 py-1 w-56 z-50 max-h-[70vh] overflow-y-auto">
+      <div data-popup="menu" class="absolute right-0 top-full mt-1 bg-surface rounded-lg shadow-lg border border-border py-1 w-56 z-50 max-h-[70vh] overflow-y-auto">
         {#if floors.length > 1 || mode === '2d'}
-          <div class="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">{$t('floorControls.floors')}</div>
+          <div class="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-text-tertiary">{$t('floorControls.floors')}</div>
           {#each floors as fl}
-            <button class="w-full px-3 py-2 text-sm hover:bg-gray-100 text-left flex items-center gap-2 {fl.id === activeFloorId ? 'text-blue-600 font-semibold' : 'text-gray-700'}" onclick={() => { setActiveFloor(fl.id); moreOpen = false; }}>
+            <button class="w-full px-3 py-2 text-sm hover:bg-surface-muted text-left flex items-center gap-2 {fl.id === activeFloorId ? 'text-primary font-semibold' : 'text-text-primary'}" onclick={() => { setActiveFloor(fl.id); moreOpen = false; }}>
               {fl.name}{fl.id === activeFloorId ? ' ✓' : ''}
             </button>
           {/each}
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { onAddFloor('outer'); }}>+ {$t('floorControls.add')} <span class="text-gray-400">{$t('floorControls.outerHint')}</span></button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { onAddFloor('copy'); }}>+ {$t('floorControls.add')} <span class="text-gray-400">{$t('floorControls.allHint')}</span></button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { onAddFloor('empty'); }}>+ {$t('floorControls.add')} <span class="text-gray-400">{$t('floorControls.emptyHint')}</span></button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { onAddFloor('outer', 'below'); }}>+ {$t('floorControls.below')} <span class="text-gray-400">{$t('floorControls.outerHint')}</span></button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { onAddFloor('empty', 'below'); }}>+ {$t('floorControls.below')} <span class="text-gray-400">{$t('floorControls.emptyHint')}</span></button>
+          <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={() => { onAddFloor('outer'); }}>+ {$t('floorControls.add')} <span class="text-text-tertiary">{$t('floorControls.outerHint')}</span></button>
+          <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={() => { onAddFloor('copy'); }}>+ {$t('floorControls.add')} <span class="text-text-tertiary">{$t('floorControls.allHint')}</span></button>
+          <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={() => { onAddFloor('empty'); }}>+ {$t('floorControls.add')} <span class="text-text-tertiary">{$t('floorControls.emptyHint')}</span></button>
+          <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={() => { onAddFloor('outer', 'below'); }}>+ {$t('floorControls.below')} <span class="text-text-tertiary">{$t('floorControls.outerHint')}</span></button>
+          <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={() => { onAddFloor('empty', 'below'); }}>+ {$t('floorControls.below')} <span class="text-text-tertiary">{$t('floorControls.emptyHint')}</span></button>
           {#if editingFloorName}
             <input
               use:focusInlineEditor={{ select: true }}
@@ -637,47 +637,47 @@
               bind:value={floorName}
               onblur={onFloorNameBlur}
               onkeydown={onFloorNameKeydown}
-              class="mx-3 my-1 w-[calc(100%-1.5rem)] rounded border border-gray-300 px-2 py-1 text-sm text-gray-800 outline-none focus:border-blue-400"
+              class="mx-3 my-1 w-[calc(100%-1.5rem)] rounded border border-border px-2 py-1 text-sm text-text-primary outline-none focus:border-primary"
             />
           {:else}
-            <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={startFloorRename}>{$t('floorControls.rename')}</button>
+            <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={startFloorRename}>{$t('floorControls.rename')}</button>
           {/if}
-          <button class="w-full px-3 py-2 text-sm text-red-700 hover:bg-gray-100 text-left disabled:opacity-40" disabled={floors.length <= 1}
+          <button class="w-full px-3 py-2 text-sm text-error hover:bg-surface-muted text-left disabled:opacity-40" disabled={floors.length <= 1}
             onclick={() => { onRemoveFloor(activeFloorId); moreOpen = false; }}>{$t('floorControls.remove')}</button>
-          <div class="h-px bg-gray-100 my-1"></div>
+          <div class="h-px bg-surface-muted my-1"></div>
         {/if}
         {#if mode === '2d'}
-          <div class="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">{$t('toolbarView.view')}</div>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => canvasZoom.update(z => Math.min(10, z * 1.25))}>{$t('toolbarView.zoomIn')}</button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => canvasZoom.update(z => Math.max($canvasMinimumZoom, z / 1.25))}>{$t('toolbarView.zoomOut')}</button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => canvasZoom.set(1)}>{$t('toolbarView.resetZoom')} ({$canvasZoom < 0.01 ? ($canvasZoom * 100).toPrecision(2) : Math.round($canvasZoom * 100)}%)</button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => panMode.update(v => !v)}>{$panMode ? '✓ ' : ''}{$t('toolbarView.pan')}</button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" aria-pressed={$snapEnabled} onclick={() => snapEnabled.update(v => !v)}>{$snapEnabled ? '✓ ' : ''}{$t('toolbarView.snap')}</button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => layerVisibility.update(v => ({ ...v, furniture: !v.furniture }))}>{$showFurnitureStore ? '✓ ' : ''}{$t('toolbarView.showFurniture')}</button>
+          <div class="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-text-tertiary">{$t('toolbarView.view')}</div>
+          <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={() => canvasZoom.update(z => Math.min(10, z * 1.25))}>{$t('toolbarView.zoomIn')}</button>
+          <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={() => canvasZoom.update(z => Math.max($canvasMinimumZoom, z / 1.25))}>{$t('toolbarView.zoomOut')}</button>
+          <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={() => canvasZoom.set(1)}>{$t('toolbarView.resetZoom')} ({$canvasZoom < 0.01 ? ($canvasZoom * 100).toPrecision(2) : Math.round($canvasZoom * 100)}%)</button>
+          <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={() => panMode.update(v => !v)}>{$panMode ? '✓ ' : ''}{$t('toolbarView.pan')}</button>
+          <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" aria-pressed={$snapEnabled} onclick={() => snapEnabled.update(v => !v)}>{$snapEnabled ? '✓ ' : ''}{$t('toolbarView.snap')}</button>
+          <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={() => layerVisibility.update(v => ({ ...v, furniture: !v.furniture }))}>{$showFurnitureStore ? '✓ ' : ''}{$t('toolbarView.showFurniture')}</button>
           {#if onToggleLayers}
-            <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" aria-pressed={layersOpen} onclick={() => { onToggleLayers?.(); moreOpen = false; }}>{$t('layers.title')}</button>
+            <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" aria-pressed={layersOpen} onclick={() => { onToggleLayers?.(); moreOpen = false; }}>{$t('layers.title')}</button>
           {/if}
-          <div class="h-px bg-gray-100 my-1"></div>
+          <div class="h-px bg-surface-muted my-1"></div>
         {/if}
-        <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={toggleElevationView}>{$elevationWallId ? '✓ ' : ''}{$t('toolbarView.elevationView')}</button>
+        <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={toggleElevationView}>{$elevationWallId ? '✓ ' : ''}{$t('toolbarView.elevationView')}</button>
         {#if onToggleHistory}
-          <button class="md:hidden w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" aria-expanded={historyOpen} aria-label={$t('editorPanels.history')} onclick={() => { onToggleHistory?.(moreButton); moreOpen = false; }}>{$t('undoHistory.title')}</button>
+          <button class="md:hidden w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" aria-expanded={historyOpen} aria-label={$t('editorPanels.history')} onclick={() => { onToggleHistory?.(moreButton); moreOpen = false; }}>{$t('undoHistory.title')}</button>
         {/if}
-        <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { versionHistoryOpen = true; moreOpen = false; }}>{$t('versions.title')}</button>
-        <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { areaOpen = true; moreOpen = false; }}>{$t('areaSummary.title')}</button>
-        <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { settingsOpen = true; moreOpen = false; }}>{$t('settings.title')}</button>
-        <a href={USER_GUIDE_URL} target="_blank" rel="noopener" class="block w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { moreOpen = false; }}>{$t('help.userGuide')}</a>
+        <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={() => { versionHistoryOpen = true; moreOpen = false; }}>{$t('versions.title')}</button>
+        <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={() => { areaOpen = true; moreOpen = false; }}>{$t('areaSummary.title')}</button>
+        <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={() => { settingsOpen = true; moreOpen = false; }}>{$t('settings.title')}</button>
+        <a href={USER_GUIDE_URL} target="_blank" rel="noopener" class="block w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={() => { moreOpen = false; }}>{$t('help.userGuide')}</a>
       </div>
     {/if}
   </div>
 
-  <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>
+  <div class="h-5 w-px bg-border max-xl:hidden"></div>
 
   <!-- Export dropdown -->
   <div class="relative" bind:this={exportRef}>
     <button
       onclick={() => { exportOpen = !exportOpen; if (exportOpen) triggerTip('first-export', 300, 60); }}
-      class="px-3 py-1.5 max-xl:px-2 text-sm text-white/90 hover:text-white hover:bg-white/10 rounded transition-colors flex items-center gap-1.5"
+      class="px-3 py-1.5 max-xl:px-2 text-sm text-text-primary/90 hover:text-text-primary hover:bg-surface-muted rounded transition-colors flex items-center gap-1.5"
       title={$t('exportMenu.title')}
       aria-label={$t('exportMenu.title')}
     >
@@ -685,62 +685,62 @@
       <span class="max-xl:hidden">{$t('exportMenu.title')}</span>
     </button>
     {#if exportOpen}
-      <div data-popup="menu" class="absolute right-0 top-full mt-1 bg-white rounded-lg shadow-lg border border-gray-200 py-1 w-56 z-50 max-h-[70vh] overflow-y-auto">
-        <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left flex items-center gap-2" onclick={() => { exportOpen = false; window.dispatchEvent(new KeyboardEvent('keydown', { key: 'p', ctrlKey: true })); }}>
+      <div data-popup="menu" class="absolute right-0 top-full mt-1 bg-surface rounded-lg shadow-lg border border-border py-1 w-56 z-50 max-h-[70vh] overflow-y-auto">
+        <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left flex items-center gap-2" onclick={() => { exportOpen = false; window.dispatchEvent(new KeyboardEvent('keydown', { key: 'p', ctrlKey: true })); }}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
           {$t('print.entry')}
         </button>
-        <div class="h-px bg-gray-100 my-1"></div>
-        <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left flex items-center gap-2" onclick={onExport2DPNG}>
+        <div class="h-px bg-surface-muted my-1"></div>
+        <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left flex items-center gap-2" onclick={onExport2DPNG}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
           {$t('exportMenu.png2d')}
         </button>
-        <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left flex items-center gap-2" onclick={onExport3DPNG} disabled={exporting3D}>
+        <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left flex items-center gap-2" onclick={onExport3DPNG} disabled={exporting3D}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
           {$t('exportMenu.png3d')}
         </button>
-        <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left flex items-center gap-2" onclick={onExportSVG}>
+        <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left flex items-center gap-2" onclick={onExportSVG}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
           {$t('exportMenu.svg')}
         </button>
-        <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left flex items-center gap-2" onclick={onExportDXF}>
+        <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left flex items-center gap-2" onclick={onExportDXF}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 16h2"/><path d="M14 16h2"/></svg>
           {$t('exportMenu.dxf')}
         </button>
-        <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left flex items-center gap-2" onclick={onExportDWG}>
+        <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left flex items-center gap-2" onclick={onExportDWG}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 16h6"/></svg>
           {$t('exportMenu.dwg')}
         </button>
-        <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left flex items-center gap-2" onclick={onExportPDF}>
+        <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left flex items-center gap-2" onclick={onExportPDF}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 11v6"/><path d="M8 11v6"/><path d="M12 11v6"/></svg>
           {$t('exportMenu.pdf')}
         </button>
-        <p class="px-3 pb-2 text-xs text-gray-500">{$t('exportMenu.planHelp')}</p>
-        <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left flex items-center gap-2" onclick={onExportJSON}>
+        <p class="px-3 pb-2 text-xs text-text-secondary">{$t('exportMenu.planHelp')}</p>
+        <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left flex items-center gap-2" onclick={onExportJSON}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
           {$t('exportMenu.json')}
         </button>
-        <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={onExportPackage}>{$t('exportMenu.package')}</button>
-        <p class="px-3 pb-2 text-xs text-gray-500">{$t('exportMenu.packageHelp')}</p>
-        <div class="h-px bg-gray-100 my-1"></div>
-        <p class="px-3 pt-1 pb-1 text-xs text-gray-500">{$t('exportMenu.plannersTitle')}</p>
+        <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={onExportPackage}>{$t('exportMenu.package')}</button>
+        <p class="px-3 pb-2 text-xs text-text-secondary">{$t('exportMenu.packageHelp')}</p>
+        <div class="h-px bg-surface-muted my-1"></div>
+        <p class="px-3 pt-1 pb-1 text-xs text-text-secondary">{$t('exportMenu.plannersTitle')}</p>
         {#each SIBLING_PLANNERS as planner (planner.id)}
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => onOpenInPlanner(planner.id)}>{$t('exportMenu.openIn', { name: planner.name })}</button>
+          <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={() => onOpenInPlanner(planner.id)}>{$t('exportMenu.openIn', { name: planner.name })}</button>
         {/each}
-        <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={onExportInterchange}>{$t('exportMenu.interchange')}</button>
-        <p class="px-3 pb-2 text-xs text-gray-500">{$t('exportMenu.interchangeHelp')}</p>
-        <div class="h-px bg-gray-100 my-1"></div>
-        <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={onShareWithAssistant}>{$t('exportMenu.assistant')}</button>
-        <div class="h-px bg-gray-100 my-1"></div>
-        <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left flex items-center gap-2" onclick={onImportJSON}>
+        <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={onExportInterchange}>{$t('exportMenu.interchange')}</button>
+        <p class="px-3 pb-2 text-xs text-text-secondary">{$t('exportMenu.interchangeHelp')}</p>
+        <div class="h-px bg-surface-muted my-1"></div>
+        <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left" onclick={onShareWithAssistant}>{$t('exportMenu.assistant')}</button>
+        <div class="h-px bg-surface-muted my-1"></div>
+        <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left flex items-center gap-2" onclick={onImportJSON}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           {$t('exportMenu.import')}
         </button>
-        <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left flex items-center gap-2" onclick={onImportPackage}>
+        <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left flex items-center gap-2" onclick={onImportPackage}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           {$t('exportMenu.importPackage')}
         </button>
-        <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left flex items-center gap-2" onclick={newProject}>
+        <button class="w-full px-3 py-2 text-sm text-text-primary hover:bg-surface-muted text-left flex items-center gap-2" onclick={newProject}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           {$t('library.new')}
         </button>
@@ -753,7 +753,7 @@
     {#each (['saveControls.saving', 'saveControls.saved', 'saveControls.unsaved'] as const) as key}
       <span aria-hidden="true" data-save-label={$t(key)} class="invisible col-start-1 row-start-1 whitespace-nowrap before:content-[attr(data-save-label)]"></span>
     {/each}
-    <span class="col-start-1 row-start-1 whitespace-nowrap transition-colors duration-300 {$saveState === 'saved' ? 'text-emerald-400' : $saveState === 'saving' ? 'text-amber-300 animate-pulse' : 'text-white/50'}" title={lastSavedText}>
+    <span class="col-start-1 row-start-1 whitespace-nowrap transition-colors duration-300 {$saveState === 'saved' ? 'text-success' : $saveState === 'saving' ? 'text-rating animate-pulse' : 'text-text-tertiary'}" title={lastSavedText}>
     {#if $saveState === 'saving'}
       {$t('saveControls.saving')}
     {:else if $saveState === 'saved'}
@@ -763,13 +763,13 @@
     {/if}
     </span>
   </span>
-  <button onclick={save} class="px-3 py-1.5 max-xl:px-2.5 text-sm bg-white text-slate-800 font-semibold rounded-lg hover:bg-blue-50 transition-colors shadow-sm">
+  <button onclick={save} class="px-3 py-1.5 max-xl:px-2.5 text-sm bg-primary-strong text-on-primary font-semibold rounded-lg hover:bg-primary-strong-hover transition-colors shadow-sm">
     {$t('saveControls.save')}
   </button>
 </div>
 
 {#if $saveError}
-  <div role="alert" class="flex flex-wrap items-center gap-3 bg-red-50 border-b border-red-200 px-4 py-3 text-sm text-red-900">
+  <div role="alert" class="flex flex-wrap items-center gap-3 bg-error/10 border-b border-error/30 px-4 py-3 text-sm text-error">
     <span class="flex-1 min-w-48">{$t('saveControls.error')} {projectServiceMessage($saveError, $locale)}</span>
     {#if $saveConflict}
       <button class="font-semibold underline disabled:opacity-50" disabled={$savingCopy} onclick={saveCurrentAsCopy}>{$savingCopy ? $t('saveControls.savingCopy') : $t('saveControls.copy')}</button>
@@ -784,11 +784,11 @@
 <VersionHistoryPanel bind:open={versionHistoryOpen} />
 
 {#if areaOpen}
-<dialog use:modalDialog class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/40" aria-label={$t('areaSummary.title')} onclick={(e) => { if (e.target === e.currentTarget) areaOpen = false; }} oncancel={(e) => { e.preventDefault(); areaOpen = false; }}>
-  <div class="bg-white rounded-xl shadow-2xl w-[420px] max-w-[calc(100vw-2rem)] max-h-[80vh] overflow-hidden">
-    <div class="flex items-center justify-between px-5 py-3 border-b border-gray-200">
-      <h2 class="text-base font-semibold text-gray-800">📐 {$t('areaSummary.title')}</h2>
-      <button aria-label={$t('areaSummary.close')} onclick={() => areaOpen = false} class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+<dialog use:modalDialog class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-overlay" aria-label={$t('areaSummary.title')} onclick={(e) => { if (e.target === e.currentTarget) areaOpen = false; }} oncancel={(e) => { e.preventDefault(); areaOpen = false; }}>
+  <div class="bg-surface rounded-xl shadow-2xl w-[420px] max-w-[calc(100vw-2rem)] max-h-[80vh] overflow-hidden">
+    <div class="flex items-center justify-between px-5 py-3 border-b border-border">
+      <h2 class="text-base font-semibold text-text-primary">📐 {$t('areaSummary.title')}</h2>
+      <button aria-label={$t('areaSummary.close')} onclick={() => areaOpen = false} class="text-text-tertiary hover:text-text-secondary text-xl leading-none">&times;</button>
     </div>
     <div class="overflow-y-auto max-h-[calc(80vh-52px)] p-1">
       <AreaSummaryPanel />

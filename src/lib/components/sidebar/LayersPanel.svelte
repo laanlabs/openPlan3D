@@ -140,28 +140,28 @@
 </script>
 
 <!-- Keep the list above the 45vh phone properties sheet, with room for the 3rem toolbar. -->
-<div class="w-56 bg-white border-l border-gray-200 flex flex-col overflow-hidden text-xs select-none {(selId || $selectedRoomId || floor?.backgroundImage) ? 'max-md:max-h-[calc(55vh-3rem)]' : ''}">
-  <div class="shrink-0 px-3 py-2 border-b border-gray-100 font-semibold text-gray-700 text-sm flex items-center gap-1.5">
+<div class="w-56 bg-surface border-l border-border flex flex-col overflow-hidden text-xs select-none {(selId || $selectedRoomId || floor?.backgroundImage) ? 'max-md:max-h-[calc(55vh-3rem)]' : ''}">
+  <div class="shrink-0 px-3 py-2 border-b border-border font-semibold text-text-primary text-sm flex items-center gap-1.5">
     🗂 {$t('layers.title')}
   </div>
   <div class="flex-1 min-h-0 overflow-y-auto">
     {#each categories as cat}
-      <div class="border-b border-gray-50 relative">
+      <div class="border-b border-border relative">
         <!-- Category header -->
         <button
-          class="w-full flex items-center gap-1.5 px-2 py-1.5 hover:bg-gray-50 text-left"
+          class="w-full flex items-center gap-1.5 px-2 py-1.5 hover:bg-surface-muted text-left"
           onclick={() => toggle(cat.key)}
         >
-          <span class="text-[10px] text-gray-400 w-3">{collapsed[cat.key] ? '▸' : '▾'}</span>
+          <span class="text-[10px] text-text-tertiary w-3">{collapsed[cat.key] ? '▸' : '▾'}</span>
           <span>{cat.icon}</span>
-          <span class="font-medium text-gray-700 flex-1">{cat.label}</span>
-          <span class="text-gray-400 mr-1">{cat.items.length}</span>
+          <span class="font-medium text-text-primary flex-1">{cat.label}</span>
+          <span class="text-text-tertiary mr-1">{cat.items.length}</span>
         </button>
         <!-- Visibility toggle (outside button to avoid nesting) -->
         <span
           role="button"
           tabindex="0"
-          class="inline-flex p-0.5 rounded hover:bg-gray-200 text-sm leading-none cursor-pointer absolute right-2 top-1.5"
+          class="inline-flex p-0.5 rounded hover:bg-border text-sm leading-none cursor-pointer absolute right-2 top-1.5"
           class:opacity-30={!vis[cat.key]}
           onclick={(e) => { e.stopPropagation(); toggleVisibility(cat.key); }}
           onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleVisibility(cat.key); } }}
@@ -171,9 +171,9 @@
         {#if !collapsed[cat.key]}
           {#each cat.items as item}
             <button
-              class="w-full flex items-center gap-1.5 pl-7 pr-2 py-1 hover:bg-blue-50 text-left transition-colors"
-              class:bg-blue-100={selId === item.id}
-              class:text-blue-700={selId === item.id}
+              class="w-full flex items-center gap-1.5 pl-7 pr-2 py-1 hover:bg-primary-soft text-left transition-colors"
+              class:bg-primary-soft={selId === item.id}
+              class:text-primary={selId === item.id}
               class:opacity-40={!vis[cat.key]}
               onclick={() => select(item.id, cat.key)}
             >
@@ -182,26 +182,26 @@
             </button>
           {/each}
           {#if cat.items.length === 0}
-            <div class="pl-7 pr-2 py-1 text-gray-300 italic">{$t('layers.empty')}</div>
+            <div class="pl-7 pr-2 py-1 text-text-tertiary italic">{$t('layers.empty')}</div>
           {/if}
         {/if}
       </div>
     {/each}
     {#if rooms.length}
-      <div class="border-b border-gray-100">
-        <button onclick={() => toggle('rooms')} class="flex w-full items-center gap-1.5 px-2 py-1.5 text-left hover:bg-gray-50">
-          <span class="w-3 text-[10px] text-gray-400">{collapsed.rooms ? '▸' : '▾'}</span>
-          <span>🏠</span><span class="flex-1 font-medium text-gray-700">{$t('layers.rooms')}</span><span class="text-gray-400">{rooms.length}</span>
+      <div class="border-b border-border">
+        <button onclick={() => toggle('rooms')} class="flex w-full items-center gap-1.5 px-2 py-1.5 text-left hover:bg-surface-muted">
+          <span class="w-3 text-[10px] text-text-tertiary">{collapsed.rooms ? '▸' : '▾'}</span>
+          <span>🏠</span><span class="flex-1 font-medium text-text-primary">{$t('layers.rooms')}</span><span class="text-text-tertiary">{rooms.length}</span>
         </button>
         {#if !collapsed.rooms}
           {#each rooms as room (room.id)}
-            <button aria-label={$t('layers.selectRoom', { name: room.name || $t('layers.unnamed') })} onclick={() => { selectedElementId.set(null); selectedElementIds.set(new Set()); selectedRoomId.set(room.id); }} class="w-full truncate py-1 pl-7 pr-2 text-left hover:bg-blue-50" class:bg-blue-100={$selectedRoomId === room.id}>{room.name || $t('layers.unnamed')}</button>
+            <button aria-label={$t('layers.selectRoom', { name: room.name || $t('layers.unnamed') })} onclick={() => { selectedElementId.set(null); selectedElementIds.set(new Set()); selectedRoomId.set(room.id); }} class="w-full truncate py-1 pl-7 pr-2 text-left hover:bg-primary-soft" class:bg-primary-soft={$selectedRoomId === room.id}>{room.name || $t('layers.unnamed')}</button>
           {/each}
         {/if}
       </div>
     {/if}
     {#if categories.length === 0}
-      <div class="p-4 text-gray-400 text-center">{$t('layers.none')}</div>
+      <div class="p-4 text-text-tertiary text-center">{$t('layers.none')}</div>
     {/if}
   </div>
 </div>

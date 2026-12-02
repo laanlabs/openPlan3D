@@ -68,10 +68,10 @@
 </script>
 
 {#if updateAvailable || $loadingFailure || message}
-  <aside role="status" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[90] w-[min(95vw,650px)] rounded-xl border border-blue-300 bg-white p-4 text-slate-800 shadow-xl print-hide">
+  <aside role="status" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[90] w-[min(95vw,650px)] rounded-xl border border-secondary/40 bg-surface p-4 text-text-primary shadow-xl print-hide">
     <p class="text-sm">{message ? $t(message) : (updateAvailable ? $t('deployment.update') : $loadingFailure ? $t($loadingFailure) : '')}</p>
     <div class="mt-3 flex flex-wrap gap-3">
-      <button class="rounded bg-blue-600 px-3 py-1.5 text-sm text-white disabled:opacity-50" disabled={busy} onclick={reload}>{busy ? $t('deployment.saving') : $t('deployment.reload')}</button>
+      <button class="rounded bg-secondary px-3 py-1.5 text-sm text-white disabled:opacity-50" disabled={busy} onclick={reload}>{busy ? $t('deployment.saving') : $t('deployment.reload')}</button>
       {#if $currentProject}<button class="text-sm underline" onclick={() => { if ($currentProject) exportAsJSON($currentProject); }}>{$t('deployment.backup')}</button>{/if}
       {#if message}<button class="text-sm underline" onclick={() => { message = null; target = null; }}>{$t('deployment.stay')}</button>{/if}
     </div>

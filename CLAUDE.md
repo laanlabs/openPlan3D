@@ -1,7 +1,43 @@
 # CLAUDE.md
 
 Guidance for Claude Code (and other agents) working in this repo — a SvelteKit fork
-of [openPlan3D](https://github.com/laanlabs/openPlan3D), a 2D/3D floor plan editor.
+of [openPlan3D](https://github.com/laanlabs/openPlan3D), a 2D/3D floor plan editor. All UI work must strictly follow DESIGN.md.
+
+## Design tokens
+
+DESIGN.md's tokens are implemented as CSS custom properties in
+[`src/app.css`](src/app.css): raw values live under `:root` (light) and `.dark`
+(dark, prefixed `--token-*` to avoid colliding with the Tailwind theme names
+below), and an `@theme` block maps them into Tailwind so components use plain
+utility classes — `bg-surface`, `text-text-secondary`, `rounded-md`,
+`duration-base`, etc. — that resolve automatically in both modes. There's no
+`[data-theme]` attribute: dark mode is the pre-existing `.dark` class on
+`<html>`, toggled by [`src/lib/stores/theme.ts`](src/lib/stores/theme.ts) (also
+used for the Light/Dark/System control in Settings → Appearance), so author new
+components against that mechanism rather than introducing a second one.
+
+Three kinds of exceptions are intentionally left on raw Tailwind colors, not
+tokens:
+- **Always-dark chrome** that's meant to look the same regardless of app theme:
+  `ThreeViewer.svelte`'s whole file (camera/AI HUD panels — also out of scope
+  as 3D-adjacent code), the onboarding tooltip bubble (inverted via
+  `bg-text-primary`/`text-surface` instead, so it still flips sensibly), and
+  the print-preview page's literal white paper background.
+- **Decorative per-category icon badges** (door = amber, window = cyan,
+  furniture = purple, room/entourage = green, the keyboard-shortcuts dialog's
+  six section dividers) — these differentiate *between simultaneously visible*
+  items, which a single brand color can't do, so they keep distinct hues but
+  use `/NN` opacity on the background for dark-mode safety instead of literal
+  `-50`/`-100` shades.
+- A handful of one-off status colors without a matching DESIGN.md role (e.g.
+  "locked" indicators use amber, search-match highlighting reuses `rating`)
+  follow the closest existing convention rather than inventing a new token.
+
+Everything else — selected/active states, buttons, links, borders, panel and
+page backgrounds — should resolve through the mapped classes above. If you add
+a component with a "selected" or "informational" look, check DESIGN.md's Rules
+section first: selection is always `primary`, never blue; blue (`secondary`)
+is informational-only.
 
 ## Adding a new furniture item
 

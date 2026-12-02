@@ -80,11 +80,11 @@
 {#if elementInfo}
   {@const screenPos = worldToScreen(elementInfo.cx, elementInfo.cy)}
   <div
-    class="absolute z-40 flex items-center gap-1 bg-white rounded-lg shadow-lg border border-gray-200 px-1.5 py-1"
+    class="absolute z-40 flex items-center gap-1 bg-surface rounded-lg shadow-lg border border-border px-1.5 py-1"
     style="left: {screenPos.x + canvasRect.x}px; top: {screenPos.y + canvasRect.y - 48}px; transform: translateX(-50%); pointer-events: auto;"
   >
     <button
-      class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-600 hover:text-gray-800 transition-colors"
+      class="w-7 h-7 flex items-center justify-center rounded hover:bg-surface-muted text-text-secondary hover:text-text-primary transition-colors"
       title={$t('contextMenu.duplicate')}
       aria-label={$t('contextMenu.duplicate')}
       onclick={onDuplicate}
@@ -93,7 +93,7 @@
     </button>
     {#if elementInfo.type === 'door'}
       <button
-        class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-600 hover:text-gray-800 transition-colors"
+        class="w-7 h-7 flex items-center justify-center rounded hover:bg-surface-muted text-text-secondary hover:text-text-primary transition-colors"
         title={$t('contextToolbar.flipSwing')}
         aria-label={$t('contextToolbar.swingLabel')}
         onclick={onFlipSwing}
@@ -101,7 +101,7 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
       </button>
       <button
-        class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-600 hover:text-gray-800 transition-colors"
+        class="w-7 h-7 flex items-center justify-center rounded hover:bg-surface-muted text-text-secondary hover:text-text-primary transition-colors"
         title={$t('contextToolbar.flipSide')}
         aria-label={$t('contextToolbar.sideLabel')}
         onclick={onFlipSide}
@@ -109,9 +109,9 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M12 3v18"/><path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>
       </button>
     {/if}
-    <div class="w-px h-5 bg-gray-200"></div>
+    <div class="w-px h-5 bg-border"></div>
     <button
-      class="w-7 h-7 flex items-center justify-center rounded hover:bg-red-50 text-gray-500 hover:text-red-600 transition-colors"
+      class="w-7 h-7 flex items-center justify-center rounded hover:bg-error/10 text-text-secondary hover:text-error transition-colors"
       title={$t('contextMenu.delete')}
       aria-label={$t('contextMenu.delete')}
       onclick={onDelete}

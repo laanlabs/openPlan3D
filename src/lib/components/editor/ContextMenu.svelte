@@ -93,7 +93,7 @@
 {#if visible}
   <div
     bind:this={menuEl}
-    class="fixed z-[9999] bg-white border border-gray-200 rounded-lg shadow-xl py-1 min-w-[180px] text-sm select-none"
+    class="fixed z-[9999] bg-surface border border-border rounded-lg shadow-xl py-1 min-w-[180px] text-sm select-none"
     style="left: {adjustedX}px; top: {adjustedY}px;"
     role="menu"
     tabindex="-1"
