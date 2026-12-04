@@ -3,7 +3,8 @@
   import { activeFloor, detectedRoomsStore } from '$lib/stores/project';
   import { projectSettings, formatArea, formatLength } from '$lib/stores/settings';
   import type { Room, Wall, RoomCategory } from '$lib/models/types';
-  import { resolveRooms, resolveRoomGeometry } from '$lib/utils/roomDetection';
+  import { resolveRoomGeometry } from '$lib/utils/roomDetection';
+  import { statedRooms } from '$lib/utils/statedRoomArea';
   import { roomHoles } from '$lib/utils/roomNesting';
   import { interiorRoomArea } from '$lib/utils/interiorArea';
 
@@ -14,7 +15,7 @@
   type SummaryCategory = RoomCategory | 'uncategorized';
 
   // Geometry supplies current areas; saved boundaries supply names/categories.
-  let allRooms = $derived(floor ? resolveRooms(floor, detectedRooms) : []);
+  let allRooms = $derived(floor ? statedRooms(floor, settings.wallMeasureMode, detectedRooms) : []);
 
   let totalArea = $derived(allRooms.reduce((sum: number, r: Room) => sum + r.area, 0));
   let interiorArea = $derived.by(() => {

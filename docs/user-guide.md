@@ -454,6 +454,11 @@ between adjoining wall faces"); the PNG, SVG, DXF and PDF exports print wall
 lengths the same way, and a curved wall always shows its centreline length.
 The clear span leaves out half the thickness of each wall that meets the wall
 at a corner, at either end: a 4 m wall between two 15 cm walls reads 3.85 m.
+Room areas follow the same setting: with **Edge to edge** a room's area is the
+floor between its wall faces, so four 2 m walls enclose 4 m²; with
+**Centerline** it is measured to the middle of the walls. The area appears on
+the room label, in the room's properties, the area summary, the 3D label and
+the exports.
 A wall's **Length** in Wall Properties, the label while drawing it, a typed
 length and the wall's elevation all state the same number as its dimension
 line. A wall that ends against the middle of another wall (a T-junction) is

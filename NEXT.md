@@ -31,6 +31,11 @@ default for existing users except where noted.
   pointer when it is on the wall. A paste on another floor lands at the same
   coordinates; loose openings go to the wall above or below, or a notice says to
   select a wall.
+- **Room area in Edge to edge mode (#166).** With Measure walls set to Edge to edge,
+  every room area shown or exported is the floor between the wall faces
+  (`src/lib/utils/statedRoomArea.ts`); Centerline is unchanged. Saved projects and the
+  interchange file keep the centre-line `area`, and `statistics` in `plan.json` was
+  already interior.
 - **Wall length in Edge to edge mode (#121).** The wall's Length field, the readout
   while drawing and the elevation state the clear span the dimension line shows, and a
   typed length sets it (`src/lib/utils/wallClearSpan.ts`). Centreline mode is unchanged.
