@@ -18,6 +18,7 @@
   import type { Point, Wall, Door, Window as Win, FurnitureItem, Stair, Column, GuideLine, Measurement, Annotation, TextAnnotation, CustomEntourageDef } from '$lib/models/types';
   import type { Floor, Room } from '$lib/models/types';
   import { resolveRoomGeometry, roomLabelPosition, roomCentroid } from '$lib/utils/roomDetection';
+  import { statedRoomAreas } from '$lib/utils/statedRoomArea';
   import { roomHoles } from '$lib/utils/roomNesting';
   import { getFloorBelow } from '$lib/utils/floors';
   import { detectOuterWalls } from '$lib/utils/outerWalls';
@@ -965,7 +966,7 @@
 
   function drawRooms() {
     if (!currentFloor) return;
-    _drawRooms(getCS(), currentFloor, detectedRooms, currentSelectedRoomId, showRoomLabels, showDimensions, dimSettings, roomPolygons);
+    _drawRooms(getCS(), currentFloor, shownRooms(), currentSelectedRoomId, showRoomLabels, showDimensions, dimSettings, roomPolygons);
   }
 
   function drawAngleGuides(start: Point) {
@@ -1015,6 +1016,17 @@
     lastRoomFloorId = currentFloor.id;
     detectedRooms = newRooms;
     detectedRoomsStore.set(newRooms);
+  }
+
+  // Rooms as labelled: the area between wall faces when walls are measured edge to edge (issue #166).
+  let shownRoomsFor: { rooms: Room[]; mode: string; shown: Room[] } | null = null;
+  function shownRooms(): Room[] {
+    const mode = dimSettings.wallMeasureMode;
+    if (mode !== 'edge' || !currentFloor) return detectedRooms;
+    if (shownRoomsFor?.rooms !== detectedRooms || shownRoomsFor.mode !== mode) {
+      shownRoomsFor = { rooms: detectedRooms, mode, shown: statedRoomAreas(detectedRooms.map(room => ({ room, polygon: roomPolygons.get(room.id) ?? [] })), currentFloor.walls, mode) };
+    }
+    return shownRoomsFor.shown;
   }
 
   function drawGuides() {
@@ -2094,7 +2106,7 @@
         dimensionsVisible: floor === currentFloor && layerVis.annotations,
         textAnnotationsVisible: floor === currentFloor && layerVis.textAnnotations,
         roomLabels: floor === currentFloor && showRoomLabels
-          ? detectedRooms.map(room => ({ room, polygon: roomPolygons.get(room.id) ?? [] })) : undefined,
+          ? shownRooms().map(room => ({ room, polygon: roomPolygons.get(room.id) ?? [] })) : undefined,
         units: dimSettings.units,
         zoom: fittedZoom,
         entourageAspect: id => entourageAspect(id, customEntourageDefs) || 1,
@@ -4229,7 +4241,7 @@
   <div style:--visible-bottom={`${zoomControlsBottom}px`} class="absolute bottom-2 right-2 max-md:bottom-[calc(var(--visible-bottom)+3rem)] max-md:left-2 max-md:overflow-x-auto max-md:min-h-12 max-md:items-center whitespace-nowrap [&>*]:shrink-0 md:max-w-[calc(100%-14.5rem)] md:justify-end md:overflow-hidden bg-white/80 rounded px-2 py-1 text-xs text-gray-500 flex gap-3">
     {#if detectedRooms.length > 0}
       <span>{$t(detectedRooms.length === 1 ? 'canvasStatus.roomsOne' : 'canvasStatus.roomsMany', { count: detectedRooms.length })}</span>
-      <span>{formatArea(detectedRooms.reduce((s, r) => s + r.area, 0), $projectSettings.units)}</span>
+      <span>{formatArea(statedRoomAreas(detectedRooms.map(room => ({ room, polygon: roomPolygons.get(room.id) ?? [] })), currentFloor?.walls ?? [], $projectSettings.wallMeasureMode).reduce((s, r) => s + r.area, 0), $projectSettings.units)}</span>
       <span class="text-gray-300">|</span>
     {/if}
     {#if currentFloor}

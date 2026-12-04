@@ -3,7 +3,8 @@ import { furnitureCaptionBounds } from './furnitureCaption';
 import { getFurnitureSize } from './furnitureCatalog';
 import { wallPointAt, entourageAspect } from './canvasRenderer';
 import { planContentBounds } from './planContentBounds';
-import { getRoomPolygon, resolveRooms } from './roomDetection';
+import { getRoomPolygon } from './roomDetection';
+import { statedRooms } from './statedRoomArea';
 
 export type PrintOptions = { pageSize: 'a4' | 'letter'; orientation: 'landscape' | 'portrait'; scale: 'fit' | 25 | 50 | 100 | 200 };
 export type Bounds = { minX: number; minY: number; maxX: number; maxY: number };
@@ -62,7 +63,7 @@ export function printPageLayout(floor: Floor, customEntourage: CustomEntourageDe
   if (!geometry) return null;
   let layout = calculatePrintLayout(geometry, options);
   if (!ink) return layout;
-  const rooms = ink.roomLabels || ink.roomDimensions ? resolveRooms(floor).map(room => ({ room, polygon: getRoomPolygon(room, floor.walls) })) : [];
+  const rooms = ink.roomLabels || ink.roomDimensions ? statedRooms(floor, ink.wallMeasureMode).map(room => ({ room, polygon: getRoomPolygon(room, floor.walls) })) : [];
   for (let pass = 0; pass < 8; pass++) {
     const zoom = layout.mmPerCm * ink.pixelsPerMm;
     const text = planContentBounds(floor, { context: ink.context, zoom, units: ink.units,

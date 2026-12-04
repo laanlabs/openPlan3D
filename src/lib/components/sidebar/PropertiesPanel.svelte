@@ -7,7 +7,7 @@
   import { t, locale, type TranslationKey } from '$lib/i18n';
   const furnitureFinishLabels: Record<string, TranslationKey> = {"Wood": "furnitureFinish.Wood", "Metal": "furnitureFinish.Metal", "Fabric": "furnitureFinish.Fabric", "Leather": "furnitureFinish.Leather", "Glass": "furnitureFinish.Glass", "Plastic": "furnitureFinish.Plastic", "Stone": "furnitureFinish.Stone", "Ceramic": "furnitureFinish.Ceramic"};
   import { furnitureFinishes } from '$lib/utils/furnitureFinishes';
-  import { resolveRooms } from '$lib/utils/roomDetection';
+  import { statedRooms } from '$lib/utils/statedRoomArea';
   import { onDestroy } from 'svelte';
   import ItemDetailsPanel from './ItemDetailsPanel.svelte';
   import StairHeightField from './StairHeightField.svelte';
@@ -65,7 +65,7 @@
   let selectedEntourage = $derived(floor?.entourage?.find(en => en.id === selId) ?? null);
   let hasBgImage = $derived(!!floor?.backgroundImage);
   let selectedRoom = $derived(floor && selRoomId
-    ? resolveRooms(floor, detectedRooms).find(r => r.id === selRoomId) ?? null
+    ? statedRooms(floor, settings.wallMeasureMode, detectedRooms).find(r => r.id === selRoomId) ?? null
     : null);
 
   // Helper to get the parent wall for selected door/window

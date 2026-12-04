@@ -17,7 +17,8 @@ import { drawFurnitureDxf } from './furnitureDxf';
 import { wallDimensionLabel } from './wallDimensionLabel';
 import type { Project } from '$lib/models/types';
 import { getCatalogItem, getFurnitureSize } from '$lib/utils/furnitureCatalog';
-import { resolveRooms, getRoomPolygon, roomLabelPosition } from '$lib/utils/roomDetection';
+import { getRoomPolygon, roomLabelPosition } from '$lib/utils/roomDetection';
+import { statedRooms } from '$lib/utils/statedRoomArea';
 import { roomHoles } from './roomNesting';
 import { projectSettings, formatArea, formatLength } from '$lib/stores/settings';
 import { currentPlanExportVisibility } from '$lib/stores/planVisibility';
@@ -77,7 +78,7 @@ export function exportDXF(project: Project, language: Locale = 'en', visibility:
 
   // Draw rooms (labels)
   d.setActiveLayer('ROOMS');
-  const rooms = resolveRooms(floor);
+  const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode);
   const polygons = rooms.map(room=>getRoomPolygon(room,floor.walls)), holes=roomHoles(polygons);
   for (const [index, room] of visibility.roomLabels ? rooms.entries() : []) {
     const poly = polygons[index];

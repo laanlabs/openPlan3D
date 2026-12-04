@@ -47,6 +47,7 @@
   import { createFurnitureModelWithGLB, createPlacedFurnitureModel } from '$lib/utils/furnitureModelLoader';
   import { placedFurnitureY } from '$lib/utils/furnitureElevation';
   import { addFurniture } from '$lib/stores/project';
+  import { statedRoomAreas } from '$lib/utils/statedRoomArea';
   import { detectRooms, resolveRoomGeometry, getRoomPolygon, roomCentroid, roomLabelPosition } from '$lib/utils/roomDetection';
   import { getMaterial } from '$lib/utils/materials';
   import { doorFrameBoxes, windowOuterBars } from '$lib/utils/openingFrames';
@@ -1788,6 +1789,7 @@
     // Resolve labels and materials from this floor, including after a 3D floor switch.
     const rooms = resolveRoomGeometry(floor);
     const holes = roomHoles(rooms.map(r => r.polygon));
+    const statedAreas = statedRoomAreas(rooms, floor.walls, get(projectSettings).wallMeasureMode).map(room => room.area);
     for (let ri = 0; ri < rooms.length; ri++) {
       const { room, polygon: poly } = rooms[ri];
       if (poly.length < 3) continue;
@@ -1904,7 +1906,7 @@
       ctx2.fillText(room.name, 128, 26);
       ctx2.font = '16px sans-serif';
       ctx2.fillStyle = '#d1d5db';
-      ctx2.fillText(formatArea(room.area, get(projectSettings).units), 128, 50);
+      ctx2.fillText(formatArea(statedAreas[ri], get(projectSettings).units), 128, 50);
 
       const tex = ownColorCanvasTexture(canvas);
       const spriteMat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });

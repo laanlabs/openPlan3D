@@ -20,7 +20,8 @@ import { wallPlanBounds } from './wallPlanGeometry';
 import { wallDimensionLabel } from './wallDimensionLabel';
 import type { Project, Floor, FurnitureItem } from '$lib/models/types';
 import { getCatalogItem, getFurnitureSize } from '$lib/utils/furnitureCatalog';
-import { resolveRooms, getRoomPolygon, roomLabelPosition } from '$lib/utils/roomDetection';
+import { getRoomPolygon, roomLabelPosition } from '$lib/utils/roomDetection';
+import { statedRooms } from '$lib/utils/statedRoomArea';
 import { drawStair, drawFurnitureItem, drawColumn, drawDoorOnWall, drawWindowOnWall, drawEntourageItems, drawTextAnnotations, drawAnnotations, drawPersistedMeasurements } from '$lib/utils/canvasRenderer';
 import type { CanvasState } from '$lib/utils/canvasInteraction';
 import { projectSettings, formatArea, formatLength } from '$lib/stores/settings';
@@ -73,7 +74,7 @@ function extendBoundsForOpenings(
 function extendBoundsForRoomLabels(floor: Floor, bounds: { minX: number; minY: number; maxX: number; maxY: number }) {
   const ctx = document.createElement('canvas').getContext('2d');
   if (!ctx) return;
-  const rooms = resolveRooms(floor), polygons = rooms.map(room=>getRoomPolygon(room,floor.walls));
+  const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode), polygons = rooms.map(room=>getRoomPolygon(room,floor.walls));
   const holes = roomHoles(polygons);
   for (const [index,room] of rooms.entries()) {
     const poly = polygons[index];
@@ -254,7 +255,7 @@ export async function exportAsPNG(canvas: HTMLCanvasElement | null, project?: Pr
 
       // Draw room fills
       const ROOM_COLORS = ['#bfdbfe', '#fde68a', '#bbf7d0', '#fecaca', '#ddd6fe', '#a5f3fc', '#fed7aa'];
-      const rooms = resolveRooms(floor);
+      const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode);
       const polygons = rooms.map(room => getRoomPolygon(room, floor.walls));
       const holes = roomHoles(polygons);
       for (let ri = 0; ri < rooms.length; ri++) {
@@ -386,7 +387,7 @@ export function exportAsSVG(project: Project, language: Locale = 'en', visibilit
 
   // Room fills
   const ROOM_COLORS_SVG = ['#bfdbfe', '#fde68a', '#bbf7d0', '#fecaca', '#ddd6fe', '#a5f3fc', '#fed7aa'];
-  const rooms = resolveRooms(floor);
+  const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode);
   const polygons = rooms.map(room => getRoomPolygon(room, floor.walls));
   const holes = roomHoles(polygons);
   for (let ri = 0; ri < rooms.length; ri++) {
@@ -756,7 +757,7 @@ function renderPDF(project: Project, preparedImages: ReadonlyMap<string,HTMLImag
 
   // Room fills
   const ROOM_COLORS = ['#bfdbfe', '#fde68a', '#bbf7d0', '#fecaca', '#ddd6fe', '#a5f3fc', '#fed7aa'];
-  const rooms = resolveRooms(floor);
+  const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode);
   const polygons = rooms.map(room => getRoomPolygon(room, floor.walls));
   const holes = roomHoles(polygons);
   for (let ri = 0; ri < rooms.length; ri++) {
