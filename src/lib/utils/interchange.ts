@@ -43,6 +43,7 @@ import { exportedFurnitureCategory } from './furnitureCategories';
 import { furnitureElevation } from './furnitureElevation';
 import { getRoomPolygon, resolveRooms } from './roomDetection';
 import { roomHoles, roomInteriorPoint } from './roomNesting';
+import { isRoomTypeKey, roomTypeOfName } from '$lib/i18n/roomTypeNames';
 
 export { INTERCHANGE_BLOCK_KEYS };
 export type { InterchangeState } from '$lib/models/types';
@@ -65,16 +66,12 @@ const DOOR_STYLES: Record<Exclude<Door['type'], 'opening'>, 'single' | 'double' 
   single: 'single', double: 'double', sliding: 'sliding', french: 'double', pocket: 'sliding', bifold: 'single', garage: 'double',
 };
 
-/** roomplanImport's mapSectionLabel, reversed: the keys are itemDetails' ROOM_TYPES. */
-const SECTION_LABELS: Record<string, string> = {
-  livingRoom: 'Living Room', bedroom: 'Bedroom', kitchen: 'Kitchen', bathroom: 'Bathroom', diningRoom: 'Dining Room',
-  laundryRoom: 'Laundry', office: 'Office', hallway: 'Hallway', garage: 'Garage', closet: 'Closet', pantry: 'Pantry', entryway: 'Entryway',
-};
-/** A room's native type when set, else the type whose key or display name the room is named after, else 'room'. */
+/**
+ * A room's native type when set, else the type the room is named after, else 'room'. The name may be
+ * the type's key or its name in any interface language: a "Küche" is a kitchen in the file, as a "Kitchen" is.
+ */
 function sectionLabel(name: string, roomType?: string | null): string {
-  if (roomType && Object.hasOwn(SECTION_LABELS, roomType)) return roomType;
-  const wanted = name.trim().toLowerCase();
-  return Object.entries(SECTION_LABELS).find(([key, display]) => key.toLowerCase() === wanted || display.toLowerCase() === wanted)?.[0] ?? 'room';
+  return isRoomTypeKey(roomType) ? roomType : roomTypeOfName(name) ?? 'room';
 }
 
 /**

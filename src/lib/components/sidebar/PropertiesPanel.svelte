@@ -2,6 +2,8 @@
   import { wallMaterialLabels } from '$lib/i18n/wallMaterialLabels';
   import { entourageLabels } from '$lib/i18n/entourageLabels';
   import { wallEditingMessage } from '$lib/i18n/wallEditingMessages';
+  import { roomTypeOfName } from '$lib/i18n/roomTypeNames';
+  import { roomTypeName } from '$lib/utils/defaultNames';
   import { roomTypeLabels, roomColorLabels, floorGroupLabels, floorMaterialLabels } from '$lib/i18n/roomPropertyLabels';
   import { furnitureName, customModelName } from '$lib/i18n/furnitureNames';
   import { t, locale, type TranslationKey } from '$lib/i18n';
@@ -336,33 +338,36 @@
   }
 
   const roomTypes = [
-    { id: 'living', label: 'Living Room', icon: '🛋️' },
-    { id: 'bedroom', label: 'Bedroom', icon: '🛏️' },
-    { id: 'kitchen', label: 'Kitchen', icon: '🍳' },
-    { id: 'bathroom', label: 'Bathroom', icon: '🚿' },
-    { id: 'dining', label: 'Dining Room', icon: '🍽️' },
-    { id: 'office', label: 'Office', icon: '💻' },
-    { id: 'hallway', label: 'Hallway', icon: '🚶' },
-    { id: 'closet', label: 'Closet', icon: '👔' },
-    { id: 'laundry', label: 'Laundry', icon: '🧺' },
-    { id: 'garage', label: 'Garage', icon: '🚗' },
-    { id: 'custom', label: 'Custom', icon: '✏️' },
-  ];
+    { id: 'living', type: 'livingRoom', icon: '🛋️' },
+    { id: 'bedroom', type: 'bedroom', icon: '🛏️' },
+    { id: 'kitchen', type: 'kitchen', icon: '🍳' },
+    { id: 'bathroom', type: 'bathroom', icon: '🚿' },
+    { id: 'dining', type: 'diningRoom', icon: '🍽️' },
+    { id: 'office', type: 'office', icon: '💻' },
+    { id: 'hallway', type: 'hallway', icon: '🚶' },
+    { id: 'closet', type: 'closet', icon: '👔' },
+    { id: 'laundry', type: 'laundryRoom', icon: '🧺' },
+    { id: 'garage', type: 'garage', icon: '🚗' },
+    { id: 'custom', type: null, icon: '✏️' },
+  ] as const;
 
   function onRoomType(e: Event) {
     if (!selectedRoom) return;
     const typeId = (e.target as HTMLSelectElement).value;
     const rt = roomTypes.find(t => t.id === typeId);
-    if (rt && rt.id !== 'custom') {
-      updateRoom(selectedRoom.id, { name: rt.label });
-      updateDetectedRoom(selectedRoom.id, { name: rt.label });
+    if (rt?.type) {
+      // The room takes the type's name as the menu shows it; from then on it is the user's text.
+      const name = roomTypeName(rt.type);
+      updateRoom(selectedRoom.id, { name });
+      updateDetectedRoom(selectedRoom.id, { name });
     }
   }
 
   let selectedRoomType = $derived(() => {
     if (!selectedRoom) return 'custom';
-    const match = roomTypes.find(t => t.label === selectedRoom!.name);
-    return match ? match.id : 'custom';
+    // A room named after a type in any interface language shows that type.
+    const type = roomTypeOfName(selectedRoom.name);
+    return roomTypes.find(t => t.type === type && type)?.id ?? 'custom';
   });
 
   const floorTexPaths: Record<string, string> = {

@@ -11,6 +11,7 @@ import { bifoldPoints } from './doorSymbol';
  */
 import type { Point, Wall, Door, Window as Win, FurnitureItem, Stair, Column, Floor, Annotation } from '$lib/models/types';
 import type { Room } from '$lib/models/types';
+import { roomTypeOfName, type RoomTypeKey } from '$lib/i18n/roomTypeNames';
 import type { CanvasState } from '$lib/utils/canvasInteraction';
 import { paletteOf } from '$lib/utils/canvasPalette';
 import type { ProjectSettings } from '$lib/stores/settings';
@@ -1375,17 +1376,18 @@ export function drawAnnotations(cs: CanvasState, floor: Floor, selectedAnnotatio
 
 // ── Rooms ────────────────────────────────────────────────────────────
 
-const ROOM_FILLS_BY_TYPE: Record<string, string> = {
-  'Living Room': 'rgba(96, 165, 250, 0.08)',
-  'Bedroom': 'rgba(167, 139, 250, 0.08)',
-  'Kitchen': 'rgba(251, 191, 36, 0.08)',
-  'Bathroom': 'rgba(45, 212, 191, 0.08)',
-  'Dining Room': 'rgba(251, 146, 60, 0.08)',
-  'Office': 'rgba(52, 211, 153, 0.08)',
-  'Hallway': 'rgba(156, 163, 175, 0.06)',
-  'Closet': 'rgba(244, 114, 182, 0.06)',
-  'Laundry': 'rgba(129, 140, 248, 0.08)',
-  'Garage': 'rgba(163, 163, 163, 0.08)',
+// A room named after a type ("Kitchen", or the same word in another interface language) is tinted and patterned for it.
+const ROOM_FILLS_BY_TYPE: Partial<Record<RoomTypeKey, string>> = {
+  livingRoom: 'rgba(96, 165, 250, 0.08)',
+  bedroom: 'rgba(167, 139, 250, 0.08)',
+  kitchen: 'rgba(251, 191, 36, 0.08)',
+  bathroom: 'rgba(45, 212, 191, 0.08)',
+  diningRoom: 'rgba(251, 146, 60, 0.08)',
+  office: 'rgba(52, 211, 153, 0.08)',
+  hallway: 'rgba(156, 163, 175, 0.06)',
+  closet: 'rgba(244, 114, 182, 0.06)',
+  laundryRoom: 'rgba(129, 140, 248, 0.08)',
+  garage: 'rgba(163, 163, 163, 0.08)',
 };
 const ROOM_FILLS_DEFAULT = [
   'rgba(167, 139, 250, 0.07)', 'rgba(96, 165, 250, 0.07)', 'rgba(52, 211, 153, 0.07)',
@@ -1404,14 +1406,14 @@ export function getRoomFill(room: Room, index: number): string {
     const b = parseInt(hex.substring(4, 6), 16);
     return `rgba(${r}, ${g}, ${b}, ${solid ? 0.45 : 0.12})`;
   }
-  return ROOM_FILLS_BY_TYPE[room.name] ?? ROOM_FILLS_DEFAULT[index % ROOM_FILLS_DEFAULT.length];
+  return ROOM_FILLS_BY_TYPE[roomTypeOfName(room.name) ?? 'pantry'] ?? ROOM_FILLS_DEFAULT[index % ROOM_FILLS_DEFAULT.length];
 }
 
 type FloorPatternType = 'wood' | 'tile' | 'stone' | 'none';
-const ROOM_FLOOR_PATTERN: Record<string, FloorPatternType> = {
-  'Living Room': 'wood', 'Bedroom': 'wood', 'Office': 'wood', 'Dining Room': 'wood', 'Hallway': 'wood',
-  'Kitchen': 'tile', 'Bathroom': 'tile', 'Laundry': 'tile',
-  'Garage': 'stone', 'Closet': 'none',
+const ROOM_FLOOR_PATTERN: Partial<Record<RoomTypeKey, FloorPatternType>> = {
+  livingRoom: 'wood', bedroom: 'wood', office: 'wood', diningRoom: 'wood', hallway: 'wood',
+  kitchen: 'tile', bathroom: 'tile', laundryRoom: 'tile',
+  garage: 'stone', closet: 'none',
 };
 
 export function drawRoomFloorPattern(cs: CanvasState, room: Room, screenPoly: Point[], holes: Point[][] = []): void {
@@ -1439,7 +1441,7 @@ export function drawRoomFloorPattern(cs: CanvasState, room: Room, screenPoly: Po
     }
   }
 
-  const pattern = ROOM_FLOOR_PATTERN[room.name] ?? 'wood';
+  const pattern = ROOM_FLOOR_PATTERN[roomTypeOfName(room.name) ?? 'pantry'] ?? 'wood';
   if (pattern === 'none' || zoom < 0.3) return;
 
   ctx.save();

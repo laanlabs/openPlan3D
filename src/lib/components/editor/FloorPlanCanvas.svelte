@@ -1004,7 +1004,8 @@
       detectedRoomsStore.set([]);
       return;
     }
-    const hash = currentFloor.id + JSON.stringify([currentFloor.walls, currentFloor.rooms]);
+    // The language is part of it: a room nobody named is "Room 1" in the interface language.
+    const hash = currentFloor.id + get(locale) + JSON.stringify([currentFloor.walls, currentFloor.rooms]);
     if (hash === lastWallHash) return;
     lastWallHash = hash;
     const previous = lastRoomFloorId === currentFloor.id ? detectedRooms : [];

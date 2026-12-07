@@ -3,6 +3,7 @@ import type { Project } from '$lib/models/types';
 import { currentProject, loadProject } from '$lib/stores/project';
 import { autoSave, markClean, saveError, saveState } from '$lib/stores/saveStatus';
 import { readProject } from '$lib/utils/projectValidation';
+import { copyName } from '$lib/utils/defaultNames';
 import { localStore, ProjectConflictError } from './datastore';
 import { prepareToLeave } from './deployment';
 
@@ -49,7 +50,7 @@ export async function openProject(
         if (++attempts > 5) throw new Error('Could not choose a new project ID. Try opening the file again.');
         candidate.id = newId();
       } while (storageReadable && await taken(candidate.id));
-      if (collision) candidate.name = `${candidate.name || 'Untitled Project'} (${kind === 'import' ? 'Imported copy' : 'Copy'})`;
+      if (collision) candidate.name = copyName(candidate.name, kind === 'import' ? 'imported' : 'copy');
       candidate.createdAt = new Date();
     }
     if (superseded()) return null;

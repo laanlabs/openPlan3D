@@ -1,5 +1,6 @@
 import { readProject } from '$lib/utils/projectValidation';
 import { randomUUID } from '$lib/utils/contentHash';
+import { copyName } from '$lib/utils/defaultNames';
 
 export const DATABASE_NAME = 'openplan3d-local';
 export const PROJECTS_STORAGE_KEY = 'floorplan_projects';
@@ -140,7 +141,7 @@ export async function migrateLegacy(tx: IDBTransaction, preserveUnreadable = fal
           copy.id = globalThis.crypto?.randomUUID?.() ?? `project-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
         } while (await request(projects.get(copy.id)) !== undefined);
       }
-      copy.name = `${copy.name || 'Untitled Project'} (Recovered from older tab)`;
+      copy.name = copyName(copy.name, 'olderTab');
       const recoveredRaw = JSON.stringify(copy);
       if (reuse) projects.put(recoveredRaw, copy.id); else projects.add(recoveredRaw, copy.id);
       meta.put({ id: copy.id, raw: recoveredRaw }, `recovered:${id}`);

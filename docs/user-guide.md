@@ -583,9 +583,19 @@ menu) has four tabs:
   leave the wall lengths out (see [section 11](#what-the-2d-exports-show)).
 - **Appearance**: **Language** (English, Português, Deutsch, Français,
   Español, 日本語, 한국어, 简体中文) and **Theme** (Light, Dark, System). The
-  language is remembered in this browser. A new floor is named in the language
-  shown when it is created ("Ground Floor", "Erdgeschoss", "1階"); changing
-  the language later does not rename floors, rooms or projects. **System** follows your device and is the default. The dark
+  language is remembered in this browser. Names the editor makes up are written
+  in the language shown at that moment: a new plan ("Untitled Project",
+  "Unbenanntes Projekt"), a plan started from a template and its floor, a new
+  floor ("Ground Floor", "Erdgeschoss", "1階"), a room named by choosing its
+  **Room Type** ("Kitchen", "Küche"), a copy ("Plan (Copy)", "Plan (Kopie)")
+  and the floors and typed rooms of a scan that carries no names. Changing the
+  language later renames nothing that is stored: floors, plans and rooms you
+  named or changed keep their names, also after a reload and in files you
+  export. A room nobody has named or changed is not stored; its label
+  ("Room 1", "Raum 1") follows the language until you rename the room or change
+  one of its properties. A file that has no floor names opens with the English
+  ones in every language. The small stack and number beside the floor switcher
+  is the number of floors (its tooltip spells it out). **System** follows your device and is the default. The dark
   theme covers the whole editor, including the plan canvas, rulers, mini-map
   and elevation view: walls, symbols and labels are drawn light on a dark
   background. Colours you chose are not changed in the project; one that would

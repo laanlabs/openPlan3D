@@ -51,9 +51,9 @@ it('names a floor in the interface language when it is created, and never rename
   expect(reread.floors.map(floor => floor.name)).toEqual(['Erdgeschoss', '1. Obergeschoss', 'Untergeschoss', '3階']);
 });
 
-it('keeps a template\'s stored floor name in English for now, while a floor added to it is localized', async () => {
+it('names a template\'s floor in the interface language, like a floor added to it', async () => {
   await locale.set('fr');
-  expect(houseTemplates[0].create().floors[0].name).toBe('Ground Floor');
+  expect(houseTemplates[0].create().floors[0].name).toBe('Rez-de-chaussée');
   expect(createDefaultFloor(1).name).toBe('Étage 1');
 });
 
