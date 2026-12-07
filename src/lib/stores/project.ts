@@ -18,6 +18,7 @@ import { readProject } from '$lib/utils/projectValidation';
 import { mergeRoomPlanFloors, selectableContentIds, type AddedContent } from '$lib/utils/roomplanMerge';
 import { movePlanSelection } from '$lib/utils/moveToFloor';
 import { doorJoin } from '$lib/utils/scanAlignment';
+import { nudgeFloor, type NudgeOutcome } from '$lib/utils/nudge';
 
 
 function uid(): string {
@@ -476,6 +477,17 @@ export function transformFurnitureDuringDrag(id: string, updates: Partial<Pick<F
  *  Alias for beginDrag() for backward compatibility. */
 export function commitFurnitureMove() {
   snapshot('Moved furniture');
+}
+
+/**
+ * Move the selection by an exact `delta` (plan cm) as one Undo step; see nudgeFloor for what moves and how.
+ * Presses that share a `burst` name (the repeats of one held key) and follow within the coalescing window
+ * join the Undo step of the first.
+ */
+export function nudgeSelection(ids: ReadonlySet<string>, delta: Point, burst?: string): NudgeOutcome {
+  let outcome: NudgeOutcome = { moved: 0, locked: 0, blocked: false };
+  mutate(floor => { outcome = nudgeFloor(floor, ids, delta); }, 'Moved plan geometry', burst);
+  return outcome;
 }
 
 /** Rotate supported unlocked objects and walls around their collective bounds center. */

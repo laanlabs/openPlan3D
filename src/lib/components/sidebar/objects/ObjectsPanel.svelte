@@ -231,7 +231,8 @@
   </SymbolTile>
 {/snippet}
 
-<div bind:this={panel} class="space-y-3 pb-14">
+<!-- data-arrow-keys: the arrows move between the search box and the results here, so they do not nudge the plan's selection. -->
+<div bind:this={panel} data-arrow-keys class="space-y-3 pb-14">
   <!-- Stays in view while the list scrolls; the negative margins cover the scroller's padding. -->
   <div class="sticky top-0 z-10 -mx-3 -mt-3 px-3 pt-3 pb-2 bg-white space-y-2">
     <div class="relative">

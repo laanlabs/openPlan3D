@@ -15,7 +15,7 @@
   import { planContentBounds, hasPlanContent } from '$lib/utils/planContentBounds';
   import { connectedWallEndpoints } from '$lib/utils/wallEditing';
   import { createDrawScheduler } from '$lib/utils/drawScheduler';
-  import { activeFloor, selectedTool, selectedElementId, selectedElementIds, selectedRoomId, addWall, addDoor, addWindow, updateWall, moveWallEndpoint, moveWallGeometryDuringDrag, updateDoor, updateWindow, addFurniture, moveFurniture, transformFurnitureDuringDrag, rotateFurniture, rotateSelection, setFurnitureRotation, scaleFurniture, removeElement, placingFurnitureId, placingRotation, placingDoorType, placingWindowType, detectedRoomsStore, duplicateDoor, duplicateWindow, duplicateFurniture, duplicateSelection, pasteSelection, moveWallParallel, splitWall, wallSplitIntersectsOpening, snapEnabled, placingStair, addStair, moveStair, updateStair, placingColumn, placingColumnShape, addColumn, moveColumn, updateColumn, calibrationMode, calibrationPoints, updateBackgroundImage, moveBackgroundImage, setBackgroundImage, canvasZoom, canvasMinimumZoom, canvasCamX, canvasCamY, panMode, showFurnitureStore, addGuide, moveGuide, removeGuide, beginUndoGroup, endUndoGroup, layerVisibility, updateRoom, addMeasurement, updateMeasurement, removeMeasurement, addAnnotation, removeAnnotation, updateAnnotation, addTextAnnotation, removeTextAnnotation, updateTextAnnotation, moveTextAnnotation, toggleFurnitureLock, toggleSelectionLock, createGroup, ungroupElements, findGroupForElement, placingEntourageId, addEntourageItem, moveEntourage, resizeEntourage, currentProject, elevationWallId, elevationPickMode, doorJoinMode, joinScanDoors } from '$lib/stores/project';
+  import { activeFloor, selectedTool, selectedElementId, selectedElementIds, selectedRoomId, addWall, addDoor, addWindow, updateWall, moveWallEndpoint, moveWallGeometryDuringDrag, updateDoor, updateWindow, addFurniture, moveFurniture, transformFurnitureDuringDrag, rotateFurniture, rotateSelection, setFurnitureRotation, scaleFurniture, removeElement, placingFurnitureId, placingRotation, placingDoorType, placingWindowType, detectedRoomsStore, duplicateDoor, duplicateWindow, duplicateFurniture, duplicateSelection, pasteSelection, moveWallParallel, splitWall, wallSplitIntersectsOpening, snapEnabled, placingStair, addStair, moveStair, updateStair, placingColumn, placingColumnShape, addColumn, moveColumn, updateColumn, calibrationMode, calibrationPoints, updateBackgroundImage, moveBackgroundImage, setBackgroundImage, canvasZoom, canvasMinimumZoom, canvasCamX, canvasCamY, panMode, showFurnitureStore, addGuide, moveGuide, removeGuide, beginUndoGroup, endUndoGroup, layerVisibility, updateRoom, addMeasurement, updateMeasurement, removeMeasurement, addAnnotation, removeAnnotation, updateAnnotation, addTextAnnotation, removeTextAnnotation, updateTextAnnotation, moveTextAnnotation, toggleFurnitureLock, toggleSelectionLock, createGroup, ungroupElements, findGroupForElement, placingEntourageId, addEntourageItem, moveEntourage, resizeEntourage, currentProject, elevationWallId, elevationPickMode, doorJoinMode, joinScanDoors, nudgeSelection } from '$lib/stores/project';
   import type { Point, Wall, Door, Window as Win, FurnitureItem, Stair, Column, GuideLine, Measurement, Annotation, TextAnnotation, CustomEntourageDef } from '$lib/models/types';
   import type { Floor, Room } from '$lib/models/types';
   import { resolveRoomGeometry, roomLabelPosition, roomCentroid } from '$lib/utils/roomDetection';
@@ -29,12 +29,13 @@
   import { drawFurnitureIcon } from '$lib/utils/furnitureIcons';
   import { handleGlobalShortcut, isEditingField, isControlKey } from '$lib/utils/shortcuts';
   import { hasOpenModal } from '$lib/utils/modalDialog';
+  import { nudgeDelta, nudgeKeyOf, nudgeStep, nudgeStepLabel, type NudgeKey } from '$lib/utils/nudge';
   import { focusInlineEditor } from '$lib/utils/inlineEditorFocus';
   import ContextMenu from './ContextMenu.svelte';
   import { stairHasHandedness } from '$lib/utils/stairPlanGeometry';
   import { flipStair } from '$lib/utils/stairFlip';
   import ClipboardNotice from './ClipboardNotice.svelte';
-  import { planClipboard, copyPlanSelection, pastePlanClipboard, pasteWallTarget, pasteClipboardProperties, dismissClipboardNotice } from '$lib/stores/planClipboard';
+  import { planClipboard, copyPlanSelection, pastePlanClipboard, pasteWallTarget, pasteClipboardProperties, dismissClipboardNotice, speak } from '$lib/stores/planClipboard';
   import MoveToFloorMenu from './MoveToFloorMenu.svelte';
   import { roomPresets, placePreset } from '$lib/utils/roomPresets';
   import { roomTemplates, placeRoomTemplate } from '$lib/utils/roomTemplates';
@@ -3469,6 +3470,33 @@
     return drawnWallEnd(wallStart, endPt, lenCm, currentFloor?.walls ?? [], dimSettings.wallMeasureMode);
   }
 
+  let nudgeBurst = 0;
+  const nudgeMessages = { ArrowLeft: 'nudge.left', ArrowRight: 'nudge.right', ArrowUp: 'nudge.up', ArrowDown: 'nudge.down' } as const;
+  // Places where the arrow keys already mean something. Text fields, sliders and open dialogs never get this far.
+  const NUDGE_KEEPS_OUT = '[data-arrow-keys], [role="menu"], [role="listbox"], [role="combobox"], [role="tablist"], [role="dialog"], dialog';
+  /**
+   * An arrow key moves the selection by an exact step (src/lib/utils/nudge.ts), like the other plan shortcuts
+   * wherever focus is except where arrows already do something. False leaves the key to whatever else wants it.
+   */
+  function nudgeWithKey(key: NudgeKey, e: KeyboardEvent): boolean {
+    const target = e.target as Element | null;
+    if (e.defaultPrevented || !currentFloor || elevationOpen || canvasGestureActive || ctxMenuVisible || wallStart || measureStart || annotationStart) return false;
+    if (target?.closest?.(NUDGE_KEEPS_OUT)) return false;
+    const ids = fitSelectionIds();
+    if (selectedGuideId) ids.add(selectedGuideId);
+    // A selected room moves as its walls do when it is dragged.
+    for (const wallId of detectedRooms.find(room => room.id === currentSelectedRoomId)?.walls ?? []) ids.add(wallId);
+    if (!ids.size) return false;
+    e.preventDefault();
+    // The repeats of a held key join the Undo step of the press that started them.
+    if (!e.repeat) nudgeBurst++;
+    const units = dimSettings.units;
+    const outcome = nudgeSelection(ids, nudgeDelta(key, nudgeStep(units, e.shiftKey)), `nudge:${nudgeBurst}`);
+    if (!e.repeat) speak(outcome.moved ? nudgeMessages[key] : 'nudge.none', { distance: nudgeStepLabel(units, e.shiftKey) });
+    markDirty();
+    return true;
+  }
+
   function onKeyDown(e: KeyboardEvent) {
     if (hasOpenModal()) return;
     if (e.target === canvas && (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) {
@@ -3514,6 +3542,9 @@
         return;
       }
     }
+
+    const nudgeKey = nudgeKeyOf(e);
+    if (nudgeKey && nudgeWithKey(nudgeKey, e)) return;
 
     if ((e.key === 'Delete' || e.key === 'Backspace') && currentSelectedIds.size >= 2) clearAuxiliarySelection();
 

@@ -393,6 +393,19 @@ picks one (in the box, the first result) and **Esc** clears the search.
 - With two or more items selected, an alignment bar appears: **Align Left**,
   **Center Horizontal**, **Align Right**, **Align Top**, **Center Vertical**,
   **Align Bottom**, **Distribute Horizontally**, **Distribute Vertically**.
+- The **arrow keys** move the selection 1 cm, or 10 cm with **Shift** (1/2 inch
+  and 6 inches when the project is in feet and inches). The step is exact: grid,
+  wall and object snapping do not apply. Everything you can drag moves this
+  way — furniture, symbols, stairs, columns, notes, measurements, dimensions,
+  guides, walls, a selected room, and several things at once. A wall takes the
+  corners joined to it along, as when you drag it, and a step that would shrink
+  a joined wall to nothing is refused. A door or window slides along its wall:
+  on a wall that runs across the screen use **←** / **→**, on one that runs up
+  the screen use **↑** / **↓**; the other two keys leave it where it is, and it
+  stops a tenth of the wall's length from each end, as when dragged. Locked
+  items stay put. Each press is one Undo step; holding a key repeats and is one
+  step in all. The arrows keep their usual job in text fields, menus, dialogs
+  and the Objects tab, and with **Ctrl**, **Cmd** or **Alt** held.
 - **Ctrl+C** / **Ctrl+V** copy and paste the selection; **Delete** removes it.
   On the floor it was copied from, each paste lands 30 cm further down and to
   the right, and a door or window copied by itself goes a tenth of the way
@@ -1206,6 +1219,7 @@ Press **?** in the editor to see this list on screen (**Copy All** copies it;
 | **Ctrl+A** / **Ctrl+D** | Select all / Deselect all |
 | **Esc** | Cancel the current tool, drawing or door join, deselect |
 | **R** | Rotate selection (15° steps; walls included when several things are selected; also rotates the placement preview) |
+| **←** **↑** **↓** **→** / with **Shift** | Move the selection 1 cm / 10 cm (1/2 inch / 6 inches in feet and inches), ignoring snapping; a door or window slides along its wall |
 | **Delete** / **Backspace** | Delete selected |
 | **Ctrl+L** | Lock / Unlock |
 | **Ctrl+G** / **Ctrl+Shift+G** | Group / Ungroup |

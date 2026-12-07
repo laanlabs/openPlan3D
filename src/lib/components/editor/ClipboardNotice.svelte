@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from '$lib/i18n';
-  import { clipboardNotice, dismissClipboardNotice } from '$lib/stores/planClipboard';
+  import { clipboardNotice, dismissClipboardNotice, spokenNotice } from '$lib/stores/planClipboard';
 </script>
 
 <!-- What the last copy/paste action did (a pill that leaves by itself) or could not do (a banner to dismiss).
@@ -16,3 +16,7 @@
     <button class="shrink-0 underline" onclick={dismissClipboardNotice}>{$t('clipboard.dismiss')}</button>
   </div>
 {/if}
+<!-- Heard, not seen: what a keyboard move did. The region stays in the page so a change of its text is read out;
+     the no-break space makes the same message twice in a row a change. aria-live rather than role="status":
+     it is announced the same way, and an empty region is not one more "status" on the page. -->
+<div aria-live="polite" aria-atomic="true" data-spoken-notice class="sr-only">{$spokenNotice ? $t($spokenNotice.message, $spokenNotice.values) + ($spokenNotice.turn % 2 ? '' : '\u00a0') : ''}</div>
