@@ -9,6 +9,15 @@ file as the detailed backlog and evidence history.
 Seven pieces, each built on its own branch and merged into one. None changes a
 default for existing users except where noted.
 
+- **Arrow-key nudge.** In the 2D plan the arrow keys move the selection by an exact
+  1 cm, or 10 cm with Shift (1/2 inch and 6 inches in feet and inches), with no
+  snapping (`src/lib/utils/nudge.ts`, `nudgeSelection` in the project store). A wall
+  takes its joined corners along; a door or window slides along its wall for the two
+  keys nearer the wall's direction and stops 10% from each end, like a drag; locked
+  furniture and symbols stay. One Undo step per press, and the repeats of a held key
+  join it. Screen readers hear "Moved 1 cm right" from a hidden status line in
+  `ClipboardNotice.svelte`. Open: openings do not stop at each other (dragging does
+  not either); room labels and the tracing image are not nudged.
 - **Dark theme (#164).** The plan canvas, grid, rulers, mini-map, status strip and
   elevation view follow the theme (`src/lib/utils/canvasPalette.ts`); before, only the
   panels did. Exports, the print sheet and library thumbnails keep the light palette.
