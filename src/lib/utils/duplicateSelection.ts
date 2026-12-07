@@ -97,6 +97,7 @@ export function pasteClipboardSelection(source: Floor, floor: Floor, selected: R
     if (!selected.has(wall.id)) continue;
     const copy = structuredClone(wall);
     copy.id = uid(); mapping.set(wall.id, copy.id);
+    delete copy.locked; // A copy is a new wall still to be placed.
     copy.start = offset(copy.start); copy.end = offset(copy.end);
     if (copy.curvePoint) copy.curvePoint = offset(copy.curvePoint);
     floor.walls.push(copy);

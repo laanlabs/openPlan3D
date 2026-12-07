@@ -15,7 +15,7 @@
   import type { DetailTarget } from '$lib/models/types';
   import { catalogAssetUrl } from '$lib/utils/catalogAssetUrl';
 
-  import { currentProject, activeFloor, selectedElementId, selectedRoomId, updateWall, resizeWallLength, reverseWall, updateDoor, updateWindow, updateRoom, updateFurniture, detectedRoomsStore, updateStair, updateColumn, updateBackgroundImage, setBackgroundImage, calibrationMode, calibrationPoints, doorJoinMode, updateTextAnnotation, toggleFurnitureLock, updateEntourageItem, removeElement, elevationWallId } from '$lib/stores/project';
+  import { currentProject, activeFloor, selectedElementId, selectedRoomId, updateWall, resizeWallLength, reverseWall, updateDoor, updateWindow, updateRoom, updateFurniture, detectedRoomsStore, updateStair, updateColumn, updateBackgroundImage, setBackgroundImage, calibrationMode, calibrationPoints, doorJoinMode, updateTextAnnotation, toggleFurnitureLock, setWallsLocked, setOuterWallsLocked, updateEntourageItem, removeElement, elevationWallId } from '$lib/stores/project';
   import { wallLength as calcWallLength, MIN_WALL_LENGTH, type WallEndpoint } from '$lib/utils/wallEditing';
   import { measuresClearSpan, planStatedWallResize, wallStatedLength } from '$lib/utils/wallClearSpan';
   import { openingOnWall } from '$lib/utils/wallProfiles';
@@ -399,17 +399,27 @@
     <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
       <span class="w-6 h-6 bg-gray-200 rounded flex items-center justify-center text-xs">▭</span>
       {$t('wallProperties.heading')}
+      <button
+        onclick={() => { if (selectedWall) setWallsLocked(new Set([selectedWall.id]), !selectedWall.locked); }}
+        aria-pressed={!!selectedWall.locked} data-wall-lock
+        class="ml-auto px-1.5 py-0.5 rounded text-xs border transition-colors {selectedWall.locked ? 'bg-amber-100 border-amber-400 text-amber-700' : 'border-gray-200 hover:bg-gray-50 text-gray-500'}"
+        title={selectedWall.locked ? $t('wallLock.unlockHint') : $t('wallLock.lockHint')}
+        aria-label={selectedWall.locked ? $t('wallLock.unlockHint') : $t('wallLock.lockHint')}
+      >{selectedWall.locked ? `🔒 ${$t('furnitureProperties.locked')}` : '🔓'}</button>
     </h3>
     <div class="space-y-3">
+      {#if selectedWall.locked}<p role="status" class="text-xs text-amber-800 bg-amber-50 rounded p-2">{$t('wallLock.lockedHelp')}</p>{/if}
+      <!-- Follows the selected wall's own lock, so finding the outer walls waits for the click. -->
+      <button data-outer-wall-lock class="w-full text-left text-xs text-blue-600 hover:text-blue-800 underline" onclick={() => setOuterWallsLocked(!selectedWall?.locked)}>{$t(selectedWall.locked ? 'wallLock.unlockOuter' : 'wallLock.lockOuter')}</button>
       <label class="block">
         <span class="text-xs text-gray-500" title={$t(wallLengthIsClearSpan ? 'wallProperties.lengthEdgeHelp' : 'wallProperties.lengthCenterlineHelp')}>{$t(wallLengthIsClearSpan ? 'wallProperties.lengthEdge' : 'wallProperties.length')} ({unitLabel()})</span>
-        <input type="text" value={displayValue(wallLength)} onblur={onWallLength} onkeydown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <input type="text" value={displayValue(wallLength)} disabled={!!selectedWall.locked} onblur={onWallLength} onkeydown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
       {#if wallLengthIsClearSpan}<p class="text-xs text-gray-500">{$t('wallProperties.lengthEdgeHelp')}</p>{/if}
       <p class="text-xs text-gray-500">{$t('wallProperties.entryHelp', { unit: unitLabel() })}</p>
       <label class="block">
         <span class="text-xs text-gray-500">{$t('wallProperties.fixed')}</span>
-        <select bind:value={fixedEndpoint} class="w-full px-2 py-1 border border-gray-200 rounded text-sm">
+        <select bind:value={fixedEndpoint} disabled={!!selectedWall.locked} class="w-full px-2 py-1 border border-gray-200 rounded text-sm">
           <option value="start">{$t('wallProperties.start')}</option>
           <option value="end">{$t('wallProperties.end')}</option>
         </select>
@@ -418,7 +428,7 @@
       {#if invalidWallLength || wallLengthError}<p role="alert" class="text-xs text-red-700">{invalidWallLength ? $t('wallProperties.minimum') : wallEditingMessage(wallLengthError ?? '', $locale)}</p>{/if}
       <label class="block">
         <span class="text-xs text-gray-500">{$t('wallProperties.thickness')} ({unitLabel()})</span>
-        <input type="number" value={displayValue(selectedWall.thickness)} oninput={onWallThickness} onblur={onWallThickness} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <input type="number" value={displayValue(selectedWall.thickness)} disabled={!!selectedWall.locked} oninput={onWallThickness} onblur={onWallThickness} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
       <div class="grid grid-cols-2 gap-2">
         <label class="block">
@@ -461,7 +471,7 @@
       <div class="flex items-center gap-2">
         <span class="text-xs text-gray-500">{$t('wallProperties.curved')}</span>
         <button
-          aria-label={$t('wallProperties.curveToggle')} aria-pressed={!!selectedWall.curvePoint}
+          aria-label={$t('wallProperties.curveToggle')} aria-pressed={!!selectedWall.curvePoint} disabled={!!selectedWall.locked}
           class="px-2 py-0.5 text-xs rounded {selectedWall.curvePoint ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-gray-100 text-gray-500 border border-gray-200'}"
           onclick={() => {
             if (selectedWall) {

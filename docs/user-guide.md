@@ -182,6 +182,20 @@ On the canvas, with a wall selected:
   through a door or window: "Choose a split point outside doors and windows.
   Splitting through an opening would change its geometry."
 - **Delete:** Delete/Backspace, or right-click → **Delete Wall**.
+- **Lock a wall:** select it and press **Ctrl+L**, use right-click → **Lock**,
+  or the padlock button beside "Wall Properties". With several walls selected,
+  Ctrl+L locks them all. A locked wall shows a small padlock on the plan and
+  cannot be moved, stretched, resized with the Length field, curved, split,
+  rotated, aligned or deleted; its thickness is fixed too. If you try, a short
+  notice says "This wall is locked. Unlock it (Ctrl+L) to move, resize or
+  delete it." Colours, materials, heights and notes can still be changed, and
+  doors and windows can be added to it, moved along it and removed. When you
+  move a wall that shares a corner with a locked wall, the locked wall stays
+  and the moved wall lets go of that corner. The same three places unlock it.
+- **Lock all outer walls of this floor** (and **Unlock all outer walls of this
+  floor**) is in the command palette (Ctrl+K), in the right-click menu of a
+  wall, a room or the empty canvas, and in Wall Properties. Use it once the outline of the building is right, so that work
+  on the inside cannot shift it. The padlocks are not printed or exported.
 
 ### Elevation view
 
@@ -215,6 +229,13 @@ bar count updates as you draw. A room gets a label with its name and area.
   **Reset Label Position** puts it back.
 - Right-click → **Delete Room** removes the room and the walls that belong only
   to that room; walls shared with a neighbouring room stay.
+- **Move a room:** press inside it and drag. A click that slips a few pixels
+  only selects the room; it starts to move after the pointer has travelled 8
+  pixels (16 with a finger). Afterwards a notice such as "Room moved 3.00 m"
+  appears with an **Undo** button. The same notice follows a drag of several
+  selected walls. A room with a locked wall does not move and cannot be
+  deleted: "A wall of this room is locked, so the room stays as it is. Unlock
+  the wall first."
 
 **Area Summary** (top bar) lists **Interior area** ("Interior area excludes
 wall footprints. The totals and room breakdown below use wall centerlines."),
@@ -1143,7 +1164,7 @@ Press **?** in the editor to see this list on screen (**Copy All** copies it;
 | **Esc** | Cancel the current tool, drawing or door join, deselect |
 | **R** | Rotate selection (15° steps; walls included when several things are selected; also rotates the placement preview) |
 | **Delete** / **Backspace** | Delete selected |
-| **Ctrl+L** | Lock / Unlock |
+| **Ctrl+L** | Lock / Unlock (furniture, symbols and walls) |
 | **Ctrl+G** / **Ctrl+Shift+G** | Group / Ungroup |
 | **Mouse wheel** or pinch | Zoom |
 | **Space+drag**, middle button, or Shift+drag on empty canvas | Pan |

@@ -19,7 +19,8 @@ export function selectionRotation(floor: Floor, ids: ReadonlySet<string>, degree
   const selectedWalls = floor.walls.filter(wall => ids.has(wall.id));
   const closed = selectedWalls.every(wall => [wall.start, wall.end].every(point =>
     connectedWallEndpoints(floor.walls, point, wall.id).every(joined => ids.has(joined.wallId))));
-  const walls = closed ? selectedWalls : [];
+  // A locked wall does not turn, and the walls joined to it cannot turn without it.
+  const walls = closed && !selectedWalls.some(wall => wall.locked === true) ? selectedWalls : [];
   const notes = (floor.textAnnotations ?? []).filter(item => ids.has(item.id));
   const dimensions = [...floor.measurements ?? [],...floor.annotations ?? []].filter(item => ids.has(item.id));
   const items: RotationItem[] = [...objects,

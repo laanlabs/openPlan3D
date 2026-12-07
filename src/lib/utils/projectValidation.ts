@@ -108,6 +108,7 @@ export function readProject(value: unknown): Project {
       number(wall.height, `${path}.height`, 0);
       if (wall.curvePoint !== undefined) point(wall.curvePoint, `${path}.curvePoint`);
       strings(wall, ['color', 'texture', 'interiorColor', 'interiorTexture', 'exteriorColor', 'exteriorTexture'], path);
+      booleans(wall, ['locked'], path);
     }, false);
     const walls = new Set<string>(floor.walls.map((wall: any) => wall.id));
     for (const kind of ['doors', 'windows']) elements(kind, (opening, path) => {

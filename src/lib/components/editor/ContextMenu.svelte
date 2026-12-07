@@ -3,6 +3,7 @@
   import { onMount } from 'svelte';
   import type { Wall, Door, Window as Win, FurnitureItem, Room } from '$lib/models/types';
   import { activeFloor, selectedElementIds } from '$lib/stores/project';
+  import { outerWallLock } from '$lib/utils/wallLock';
   import { planClipboard, clipboardHasLooseOpenings, clipboardPropertiesApply } from '$lib/stores/planClipboard';
 
   interface Props {
@@ -24,6 +25,10 @@
   // Right-clicking one of several selected items pastes properties onto them all.
   let pasteTargets = $derived(targetId ? ($selectedElementIds.has(targetId) ? [...$selectedElementIds] : [targetId]) : []);
   let canPasteProperties = $derived(visible && clipboardPropertiesApply(clipboard, $activeFloor, pasteTargets));
+
+  // Worked out only while a menu that offers the command is open.
+  let outerWalls = $derived(visible && (targetType === 'wall' || targetType === 'room' || targetType === 'canvas') && $activeFloor
+    ? outerWallLock($activeFloor.walls) : { ids: new Set<string>(), allLocked: false });
 
   let menuEl = $state<HTMLDivElement>();
 
@@ -158,11 +163,17 @@
           <span class="ctx-icon">🖌️</span> {$t('contextMenu.pasteProperties')}
         </button>
       {/if}
+      <button class="ctx-item" role="menuitem" onclick={() => clickItem('toggle-lock')}>
+        <span class="ctx-icon">{targetWall?.locked ? '🔓' : '🔒'}</span> {targetWall?.locked ? $t('contextMenu.unlock') : $t('contextMenu.lock')}
+      </button>
+      <button class="ctx-item" role="menuitem" onclick={() => clickItem(outerWalls.allLocked ? 'unlock-outer-walls' : 'lock-outer-walls')}>
+        <span class="ctx-icon">{outerWalls.allLocked ? '🔓' : '🔒'}</span> {$t(outerWalls.allLocked ? 'wallLock.unlockOuter' : 'wallLock.lockOuter')}
+      </button>
       <button class="ctx-item" role="menuitem" onclick={() => clickItem('properties')}>
         <span class="ctx-icon">⚙️</span> {$t('contextMenu.properties')}
       </button>
       <div class="ctx-sep"></div>
-      <button class="ctx-item ctx-danger" role="menuitem" onclick={() => clickItem('delete')}>
+      <button class="ctx-item ctx-danger" role="menuitem" disabled={!!targetWall?.locked} onclick={() => clickItem('delete')}>
         <span class="ctx-icon">🗑️</span> {$t('contextMenu.deleteWall')}
       </button>
 
@@ -196,6 +207,11 @@
       <button class="ctx-item" role="menuitem" onclick={() => clickItem('change-floor-texture')}>
         <span class="ctx-icon">🎨</span> {$t('contextMenu.changeFloorTexture')}
       </button>
+      {#if outerWalls.ids.size}
+        <button class="ctx-item" role="menuitem" onclick={() => clickItem(outerWalls.allLocked ? 'unlock-outer-walls' : 'lock-outer-walls')}>
+          <span class="ctx-icon">{outerWalls.allLocked ? '🔓' : '🔒'}</span> {$t(outerWalls.allLocked ? 'wallLock.unlockOuter' : 'wallLock.lockOuter')}
+        </button>
+      {/if}
       <div class="ctx-sep"></div>
       <button class="ctx-item ctx-danger" role="menuitem" onclick={() => clickItem('delete-room')}>
         <span class="ctx-icon">🗑️</span> {$t('contextMenu.deleteRoom')}
@@ -228,6 +244,11 @@
           <span class="ctx-icon">📋</span> {$t('contextMenu.paste')}
         </button>
         <div class="ctx-sep"></div>
+      {/if}
+      {#if outerWalls.ids.size}
+        <button class="ctx-item" role="menuitem" onclick={() => clickItem(outerWalls.allLocked ? 'unlock-outer-walls' : 'lock-outer-walls')}>
+          <span class="ctx-icon">{outerWalls.allLocked ? '🔓' : '🔒'}</span> {$t(outerWalls.allLocked ? 'wallLock.unlockOuter' : 'wallLock.lockOuter')}
+        </button>
       {/if}
       <button class="ctx-item" role="menuitem" onclick={() => clickItem('select-all')}>
         <span class="ctx-icon">⬜</span> {$t('contextMenu.selectAll')}

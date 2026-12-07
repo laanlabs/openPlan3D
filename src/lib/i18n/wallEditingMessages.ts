@@ -6,6 +6,8 @@ const messages: Record<string, TranslationKey> = {
   'This wall is too short to resize. Move its endpoint first.': 'wallProperties.tooShort',
   'This length would create invalid wall coordinates.': 'wallProperties.invalidCoordinates',
   'This length would collapse a joined wall. Choose another length or fixed endpoint.': 'wallProperties.collapse',
+  'This wall is locked. Unlock it to change its length.': 'wallLock.lengthLocked',
+  'A locked wall is joined to the corner that would move. Choose the other fixed endpoint or unlock that wall.': 'wallLock.lengthJoined',
 };
 
 /** An unknown message is shown as written. */
