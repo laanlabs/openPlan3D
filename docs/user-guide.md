@@ -245,6 +245,20 @@ Bay 200×150cm).
 - **Door Properties**: Width, Height, Distance from A, Distance from B, Type,
   Hinge Side (Left / Right), Opens (Inward / Outward) and "Doorway (no door)".
   **Window Properties**: Width, Height, Sill Height, Distance from A / B, Type.
+  **Distance from A** and **Distance from B** run from the middle of the door
+  or window to the two ends of its wall (A is where the wall starts). With
+  **Measure walls** set to **Edge to edge** they are labelled **Distance from
+  A, edge to edge** and **Distance from B, edge to edge** and read as a tape
+  measure does: from the edge of the door or window to the face of the nearest
+  wall that meets its wall on that side — at a corner, or a partition joining
+  or crossing the wall part-way along, on either face — or to the end of the
+  wall where nothing meets it. A 92 cm door in a room 2.88 m wide inside reads
+  1 m and 96 cm. Type a distance to put the door or window exactly that far
+  from the wall face; it stays between the two walls it is between, so a
+  distance that does not fit there is not taken. The blue labels shown on the
+  plan while a door or window is selected give the same two numbers. Other
+  doors and windows are not counted as obstacles, and on a curved wall the
+  distances stay as in Centerline.
 - With a door selected, a small toolbar offers **Flip swing direction
   (left/right)** and **Flip opening side (inward/outward)**, plus Duplicate and
   Delete.

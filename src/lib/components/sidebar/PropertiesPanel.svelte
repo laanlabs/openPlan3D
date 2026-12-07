@@ -18,6 +18,7 @@
   import { currentProject, activeFloor, selectedElementId, selectedRoomId, updateWall, resizeWallLength, reverseWall, updateDoor, updateWindow, updateRoom, updateFurniture, detectedRoomsStore, updateStair, updateColumn, updateBackgroundImage, setBackgroundImage, calibrationMode, calibrationPoints, doorJoinMode, updateTextAnnotation, toggleFurnitureLock, updateEntourageItem, removeElement, elevationWallId } from '$lib/stores/project';
   import { wallLength as calcWallLength, MIN_WALL_LENGTH, type WallEndpoint } from '$lib/utils/wallEditing';
   import { measuresClearSpan, planStatedWallResize, wallStatedLength } from '$lib/utils/wallClearSpan';
+  import { openingDistances, openingPositionForDistance, type OpeningSide } from '$lib/utils/openingClearDistance';
   import { openingOnWall } from '$lib/utils/wallProfiles';
   import { getEntourageDef } from '$lib/utils/entourageCatalog';
   import { floorMaterials, wallColors } from '$lib/utils/materials';
@@ -81,13 +82,15 @@
   let invalidWallLength = $state(false);
   $effect(() => { void selId; fixedEndpoint = 'start'; wallLengthError = null; invalidWallLength = false; });
 
-  // Calculate door distances
-  let doorDistFromA = $derived(selectedDoor && selectedDoorWall ? calcWallLength(selectedDoorWall) * selectedDoor.position : 0);
-  let doorDistFromB = $derived(selectedDoor && selectedDoorWall ? calcWallLength(selectedDoorWall) * (1 - selectedDoor.position) : 0);
-
-  // Calculate window distances  
-  let windowDistFromA = $derived(selectedWindow && selectedWindowWall ? calcWallLength(selectedWindowWall) * selectedWindow.position : 0);
-  let windowDistFromB = $derived(selectedWindow && selectedWindowWall ? calcWallLength(selectedWindowWall) * (1 - selectedWindow.position) : 0);
+  // Door and window distances follow Measure walls: clear distances in Edge to edge mode.
+  const distancesOf = (wall: Wall | null, opening: { position: number; width: number } | null) =>
+    wall && opening ? openingDistances(wall, opening, floor?.walls ?? [], settings.wallMeasureMode) : null;
+  let doorDistances = $derived(distancesOf(selectedDoorWall, selectedDoor));
+  let windowDistances = $derived(distancesOf(selectedWindowWall, selectedWindow));
+  let doorDistFromA = $derived(doorDistances?.fromA ?? 0);
+  let doorDistFromB = $derived(doorDistances?.fromB ?? 0);
+  let windowDistFromA = $derived(windowDistances?.fromA ?? 0);
+  let windowDistFromB = $derived(windowDistances?.fromB ?? 0);
 
   function onWallLength(e: Event) {
     if (!selectedWall) return;
@@ -250,35 +253,19 @@
     });
   }
 
-  // Door distance handlers
-  function onDoorDistFromA(e: Event) {
-    if (!selectedDoor || !selectedDoorWall) return;
-    const length = calcWallLength(selectedDoorWall);
-    if (!Number.isFinite(length) || length <= 0) return;
-    dimensionInput(e, length * selectedDoor.position, value => updateDoor(selectedDoor!.id, { position: value / length }), true, length);
+  // Door and window distance handlers: a typed distance becomes the stated one.
+  function onOpeningDistance(e: Event, wall: Wall | null, opening: { position: number; width: number } | null, side: OpeningSide, save: (position: number) => void) {
+    const stated = distancesOf(wall, opening);
+    if (!wall || !opening || !stated) return;
+    dimensionInput(e, side === 'A' ? stated.fromA : stated.fromB, value => {
+      const position = openingPositionForDistance(wall, opening, floor?.walls ?? [], settings.wallMeasureMode, side, value);
+      if (position !== null) save(position);
+    }, true, stated.max + (stated.clear ? 0.13 : 0)); // a rounded inch reading of the largest distance still fits
   }
-  
-  function onDoorDistFromB(e: Event) {
-    if (!selectedDoor || !selectedDoorWall) return;
-    const length = calcWallLength(selectedDoorWall);
-    if (!Number.isFinite(length) || length <= 0) return;
-    dimensionInput(e, length * (1 - selectedDoor.position), value => updateDoor(selectedDoor!.id, { position: 1 - value / length }), true, length);
-  }
-
-  // Window distance handlers
-  function onWindowDistFromA(e: Event) {
-    if (!selectedWindow || !selectedWindowWall) return;
-    const length = calcWallLength(selectedWindowWall);
-    if (!Number.isFinite(length) || length <= 0) return;
-    dimensionInput(e, length * selectedWindow.position, value => updateWindow(selectedWindow!.id, { position: value / length }), true, length);
-  }
-  
-  function onWindowDistFromB(e: Event) {
-    if (!selectedWindow || !selectedWindowWall) return;
-    const length = calcWallLength(selectedWindowWall);
-    if (!Number.isFinite(length) || length <= 0) return;
-    dimensionInput(e, length * (1 - selectedWindow.position), value => updateWindow(selectedWindow!.id, { position: 1 - value / length }), true, length);
-  }
+  const onDoorDistFromA = (e: Event) => onOpeningDistance(e, selectedDoorWall, selectedDoor, 'A', position => updateDoor(selectedDoor!.id, { position }));
+  const onDoorDistFromB = (e: Event) => onOpeningDistance(e, selectedDoorWall, selectedDoor, 'B', position => updateDoor(selectedDoor!.id, { position }));
+  const onWindowDistFromA = (e: Event) => onOpeningDistance(e, selectedWindowWall, selectedWindow, 'A', position => updateWindow(selectedWindow!.id, { position }));
+  const onWindowDistFromB = (e: Event) => onOpeningDistance(e, selectedWindowWall, selectedWindow, 'B', position => updateWindow(selectedWindow!.id, { position }));
   let detailTarget = $derived.by((): DetailTarget | null => {
     if (!floor) return null;
     for (const [kind, item] of [['walls', selectedWall], ['doors', selectedDoor], ['windows', selectedWindow], ['furniture', selectedFurniture], ['rooms', selectedRoom]] as const) {
@@ -579,13 +566,14 @@
         <input type="number" value={displayValue(selectedDoor.width)} oninput={onDoorWidth} onblur={onDoorWidth} step="any" min="0" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.fromA')} ({unitLabel()})</span>
+        <span class="text-xs text-gray-500" title={doorDistances?.clear ? $t('openingProperties.fromEdgeHelp') : undefined}>{$t(doorDistances?.clear ? 'openingProperties.fromAEdge' : 'openingProperties.fromA')} ({unitLabel()})</span>
         <input type="number" value={displayValue(doorDistFromA)} oninput={onDoorDistFromA} onblur={onDoorDistFromA} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.fromB')} ({unitLabel()})</span>
+        <span class="text-xs text-gray-500" title={doorDistances?.clear ? $t('openingProperties.fromEdgeHelp') : undefined}>{$t(doorDistances?.clear ? 'openingProperties.fromBEdge' : 'openingProperties.fromB')} ({unitLabel()})</span>
         <input type="number" value={displayValue(doorDistFromB)} oninput={onDoorDistFromB} onblur={onDoorDistFromB} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
+      {#if doorDistances?.clear}<p class="text-xs text-gray-500">{$t('openingProperties.fromEdgeHelp')}</p>{/if}
       <label class="block">
         <span class="text-xs text-gray-500">{$t('openingProperties.height')} ({unitLabel()})</span>
         <input type="number" value={displayValue(selectedDoor.height ?? 210)} oninput={onDoorHeight} onblur={onDoorHeight} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
@@ -697,13 +685,14 @@
         <input type="number" value={displayValue(selectedWindow.width)} oninput={onWindowWidth} onblur={onWindowWidth} step="any" min="0" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.fromA')} ({unitLabel()})</span>
+        <span class="text-xs text-gray-500" title={windowDistances?.clear ? $t('openingProperties.fromEdgeHelp') : undefined}>{$t(windowDistances?.clear ? 'openingProperties.fromAEdge' : 'openingProperties.fromA')} ({unitLabel()})</span>
         <input type="number" value={displayValue(windowDistFromA)} oninput={onWindowDistFromA} onblur={onWindowDistFromA} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.fromB')} ({unitLabel()})</span>
+        <span class="text-xs text-gray-500" title={windowDistances?.clear ? $t('openingProperties.fromEdgeHelp') : undefined}>{$t(windowDistances?.clear ? 'openingProperties.fromBEdge' : 'openingProperties.fromB')} ({unitLabel()})</span>
         <input type="number" value={displayValue(windowDistFromB)} oninput={onWindowDistFromB} onblur={onWindowDistFromB} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
+      {#if windowDistances?.clear}<p class="text-xs text-gray-500">{$t('openingProperties.fromEdgeHelp')}</p>{/if}
       <label class="block">
         <span class="text-xs text-gray-500">{$t('openingProperties.height')} ({unitLabel()})</span>
         <input type="number" value={displayValue(selectedWindow.height)} oninput={onWindowHeight} onblur={onWindowHeight} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />

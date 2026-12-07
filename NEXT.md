@@ -9,6 +9,15 @@ file as the detailed backlog and evidence history.
 Seven pieces, each built on its own branch and merged into one. None changes a
 default for existing users except where noted.
 
+- **Door and window distances in Edge to edge mode (December 7).** With Measure walls
+  set to Edge to edge, Distance from A/B in Properties and the blue labels of a selected
+  door or window run from the opening's edge to the face of the nearest wall that meets
+  or crosses its wall on that side (a corner, a T on either face, a crossing wall), or
+  to the wall's end; a typed distance sets that clear distance
+  (`src/lib/utils/openingClearDistance.ts`). Centerline and curved walls are unchanged.
+  Wall lengths are unchanged too, so on a wall with a T-junction the opening distances
+  see the partition and the wall's own length does not: `wallJunctions` in that file
+  could close the open point of #121 below. Nothing saved changes.
 - **Dark theme (#164).** The plan canvas, grid, rulers, mini-map, status strip and
   elevation view follow the theme (`src/lib/utils/canvasPalette.ts`); before, only the
   panels did. Exports, the print sheet and library thumbnails keep the light palette.
