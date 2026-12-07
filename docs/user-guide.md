@@ -213,6 +213,28 @@ bar count updates as you draw. A room gets a label with its name and area.
   excludes it from floor area" (for stairwells and double-height spaces).
 - **Area** is shown in the panel. Drag the label to move it; right-click →
   **Reset Label Position** puts it back.
+- **Width** and **Depth** appear when the room is a rectangle (four square
+  corners, at any angle; walls of neighbouring rooms may end on its sides).
+  Type a new size and press Enter or leave the field: the side away from the
+  **Fixed corner** moves with its wall, the opposite side stays where it is,
+  and the walls in between stretch or shrink so the corners stay joined. With
+  **Top left** fixed (the default) a new width moves the right side and a new
+  depth moves the bottom side; choose **Top right**, **Bottom left** or
+  **Bottom right** to move the other sides. For a room drawn at an angle,
+  width is the direction of the sides nearer to left–right on the plan, and
+  left, right, top and bottom are along the room's own sides. Enter cm (or
+  inches), or include a unit such as `4.2 m`; a decimal comma works (`4,2 m`).
+  With **Measure walls** set to **Centerline** the fields are labelled
+  **Width, centerline** and **Depth, centerline** and measure between the wall
+  centre lines; set to **Edge to edge** they are **Width, edge to edge** and
+  **Depth, edge to edge**: the clear size between the wall faces, the numbers
+  the room's dimension label shows. A room next door that shares the moved
+  wall changes with it, walls that end on the moved wall stay attached, and
+  doors and windows keep their relative positions on a stretched wall. Each
+  change is one Undo step and is confirmed in the panel ("Room is now 4.2 m ×
+  3.1 m."). A size below 1 cm, or one that would collapse a neighbouring wall
+  or leave the room open, is refused with a message and nothing moves. Rooms
+  of other shapes do not show the fields.
 - Right-click → **Delete Room** removes the room and the walls that belong only
   to that room; walls shared with a neighbouring room stay.
 

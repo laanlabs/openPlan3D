@@ -7,7 +7,9 @@
   import { t, locale, type TranslationKey } from '$lib/i18n';
   const furnitureFinishLabels: Record<string, TranslationKey> = {"Wood": "furnitureFinish.Wood", "Metal": "furnitureFinish.Metal", "Fabric": "furnitureFinish.Fabric", "Leather": "furnitureFinish.Leather", "Glass": "furnitureFinish.Glass", "Plastic": "furnitureFinish.Plastic", "Stone": "furnitureFinish.Stone", "Ceramic": "furnitureFinish.Ceramic"};
   import { furnitureFinishes } from '$lib/utils/furnitureFinishes';
-  import { statedRooms } from '$lib/utils/statedRoomArea';
+  import { statedRoomAreas } from '$lib/utils/statedRoomArea';
+  import { resolveRoomGeometry } from '$lib/utils/roomDetection';
+  import { roomRectangle, roomStatedSize, planStatedRoomResize, ROOM_ANCHORS, type RoomAnchor, type RoomAxis } from '$lib/utils/roomRectangle';
   import { onDestroy } from 'svelte';
   import ItemDetailsPanel from './ItemDetailsPanel.svelte';
   import StairHeightField from './StairHeightField.svelte';
@@ -15,7 +17,7 @@
   import type { DetailTarget } from '$lib/models/types';
   import { catalogAssetUrl } from '$lib/utils/catalogAssetUrl';
 
-  import { currentProject, activeFloor, selectedElementId, selectedRoomId, updateWall, resizeWallLength, reverseWall, updateDoor, updateWindow, updateRoom, updateFurniture, detectedRoomsStore, updateStair, updateColumn, updateBackgroundImage, setBackgroundImage, calibrationMode, calibrationPoints, doorJoinMode, updateTextAnnotation, toggleFurnitureLock, updateEntourageItem, removeElement, elevationWallId } from '$lib/stores/project';
+  import { currentProject, activeFloor, selectedElementId, selectedRoomId, updateWall, resizeWallLength, resizeRoomWalls, reverseWall, updateDoor, updateWindow, updateRoom, updateFurniture, detectedRoomsStore, updateStair, updateColumn, updateBackgroundImage, setBackgroundImage, calibrationMode, calibrationPoints, doorJoinMode, updateTextAnnotation, toggleFurnitureLock, updateEntourageItem, removeElement, elevationWallId } from '$lib/stores/project';
   import { wallLength as calcWallLength, MIN_WALL_LENGTH, type WallEndpoint } from '$lib/utils/wallEditing';
   import { measuresClearSpan, planStatedWallResize, wallStatedLength } from '$lib/utils/wallClearSpan';
   import { openingDistances, openingPositionForDistance, type OpeningSide } from '$lib/utils/openingClearDistance';
@@ -65,9 +67,39 @@
   let selectedTextAnnotation = $derived(floor?.textAnnotations?.find(t => t.id === selId) ?? null);
   let selectedEntourage = $derived(floor?.entourage?.find(en => en.id === selId) ?? null);
   let hasBgImage = $derived(!!floor?.backgroundImage);
+  let roomFaces = $derived(floor && selRoomId ? resolveRoomGeometry(floor, detectedRooms) : []);
   let selectedRoom = $derived(floor && selRoomId
-    ? statedRooms(floor, settings.wallMeasureMode, detectedRooms).find(r => r.id === selRoomId) ?? null
+    ? statedRoomAreas(roomFaces, floor.walls, settings.wallMeasureMode).find(r => r.id === selRoomId) ?? null
     : null);
+
+  // Width and Depth of a rectangular room, stated the way Measure walls says (clear size in Edge to edge mode).
+  let selectedRoomPolygon = $derived(selectedRoom ? roomFaces.find(face => face.room.id === selRoomId)?.polygon ?? null : null);
+  let roomSize = $derived.by(() => {
+    const rect = floor && selectedRoomPolygon ? roomRectangle(selectedRoomPolygon) : null;
+    return rect && floor ? roomStatedSize(rect, floor.walls, settings.wallMeasureMode) : null;
+  });
+  let roomAnchor = $state<RoomAnchor>('top-left');
+  let roomSizeError = $state<string | null>(null);
+  let invalidRoomSize = $state(false);
+  let roomSizeAnnouncement = $state('');
+  $effect(() => { void selRoomId; roomAnchor = 'top-left'; roomSizeError = null; invalidRoomSize = false; roomSizeAnnouncement = ''; });
+  const roomAnchorLabels: Record<RoomAnchor, TranslationKey> = { 'top-left': 'roomProperties.anchorTopLeft', 'top-right': 'roomProperties.anchorTopRight', 'bottom-left': 'roomProperties.anchorBottomLeft', 'bottom-right': 'roomProperties.anchorBottomRight' };
+
+  function onRoomSize(e: Event, axis: RoomAxis) {
+    const polygon = selectedRoomPolygon;
+    if (!roomSize || !polygon) return;
+    const input = e.target as HTMLInputElement;
+    const parsed = parseLengthInput(input.value, settings.units);
+    invalidRoomSize = parsed === null || parsed < MIN_WALL_LENGTH;
+    roomSizeError = null;
+    if (parsed !== null && parsed >= MIN_WALL_LENGTH && input.value.trim() !== String(displayValue(roomSize[axis]))) {
+      roomSizeAnnouncement = '';
+      roomSizeError = resizeRoomWalls(walls => planStatedRoomResize(walls, polygon, axis, parsed, roomAnchor, settings.wallMeasureMode));
+      // The stores have updated by now: read the new size back for the announcement.
+      if (!roomSizeError && roomSize) roomSizeAnnouncement = $t('roomProperties.resized', { width: formatLength(roomSize.width, settings.units), depth: formatLength(roomSize.depth, settings.units) });
+    }
+    if (roomSize) input.value = String(displayValue(roomSize[axis]));
+  }
 
   // Helper to get the parent wall for selected door/window
   let selectedDoorWall = $derived((selectedDoor && floor?.walls?.find(w => w.id === selectedDoor.wallId)) ?? null);
@@ -886,6 +918,28 @@
         <span class="text-xs text-gray-500">{$t('roomProperties.area')}</span>
         <p class="text-sm text-gray-700">{formatArea(selectedRoom.area, settings.units)}</p>
       </div>
+      {#if roomSize}
+        <div role="group" aria-label={$t('roomProperties.size')} data-room-size class="space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            {#each ['width', 'depth'] as const as axis}
+              <label class="block">
+                <span class="text-xs text-gray-500">{$t(roomSize.clear ? (axis === 'width' ? 'roomProperties.widthEdge' : 'roomProperties.depthEdge') : (axis === 'width' ? 'roomProperties.width' : 'roomProperties.depth'))} ({unitLabel()})</span>
+                <input type="text" value={displayValue(roomSize[axis])} onblur={(event) => onRoomSize(event, axis)} onkeydown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} aria-invalid={invalidRoomSize || !!roomSizeError} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+              </label>
+            {/each}
+          </div>
+          <p class="text-xs text-gray-500">{$t(roomSize.clear ? 'roomProperties.sizeEdgeHelp' : 'roomProperties.sizeHelp')} {$t('wallProperties.entryHelp', { unit: unitLabel() })}</p>
+          <label class="block">
+            <span class="text-xs text-gray-500">{$t('roomProperties.anchor')}</span>
+            <select bind:value={roomAnchor} class="w-full px-2 py-1 border border-gray-200 rounded text-sm">
+              {#each ROOM_ANCHORS as anchor}<option value={anchor}>{$t(roomAnchorLabels[anchor])}</option>{/each}
+            </select>
+          </label>
+          <p class="text-xs text-gray-500">{$t('roomProperties.sizeJoinedHelp')}</p>
+          {#if invalidRoomSize || roomSizeError}<p role="alert" class="text-xs text-red-700">{invalidRoomSize ? $t('roomProperties.sizeMinimum') : wallEditingMessage(roomSizeError ?? '', $locale)}</p>{/if}
+          <p role="status" class="text-xs text-gray-600" class:hidden={!roomSizeAnnouncement}>{roomSizeAnnouncement}</p>
+        </div>
+      {/if}
       <!-- Room Color -->
       <label class="flex items-center gap-2 text-sm text-gray-700">
         <input type="checkbox" checked={selectedRoom.floorOpening ?? false}
