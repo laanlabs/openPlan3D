@@ -32,7 +32,7 @@ it('keeps the offer when a gesture changed nothing', () => {
 });
 
 it('a floor added from locked walls starts unlocked', () => {
-  addFloor('Upper', 'all');
+  addFloor('Upper', 'copy');
   const floors = get(currentProject)!.floors;
   expect(floors).toHaveLength(2);
   expect(floors.flatMap(floor => floor.walls).filter(wall => wall.locked)).toHaveLength(1);
