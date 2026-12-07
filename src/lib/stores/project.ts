@@ -798,6 +798,24 @@ export function resizeWallLength(id: string, length: number, fixed: WallEndpoint
   return null;
 }
 
+/** Apply planned wall changes for a room's new size as one Undo step. `plan` throws to refuse; nothing changes then.
+ * Openings keep their normalized wall positions. */
+export function resizeRoomWalls(plan: (walls: Wall[]) => Map<string, Partial<Wall>>): string | null {
+  const floor = get(activeFloor);
+  if (!floor) return 'Select a floor first.';
+  let changes: Map<string, Partial<Wall>>;
+  try { changes = plan(floor.walls); }
+  catch (error) { return error instanceof Error ? error.message : 'The room could not be resized.'; }
+  if (!changes.size) return null;
+  mutate(f => {
+    for (const wall of f.walls) {
+      const updates = changes.get(wall.id);
+      if (updates) Object.assign(wall, updates);
+    }
+  }, 'Resized room');
+  return null;
+}
+
 function unchangedFields(current: object, updates: object): boolean {
   return Object.entries(updates).every(([key, value]) => Object.is((current as Record<string, unknown>)[key], value));
 }

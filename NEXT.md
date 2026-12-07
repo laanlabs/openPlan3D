@@ -9,6 +9,18 @@ file as the detailed backlog and evidence history.
 Seven pieces, each built on its own branch and merged into one. None changes a
 default for existing users except where noted.
 
+- **Room width and depth fields (December 7).** A rectangular room's Properties show
+  Width and Depth; typing a size moves the side away from the chosen fixed corner
+  (`src/lib/utils/roomRectangle.ts`, applied by `resizeRoomWalls` in the project store
+  as one Undo step). The numbers follow Measure walls: centre lines, or the clear size
+  between wall faces. Every straight wall along the moved side moves whole, so a
+  neighbour sharing it changes too; a wall ending on it keeps its end on it; at the
+  ends, walls running in the direction of the move stretch or shrink, unless that
+  would open another room's corner, in which case the moved wall ends against them.
+  A plan that would not leave the wanted closed rectangle is refused. Open: the plan's
+  own dimension label of a room drawn at an angle still shows its bounding box, not
+  these numbers; a moved wall that runs on past the room moves whole (it is not
+  split); `wallIsLocked` in the same file is the one place to connect a wall lock.
 - **Dark theme (#164).** The plan canvas, grid, rulers, mini-map, status strip and
   elevation view follow the theme (`src/lib/utils/canvasPalette.ts`); before, only the
   panels did. Exports, the print sheet and library thumbnails keep the light palette.
