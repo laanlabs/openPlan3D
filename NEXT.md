@@ -65,6 +65,18 @@ default for existing users except where noted.
   join it. Screen readers hear "Moved 1 cm right" from a hidden status line in
   `ClipboardNotice.svelte`. Open: openings do not stop at each other (dragging does
   not either); room labels and the tracing image are not nudged.
+- **Locked walls and safer room drags.** `walls[].locked` (absent = unlocked) keeps a
+  wall's plan geometry (position, length, curve, thickness): it cannot be dragged,
+  resized, curved, split, rotated, aligned or deleted, and a joined wall that moves lets
+  go of the locked corner. Colours, materials, heights, notes and openings stay
+  editable. Ctrl+L, the wall menu and wall Properties lock and unlock; "Lock all outer
+  walls of this floor" is in the command palette and the wall, room and canvas menus.
+  The store refuses the edits (`src/lib/stores/project.ts`, helpers in
+  `src/lib/utils/wallLock.ts`, which also has `isWallLocked`/`movableWalls` for new
+  tools). A press inside a room moves it only after 8 px of travel (16 px by touch),
+  not 3, and not at all when one of its walls is locked; after a room or several walls
+  move, a notice states the distance and offers Undo. The field travels only in a
+  package's `web.json`; the interchange file does not carry it.
 - **Dark theme (#164).** The plan canvas, grid, rulers, mini-map, status strip and
   elevation view follow the theme (`src/lib/utils/canvasPalette.ts`); before, only the
   panels did. Exports, the print sheet and library thumbnails keep the light palette.

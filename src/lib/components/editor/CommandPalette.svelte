@@ -6,7 +6,7 @@
   import { tick } from 'svelte';
   import { modalDialog } from '$lib/utils/modalDialog';
   import { furnitureCatalog } from '$lib/utils/furnitureCatalog';
-  import { selectedTool, snapEnabled, placingFurnitureId, undo, redo, currentProject, viewMode } from '$lib/stores/project';
+  import { selectedTool, snapEnabled, placingFurnitureId, undo, redo, currentProject, viewMode, setOuterWallsLocked } from '$lib/stores/project';
   import { exportAsJSON } from '$lib/utils/export';
   import { canPastePropertiesToSelection, pastePropertiesToSelection } from '$lib/stores/planClipboard';
   import { themePreference } from '$lib/stores/theme';
@@ -64,6 +64,12 @@
     { id: 'a-toggle-3d', name: $t('commandPalette.toggle2d3d'), icon: '⚡', category: 'action', categoryLabel: `⚡ ${$t('commandPalette.action')}`, action: () => { viewMode.update(m => m === '2d' ? '3d' : '2d'); } },
   ]);
 
+  // After the tools, so a search for "wall" still offers the wall tool first.
+  const planCommands: ResultItem[] = $derived([
+    { id: 'a-lock-outer-walls', name: $t('wallLock.lockOuter'), icon: '⚡', category: 'action', categoryLabel: `⚡ ${$t('commandPalette.action')}`, action: () => { setOuterWallsLocked(true); } },
+    { id: 'a-unlock-outer-walls', name: $t('wallLock.unlockOuter'), icon: '⚡', category: 'action', categoryLabel: `⚡ ${$t('commandPalette.action')}`, action: () => { setOuterWallsLocked(false); } },
+  ]);
+
   const furnitureItems: ResultItem[] = $derived(furnitureCatalog.map(f => ({
     id: `f-${f.id}`,
     name: furnitureName(f.id, $locale),
@@ -77,7 +83,7 @@
     },
   })));
 
-  const allItems = $derived([...actions, ...tools, ...furnitureItems]);
+  const allItems = $derived([...actions, ...tools, ...planCommands, ...furnitureItems]);
 
   function searchText(value: string) {
     return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();

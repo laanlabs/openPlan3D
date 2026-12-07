@@ -14,6 +14,8 @@ const messages: Record<string, TranslationKey> = {
   [ROOM_RESIZE_ERRORS.collapse]: 'roomProperties.sizeCollapse',
   [ROOM_RESIZE_ERRORS.broken]: 'roomProperties.sizeBroken',
   [ROOM_RESIZE_ERRORS.invalid]: 'wallProperties.invalidCoordinates',
+  'This wall is locked. Unlock it to change its length.': 'wallLock.lengthLocked',
+  'A locked wall is joined to the corner that would move. Choose the other fixed endpoint or unlock that wall.': 'wallLock.lengthJoined',
 };
 
 /** An unknown message is shown as written. */
