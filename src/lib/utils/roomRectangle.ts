@@ -1,3 +1,4 @@
+import { isWallLocked } from './wallLock';
 import type { Point, Wall } from '$lib/models/types';
 import { MIN_WALL_LENGTH, WALL_JOIN_TOLERANCE, finitePoint } from './wallEditing';
 import { interiorRoomExtent } from './interiorArea';
@@ -95,10 +96,9 @@ export function roomStatedSize(rect: RoomRectangle, walls: Wall[], mode: WallMea
   return clear ? { ...clear, clear: true } : { width: rect.width, depth: rect.depth, clear: false };
 }
 
-/** The lock-walls feature marks a wall with `locked: true`. This is the one place the room resize
- * asks whether a wall may change; replace the test here when that feature's own helper exists. */
+/** The one place the room resize asks whether a wall may change (wallLock.ts). */
 export function wallIsLocked(wall: Wall): boolean {
-  return (wall as { locked?: unknown }).locked === true;
+  return isWallLocked(wall);
 }
 
 export const ROOM_RESIZE_ERRORS = {

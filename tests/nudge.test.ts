@@ -242,3 +242,23 @@ describe('nudgeSelection in the project store', () => {
     expect(floor().furniture[0].position).toEqual({ x: 101, y: 100 });
   });
 });
+
+describe('locked walls', () => {
+  it('moves nothing when the selection holds a locked wall, and says so', () => {
+    const floor = plan();
+    floor.walls[0].locked = true;
+    const before = structuredClone(floor);
+    expect(nudgeFloor(floor, ids('a-0', 'sofa'), { x: 0, y: 1 })).toMatchObject({ moved: 0, blocked: true, wallLocked: true });
+    expect(floor).toEqual(before);
+  });
+  it('lets go of a corner joined to a locked wall, which stays where it is', () => {
+    const floor = plan();
+    floor.walls[1].locked = true; // right wall, joined to the top wall's end
+    const right = structuredClone(floor.walls[1]);
+    expect(nudgeFloor(floor, ids('a-0'), { x: 0, y: -10 })).toMatchObject({ moved: 1, blocked: false });
+    expect(floor.walls[1]).toEqual(right);
+    expect([floor.walls[0].start.y, floor.walls[0].end.y]).toEqual([-10, -10]);
+    // The unlocked neighbour still follows its corner.
+    expect([floor.walls[3].start, floor.walls[3].end]).toContainEqual({ x: 0, y: -10 });
+  });
+});

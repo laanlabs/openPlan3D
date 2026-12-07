@@ -1026,6 +1026,7 @@ export const en = {
   "backgroundProperties.center": "Centre",
   "backgroundProperties.moveHint": "Unlocked: drag the image on the plan to move it. Lock it once it fits.",
   "backgroundProperties.lockedHint": "Locked: the image stays where it is. Unlock it to drag it.",
+  "backgroundProperties.moved": "Background image moved. Lock it to keep it in place.",
   "backgroundFit.step1": "Step 1 of 4: click the first point on the image.",
   "backgroundFit.step2": "Step 2 of 4: click the second point on the image.",
   "backgroundFit.step3": "Step 3 of 4: click where point 1 belongs on the plan, or type the real distance between the two points.",

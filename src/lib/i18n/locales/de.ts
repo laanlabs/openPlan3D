@@ -1026,6 +1026,7 @@ export const de = {
   "backgroundProperties.center": "Mitte",
   "backgroundProperties.moveHint": "Entsperrt: Ziehen Sie das Bild im Grundriss, um es zu verschieben. Sperren Sie es, sobald es passt.",
   "backgroundProperties.lockedHint": "Gesperrt: Das Bild bleibt an seinem Platz. Entsperren Sie es, um es zu ziehen.",
+  "backgroundProperties.moved": "Hintergrundbild verschoben. Sperren Sie es, damit es an seinem Platz bleibt.",
   "backgroundFit.step1": "Schritt 1 von 4: Ersten Punkt im Bild anklicken.",
   "backgroundFit.step2": "Schritt 2 von 4: Zweiten Punkt im Bild anklicken.",
   "backgroundFit.step3": "Schritt 3 von 4: Im Grundriss anklicken, wohin Punkt 1 gehört – oder den tatsächlichen Abstand der beiden Punkte eingeben.",

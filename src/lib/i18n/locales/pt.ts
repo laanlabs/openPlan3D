@@ -1026,6 +1026,7 @@ export const pt = {
   "backgroundProperties.center": "Centro",
   "backgroundProperties.moveHint": "Desbloqueada: arraste a imagem na planta para movê-la. Bloqueie quando estiver ajustada.",
   "backgroundProperties.lockedHint": "Bloqueada: a imagem fica onde está. Desbloqueie para arrastá-la.",
+  "backgroundProperties.moved": "Imagem de fundo movida. Bloqueie-a para mantê-la no lugar.",
   "backgroundFit.step1": "Passo 1 de 4: clique no primeiro ponto da imagem.",
   "backgroundFit.step2": "Passo 2 de 4: clique no segundo ponto da imagem.",
   "backgroundFit.step3": "Passo 3 de 4: clique onde o ponto 1 deve ficar na planta ou digite a distância real entre os dois pontos.",

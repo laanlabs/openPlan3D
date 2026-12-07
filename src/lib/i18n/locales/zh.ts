@@ -1026,6 +1026,7 @@ export const zh = {
   "backgroundProperties.center": "中心",
   "backgroundProperties.moveHint": "未锁定：在平面图上拖动图片即可移动。对齐后请锁定。",
   "backgroundProperties.lockedHint": "已锁定：图片保持不动。解锁后才能拖动。",
+  "backgroundProperties.moved": "背景图片已移动。锁定后可保持位置不变。",
   "backgroundFit.step1": "第1步，共4步：点击图片上的第一个点。",
   "backgroundFit.step2": "第2步，共4步：点击图片上的第二个点。",
   "backgroundFit.step3": "第3步，共4步：点击第1点在平面图上对应的位置，或输入这两点之间的实际距离。",

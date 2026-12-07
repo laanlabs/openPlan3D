@@ -1,3 +1,4 @@
+import { lockedWallIds } from './wallLock';
 import type { Floor, Point, Wall } from '$lib/models/types';
 import { connectedWallEndpoints, MIN_WALL_LENGTH, type WallEndpoint } from './wallEditing';
 import { projectOntoWall } from './wallProjection';
@@ -78,6 +79,8 @@ export interface NudgeOutcome {
   moved: number;
   /** Selected furniture and symbols left where they are because they are locked. */
   locked: number;
+  /** The selection holds a locked wall, so nothing moved (as when it is dragged). */
+  wallLocked?: boolean;
   /** True when nothing was moved because a wall joined to the selection would have collapsed. */
   blocked: boolean;
 }
@@ -92,6 +95,7 @@ const chord = (wall: Pick<Wall, 'start' | 'end'>) => Math.hypot(wall.end.x - wal
 function planWallNudge(walls: Wall[], ids: ReadonlySet<string>, delta: Point): Map<string, Partial<Pick<Wall, 'start' | 'end' | 'curvePoint'>>> | null {
   const changes = new Map<string, Partial<Pick<Wall, 'start' | 'end' | 'curvePoint'>>>();
   const shifted = (p: Point): Point => ({ x: p.x + delta.x, y: p.y + delta.y });
+  const locked = lockedWallIds(walls);
   for (const wall of walls) {
     if (!ids.has(wall.id)) continue;
     changes.set(wall.id, { start: shifted(wall.start), end: shifted(wall.end), ...(wall.curvePoint ? { curvePoint: shifted(wall.curvePoint) } : {}) });
@@ -100,7 +104,8 @@ function planWallNudge(walls: Wall[], ids: ReadonlySet<string>, delta: Point): M
     if (!ids.has(wall.id)) continue;
     for (const endpoint of ['start', 'end'] as WallEndpoint[]) {
       for (const joined of connectedWallEndpoints(walls, wall[endpoint], wall.id)) {
-        if (ids.has(joined.wallId)) continue;
+        // A locked wall's end stays where it is; the moving wall lets go of that corner, as in a drag.
+        if (ids.has(joined.wallId) || locked.has(joined.wallId)) continue;
         changes.set(joined.wallId, { ...changes.get(joined.wallId), [joined.endpoint]: shifted(wall[endpoint]) });
       }
     }
@@ -128,6 +133,7 @@ export function nudgeFloor(floor: Floor, ids: ReadonlySet<string>, delta: Point)
   const outcome: NudgeOutcome = { moved: 0, locked: 0, blocked: false };
   if (!ids.size || !Number.isFinite(delta.x) || !Number.isFinite(delta.y) || (delta.x === 0 && delta.y === 0)) return outcome;
 
+  if (lockedWallIds(floor.walls, [...ids]).size) return { ...outcome, blocked: true, wallLocked: true };
   const wallChanges = planWallNudge(floor.walls, ids, delta);
   if (!wallChanges) return { ...outcome, blocked: true };
   // Openings are placed against the walls as they are before anything moves.

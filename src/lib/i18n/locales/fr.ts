@@ -1026,6 +1026,7 @@ export const fr = {
   "backgroundProperties.center": "Centre",
   "backgroundProperties.moveHint": "Déverrouillée : faites glisser l’image sur le plan pour la déplacer. Verrouillez-la une fois ajustée.",
   "backgroundProperties.lockedHint": "Verrouillée : l’image reste en place. Déverrouillez-la pour la faire glisser.",
+  "backgroundProperties.moved": "Image de fond déplacée. Verrouillez-la pour qu’elle reste en place.",
   "backgroundFit.step1": "Étape 1 sur 4 : cliquez sur le premier point de l’image.",
   "backgroundFit.step2": "Étape 2 sur 4 : cliquez sur le deuxième point de l’image.",
   "backgroundFit.step3": "Étape 3 sur 4 : cliquez à l’emplacement du point 1 dans le plan, ou saisissez la distance réelle entre les deux points.",

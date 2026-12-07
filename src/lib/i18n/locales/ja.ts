@@ -1026,6 +1026,7 @@ export const ja = {
   "backgroundProperties.center": "中心",
   "backgroundProperties.moveHint": "ロック解除中：間取り図上で画像をドラッグして移動できます。位置が合ったらロックしてください。",
   "backgroundProperties.lockedHint": "ロック中：画像は動きません。ドラッグするにはロックを解除してください。",
+  "backgroundProperties.moved": "背景画像を移動しました。動かないようにするにはロックしてください。",
   "backgroundFit.step1": "ステップ1/4：画像上の1点目をクリックします。",
   "backgroundFit.step2": "ステップ2/4：画像上の2点目をクリックします。",
   "backgroundFit.step3": "ステップ3/4：間取り図上で1点目を合わせる位置をクリックするか、2点間の実際の距離を入力します。",

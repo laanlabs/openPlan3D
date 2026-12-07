@@ -3281,6 +3281,8 @@
       endUndoGroup('Moved plan geometry');
       geometryGestureStarted = false;
       if (moved > 0) showPlanNotice({ message: draggingRoomId ? 'wallLock.roomMoved' : 'wallLock.wallsMoved', tone: 'done', distanceCm: moved, undo: true });
+      // A press meant for a selection rectangle can land on an unlocked tracing image: say it moved, with a way back.
+      else if (draggingBackground) showPlanNotice({ message: 'backgroundProperties.moved', tone: 'done', undo: true });
     }
     draggingTextAnnotationId = null;
     draggingDimension = null;
@@ -3521,6 +3523,7 @@
     if (!e.repeat) nudgeBurst++;
     const units = dimSettings.units;
     const outcome = nudgeSelection(ids, nudgeDelta(key, nudgeStep(units, e.shiftKey)), `nudge:${nudgeBurst}`);
+    if (outcome.wallLocked) noticeWallLocked(currentSelectedRoomId ? 'wallLock.blockedRoom' : ids.size > 1 ? 'wallLock.blockedSelection' : 'wallLock.blocked');
     if (!e.repeat) speak(outcome.moved ? nudgeMessages[key] : 'nudge.none', { distance: nudgeStepLabel(units, e.shiftKey) });
     markDirty();
     return true;

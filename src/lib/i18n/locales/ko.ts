@@ -1026,6 +1026,7 @@ export const ko = {
   "backgroundProperties.center": "중심",
   "backgroundProperties.moveHint": "잠금 해제됨: 평면도에서 이미지를 드래그하여 옮길 수 있습니다. 위치가 맞으면 잠그세요.",
   "backgroundProperties.lockedHint": "잠김: 이미지가 고정되어 있습니다. 드래그하려면 잠금을 해제하세요.",
+  "backgroundProperties.moved": "배경 이미지를 옮겼습니다. 움직이지 않게 하려면 잠그세요.",
   "backgroundFit.step1": "4단계 중 1단계: 이미지에서 첫 번째 지점을 클릭하세요.",
   "backgroundFit.step2": "4단계 중 2단계: 이미지에서 두 번째 지점을 클릭하세요.",
   "backgroundFit.step3": "4단계 중 3단계: 평면도에서 1번 지점이 놓일 위치를 클릭하거나 두 지점 사이의 실제 거리를 입력하세요.",
