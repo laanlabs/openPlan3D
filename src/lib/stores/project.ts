@@ -9,6 +9,7 @@ import { writable, derived, get, type Writable } from 'svelte/store';
 import type { Project, Floor, Wall, Door, Window as Win, FurnitureItem, Point, Stair, Column, BackgroundImage, GuideLine, ElementGroup, EntourageItem, InterchangeState } from '$lib/models/types';
 import { planWallResize, finitePoint, validPositiveDimension, validOpeningPosition, type WallEndpoint } from '$lib/utils/wallEditing';
 import { getOuterWalls } from '$lib/utils/outerWalls';
+import { defaultProjectName } from '$lib/utils/defaultNames';
 import { nextFloorLevel, floorLevelBelow, defaultFloorName, floorElevations, validFloorElevation, orderedFloors, DEFAULT_FLOOR_SPACING, MAX_FLOOR_NAME_LENGTH } from '$lib/utils/floors';
 import { getWallStartHeight, getWallEndHeight, getWallHeightAt, validWallHeight } from '$lib/models/types';
 import type { DetailTarget, ItemDetails } from '$lib/models/types';
@@ -17,6 +18,9 @@ import { readProject } from '$lib/utils/projectValidation';
 import { mergeRoomPlanFloors, selectableContentIds, type AddedContent } from '$lib/utils/roomplanMerge';
 import { movePlanSelection } from '$lib/utils/moveToFloor';
 import { doorJoin } from '$lib/utils/scanAlignment';
+import { nudgeFloor, type NudgeOutcome } from '$lib/utils/nudge';
+import { isWallLocked, lockedWallIds, nextWallLock, outerWallLock, unlockedWallUpdates } from '$lib/utils/wallLock';
+import { noticeWallLocked, withdrawUndoNotice } from './planNotice';
 
 
 function uid(): string {
@@ -28,7 +32,8 @@ export function createDefaultFloor(level = 0): Floor {
   return { id, name: defaultFloorName(level), level, walls: [], rooms: [], doors: [], windows: [], furniture: [], stairs: [], columns: [], guides: [], measurements: [], annotations: [], textAnnotations: [], groups: [] };
 }
 
-export function createDefaultProject(name = 'Untitled Project'): Project {
+/** A plan with one empty floor. Without a name it is "Untitled Project" in the interface language. */
+export function createDefaultProject(name = defaultProjectName()): Project {
   const floor = createDefaultFloor();
   return {
     id: uid(),
@@ -158,6 +163,8 @@ export function endUndoGroup(description?: string) {
     if (before !== null && project) settleProjectStacks(project, JSON.parse(before) as Project);
     // Drag frames bump updatedAt; only changed content earns an entry and discards Redo.
     if (before !== null && project && JSON.stringify({ ...project, updatedAt }) !== before) {
+      // An Undo offer on a notice is for the edit that raised it; whoever ends this group raises its own afterwards.
+      withdrawUndoNotice();
       pushHistory(undoStack, { state: before, description: action, timestamp: Date.now(), selection });
       redoStack.length = 0;
       syncHistoryStore();
@@ -227,6 +234,7 @@ function snapshot(description?: string, coalesceKey?: string, state?: string) {
   _nextDescription = '';
   _lastCoalesceKey = coalesceKey ?? null;
   _lastSnapshotTime = now;
+  withdrawUndoNotice();
   syncHistoryStore();
 }
 
@@ -284,6 +292,7 @@ function restoreHistoryProject(state: string, selection?: SelectionSnapshot) {
 }
 
 export function undo() {
+  withdrawUndoNotice();
   resetCoalescing();
   const prev = undoStack.pop();
   if (!prev) return;
@@ -294,6 +303,7 @@ export function undo() {
 }
 
 export function redo() {
+  withdrawUndoNotice();
   resetCoalescing();
   const next = redoStack.pop();
   if (!next) return;
@@ -308,6 +318,7 @@ export function jumpToUndoStep(targetIndex: number) {
   const total = undoStack.length; // total past states; current state is at index `total`
   if (!Number.isInteger(targetIndex) || targetIndex < 0 || targetIndex > total) return;
   if (targetIndex === total) return; // already at current state
+  withdrawUndoNotice();
   const cur = get(currentProject);
   if (!cur) return;
   resetCoalescing();
@@ -379,7 +390,20 @@ export function addWall(start: Point, end: Point): string {
   return id;
 }
 
+/** The active floor's wall `id` when it is locked. Every wall-geometry edit below asks this first. */
+function lockedWall(id: string): Wall | undefined {
+  const wall = get(activeFloor)?.walls.find(w => w.id === id);
+  return isWallLocked(wall) ? wall : undefined;
+}
+/** True, with a notice saying why nothing happened, when wall `id` is locked. */
+function refusedByLock(id: string): boolean {
+  if (!lockedWall(id)) return false;
+  noticeWallLocked();
+  return true;
+}
+
 export function removeWall(id: string) {
+  if (refusedByLock(id)) return;
   mutate((f) => {
     f.walls = f.walls.filter((w) => w.id !== id);
     f.doors = f.doors.filter((d) => d.wallId !== id);
@@ -476,11 +500,23 @@ export function commitFurnitureMove() {
   snapshot('Moved furniture');
 }
 
+/**
+ * Move the selection by an exact `delta` (plan cm) as one Undo step; see nudgeFloor for what moves and how.
+ * Presses that share a `burst` name (the repeats of one held key) and follow within the coalescing window
+ * join the Undo step of the first.
+ */
+export function nudgeSelection(ids: ReadonlySet<string>, delta: Point, burst?: string): NudgeOutcome {
+  let outcome: NudgeOutcome = { moved: 0, locked: 0, blocked: false };
+  mutate(floor => { outcome = nudgeFloor(floor, ids, delta); }, 'Moved plan geometry', burst);
+  return outcome;
+}
+
 /** Rotate supported unlocked objects and walls around their collective bounds center. */
 export function rotateSelection(ids: ReadonlySet<string>, degrees = 15) {
   const project = get(currentProject), floor = get(activeFloor);
   if (!project || !floor) return;
   const updates = selectionRotation(floor,ids,degrees,project.customEntourage);
+  if (lockedWallIds(floor.walls, ids).size) noticeWallLocked('wallLock.blockedSelection');
   if (!updates.size) return;
   mutate(f => {
     for (const item of [...f.furniture,...f.stairs ?? [],...f.columns ?? [],...f.entourage ?? []]) {
@@ -591,6 +627,16 @@ export function updateBackgroundImage(updates: Partial<BackgroundImage>) {
   mutate((f) => {
     if (f.backgroundImage) Object.assign(f.backgroundImage, updates);
   });
+}
+
+/** One frame of dragging the image. The caller's undo group makes the whole drag one step. */
+export function moveBackgroundImage(position: Point) {
+  const p = get(currentProject);
+  const bg = p?.floors.find((f) => f.id === p.activeFloorId)?.backgroundImage;
+  if (!p || !bg || samePoint(bg.position, position)) return;
+  bg.position = position;
+  p.updatedAt = new Date();
+  currentProject.set({ ...p });
 }
 
 // Column functions
@@ -708,6 +754,8 @@ export function removeRoom(id: string) {
   const room = rooms.find(room => room.id === id);
   if (!room) return;
   const retainedWalls = new Set(rooms.filter(room => room.id !== id).flatMap(room => room.walls));
+  // Deleting only the unlocked walls would leave a broken room behind: the room stays whole.
+  if (room.walls.some(wallId => !retainedWalls.has(wallId) && lockedWall(wallId))) { noticeWallLocked('wallLock.blockedRoom'); return; }
   beginUndoGroup();
   try {
     for (const wallId of room.walls) {
@@ -721,6 +769,7 @@ export function removeRoom(id: string) {
 }
 
 export function removeElement(id: string) {
+  if (refusedByLock(id)) return;
   mutate((f) => {
     // Check if the element being removed is a wall — if so, also remove associated doors/windows
     const isWall = f.walls.some((w) => w.id === id);
@@ -755,7 +804,7 @@ export function moveWallEndpoint(id: string, endpoint: 'start' | 'end', position
   const floor = p.floors.find((f) => f.id === p.activeFloorId);
   if (!floor) return;
   const w = floor.walls.find((w) => w.id === id);
-  if (w && !samePoint(w[endpoint], position)) {
+  if (w && !isWallLocked(w) && !samePoint(w[endpoint], position)) {
     // Store only x/y: the drag passes magnet-snap results carrying snappedTo* flags and the
     // same object to every joined corner, which otherwise reach saves and Download JSON.
     w[endpoint] = { x: position.x, y: position.y };
@@ -770,7 +819,7 @@ export function moveWallGeometryDuringDrag(id: string, geometry: Pick<Wall, 'sta
     (geometry.curvePoint !== undefined && !finitePoint(geometry.curvePoint))) return;
   const project = get(currentProject);
   const wall = project?.floors.find(floor => floor.id === project.activeFloorId)?.walls.find(wall => wall.id === id);
-  if (!project || !wall) return;
+  if (!project || !wall || isWallLocked(wall)) return;
   if (samePoint(wall.start, geometry.start) && samePoint(wall.end, geometry.end)
     && (!geometry.curvePoint || (wall.curvePoint && samePoint(wall.curvePoint, geometry.curvePoint)))) return;
   wall.start = { x: geometry.start.x, y: geometry.start.y };
@@ -789,12 +838,34 @@ export function resizeWallLength(id: string, length: number, fixed: WallEndpoint
   try { changes = plan(floor.walls, id, length, fixed); }
   catch (error) { return error instanceof Error ? error.message : 'The wall could not be resized.'; }
   if (!changes.size) return null;
+  // The resized wall, or a wall joined to its moving corner, is locked: nothing changes.
+  if ([...changes.keys()].some(wallId => lockedWall(wallId))) {
+    return lockedWall(id) ? 'This wall is locked. Unlock it to change its length.' : 'A locked wall is joined to the corner that would move. Choose the other fixed endpoint or unlock that wall.';
+  }
   mutate(f => {
     for (const wall of f.walls) {
       const updates = changes.get(wall.id);
       if (updates) Object.assign(wall, updates);
     }
   }, 'Resized connected wall', `wall-length:${id}:${fixed}`);
+  return null;
+}
+
+/** Apply planned wall changes for a room's new size as one Undo step. `plan` throws to refuse; nothing changes then.
+ * Openings keep their normalized wall positions. */
+export function resizeRoomWalls(plan: (walls: Wall[]) => Map<string, Partial<Wall>>): string | null {
+  const floor = get(activeFloor);
+  if (!floor) return 'Select a floor first.';
+  let changes: Map<string, Partial<Wall>>;
+  try { changes = plan(floor.walls); }
+  catch (error) { return error instanceof Error ? error.message : 'The room could not be resized.'; }
+  if (!changes.size) return null;
+  mutate(f => {
+    for (const wall of f.walls) {
+      const updates = changes.get(wall.id);
+      if (updates) Object.assign(wall, updates);
+    }
+  }, 'Resized room');
   return null;
 }
 
@@ -805,6 +876,11 @@ function unchangedFields(current: object, updates: object): boolean {
 export function updateWall(id: string, updates: Partial<Wall>) {
   const wall = get(activeFloor)?.walls.find(w => w.id === id);
   if (!wall) return;
+  // A locked wall keeps its plan geometry; the rest of the edit still applies.
+  const allowed = unlockedWallUpdates(wall, updates);
+  if (allowed.refused) noticeWallLocked();
+  updates = allowed.updates;
+  if (!Object.keys(updates).length) return;
   const unchanged = Object.entries(updates).every(([key, value]) => {
     if (key === 'start' || key === 'end' || key === 'curvePoint') {
       const point = updates[key], previous = wall[key];
@@ -1018,7 +1094,8 @@ export function addFloor(name?: string, seed: FloorSeed = 'outer', position: Flo
       // on (a front door does not repeat upstairs) and carry wall ids that no
       // longer resolve once the walls are re-issued.
       const source = seed === 'outer' ? getOuterWalls(cur.walls) : cur.walls;
-      floor.walls = source.map(w => ({ ...w, id: uid(), start: { ...w.start }, end: { ...w.end },
+      // Copies start unlocked, as duplicated and pasted walls do.
+      floor.walls = source.map(({ locked: _locked, ...w }) => ({ ...w, id: uid(), start: { ...w.start }, end: { ...w.end },
         ...(w.curvePoint ? { curvePoint: { ...w.curvePoint } } : {}) }));
     }
   }
@@ -1180,6 +1257,7 @@ export function moveSelectionToFloor(ids: ReadonlySet<string>, targetFloorId: st
   if (!p || !ids.size || targetFloorId === p.activeFloorId) return [];
   const source = p.floors.find(f => f.id === p.activeFloorId), target = p.floors.find(f => f.id === targetFloorId);
   if (!source || !target) return [];
+  if (lockedWallIds(source.walls, ids).size) { noticeWallLocked('wallLock.blockedSelection'); return []; }
   const nextSource = structuredClone(source), nextTarget = structuredClone(target);
   const moved = movePlanSelection(nextSource, nextTarget, ids, uid);
   if (!moved.length) return [];
@@ -1205,6 +1283,7 @@ export function joinScanDoors(movingDoorId: string, targetDoorId: string, gapCm?
   const floor = p?.floors.find(f => f.id === p.activeFloorId);
   const joined = floor ? doorJoin(floor, movingDoorId, targetDoorId, gapCm) : null;
   if (!joined) return false;
+  if (lockedWallIds(floor!.walls, joined.movedIds).size) { noticeWallLocked('wallLock.blockedSelection'); return false; }
   mutate(f => { Object.assign(f, joined.floor); }, 'Joined doors');
   selectImportedElements(floor!.id, selectableContentIds(joined.floor, joined.movedIds));
   return true;
@@ -1322,7 +1401,7 @@ export function moveWallParallel(id: string, dx: number, dy: number) {
   const floor = p.floors.find((f) => f.id === p.activeFloorId);
   if (!floor) return;
   const w = floor.walls.find((w) => w.id === id);
-  if (w) {
+  if (w && !isWallLocked(w)) {
     w.start = { x: w.start.x + dx, y: w.start.y + dy };
     w.end = { x: w.end.x + dx, y: w.end.y + dy };
     if (w.curvePoint) {
@@ -1361,6 +1440,7 @@ export function splitWall(id: string, t: number): string | null {
   if (!w) return null;
   if (!Number.isFinite(t) || t <= 0.001 || t >= 0.999) return null; // prevent division by zero at extremes
   if (wallSplitIntersectsOpening(id, t)) return null;
+  if (refusedByLock(id)) return null; // A split shortens the wall.
   snapshot('Split wall');
   const geometry = splitWallGeometry(w, t);
   const midPt = geometry.first.end;
@@ -1437,7 +1517,9 @@ export function duplicateWall(id: string): string | null {
   if (!w) return null;
   const newId = uid();
   mutate(f => {
-    f.walls.push({ ...w, id: newId, start: { x: w.start.x + 30, y: w.start.y + 30 }, end: { x: w.end.x + 30, y: w.end.y + 30 } });
+    const copy = { ...w, id: newId, start: { x: w.start.x + 30, y: w.start.y + 30 }, end: { x: w.end.x + 30, y: w.end.y + 30 } };
+    delete copy.locked; // A copy is a new wall still to be placed.
+    f.walls.push(copy);
   });
   return newId;
 }
@@ -1554,18 +1636,42 @@ export const layerVisibility = writable<{ walls: boolean; doors: boolean; window
 });
 
 // --- Lock ---
-/** Lock the supported selection together; unlock when every item is already locked. */
+/** Lock the supported selection (furniture, symbols, walls) together; unlock when every item is already locked. */
 export function toggleSelectionLock(ids: ReadonlySet<string>) {
   const floor = get(activeFloor);
   if (!floor) return;
   const items = [...floor.furniture, ...floor.entourage ?? []].filter(item => ids.has(item.id));
-  if (!items.length) return;
-  const locked = items.some(item => !item.locked);
+  const wallLock = nextWallLock(floor.walls, ids);
+  if (!items.length && wallLock === null) return;
+  const locked = items.some(item => !item.locked) || wallLock === true;
   mutate(f => {
     for (const item of [...f.furniture, ...f.entourage ?? []]) {
       if (ids.has(item.id)) item.locked = locked;
     }
+    lockWalls(f, ids, locked);
   }, locked ? 'Locked selection' : 'Unlocked selection');
+}
+
+/** Unlocked is the absence of the field, so files without locks stay as they were. */
+function lockWalls(floor: Floor, ids: ReadonlySet<string>, locked: boolean) {
+  for (const wall of floor.walls) {
+    if (!ids.has(wall.id)) continue;
+    if (locked) wall.locked = true; else delete wall.locked;
+  }
+}
+
+/** Lock or unlock the given walls of the active floor as one Undo step. */
+export function setWallsLocked(ids: ReadonlySet<string>, locked: boolean) {
+  mutate(f => lockWalls(f, ids, locked), locked ? 'Locked selection' : 'Unlocked selection');
+}
+
+/** Lock or unlock every outer wall of the active floor (see utils/outerWalls). Returns how many walls that is. */
+export function setOuterWallsLocked(locked: boolean): number {
+  const floor = get(activeFloor);
+  if (!floor) return 0;
+  const { ids } = outerWallLock(floor.walls);
+  if (ids.size) setWallsLocked(ids, locked);
+  return ids.size;
 }
 
 export function toggleFurnitureLock(id: string) {

@@ -24,7 +24,7 @@ type Rule = { list: keyof Floor; copied: readonly string[]; alike: readonly stri
 export const PROPERTY_RULES = {
   wall: { list: 'walls', ...fields<Wall>()({
     copied: ['thickness', 'height', 'startHeight', 'endHeight', 'color', 'texture', 'interiorColor', 'interiorTexture', 'exteriorColor', 'exteriorTexture'],
-    kept: ['id', 'start', 'end', 'curvePoint', 'details'] }) },
+    kept: ['id', 'start', 'end', 'curvePoint', 'details', 'locked'] }) },
   // Hinge side and opening side say how the door sits in its wall, like a rotation.
   door: { list: 'doors', ...fields<Door>()({
     copied: ['type', 'width', 'height', 'frameColor', 'leafStyle'],
@@ -86,6 +86,8 @@ function propertySources(source: Floor, ids: readonly string[]): Map<PropertyKin
 function assign(kind: PropertyKind, from: Item, to: Item) {
   const { copied, alike, sameModel } = rule(kind);
   for (const key of [...copied, ...(sameModel?.(from, to) ? alike : [])]) {
+    // A locked wall keeps its plan geometry; its looks and heights are still pasted.
+    if (kind === 'wall' && to.locked === true && key === 'thickness') continue;
     const value = from[key];
     if (value === undefined) delete to[key];
     else if (kind === 'furniture' && key === 'scale') {

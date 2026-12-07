@@ -4,11 +4,79 @@ The user-facing goal status is maintained in [STATUS.md](STATUS.md). Update it
 when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
+## Move and fit the background image (#170) — December 7
+
+- **Background image placement (#170).** An imported image sat centred on 0,0 and
+  could not be moved; the lock did nothing. Now an unlocked image is dragged with the
+  Select tool when the press hits nothing else (one Undo step), Properties has X/Y for
+  its lower left corner or centre, and **Fit to Plan** replaces **Set Scale**: two
+  points on the image, then two on the plan, or a typed distance for scale only
+  (`src/lib/utils/backgroundImageFit.ts`, `BackgroundFitBar.svelte`). No file format
+  change. Changed for existing users: images are unlocked unless they were locked, so a
+  drag that starts on empty canvas over an unlocked image now moves the image instead of
+  drawing a selection rectangle; locking restores the rectangle. Open: the Scale slider
+  stops at 5 while a fit can set any scale; a typed distance scales about the image
+  centre, as Set Scale did.
+
 ## Issues #121, #161, #163, #164 and the rebuild of #117 — November 29
 
 Seven pieces, each built on its own branch and merged into one. None changes a
 default for existing users except where noted.
 
+- **Door and window distances in Edge to edge mode (December 7).** With Measure walls
+  set to Edge to edge, Distance from A/B in Properties and the blue labels of a selected
+  door or window run from the opening's edge to the face of the nearest wall that meets
+  or crosses its wall on that side (a corner, a T on either face, a crossing wall), or
+  to the wall's end; a typed distance sets that clear distance
+  (`src/lib/utils/openingClearDistance.ts`). Centerline and curved walls are unchanged.
+  Wall lengths are unchanged too, so on a wall with a T-junction the opening distances
+  see the partition and the wall's own length does not: `wallJunctions` in that file
+  could close the open point of #121 below. Nothing saved changes.
+- **Room width and depth fields (December 7).** A rectangular room's Properties show
+  Width and Depth; typing a size moves the side away from the chosen fixed corner
+  (`src/lib/utils/roomRectangle.ts`, applied by `resizeRoomWalls` in the project store
+  as one Undo step). The numbers follow Measure walls: centre lines, or the clear size
+  between wall faces. Every straight wall along the moved side moves whole, so a
+  neighbour sharing it changes too; a wall ending on it keeps its end on it; at the
+  ends, walls running in the direction of the move stretch or shrink, unless that
+  would open another room's corner, in which case the moved wall ends against them.
+  A plan that would not leave the wanted closed rectangle is refused. Open: the plan's
+  own dimension label of a room drawn at an angle still shows its bounding box, not
+  these numbers; a moved wall that runs on past the room moves whole (it is not
+  split); `wallIsLocked` in the same file is the one place to connect a wall lock.
+- **Default names in the interface language.** Names the editor makes up are written in the
+  language shown when they are made (`src/lib/utils/defaultNames.ts`, with `defaultFloorName`
+  in `floors.ts`): a new plan, a template's plan and floor, a room named from its Room Type,
+  copies, and the floors and typed rooms of a scan or package that carries no names. Stored
+  names are never translated. A detected room nobody changed is still not stored; its
+  "Room N" label follows the language, and is written as shown to an interchange file. A room
+  is known by its type name in any of the eight languages (`src/lib/i18n/roomTypeNames.ts`)
+  for its tint, the Type menu and the section label of an interchange file. The statistics
+  block names an unlisted level in the interface language, as the iPhone app does. Left
+  English: what `readProject` gives a file without names, and level names for assistants
+  (`skills/shared.ts`). The floor count beside the switcher is a stack icon and number with
+  the count spelled out in its tooltip, instead of "1F".
+- **Arrow-key nudge.** In the 2D plan the arrow keys move the selection by an exact
+  1 cm, or 10 cm with Shift (1/2 inch and 6 inches in feet and inches), with no
+  snapping (`src/lib/utils/nudge.ts`, `nudgeSelection` in the project store). A wall
+  takes its joined corners along; a door or window slides along its wall for the two
+  keys nearer the wall's direction and stops 10% from each end, like a drag; locked
+  furniture and symbols stay. One Undo step per press, and the repeats of a held key
+  join it. Screen readers hear "Moved 1 cm right" from a hidden status line in
+  `ClipboardNotice.svelte`. Open: openings do not stop at each other (dragging does
+  not either); room labels and the tracing image are not nudged.
+- **Locked walls and safer room drags.** `walls[].locked` (absent = unlocked) keeps a
+  wall's plan geometry (position, length, curve, thickness): it cannot be dragged,
+  resized, curved, split, rotated, aligned or deleted, and a joined wall that moves lets
+  go of the locked corner. Colours, materials, heights, notes and openings stay
+  editable. Ctrl+L, the wall menu and wall Properties lock and unlock; "Lock all outer
+  walls of this floor" is in the command palette and the wall, room and canvas menus.
+  The store refuses the edits (`src/lib/stores/project.ts`, helpers in
+  `src/lib/utils/wallLock.ts`, which also has `isWallLocked`/`movableWalls` for new
+  tools). A press inside a room moves it only after 8 px of travel (16 px by touch),
+  not 3, and not at all when one of its walls is locked; after a room or several walls
+  move, a notice states the distance and offers Undo. The field travels only in a
+  package's `web.json`; the interchange file does not carry it.
 - **Dark theme (#164).** The plan canvas, grid, rulers, mini-map, status strip and
   elevation view follow the theme (`src/lib/utils/canvasPalette.ts`); before, only the
   panels did. Exports, the print sheet and library thumbnails keep the light palette.

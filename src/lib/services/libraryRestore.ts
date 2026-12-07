@@ -1,5 +1,6 @@
 import { readProject } from '$lib/utils/projectValidation';
 import { isRoomPlanJson } from '$lib/utils/roomplanValidation';
+import { copyName as namedCopy, defaultProjectName, type CopyKind } from '$lib/utils/defaultNames';
 import { readSnapshotStorage, writeSnapshotStorage } from '$lib/utils/snapshotStorage';
 import { migrateLegacy, notifyLibraryChange, request, transaction, withDatabase } from './localDatabase';
 import { requestPersistentStorage } from './storagePersistence';
@@ -90,8 +91,8 @@ function parseBackup(raw: string): Record<string, unknown> {
 /** Pure validation and preview. Private serialized candidates cannot be changed by
  * UI state while restoration waits for a transaction. No database access here.
  */
-export function prepareLibraryRestore(raw: string, sourceName = 'Library backup', suffix = 'Restored copy'): LibraryRestorePreview {
-  const copyName = (name: string) => `${name || 'Untitled Project'} (${suffix})`;
+export function prepareLibraryRestore(raw: string, sourceName = 'Library backup', kind: CopyKind = 'restored'): LibraryRestorePreview {
+  const copyName = (name: string) => namedCopy(name, kind);
   const data = parseBackup(raw);
   const bundle = data.format === 'openplan3d-library';
   if (bundle && data.version !== 1) throw new Error('This library backup version is not supported. No projects were restored.');
@@ -144,7 +145,7 @@ export function prepareLibraryRestore(raw: string, sourceName = 'Library backup'
       else { retainedThumbnails[id] = thumbnails[id]; notes.push('Unsupported preview image kept for recovery.'); }
     }
     candidates.push({ sourceId: id, raw: JSON.stringify(project), thumbnail, versions });
-    entries.push(Object.freeze({ id, name: project.name || 'Untitled Project', restorable: true, versions: versions.length, warnings: Object.freeze(notes) }));
+    entries.push(Object.freeze({ id, name: project.name || defaultProjectName(), restorable: true, versions: versions.length, warnings: Object.freeze(notes) }));
   }
   const restorableIds = new Set(candidates.map(p => p.sourceId));
   for (const [id, raw] of Object.entries(history)) if (!restorableIds.has(id)) retainedHistory[id] = raw;

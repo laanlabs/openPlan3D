@@ -12,6 +12,7 @@
   import { currentProject, viewMode, selectedElementId, selectedRoomId, createDefaultProject, loadProject, selectedTool, placingFurnitureId, placingEntourageId, elevationWallId, elevationPickMode } from '$lib/stores/project';
   import { USER_GUIDE_URL } from '$lib/stores/exportNotice';
   import { interchangeProjectName } from '$lib/utils/interchange';
+  import { captureProjectName } from '$lib/utils/defaultNames';
   import { localStore, storageErrorMessage, downloadLibraryBackup } from '$lib/services/datastore';
   import { autoSave, markClean, saveState } from '$lib/stores/saveStatus';
   import { startAgentBridge } from '$lib/services/agentBridge';
@@ -25,6 +26,8 @@
 
   let showLayers = $state(false);
   import FloorPlanCanvas from '$lib/components/editor/FloorPlanCanvas.svelte';
+  import { projectSettings } from '$lib/stores/settings';
+  import { nudgeStepLabel } from '$lib/utils/nudge';
   import AlignmentToolbar from '$lib/components/editor/AlignmentToolbar.svelte';
   import UndoHistoryPanel from '$lib/components/editor/UndoHistoryPanel.svelte';
   import CommandPalette from '$lib/components/editor/CommandPalette.svelte';
@@ -108,7 +111,7 @@
         throw new CaptureImportError('captureImport.format');
       }
       // A sibling planner's plan keeps its own title; iPhone captures keep the code-based name.
-      const project = createProjectFromRoomPlan(data, interchangeProjectName(data, `Room Capture ${code}`));
+      const project = createProjectFromRoomPlan(data, interchangeProjectName(data, captureProjectName(code)));
       loadProject(project);
       // A storage failure must not discard a successfully downloaded capture.
       await autoSave();
@@ -377,6 +380,8 @@
                   "Ctrl+L     " + $t('shortcuts.lock'),
                   "Ctrl+G     " + $t('shortcuts.group'),
                   "Ctrl+\u21e7+G   " + $t('shortcuts.ungroup'),
+                  "\u2190\u2191\u2193\u2192       " + $t('shortcuts.nudge', { distance: nudgeStepLabel($projectSettings.units, false) }),
+                  "\u21e7+\u2190\u2191\u2193\u2192     " + $t('shortcuts.nudge', { distance: nudgeStepLabel($projectSettings.units, true) }),
                   '',
                   '── ' + $t('shortcuts.view') + ' ──',
                   "Tab        " + $t('shortcuts.mode'),
@@ -462,6 +467,8 @@
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.lock')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+L</kbd></div>
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.group')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+G</kbd></div>
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.ungroup')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Ctrl+⇧+G</kbd></div>
+                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.nudge', { distance: nudgeStepLabel($projectSettings.units, false) })}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">←↑↓→</kbd></div>
+                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.nudge', { distance: nudgeStepLabel($projectSettings.units, true) })}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">⇧+←↑↓→</kbd></div>
               </div>
 
               <!-- View -->

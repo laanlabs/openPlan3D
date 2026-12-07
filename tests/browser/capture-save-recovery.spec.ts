@@ -23,7 +23,7 @@ test('downloaded capture survives initial save failure and retries without reimp
   await page.goto('/editor?import=AB2C');
   const alert = page.getByRole('alert');
   await expect(alert).toContainText('As alterações não foram salvas.');
-  await expect(page.getByTitle('Clique para renomear', { exact: true })).toHaveText('Room Capture AB2C');
+  await expect(page.getByTitle('Clique para renomear', { exact: true })).toHaveText('Captura de ambiente AB2C');
   expect(new URL(page.url()).searchParams.has('import')).toBe(false);
   expect(downloads).toBe(1);
   expect(await savedProjects(page)).toEqual({});

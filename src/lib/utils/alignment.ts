@@ -39,7 +39,7 @@ export function planAlignment(floor: Floor, ids: ReadonlySet<string>, op: Alignm
       const wall = floor.walls.find(w => w.id === opening.wallId);
       return !wall || ids.has(wall.id) ? [] : [{ item: { id:opening.id, position:wallPointAt(wall,opening.position) }, bounds:openingPlanBounds(wall,opening,kind) }];
     })),
-    ...floor.walls.map(wall => ({item:{id:wall.id,position:wall.start},bounds:wallPlanBounds(wall)})),
+    ...floor.walls.map(wall => ({item:{id:wall.id,position:wall.start,locked:wall.locked === true},bounds:wallPlanBounds(wall)})),
     ...floor.furniture.map(item => ({item,bounds:furniturePlanBounds(item)})),
     ...(floor.stairs ?? []).map(item => ({item,bounds:stairPlanBounds(item)})),
     ...(floor.columns ?? []).map(item => ({item,bounds:columnPlanBounds(item)})),

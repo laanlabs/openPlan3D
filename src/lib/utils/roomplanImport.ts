@@ -7,6 +7,8 @@
  */
 
 import { defaultFloorName } from './floors';
+import { roomPlanImportName, roomTypeName } from './defaultNames';
+import { isRoomTypeKey } from '$lib/i18n/roomTypeNames';
 import type { Floor, Wall, Door, Window, FurnitureItem, Room, Point, Project, InterchangeState } from '$lib/models/types';
 import { INTERCHANGE_BLOCK_KEYS } from '$lib/models/types';
 import { createDefaultProject, createDefaultFloor } from '$lib/stores/project';
@@ -138,22 +140,9 @@ function mapWindowType(cat: any): Window['type'] {
   return 'standard';
 }
 
+/** A section the capture did not name is named after its type, in the interface language. Unknown labels are kept. */
 function mapSectionLabel(label: string): string {
-  const map: Record<string, string> = {
-    livingRoom: 'Living Room',
-    bedroom: 'Bedroom',
-    kitchen: 'Kitchen',
-    bathroom: 'Bathroom',
-    diningRoom: 'Dining Room',
-    laundryRoom: 'Laundry',
-    office: 'Office',
-    hallway: 'Hallway',
-    garage: 'Garage',
-    closet: 'Closet',
-    pantry: 'Pantry',
-    entryway: 'Entryway',
-  };
-  return map[label] ?? label;
+  return isRoomTypeKey(label) ? roomTypeName(label) : label;
 }
 
 /**
@@ -959,7 +948,7 @@ export function createProjectFromRoomPlan(
   options: RoomPlanImportOptions = roomPlanImportOptions(jsonData)
 ): Project {
   const floors = importRoomPlanFloors(jsonData, options);
-  const project = createDefaultProject(name || 'RoomPlan Import');
+  const project = createDefaultProject(name || roomPlanImportName());
 
   // Build each storey from a fresh default floor. Spreading one template
   // would alias its guides/annotations/groups arrays across every floor.

@@ -40,6 +40,8 @@ export interface Wall {
   /** Exterior-specific overrides */
   exteriorColor?: string;
   exteriorTexture?: string;
+  /** Web editor only: the wall cannot be moved, resized, reshaped or deleted. Absent = unlocked. */
+  locked?: boolean;
 }
 
 export function validWallHeight(value: unknown): value is number {

@@ -145,6 +145,10 @@ Web furniture `elevation` (height of the item's bottom above its floor, cm) has 
 native slot. It stays in `web.json` and survives package returns like other
 web-only fields; iPhone previews draw the item on its floor.
 
+Web wall `locked` (boolean, absent = unlocked; the web editor refuses to move, resize,
+reshape or delete such a wall) has no native slot either. It stays in `web.json`; a
+wall moved on iPhone still returns with its new geometry and its lock.
+
 Native focused tests and web package/category tests pass. Actual cross-platform
 UI/package height qualification and broader regression results remain tracked in
 NEXT and STATUS; the reflection qualification does not prove height qualification.

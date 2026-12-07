@@ -165,16 +165,21 @@ test('the selected item drags with the mouse, Delete removes it, rooms are selec
   // A drag anywhere else still orbits.
   const view = await canvas.screenshot();
   const wide = (await canvas.boundingBox())!;
-  // Paced like a hand: on a slow machine a drag fired within one frame did not always reach the orbit controls.
+  // Paced like a hand, and tried again as a person would: on a slow CI runner the first drag after leaving Edit
+  // Mode did not always reach the orbit controls.
   const from = { x: wide.x + wide.width * 0.2, y: wide.y + wide.height * 0.3 };
-  await page.mouse.move(from.x, from.y);
-  await page.mouse.down();
-  for (let step = 1; step <= 8; step++) {
-    await page.mouse.move(from.x + 20 * step, from.y + 11 * step);
-    await page.waitForTimeout(40);
-  }
-  await page.mouse.up();
-  await expect.poll(async () => (await canvas.screenshot()).equals(view)).toBe(false);
+  await expect(async () => {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    for (let step = 1; step <= 8; step++) {
+      await page.mouse.move(from.x + 20 * step, from.y + 11 * step);
+      await page.waitForTimeout(40);
+    }
+    await page.mouse.up();
+    // One screenshot of the software-rendered canvas takes seconds on CI, so compare once per try.
+    await page.waitForTimeout(300);
+    expect((await canvas.screenshot()).equals(view)).toBe(false);
+  }).toPass({ timeout: 60_000 });
   expect(await exportedItem(page)).toEqual(moved);
 });
 

@@ -1,13 +1,18 @@
 <script lang="ts">
+  import { outerWallLock } from '$lib/utils/wallLock';
   import { wallMaterialLabels } from '$lib/i18n/wallMaterialLabels';
   import { entourageLabels } from '$lib/i18n/entourageLabels';
   import { wallEditingMessage } from '$lib/i18n/wallEditingMessages';
+  import { roomTypeOfName } from '$lib/i18n/roomTypeNames';
+  import { roomTypeName } from '$lib/utils/defaultNames';
   import { roomTypeLabels, roomColorLabels, floorGroupLabels, floorMaterialLabels } from '$lib/i18n/roomPropertyLabels';
   import { furnitureName, customModelName } from '$lib/i18n/furnitureNames';
   import { t, locale, type TranslationKey } from '$lib/i18n';
   const furnitureFinishLabels: Record<string, TranslationKey> = {"Wood": "furnitureFinish.Wood", "Metal": "furnitureFinish.Metal", "Fabric": "furnitureFinish.Fabric", "Leather": "furnitureFinish.Leather", "Glass": "furnitureFinish.Glass", "Plastic": "furnitureFinish.Plastic", "Stone": "furnitureFinish.Stone", "Ceramic": "furnitureFinish.Ceramic"};
   import { furnitureFinishes } from '$lib/utils/furnitureFinishes';
-  import { statedRooms } from '$lib/utils/statedRoomArea';
+  import { statedRoomAreas } from '$lib/utils/statedRoomArea';
+  import { resolveRoomGeometry } from '$lib/utils/roomDetection';
+  import { roomRectangle, roomStatedSize, planStatedRoomResize, ROOM_ANCHORS, type RoomAnchor, type RoomAxis } from '$lib/utils/roomRectangle';
   import { onDestroy } from 'svelte';
   import ItemDetailsPanel from './ItemDetailsPanel.svelte';
   import StairHeightField from './StairHeightField.svelte';
@@ -15,9 +20,12 @@
   import type { DetailTarget } from '$lib/models/types';
   import { catalogAssetUrl } from '$lib/utils/catalogAssetUrl';
 
-  import { currentProject, activeFloor, selectedElementId, selectedRoomId, updateWall, resizeWallLength, reverseWall, updateDoor, updateWindow, updateRoom, updateFurniture, detectedRoomsStore, updateStair, updateColumn, updateBackgroundImage, setBackgroundImage, calibrationMode, calibrationPoints, doorJoinMode, updateTextAnnotation, toggleFurnitureLock, updateEntourageItem, removeElement, elevationWallId } from '$lib/stores/project';
+  import { currentProject, activeFloor, selectedElementId, selectedRoomId, updateWall, resizeWallLength, resizeRoomWalls, reverseWall, updateDoor, updateWindow, updateRoom, updateFurniture, detectedRoomsStore, updateStair, updateColumn, updateBackgroundImage, setBackgroundImage, calibrationMode, calibrationPoints, doorJoinMode, updateTextAnnotation, toggleFurnitureLock, updateEntourageItem, removeElement, elevationWallId, setWallsLocked, setOuterWallsLocked } from '$lib/stores/project';
+  import { loadImageSize, backgroundAnchorPoint, positionForAnchor, type BackgroundAnchor, type ImageSize } from '$lib/utils/backgroundImageFit';
+  import { selectedTool } from '$lib/stores/project';
   import { wallLength as calcWallLength, MIN_WALL_LENGTH, type WallEndpoint } from '$lib/utils/wallEditing';
   import { measuresClearSpan, planStatedWallResize, wallStatedLength } from '$lib/utils/wallClearSpan';
+  import { openingDistances, openingPositionForDistance, type OpeningSide } from '$lib/utils/openingClearDistance';
   import { openingOnWall } from '$lib/utils/wallProfiles';
   import { getEntourageDef } from '$lib/utils/entourageCatalog';
   import { floorMaterials, wallColors } from '$lib/utils/materials';
@@ -64,9 +72,72 @@
   let selectedTextAnnotation = $derived(floor?.textAnnotations?.find(t => t.id === selId) ?? null);
   let selectedEntourage = $derived(floor?.entourage?.find(en => en.id === selId) ?? null);
   let hasBgImage = $derived(!!floor?.backgroundImage);
+  // Worked out only while a wall's properties are showing.
+  let outerWallsLocked = $derived(!!selectedWall && !!floor && outerWallLock(floor.walls).allLocked);
+  let roomFaces = $derived(floor && selRoomId ? resolveRoomGeometry(floor, detectedRooms) : []);
+  // Background image position: X/Y state where a reference point of the image is on the rulers.
+  // The lower left corner needs the image's pixel size; until that is known the centre is used.
+  let bgSource = $derived(floor?.backgroundImage?.dataUrl);
+  let bgSize = $state<ImageSize | null>(null);
+  let bgAnchor = $state<BackgroundAnchor>('lowerLeft');
+  $effect(() => {
+    const source = bgSource;
+    bgSize = null;
+    if (!source) return;
+    let current = true;
+    loadImageSize(source).then(size => { if (current) bgSize = size; });
+    return () => { current = false; };
+  });
+  let bgReference = $derived<BackgroundAnchor>(bgSize ? bgAnchor : 'center');
+  let bgPoint = $derived(floor?.backgroundImage ? backgroundAnchorPoint(floor.backgroundImage, bgSize ?? { width: 0, height: 0 }, bgReference) : null);
+  function onBackgroundCoordinate(e: Event, axis: 'x' | 'y') {
+    const input = e.target as HTMLInputElement, bg = floor?.backgroundImage;
+    if (!bg || !bgPoint) return;
+    const value = inputToCm(input.valueAsNumber);
+    if (input.value.trim() && input.validity.valid && Number.isFinite(value)) {
+      if (input.valueAsNumber !== displayValue(bgPoint[axis])) updateBackgroundImage({
+        position: positionForAnchor(bg, bgSize ?? { width: 0, height: 0 }, bgReference, { ...bgPoint, [axis]: value }),
+      });
+    } else input.value = String(displayValue(bgPoint[axis]));
+  }
+  function toggleBackgroundFit() {
+    const start = !$calibrationMode;
+    calibrationPoints.set([]);
+    if (start) selectedTool.set('select');
+    calibrationMode.set(start);
+  }
   let selectedRoom = $derived(floor && selRoomId
-    ? statedRooms(floor, settings.wallMeasureMode, detectedRooms).find(r => r.id === selRoomId) ?? null
+    ? statedRoomAreas(roomFaces, floor.walls, settings.wallMeasureMode).find(r => r.id === selRoomId) ?? null
     : null);
+
+  // Width and Depth of a rectangular room, stated the way Measure walls says (clear size in Edge to edge mode).
+  let selectedRoomPolygon = $derived(selectedRoom ? roomFaces.find(face => face.room.id === selRoomId)?.polygon ?? null : null);
+  let roomSize = $derived.by(() => {
+    const rect = floor && selectedRoomPolygon ? roomRectangle(selectedRoomPolygon) : null;
+    return rect && floor ? roomStatedSize(rect, floor.walls, settings.wallMeasureMode) : null;
+  });
+  let roomAnchor = $state<RoomAnchor>('top-left');
+  let roomSizeError = $state<string | null>(null);
+  let invalidRoomSize = $state(false);
+  let roomSizeAnnouncement = $state('');
+  $effect(() => { void selRoomId; roomAnchor = 'top-left'; roomSizeError = null; invalidRoomSize = false; roomSizeAnnouncement = ''; });
+  const roomAnchorLabels: Record<RoomAnchor, TranslationKey> = { 'top-left': 'roomProperties.anchorTopLeft', 'top-right': 'roomProperties.anchorTopRight', 'bottom-left': 'roomProperties.anchorBottomLeft', 'bottom-right': 'roomProperties.anchorBottomRight' };
+
+  function onRoomSize(e: Event, axis: RoomAxis) {
+    const polygon = selectedRoomPolygon;
+    if (!roomSize || !polygon) return;
+    const input = e.target as HTMLInputElement;
+    const parsed = parseLengthInput(input.value, settings.units);
+    invalidRoomSize = parsed === null || parsed < MIN_WALL_LENGTH;
+    roomSizeError = null;
+    if (parsed !== null && parsed >= MIN_WALL_LENGTH && input.value.trim() !== String(displayValue(roomSize[axis]))) {
+      roomSizeAnnouncement = '';
+      roomSizeError = resizeRoomWalls(walls => planStatedRoomResize(walls, polygon, axis, parsed, roomAnchor, settings.wallMeasureMode));
+      // The stores have updated by now: read the new size back for the announcement.
+      if (!roomSizeError && roomSize) roomSizeAnnouncement = $t('roomProperties.resized', { width: formatLength(roomSize.width, settings.units), depth: formatLength(roomSize.depth, settings.units) });
+    }
+    if (roomSize) input.value = String(displayValue(roomSize[axis]));
+  }
 
   // Helper to get the parent wall for selected door/window
   let selectedDoorWall = $derived((selectedDoor && floor?.walls?.find(w => w.id === selectedDoor.wallId)) ?? null);
@@ -81,13 +152,15 @@
   let invalidWallLength = $state(false);
   $effect(() => { void selId; fixedEndpoint = 'start'; wallLengthError = null; invalidWallLength = false; });
 
-  // Calculate door distances
-  let doorDistFromA = $derived(selectedDoor && selectedDoorWall ? calcWallLength(selectedDoorWall) * selectedDoor.position : 0);
-  let doorDistFromB = $derived(selectedDoor && selectedDoorWall ? calcWallLength(selectedDoorWall) * (1 - selectedDoor.position) : 0);
-
-  // Calculate window distances  
-  let windowDistFromA = $derived(selectedWindow && selectedWindowWall ? calcWallLength(selectedWindowWall) * selectedWindow.position : 0);
-  let windowDistFromB = $derived(selectedWindow && selectedWindowWall ? calcWallLength(selectedWindowWall) * (1 - selectedWindow.position) : 0);
+  // Door and window distances follow Measure walls: clear distances in Edge to edge mode.
+  const distancesOf = (wall: Wall | null, opening: { position: number; width: number } | null) =>
+    wall && opening ? openingDistances(wall, opening, floor?.walls ?? [], settings.wallMeasureMode) : null;
+  let doorDistances = $derived(distancesOf(selectedDoorWall, selectedDoor));
+  let windowDistances = $derived(distancesOf(selectedWindowWall, selectedWindow));
+  let doorDistFromA = $derived(doorDistances?.fromA ?? 0);
+  let doorDistFromB = $derived(doorDistances?.fromB ?? 0);
+  let windowDistFromA = $derived(windowDistances?.fromA ?? 0);
+  let windowDistFromB = $derived(windowDistances?.fromB ?? 0);
 
   function onWallLength(e: Event) {
     if (!selectedWall) return;
@@ -250,35 +323,19 @@
     });
   }
 
-  // Door distance handlers
-  function onDoorDistFromA(e: Event) {
-    if (!selectedDoor || !selectedDoorWall) return;
-    const length = calcWallLength(selectedDoorWall);
-    if (!Number.isFinite(length) || length <= 0) return;
-    dimensionInput(e, length * selectedDoor.position, value => updateDoor(selectedDoor!.id, { position: value / length }), true, length);
+  // Door and window distance handlers: a typed distance becomes the stated one.
+  function onOpeningDistance(e: Event, wall: Wall | null, opening: { position: number; width: number } | null, side: OpeningSide, save: (position: number) => void) {
+    const stated = distancesOf(wall, opening);
+    if (!wall || !opening || !stated) return;
+    dimensionInput(e, side === 'A' ? stated.fromA : stated.fromB, value => {
+      const position = openingPositionForDistance(wall, opening, floor?.walls ?? [], settings.wallMeasureMode, side, value);
+      if (position !== null) save(position);
+    }, true, stated.max + (stated.clear ? 0.13 : 0)); // a rounded inch reading of the largest distance still fits
   }
-  
-  function onDoorDistFromB(e: Event) {
-    if (!selectedDoor || !selectedDoorWall) return;
-    const length = calcWallLength(selectedDoorWall);
-    if (!Number.isFinite(length) || length <= 0) return;
-    dimensionInput(e, length * (1 - selectedDoor.position), value => updateDoor(selectedDoor!.id, { position: 1 - value / length }), true, length);
-  }
-
-  // Window distance handlers
-  function onWindowDistFromA(e: Event) {
-    if (!selectedWindow || !selectedWindowWall) return;
-    const length = calcWallLength(selectedWindowWall);
-    if (!Number.isFinite(length) || length <= 0) return;
-    dimensionInput(e, length * selectedWindow.position, value => updateWindow(selectedWindow!.id, { position: value / length }), true, length);
-  }
-  
-  function onWindowDistFromB(e: Event) {
-    if (!selectedWindow || !selectedWindowWall) return;
-    const length = calcWallLength(selectedWindowWall);
-    if (!Number.isFinite(length) || length <= 0) return;
-    dimensionInput(e, length * (1 - selectedWindow.position), value => updateWindow(selectedWindow!.id, { position: 1 - value / length }), true, length);
-  }
+  const onDoorDistFromA = (e: Event) => onOpeningDistance(e, selectedDoorWall, selectedDoor, 'A', position => updateDoor(selectedDoor!.id, { position }));
+  const onDoorDistFromB = (e: Event) => onOpeningDistance(e, selectedDoorWall, selectedDoor, 'B', position => updateDoor(selectedDoor!.id, { position }));
+  const onWindowDistFromA = (e: Event) => onOpeningDistance(e, selectedWindowWall, selectedWindow, 'A', position => updateWindow(selectedWindow!.id, { position }));
+  const onWindowDistFromB = (e: Event) => onOpeningDistance(e, selectedWindowWall, selectedWindow, 'B', position => updateWindow(selectedWindow!.id, { position }));
   let detailTarget = $derived.by((): DetailTarget | null => {
     if (!floor) return null;
     for (const [kind, item] of [['walls', selectedWall], ['doors', selectedDoor], ['windows', selectedWindow], ['furniture', selectedFurniture], ['rooms', selectedRoom]] as const) {
@@ -336,33 +393,36 @@
   }
 
   const roomTypes = [
-    { id: 'living', label: 'Living Room', icon: '🛋️' },
-    { id: 'bedroom', label: 'Bedroom', icon: '🛏️' },
-    { id: 'kitchen', label: 'Kitchen', icon: '🍳' },
-    { id: 'bathroom', label: 'Bathroom', icon: '🚿' },
-    { id: 'dining', label: 'Dining Room', icon: '🍽️' },
-    { id: 'office', label: 'Office', icon: '💻' },
-    { id: 'hallway', label: 'Hallway', icon: '🚶' },
-    { id: 'closet', label: 'Closet', icon: '👔' },
-    { id: 'laundry', label: 'Laundry', icon: '🧺' },
-    { id: 'garage', label: 'Garage', icon: '🚗' },
-    { id: 'custom', label: 'Custom', icon: '✏️' },
-  ];
+    { id: 'living', type: 'livingRoom', icon: '🛋️' },
+    { id: 'bedroom', type: 'bedroom', icon: '🛏️' },
+    { id: 'kitchen', type: 'kitchen', icon: '🍳' },
+    { id: 'bathroom', type: 'bathroom', icon: '🚿' },
+    { id: 'dining', type: 'diningRoom', icon: '🍽️' },
+    { id: 'office', type: 'office', icon: '💻' },
+    { id: 'hallway', type: 'hallway', icon: '🚶' },
+    { id: 'closet', type: 'closet', icon: '👔' },
+    { id: 'laundry', type: 'laundryRoom', icon: '🧺' },
+    { id: 'garage', type: 'garage', icon: '🚗' },
+    { id: 'custom', type: null, icon: '✏️' },
+  ] as const;
 
   function onRoomType(e: Event) {
     if (!selectedRoom) return;
     const typeId = (e.target as HTMLSelectElement).value;
     const rt = roomTypes.find(t => t.id === typeId);
-    if (rt && rt.id !== 'custom') {
-      updateRoom(selectedRoom.id, { name: rt.label });
-      updateDetectedRoom(selectedRoom.id, { name: rt.label });
+    if (rt?.type) {
+      // The room takes the type's name as the menu shows it; from then on it is the user's text.
+      const name = roomTypeName(rt.type);
+      updateRoom(selectedRoom.id, { name });
+      updateDetectedRoom(selectedRoom.id, { name });
     }
   }
 
   let selectedRoomType = $derived(() => {
     if (!selectedRoom) return 'custom';
-    const match = roomTypes.find(t => t.label === selectedRoom!.name);
-    return match ? match.id : 'custom';
+    // A room named after a type in any interface language shows that type.
+    const type = roomTypeOfName(selectedRoom.name);
+    return roomTypes.find(t => t.type === type && type)?.id ?? 'custom';
   });
 
   const floorTexPaths: Record<string, string> = {
@@ -399,17 +459,26 @@
     <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
       <span class="w-6 h-6 bg-gray-200 rounded flex items-center justify-center text-xs">▭</span>
       {$t('wallProperties.heading')}
+      <button
+        onclick={() => { if (selectedWall) setWallsLocked(new Set([selectedWall.id]), !selectedWall.locked); }}
+        aria-pressed={!!selectedWall.locked} data-wall-lock
+        class="ml-auto px-1.5 py-0.5 rounded text-xs border transition-colors {selectedWall.locked ? 'bg-amber-100 border-amber-400 text-amber-700' : 'border-gray-200 hover:bg-gray-50 text-gray-500'}"
+        title={selectedWall.locked ? $t('wallLock.unlockHint') : $t('wallLock.lockHint')}
+        aria-label={selectedWall.locked ? $t('wallLock.unlockHint') : $t('wallLock.lockHint')}
+      >{selectedWall.locked ? `🔒 ${$t('furnitureProperties.locked')}` : '🔓'}</button>
     </h3>
     <div class="space-y-3">
+      {#if selectedWall.locked}<p role="status" class="text-xs text-amber-800 bg-amber-50 rounded p-2">{$t('wallLock.lockedHelp')}</p>{/if}
+      <button data-outer-wall-lock class="w-full text-left text-xs text-blue-600 hover:text-blue-800 underline" onclick={() => setOuterWallsLocked(!outerWallsLocked)}>{$t(outerWallsLocked ? 'wallLock.unlockOuter' : 'wallLock.lockOuter')}</button>
       <label class="block">
         <span class="text-xs text-gray-500" title={$t(wallLengthIsClearSpan ? 'wallProperties.lengthEdgeHelp' : 'wallProperties.lengthCenterlineHelp')}>{$t(wallLengthIsClearSpan ? 'wallProperties.lengthEdge' : 'wallProperties.length')} ({unitLabel()})</span>
-        <input type="text" value={displayValue(wallLength)} onblur={onWallLength} onkeydown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <input type="text" value={displayValue(wallLength)} disabled={!!selectedWall.locked} onblur={onWallLength} onkeydown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
       {#if wallLengthIsClearSpan}<p class="text-xs text-gray-500">{$t('wallProperties.lengthEdgeHelp')}</p>{/if}
       <p class="text-xs text-gray-500">{$t('wallProperties.entryHelp', { unit: unitLabel() })}</p>
       <label class="block">
         <span class="text-xs text-gray-500">{$t('wallProperties.fixed')}</span>
-        <select bind:value={fixedEndpoint} class="w-full px-2 py-1 border border-gray-200 rounded text-sm">
+        <select bind:value={fixedEndpoint} disabled={!!selectedWall.locked} class="w-full px-2 py-1 border border-gray-200 rounded text-sm">
           <option value="start">{$t('wallProperties.start')}</option>
           <option value="end">{$t('wallProperties.end')}</option>
         </select>
@@ -418,7 +487,7 @@
       {#if invalidWallLength || wallLengthError}<p role="alert" class="text-xs text-red-700">{invalidWallLength ? $t('wallProperties.minimum') : wallEditingMessage(wallLengthError ?? '', $locale)}</p>{/if}
       <label class="block">
         <span class="text-xs text-gray-500">{$t('wallProperties.thickness')} ({unitLabel()})</span>
-        <input type="number" value={displayValue(selectedWall.thickness)} oninput={onWallThickness} onblur={onWallThickness} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <input type="number" value={displayValue(selectedWall.thickness)} disabled={!!selectedWall.locked} oninput={onWallThickness} onblur={onWallThickness} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
       <div class="grid grid-cols-2 gap-2">
         <label class="block">
@@ -461,7 +530,7 @@
       <div class="flex items-center gap-2">
         <span class="text-xs text-gray-500">{$t('wallProperties.curved')}</span>
         <button
-          aria-label={$t('wallProperties.curveToggle')} aria-pressed={!!selectedWall.curvePoint}
+          aria-label={$t('wallProperties.curveToggle')} aria-pressed={!!selectedWall.curvePoint} disabled={!!selectedWall.locked}
           class="px-2 py-0.5 text-xs rounded {selectedWall.curvePoint ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-gray-100 text-gray-500 border border-gray-200'}"
           onclick={() => {
             if (selectedWall) {
@@ -579,13 +648,14 @@
         <input type="number" value={displayValue(selectedDoor.width)} oninput={onDoorWidth} onblur={onDoorWidth} step="any" min="0" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.fromA')} ({unitLabel()})</span>
+        <span class="text-xs text-gray-500" title={doorDistances?.clear ? $t('openingProperties.fromEdgeHelp') : undefined}>{$t(doorDistances?.clear ? 'openingProperties.fromAEdge' : 'openingProperties.fromA')} ({unitLabel()})</span>
         <input type="number" value={displayValue(doorDistFromA)} oninput={onDoorDistFromA} onblur={onDoorDistFromA} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.fromB')} ({unitLabel()})</span>
+        <span class="text-xs text-gray-500" title={doorDistances?.clear ? $t('openingProperties.fromEdgeHelp') : undefined}>{$t(doorDistances?.clear ? 'openingProperties.fromBEdge' : 'openingProperties.fromB')} ({unitLabel()})</span>
         <input type="number" value={displayValue(doorDistFromB)} oninput={onDoorDistFromB} onblur={onDoorDistFromB} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
+      {#if doorDistances?.clear}<p class="text-xs text-gray-500">{$t('openingProperties.fromEdgeHelp')}</p>{/if}
       <label class="block">
         <span class="text-xs text-gray-500">{$t('openingProperties.height')} ({unitLabel()})</span>
         <input type="number" value={displayValue(selectedDoor.height ?? 210)} oninput={onDoorHeight} onblur={onDoorHeight} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
@@ -697,13 +767,14 @@
         <input type="number" value={displayValue(selectedWindow.width)} oninput={onWindowWidth} onblur={onWindowWidth} step="any" min="0" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.fromA')} ({unitLabel()})</span>
+        <span class="text-xs text-gray-500" title={windowDistances?.clear ? $t('openingProperties.fromEdgeHelp') : undefined}>{$t(windowDistances?.clear ? 'openingProperties.fromAEdge' : 'openingProperties.fromA')} ({unitLabel()})</span>
         <input type="number" value={displayValue(windowDistFromA)} oninput={onWindowDistFromA} onblur={onWindowDistFromA} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
       <label class="block">
-        <span class="text-xs text-gray-500">{$t('openingProperties.fromB')} ({unitLabel()})</span>
+        <span class="text-xs text-gray-500" title={windowDistances?.clear ? $t('openingProperties.fromEdgeHelp') : undefined}>{$t(windowDistances?.clear ? 'openingProperties.fromBEdge' : 'openingProperties.fromB')} ({unitLabel()})</span>
         <input type="number" value={displayValue(windowDistFromB)} oninput={onWindowDistFromB} onblur={onWindowDistFromB} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
+      {#if windowDistances?.clear}<p class="text-xs text-gray-500">{$t('openingProperties.fromEdgeHelp')}</p>{/if}
       <label class="block">
         <span class="text-xs text-gray-500">{$t('openingProperties.height')} ({unitLabel()})</span>
         <input type="number" value={displayValue(selectedWindow.height)} oninput={onWindowHeight} onblur={onWindowHeight} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
@@ -897,6 +968,28 @@
         <span class="text-xs text-gray-500">{$t('roomProperties.area')}</span>
         <p class="text-sm text-gray-700">{formatArea(selectedRoom.area, settings.units)}</p>
       </div>
+      {#if roomSize}
+        <div role="group" aria-label={$t('roomProperties.size')} data-room-size class="space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            {#each ['width', 'depth'] as const as axis}
+              <label class="block">
+                <span class="text-xs text-gray-500">{$t(roomSize.clear ? (axis === 'width' ? 'roomProperties.widthEdge' : 'roomProperties.depthEdge') : (axis === 'width' ? 'roomProperties.width' : 'roomProperties.depth'))} ({unitLabel()})</span>
+                <input type="text" value={displayValue(roomSize[axis])} onblur={(event) => onRoomSize(event, axis)} onkeydown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} aria-invalid={invalidRoomSize || !!roomSizeError} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+              </label>
+            {/each}
+          </div>
+          <p class="text-xs text-gray-500">{$t(roomSize.clear ? 'roomProperties.sizeEdgeHelp' : 'roomProperties.sizeHelp')} {$t('wallProperties.entryHelp', { unit: unitLabel() })}</p>
+          <label class="block">
+            <span class="text-xs text-gray-500">{$t('roomProperties.anchor')}</span>
+            <select bind:value={roomAnchor} class="w-full px-2 py-1 border border-gray-200 rounded text-sm">
+              {#each ROOM_ANCHORS as anchor}<option value={anchor}>{$t(roomAnchorLabels[anchor])}</option>{/each}
+            </select>
+          </label>
+          <p class="text-xs text-gray-500">{$t('roomProperties.sizeJoinedHelp')}</p>
+          {#if invalidRoomSize || roomSizeError}<p role="alert" class="text-xs text-red-700">{invalidRoomSize ? $t('roomProperties.sizeMinimum') : wallEditingMessage(roomSizeError ?? '', $locale)}</p>{/if}
+          <p role="status" class="text-xs text-gray-600" class:hidden={!roomSizeAnnouncement}>{roomSizeAnnouncement}</p>
+        </div>
+      {/if}
       <!-- Room Color -->
       <label class="flex items-center gap-2 text-sm text-gray-700">
         <input type="checkbox" checked={selectedRoom.floorOpening ?? false}
@@ -1135,16 +1228,37 @@
           <span class="text-xs text-gray-500">{$t('backgroundProperties.rotation')}</span>
           <input type="number" value={floor.backgroundImage.rotation} oninput={(e) => scalarInput(e, floor!.backgroundImage!.rotation, value => updateBackgroundImage({ rotation: value }))} onblur={(e) => scalarInput(e, floor!.backgroundImage!.rotation, value => updateBackgroundImage({ rotation: value }))} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
         </label>
+        <fieldset class="space-y-2">
+          <legend class="text-xs text-gray-500">{$t('backgroundProperties.position')}</legend>
+          <select aria-label={$t('backgroundProperties.reference')} bind:value={bgAnchor} class="w-full px-2 py-1 border border-gray-200 rounded text-sm">
+            <option value="lowerLeft" disabled={!bgSize}>{$t('backgroundProperties.lowerLeft')}</option>
+            <option value="center">{$t('backgroundProperties.center')}</option>
+          </select>
+          {#if bgPoint}
+            <div class="grid grid-cols-2 gap-2">
+              {#each ['x', 'y'] as const as axis}
+                <label class="block">
+                  <span class="text-xs text-gray-500">{axis.toUpperCase()} ({unitLabel()})</span>
+                  <input type="number" step="any" data-background-coordinate={axis} value={displayValue(bgPoint[axis])} onchange={(e) => onBackgroundCoordinate(e, axis)} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+                </label>
+              {/each}
+            </div>
+          {/if}
+        </fieldset>
         <div class="flex gap-2">
           <button
             onclick={() => updateBackgroundImage({ locked: !floor!.backgroundImage!.locked })}
             class="flex-1 px-2 py-1.5 border rounded text-sm {floor.backgroundImage.locked ? 'bg-amber-100 border-amber-400 text-amber-700' : 'border-gray-200 hover:bg-gray-50'}"
           >{floor.backgroundImage.locked ? $t('symbolProperties.locked') : $t('symbolProperties.unlocked')}</button>
           <button
-            onclick={() => { calibrationPoints.set([]); calibrationMode.set(true); }}
-            class="flex-1 px-2 py-1.5 border rounded text-sm border-gray-200 hover:bg-gray-50"
-          >📏 {$t('backgroundProperties.calibrate')}</button>
+            onclick={toggleBackgroundFit}
+            disabled={is3D}
+            aria-pressed={$calibrationMode}
+            title={$t('backgroundProperties.fitHelp')}
+            class="flex-1 px-2 py-1.5 border rounded text-sm disabled:opacity-50 {$calibrationMode ? 'bg-blue-100 border-blue-400 text-blue-700' : 'border-gray-200 hover:bg-gray-50'}"
+          >📏 {$t('backgroundProperties.fit')}</button>
         </div>
+        <p class="text-xs text-gray-500">{$t(floor.backgroundImage.locked ? 'backgroundProperties.lockedHint' : 'backgroundProperties.moveHint')}</p>
         <button
           onclick={() => setBackgroundImage(undefined)}
           class="w-full px-2 py-1.5 border border-red-300 rounded text-sm text-red-600 hover:bg-red-50"

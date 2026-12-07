@@ -27,6 +27,16 @@ function notify(notice: ClipboardNotice | null) {
 }
 export function dismissClipboardNotice() { notify(null); }
 
+/** Words for screen readers only, read out by ClipboardNotice's hidden live region; `turn` tells two identical messages apart. */
+export const spokenNotice = writable<{ message: TranslationKey; values?: Record<string, string | number>; turn: number } | null>(null);
+let spokenTimer: ReturnType<typeof setTimeout> | undefined, spokenTurn = 0;
+/** Tell screen reader users what a keyboard action just did, without showing a notice. */
+export function speak(message: TranslationKey, values?: Record<string, string | number>) {
+  clearTimeout(spokenTimer);
+  spokenNotice.set({ message, values, turn: ++spokenTurn });
+  spokenTimer = setTimeout(() => spokenNotice.set(null), 5000);
+}
+
 // The clipboard belongs to one project; a notice belongs to the floor it was raised on.
 let noticeFloor: string | undefined;
 currentProject.subscribe(project => {

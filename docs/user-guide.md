@@ -182,6 +182,20 @@ On the canvas, with a wall selected:
   through a door or window: "Choose a split point outside doors and windows.
   Splitting through an opening would change its geometry."
 - **Delete:** Delete/Backspace, or right-click → **Delete Wall**.
+- **Lock a wall:** select it and press **Ctrl+L**, use right-click → **Lock**,
+  or the padlock button beside "Wall Properties". With several walls selected,
+  Ctrl+L locks them all. A locked wall shows a small padlock on the plan and
+  cannot be moved, stretched, resized with the Length field, curved, split,
+  rotated, aligned or deleted; its thickness is fixed too. If you try, a short
+  notice says "This wall is locked. Unlock it (Ctrl+L) to move, resize or
+  delete it." Colours, materials, heights and notes can still be changed, and
+  doors and windows can be added to it, moved along it and removed. When you
+  move a wall that shares a corner with a locked wall, the locked wall stays
+  and the moved wall lets go of that corner. The same three places unlock it.
+- **Lock all outer walls of this floor** (and **Unlock all outer walls of this
+  floor**) is in the command palette (Ctrl+K), in the right-click menu of a
+  wall, a room or the empty canvas, and in Wall Properties. Use it once the outline of the building is right, so that work
+  on the inside cannot shift it. The padlocks are not printed or exported.
 
 ### Elevation view
 
@@ -213,8 +227,37 @@ bar count updates as you draw. A room gets a label with its name and area.
   excludes it from floor area" (for stairwells and double-height spaces).
 - **Area** is shown in the panel. Drag the label to move it; right-click →
   **Reset Label Position** puts it back.
+- **Width** and **Depth** appear when the room is a rectangle (four square
+  corners, at any angle; walls of neighbouring rooms may end on its sides).
+  Type a new size and press Enter or leave the field: the side away from the
+  **Fixed corner** moves with its wall, the opposite side stays where it is,
+  and the walls in between stretch or shrink so the corners stay joined. With
+  **Top left** fixed (the default) a new width moves the right side and a new
+  depth moves the bottom side; choose **Top right**, **Bottom left** or
+  **Bottom right** to move the other sides. For a room drawn at an angle,
+  width is the direction of the sides nearer to left–right on the plan, and
+  left, right, top and bottom are along the room's own sides. Enter cm (or
+  inches), or include a unit such as `4.2 m`; a decimal comma works (`4,2 m`).
+  With **Measure walls** set to **Centerline** the fields are labelled
+  **Width, centerline** and **Depth, centerline** and measure between the wall
+  centre lines; set to **Edge to edge** they are **Width, edge to edge** and
+  **Depth, edge to edge**: the clear size between the wall faces, the numbers
+  the room's dimension label shows. A room next door that shares the moved
+  wall changes with it, walls that end on the moved wall stay attached, and
+  doors and windows keep their relative positions on a stretched wall. Each
+  change is one Undo step and is confirmed in the panel ("Room is now 4.2 m ×
+  3.1 m."). A size below 1 cm, or one that would collapse a neighbouring wall
+  or leave the room open, is refused with a message and nothing moves. Rooms
+  of other shapes do not show the fields.
 - Right-click → **Delete Room** removes the room and the walls that belong only
   to that room; walls shared with a neighbouring room stay.
+- **Move a room:** press inside it and drag. A click that slips a few pixels
+  only selects the room; it starts to move after the pointer has travelled 8
+  pixels (16 with a finger). Afterwards a notice such as "Room moved 3.00 m"
+  appears with an **Undo** button. The same notice follows a drag of several
+  selected walls. A room with a locked wall does not move and cannot be
+  deleted: "A wall of this room is locked, so the room stays as it is. Unlock
+  the wall first."
 
 **Area Summary** (top bar) lists **Interior area** ("Interior area excludes
 wall footprints. The totals and room breakdown below use wall centerlines."),
@@ -245,6 +288,20 @@ Bay 200×150cm).
 - **Door Properties**: Width, Height, Distance from A, Distance from B, Type,
   Hinge Side (Left / Right), Opens (Inward / Outward) and "Doorway (no door)".
   **Window Properties**: Width, Height, Sill Height, Distance from A / B, Type.
+  **Distance from A** and **Distance from B** run from the middle of the door
+  or window to the two ends of its wall (A is where the wall starts). With
+  **Measure walls** set to **Edge to edge** they are labelled **Distance from
+  A, edge to edge** and **Distance from B, edge to edge** and read as a tape
+  measure does: from the edge of the door or window to the face of the nearest
+  wall that meets its wall on that side — at a corner, or a partition joining
+  or crossing the wall part-way along, on either face — or to the end of the
+  wall where nothing meets it. A 92 cm door in a room 2.88 m wide inside reads
+  1 m and 96 cm. Type a distance to put the door or window exactly that far
+  from the wall face; it stays between the two walls it is between, so a
+  distance that does not fit there is not taken. The blue labels shown on the
+  plan while a door or window is selected give the same two numbers. Other
+  doors and windows are not counted as obstacles, and on a curved wall the
+  distances stay as in Centerline.
 - With a door selected, a small toolbar offers **Flip swing direction
   (left/right)** and **Flip opening side (inward/outward)**, plus Duplicate and
   Delete.
@@ -357,6 +414,19 @@ picks one (in the box, the first result) and **Esc** clears the search.
 - With two or more items selected, an alignment bar appears: **Align Left**,
   **Center Horizontal**, **Align Right**, **Align Top**, **Center Vertical**,
   **Align Bottom**, **Distribute Horizontally**, **Distribute Vertically**.
+- The **arrow keys** move the selection 1 cm, or 10 cm with **Shift** (1/2 inch
+  and 6 inches when the project is in feet and inches). The step is exact: grid,
+  wall and object snapping do not apply. Everything you can drag moves this
+  way — furniture, symbols, stairs, columns, notes, measurements, dimensions,
+  guides, walls, a selected room, and several things at once. A wall takes the
+  corners joined to it along, as when you drag it, and a step that would shrink
+  a joined wall to nothing is refused. A door or window slides along its wall:
+  on a wall that runs across the screen use **←** / **→**, on one that runs up
+  the screen use **↑** / **↓**; the other two keys leave it where it is, and it
+  stops a tenth of the wall's length from each end, as when dragged. Locked
+  items stay put. Each press is one Undo step; holding a key repeats and is one
+  step in all. The arrows keep their usual job in text fields, menus, dialogs
+  and the Objects tab, and with **Ctrl**, **Cmd** or **Alt** held.
 - **Ctrl+C** / **Ctrl+V** copy and paste the selection; **Delete** removes it.
   On the floor it was copied from, each paste lands 30 cm further down and to
   the right, and a door or window copied by itself goes a tenth of the way
@@ -583,9 +653,19 @@ menu) has four tabs:
   leave the wall lengths out (see [section 11](#what-the-2d-exports-show)).
 - **Appearance**: **Language** (English, Português, Deutsch, Français,
   Español, 日本語, 한국어, 简体中文) and **Theme** (Light, Dark, System). The
-  language is remembered in this browser. A new floor is named in the language
-  shown when it is created ("Ground Floor", "Erdgeschoss", "1階"); changing
-  the language later does not rename floors, rooms or projects. **System** follows your device and is the default. The dark
+  language is remembered in this browser. Names the editor makes up are written
+  in the language shown at that moment: a new plan ("Untitled Project",
+  "Unbenanntes Projekt"), a plan started from a template and its floor, a new
+  floor ("Ground Floor", "Erdgeschoss", "1階"), a room named by choosing its
+  **Room Type** ("Kitchen", "Küche"), a copy ("Plan (Copy)", "Plan (Kopie)")
+  and the floors and typed rooms of a scan that carries no names. Changing the
+  language later renames nothing that is stored: floors, plans and rooms you
+  named or changed keep their names, also after a reload and in files you
+  export. A room nobody has named or changed is not stored; its label
+  ("Room 1", "Raum 1") follows the language until you rename the room or change
+  one of its properties. A file that has no floor names opens with the English
+  ones in every language. The small stack and number beside the floor switcher
+  is the number of floors (its tooltip spells it out). **System** follows your device and is the default. The dark
   theme covers the whole editor, including the plan canvas, rulers, mini-map
   and elevation view: walls, symbols and labels are drawn light on a dark
   background. Colours you chose are not changed in the project; one that would
@@ -1051,13 +1131,31 @@ To draw over an existing plan or sketch:
    places an image when nothing from the plan is on the internal clipboard).
    Images over 5 MB still import and show the note "Large image imported. The
    image is larger than 5 MB and may slow down the editor." under the button.
-2. The image appears on the current floor at reduced opacity. Click it to open
-   **Background Image** in Properties: **Opacity**, **Scale**, **Rotation**,
-   **Set Scale** and **Remove Image**.
-3. **Set Scale**: click two points on the image whose real distance you know,
-   then answer "Enter the real-world distance between these two points (in
-   cm):". The image is rescaled so the plan matches.
-4. Draw walls (W) over the image. Each floor can have its own image. Images are
+2. The image appears on the current floor at reduced opacity, centred on the
+   rulers' 0,0, and **Background Image** opens in Properties: **Opacity**,
+   **Scale**, **Rotation**, **Position on the rulers**, the lock, **Fit to
+   Plan** and **Remove Image**.
+3. **Move it.** While the image is **Unlocked**, drag it with the Select tool
+   (mouse or one finger). A press on a wall, room, object or note moves that
+   instead, and the drawing tools never move the image. A drag is one Undo
+   step. For exact placement type **X** and **Y**: they state where the
+   image's **Lower left corner** (or its **Centre**, chosen above the fields)
+   is on the rulers, in your units. X 0 and Y 0 put the lower left corner on
+   the rulers' origin. Y grows downwards, as on the left ruler. A rotated image
+   turns about its centre, and the corner meant is the image's own lower left
+   corner.
+4. **Fit to Plan** scales, turns and moves the image in one step. A bar over
+   the canvas says what to click:
+   1. the first point on the image, 2. the second point on the image,
+   3. where point 1 belongs on the plan, 4. where point 2 belongs on the plan.
+   Plan points snap to wall ends, walls and the grid like other placing. To set
+   only the size, type the real distance between the two image points at
+   step 3 (for example `400`, `4 m` or `13'`) and press **Set scale**; the
+   image then keeps its position and rotation. **Esc** or **Cancel** ends the
+   fit at any step without a change.
+5. **Lock** the image once it fits. A locked image cannot be dragged, so a
+   drag on empty canvas selects with a rectangle again.
+6. Draw walls (W) over the image. Each floor can have its own image. Images are
    saved inside the project (and in JSON exports), so very large images make
    the project large.
 
@@ -1142,8 +1240,9 @@ Press **?** in the editor to see this list on screen (**Copy All** copies it;
 | **Ctrl+A** / **Ctrl+D** | Select all / Deselect all |
 | **Esc** | Cancel the current tool, drawing or door join, deselect |
 | **R** | Rotate selection (15° steps; walls included when several things are selected; also rotates the placement preview) |
+| **←** **↑** **↓** **→** / with **Shift** | Move the selection 1 cm / 10 cm (1/2 inch / 6 inches in feet and inches), ignoring snapping; a door or window slides along its wall |
 | **Delete** / **Backspace** | Delete selected |
-| **Ctrl+L** | Lock / Unlock |
+| **Ctrl+L** | Lock / Unlock (furniture, symbols and walls) |
 | **Ctrl+G** / **Ctrl+Shift+G** | Group / Ungroup |
 | **Mouse wheel** or pinch | Zoom |
 | **Space+drag**, middle button, or Shift+drag on empty canvas | Pan |

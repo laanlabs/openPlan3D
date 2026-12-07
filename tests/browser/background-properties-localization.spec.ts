@@ -18,7 +18,7 @@ test('Portuguese background controls preserve image bytes and restore removed im
   await (await chooser).setFiles({ name: 'background.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(plan)) });
   const panel = page.locator('[data-plan-properties]');
   await expect(panel.getByRole('heading', { name: /Imagem de fundo/ })).toBeVisible();
-  await expect(panel.getByRole('button', { name: '📏 Definir escala', exact: true })).toBeVisible();
+  await expect(panel.getByRole('button', { name: '📏 Ajustar à planta', exact: true })).toBeVisible();
   async function exported(floorIndex = 0) {
     await page.getByRole('button', { name: 'Exportar', exact: true }).click();
     const pending = page.waitForEvent('download');
@@ -30,14 +30,14 @@ test('Portuguese background controls preserve image bytes and restore removed im
   let unexpectedPrompts = 0;
   const dismissUnexpected = async (dialog: import('@playwright/test').Dialog) => { unexpectedPrompts++; await dialog.dismiss(); };
   page.on('dialog', dismissUnexpected);
-  await panel.getByRole('button', { name: '📏 Definir escala', exact: true }).click();
+  await panel.getByRole('button', { name: '📏 Ajustar à planta', exact: true }).click();
   await canvas.click({ position: { x: 200, y: 200 } });
   await page.keyboard.press('Escape');
   await canvas.click({ position: { x: 400, y: 200 } });
   page.off('dialog', dismissUnexpected);
   expect(unexpectedPrompts).toBe(0);
   page.on('dialog', dismissUnexpected);
-  await panel.getByRole('button', { name: '📏 Definir escala', exact: true }).click();
+  await panel.getByRole('button', { name: '📏 Ajustar à planta', exact: true }).click();
   await canvas.click({ position: { x: 200, y: 200 } });
   await page.getByRole('combobox', { name: 'Pavimento atual', exact: true }).selectOption(upper.id);
   await canvas.click({ position: { x: 400, y: 200 } });
@@ -48,16 +48,21 @@ test('Portuguese background controls preserve image bytes and restore removed im
 
   expect((await exported()).backgroundImage).toEqual(original.backgroundImage);
 
+  // The distance is typed into the bar over the canvas (it was a browser prompt before #170).
+  const bar = page.locator('[data-background-fit]');
   for (const answer of ['Infinity', '0', '-5', null]) {
-    await panel.getByRole('button', { name: '📏 Definir escala', exact: true }).click();
+    await panel.getByRole('button', { name: '📏 Ajustar à planta', exact: true }).click();
+    await expect(bar.getByRole('status')).toHaveText('Passo 1 de 4: clique no primeiro ponto da imagem.');
     await canvas.click({ position: { x: 200, y: 200 } });
-    let message = '';
-    page.once('dialog', async dialog => {
-      message = dialog.message();
-      if (answer === null) await dialog.dismiss(); else await dialog.accept(answer);
-    });
     await canvas.click({ position: { x: 400, y: 200 } });
-    expect(message).toBe('Digite a distância real entre estes dois pontos (em cm):');
+    await expect(bar.getByRole('status')).toHaveText('Passo 3 de 4: clique onde o ponto 1 deve ficar na planta ou digite a distância real entre os dois pontos.');
+    if (answer !== null) {
+      await bar.getByRole('textbox', { name: 'Distância (cm)', exact: true }).fill(answer);
+      await bar.getByRole('button', { name: 'Definir escala', exact: true }).click();
+      await expect(bar.getByRole('alert')).toHaveText('Digite uma distância maior que 0, como 400 ou 4 m.');
+    }
+    await bar.getByRole('button', { name: 'Cancelar', exact: true }).click();
+    await expect(bar).toHaveCount(0);
     expect((await exported()).backgroundImage).toEqual(original.backgroundImage);
   }
   for (const label of ['Opacidade','Escala']) {
@@ -77,10 +82,12 @@ test('Portuguese background controls preserve image bytes and restore removed im
 
   await page.getByRole('button', { name: 'Zoom em 100%', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Zoom em 100%', exact: true })).toHaveText('100%');
-  await panel.getByRole('button', { name: '📏 Definir escala', exact: true }).click();
+  await panel.getByRole('button', { name: '📏 Ajustar à planta', exact: true }).click();
   await canvas.click({ position: { x: 200, y: 200 } });
-  page.once('dialog', dialog => dialog.accept('400'));
   await canvas.click({ position: { x: 400, y: 200 } });
+  await bar.getByRole('textbox', { name: 'Distância (cm)', exact: true }).fill('400');
+  await bar.getByRole('textbox', { name: 'Distância (cm)', exact: true }).press('Enter');
+  await expect(bar).toHaveCount(0);
   const calibrated = (await exported()).backgroundImage;
   expect(calibrated.scale).toBeCloseTo(edited.backgroundImage.scale * 2);
   expect({ ...calibrated, scale: edited.backgroundImage.scale }).toEqual(edited.backgroundImage);

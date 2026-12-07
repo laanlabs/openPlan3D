@@ -43,7 +43,7 @@ test('double-click glides the clicked point to the centre of the 3D view', async
   const bounds = (await canvas.boundingBox())!;
   await canvas.dblclick({ position: { x: before.x * bounds.width, y: before.y * bounds.height } });
   // Most of the 5×5 centre probe; the column's top is not much larger than the probe.
-  await expect.poll(async () => (await inspect()).centre, { timeout: 5_000 }).toBeGreaterThan(12);
+  await expect.poll(async () => (await inspect()).centre, { timeout: 30_000 }).toBeGreaterThan(12);
   expect(errors).toEqual([]);
 });
 

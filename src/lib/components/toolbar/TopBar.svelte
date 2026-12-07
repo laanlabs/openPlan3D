@@ -471,7 +471,12 @@
         </div>
       {/if}
     </div>
-    <span class="text-white/40 text-[10px] ml-1">{floors.length}F</span>
+    <!-- How many floors the plan has: a stack and the number, spelled out ("Floors: 3") for the tooltip and screen readers. -->
+    <span class="ml-1 inline-flex items-center gap-0.5 whitespace-nowrap text-[10px] text-white/50" title={$t('floorControls.count', { count: floors.length })}>
+      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
+      <span aria-hidden="true">{floors.length}</span>
+      <span class="sr-only">{$t('floorControls.count', { count: floors.length })}</span>
+    </span>
   </div>
 
   <div class="flex-1"></div>

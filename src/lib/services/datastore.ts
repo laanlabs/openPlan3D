@@ -1,5 +1,6 @@
 import { readProject } from '$lib/utils/projectValidation';
 import type { Project } from '$lib/models/types';
+import { copyName, type CopyKind } from '$lib/utils/defaultNames';
 import { withDatabase, transaction, request, records, readRecord, libraryBackup, notifyLibraryChange } from './localDatabase';
 import { requestPersistentStorage } from './storagePersistence';
 export { PROJECTS_STORAGE_KEY, LIBRARY_CHANGE_KEY } from './localDatabase';
@@ -7,7 +8,7 @@ export { PROJECTS_STORAGE_KEY, LIBRARY_CHANGE_KEY } from './localDatabase';
 export interface DataStore {
   has(id: string): Promise<boolean>;
   assertCurrent(id: string): Promise<void>;
-  saveCopy(project: Project, suffix?: string): Promise<Project>;
+  saveCopy(project: Project, kind?: CopyKind): Promise<Project>;
   save(project: Project): Promise<void>;
   load(id: string): Promise<Project | null>;
   list(): Promise<{ id: string; name: string; updatedAt: string }[]>;
@@ -96,9 +97,9 @@ export function createLocalStore(): DataStore {
       void requestPersistentStorage();
     },
 
-    async saveCopy(project, suffix = 'Recovered copy') {
+    async saveCopy(project, kind = 'recovered') {
       const copy = readProject(project);
-      copy.name = `${copy.name || 'Untitled Project'} (${suffix})`;
+      copy.name = copyName(copy.name, kind);
       copy.createdAt = copy.updatedAt = new Date();
       return mutateLibrary(async () => {
         await withDatabase(db => transaction(db, ['projects'], 'readwrite', async tx => {
@@ -171,7 +172,7 @@ export function createLocalStore(): DataStore {
       if (raw === null) return null;
       const original = readProject(JSON.parse(raw));
       if (original.id !== id) throw new Error('The saved project ID does not match its library entry. Download a library backup before recovery.');
-      const dup = await this.saveCopy(original, 'Copy');
+      const dup = await this.saveCopy(original, 'copy');
       const thumb = await this.getThumbnail(id);
       if (thumb) await this.saveThumbnail(dup.id, thumb);
       return dup;

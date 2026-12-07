@@ -4,6 +4,7 @@
   import { isDefaultNoteText } from '$lib/i18n/defaultTexts';
   import { decimalPoint } from '$lib/utils/decimalComma';
   import { connectedWallGroup } from '$lib/utils/scanAlignment';
+  import { openingDistances } from '$lib/utils/openingClearDistance';
   import { dimensionAnchor, dimensionOffsetAt, lineEndAt, lineToolbarAnchor, moveLineEnd, translateLine, type LineEnd } from '$lib/utils/dimensionEditing';
   import { furnitureCaption } from '$lib/i18n/furnitureNames';
   import { multiSelectionBounds } from '$lib/utils/multiSelectionBounds';
@@ -14,7 +15,7 @@
   import { planContentBounds, hasPlanContent } from '$lib/utils/planContentBounds';
   import { connectedWallEndpoints } from '$lib/utils/wallEditing';
   import { createDrawScheduler } from '$lib/utils/drawScheduler';
-  import { activeFloor, selectedTool, selectedElementId, selectedElementIds, selectedRoomId, addWall, addDoor, addWindow, updateWall, moveWallEndpoint, moveWallGeometryDuringDrag, updateDoor, updateWindow, addFurniture, moveFurniture, transformFurnitureDuringDrag, rotateFurniture, rotateSelection, setFurnitureRotation, scaleFurniture, removeElement, placingFurnitureId, placingRotation, placingDoorType, placingWindowType, detectedRoomsStore, duplicateDoor, duplicateWindow, duplicateFurniture, duplicateSelection, pasteSelection, moveWallParallel, splitWall, wallSplitIntersectsOpening, snapEnabled, placingStair, addStair, moveStair, updateStair, placingColumn, placingColumnShape, addColumn, moveColumn, updateColumn, calibrationMode, calibrationPoints, updateBackgroundImage, setBackgroundImage, canvasZoom, canvasMinimumZoom, canvasCamX, canvasCamY, panMode, showFurnitureStore, addGuide, moveGuide, removeGuide, beginUndoGroup, endUndoGroup, layerVisibility, updateRoom, addMeasurement, updateMeasurement, removeMeasurement, addAnnotation, removeAnnotation, updateAnnotation, addTextAnnotation, removeTextAnnotation, updateTextAnnotation, moveTextAnnotation, toggleFurnitureLock, toggleSelectionLock, createGroup, ungroupElements, findGroupForElement, placingEntourageId, addEntourageItem, moveEntourage, resizeEntourage, currentProject, elevationWallId, elevationPickMode, doorJoinMode, joinScanDoors } from '$lib/stores/project';
+  import { activeFloor, selectedTool, selectedElementId, selectedElementIds, selectedRoomId, addWall, addDoor, addWindow, updateWall, moveWallEndpoint, moveWallGeometryDuringDrag, updateDoor, updateWindow, addFurniture, moveFurniture, transformFurnitureDuringDrag, rotateFurniture, rotateSelection, setFurnitureRotation, scaleFurniture, removeElement, placingFurnitureId, placingRotation, placingDoorType, placingWindowType, detectedRoomsStore, duplicateDoor, duplicateWindow, duplicateFurniture, duplicateSelection, pasteSelection, moveWallParallel, splitWall, wallSplitIntersectsOpening, snapEnabled, placingStair, addStair, moveStair, updateStair, placingColumn, placingColumnShape, addColumn, moveColumn, updateColumn, calibrationMode, calibrationPoints, updateBackgroundImage, moveBackgroundImage, setBackgroundImage, canvasZoom, canvasMinimumZoom, canvasCamX, canvasCamY, panMode, showFurnitureStore, addGuide, moveGuide, removeGuide, beginUndoGroup, endUndoGroup, layerVisibility, updateRoom, addMeasurement, updateMeasurement, removeMeasurement, addAnnotation, removeAnnotation, updateAnnotation, addTextAnnotation, removeTextAnnotation, updateTextAnnotation, moveTextAnnotation, toggleFurnitureLock, toggleSelectionLock, createGroup, ungroupElements, findGroupForElement, placingEntourageId, addEntourageItem, moveEntourage, resizeEntourage, currentProject, elevationWallId, elevationPickMode, doorJoinMode, joinScanDoors, nudgeSelection, setOuterWallsLocked } from '$lib/stores/project';
   import type { Point, Wall, Door, Window as Win, FurnitureItem, Stair, Column, GuideLine, Measurement, Annotation, TextAnnotation, CustomEntourageDef } from '$lib/models/types';
   import type { Floor, Room } from '$lib/models/types';
   import { resolveRoomGeometry, roomLabelPosition, roomCentroid } from '$lib/utils/roomDetection';
@@ -28,12 +29,16 @@
   import { drawFurnitureIcon } from '$lib/utils/furnitureIcons';
   import { handleGlobalShortcut, isEditingField, isControlKey } from '$lib/utils/shortcuts';
   import { hasOpenModal } from '$lib/utils/modalDialog';
+  import { nudgeDelta, nudgeKeyOf, nudgeStep, nudgeStepLabel, type NudgeKey } from '$lib/utils/nudge';
   import { focusInlineEditor } from '$lib/utils/inlineEditorFocus';
   import ContextMenu from './ContextMenu.svelte';
   import { stairHasHandedness } from '$lib/utils/stairPlanGeometry';
   import { flipStair } from '$lib/utils/stairFlip';
   import ClipboardNotice from './ClipboardNotice.svelte';
-  import { planClipboard, copyPlanSelection, pastePlanClipboard, pasteWallTarget, pasteClipboardProperties, dismissClipboardNotice } from '$lib/stores/planClipboard';
+  import PlanNotice from './PlanNotice.svelte';
+  import { noticeWallLocked, showPlanNotice } from '$lib/stores/planNotice';
+  import { drawWallLockMarks, followingEndpoints, isWallLocked, lockedWallIds, movedDistance, roomDragStarted, roomMovable } from '$lib/utils/wallLock';
+  import { planClipboard, copyPlanSelection, pastePlanClipboard, pasteWallTarget, pasteClipboardProperties, dismissClipboardNotice, speak } from '$lib/stores/planClipboard';
   import MoveToFloorMenu from './MoveToFloorMenu.svelte';
   import { roomPresets, placePreset } from '$lib/utils/roomPresets';
   import { roomTemplates, placeRoomTemplate } from '$lib/utils/roomTemplates';
@@ -53,6 +58,8 @@
   import { translatedWallGeometry, wallGeometryOf, type WallGeometry } from '$lib/utils/wallTranslation';
   import { marqueeSelectionIds } from '$lib/utils/marqueeSelection';
   import { isTracingImageType } from '$lib/utils/tracingImage';
+  import { addFitPoint, backgroundContains, drawFitMarkers, fitBackgroundToPoints, FIT_POINT_COUNT } from '$lib/utils/backgroundImageFit';
+  import BackgroundFitBar from './BackgroundFitBar.svelte';
   import { findRoomLabelAt as _findRoomLabelAt, positionOnWall, findWallAt as _findWallAt, findHandleAt as _findHandleAt, findFurnitureAt as _findFurnitureAt, findColumnAt as _findColumnAt, findStairAt as _findStairAt, findDoorAt as _findDoorAt, findWindowAt as _findWindowAt, findRoomAt as _findRoomAt, hitTestMeasurement as _hitTestMeasurement, hitTestAnnotation as _hitTestAnnotation, hitTestTextAnnotation as _hitTestTextAnnotation, findEntourageAt } from '$lib/utils/hitTesting';
 
   let canvas: HTMLCanvasElement;
@@ -310,6 +317,8 @@
   let draggingColumnId: string | null = $state(null);
   let columnDragOffset: Point = { x: 0, y: 0 };
   let isCalibrating: boolean = $state(false);
+  // Dragging the unlocked background image: press point and the image position at that moment.
+  let draggingBackground: { from: Point; origin: Point } | null = $state(null);
   let calPoints: Point[] = $state([]);
   let bgImage: HTMLImageElement | null = $state(null);
   let backgroundLoading = $state(false);
@@ -323,6 +332,8 @@
 
   // Room drag state
   let draggingRoomId: string | null = $state(null);
+  /** A press on something a wall lock holds in place; dragging it only says why nothing moves. */
+  let lockedPress: 'wallLock.blocked' | 'wallLock.blockedRoom' | 'wallLock.blockedSelection' | null = null;
   let roomDragStartMouse: Point = { x: 0, y: 0 };
   let roomDragStartPositions: Map<string, WallGeometry> = new Map();
 
@@ -382,6 +393,8 @@
       const bbox = getMultiSelectBBox();
       if (bbox && wp.x >= bbox.minX && wp.x <= bbox.maxX && wp.y >= bbox.minY && wp.y <= bbox.maxY) {
         const origPositions = new Map<string, { start?: Point; end?: Point; curvePoint?: Point; position?: Point; opening?: { wallId: string; position: number; kind: 'door' | 'window' } }>();
+        // Moving the rest would tear the selection off its locked wall, so it stays together.
+        if (lockedWallIds(currentFloor.walls, currentSelectedIds).size) { lockedPress = 'wallLock.blockedSelection'; return true; }
         for (const id of currentSelectedIds) {
           const w = currentFloor.walls.find(w => w.id === id);
           if (w) { origPositions.set(id, { start: { ...w.start }, end: { ...w.end }, curvePoint: w.curvePoint ? { ...w.curvePoint } : undefined }); continue; }
@@ -458,7 +471,8 @@
 
   /** Find all other wall endpoints that share the same point (within tolerance) */
   function findConnectedEndpoints(pt: Point, excludeWallId: string): { wallId: string; endpoint: 'start' | 'end' }[] {
-    return currentFloor ? connectedWallEndpoints(currentFloor.walls, pt, excludeWallId) : [];
+    // A locked wall's end stays put: the dragged wall lets go of that corner.
+    return currentFloor ? followingEndpoints(currentFloor.walls, connectedWallEndpoints(currentFloor.walls, pt, excludeWallId)) : [];
   }
 
   function magneticSnap(p: Point, excludeWallIds?: Set<string>): Point & { snappedToEndpoint?: boolean; snappedToWall?: boolean; snappedWallId?: string } {
@@ -620,12 +634,15 @@
 
   // ── Delegating wrappers to extracted modules ──────────────────────────
 
+  // In Edge to edge mode the two distances are clear distances, as in Properties (openingClearDistance.ts).
+  const openingSpans = (wall: Wall, opening: Door | Win) => openingDistances(wall, opening, currentFloor?.walls ?? [], dimSettings.wallMeasureMode);
+
   function drawDoorDistanceDimensions(wall: Wall, door: Door) {
-    _drawDoorDistanceDimensions(getCS(), wall, door, dimSettings);
+    _drawDoorDistanceDimensions(getCS(), wall, door, dimSettings, openingSpans(wall, door));
   }
 
   function drawWindowDistanceDimensions(wall: Wall, window: Win) {
-    _drawWindowDistanceDimensions(getCS(), wall, window, dimSettings);
+    _drawWindowDistanceDimensions(getCS(), wall, window, dimSettings, openingSpans(wall, window));
   }
 
   function drawWall(w: Wall, selected: boolean) {
@@ -1004,7 +1021,8 @@
       detectedRoomsStore.set([]);
       return;
     }
-    const hash = currentFloor.id + JSON.stringify([currentFloor.walls, currentFloor.rooms]);
+    // The language is part of it: a room nobody named is "Room 1" in the interface language.
+    const hash = currentFloor.id + get(locale) + JSON.stringify([currentFloor.walls, currentFloor.rooms]);
     if (hash === lastWallHash) return;
     lastWallHash = hash;
     const previous = lastRoomFloorId === currentFloor.id ? detectedRooms : [];
@@ -1289,6 +1307,7 @@
     if (layerVis.walls) {
       for (const w of floor.walls) drawWall(w, isSelected(w.id));
       drawWallJoints(floor, selId);
+      drawWallLockMarks(getCS(), floor.walls);
     }
 
     if (showDoors) {
@@ -1559,27 +1578,10 @@
       _drawEntourageGhost(getCS(), currentEntourageDefId, customEntourageDefs, mousePos, ghostW);
     }
 
-    // Calibration points
-    if (isCalibrating && calPoints.length > 0) {
-      ctx.fillStyle = '#ef4444';
-      for (const pt of calPoints) {
-        const sp = worldToScreen(pt.x, pt.y);
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, 6, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      if (calPoints.length === 2) {
-        const sp1 = worldToScreen(calPoints[0].x, calPoints[0].y);
-        const sp2 = worldToScreen(calPoints[1].x, calPoints[1].y);
-        ctx.strokeStyle = '#ef4444';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([6, 4]);
-        ctx.beginPath();
-        ctx.moveTo(sp1.x, sp1.y);
-        ctx.lineTo(sp2.x, sp2.y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
+    // Fit to plan: points picked so far, and where the next plan point would snap
+    if (isCalibrating) {
+      const next = calPoints.length >= 2 ? magneticSnap(mousePos) : null;
+      drawFitMarkers(ctx, calPoints.map(p => worldToScreen(p.x, p.y)), palette.background, next && worldToScreen(next.x, next.y));
     }
 
     // Furniture placement preview
@@ -2288,6 +2290,17 @@
   let geometryGestureStarted = false;
   let selectionPress: { floorId: string; x: number; y: number; world: Point } | null = null;
 
+  /** One click of Fit to plan: two points on the image, then the two plan points they belong on. */
+  function onFitClick(wp: Point) {
+    const bg = currentFloor?.backgroundImage;
+    const points = bg ? addFitPoint(calPoints, wp, magneticSnap(wp), 4 / zoom) : [];
+    if (bg && points.length < FIT_POINT_COUNT) { calibrationPoints.set(points); return; }
+    calibrationMode.set(false);
+    calibrationPoints.set([]);
+    const fitted = bg && fitBackgroundToPoints(bg, [points[0], points[1]], [points[2], points[3]]);
+    if (fitted) updateBackgroundImage(fitted);
+  }
+
   function sameSelectionPress(e: MouseEvent) {
     return currentTool === 'select' && selectionPress !== null && selectionPress.floorId === currentFloor?.id &&
       Math.hypot(e.clientX - selectionPress.x, e.clientY - selectionPress.y) <= 8;
@@ -2356,6 +2369,12 @@
     const rect = canvas.getBoundingClientRect();
     const wp = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
     const tool = currentTool;
+    // Fit to plan owns every click until it ends, whatever the tool or what lies underneath.
+    if (isCalibrating) {
+      // The second press of a double-click is not another point.
+      if (e.detail < 2) onFitClick(wp);
+      return;
+    }
     if (tool === 'select' && currentFloor && e.detail === 1) {
       selectionPress = { floorId: currentFloor.id, x: e.clientX, y: e.clientY, world: wp };
     }
@@ -2533,26 +2552,6 @@
       selectedAnnotationId = null;
     }
 
-    // Calibration mode click
-    if (isCalibrating) {
-      calibrationPoints.update(pts => {
-        const newPts = [...pts, { x: wp.x, y: wp.y }];
-        if (newPts.length >= 2) {
-          const dist = Math.hypot(newPts[1].x - newPts[0].x, newPts[1].y - newPts[0].y);
-          const realDist = prompt($t('backgroundProperties.distancePrompt'));
-          const distanceCm = Number(realDist && decimalPoint(realDist));
-          if (Number.isFinite(distanceCm) && distanceCm > 0 && Number.isFinite(dist) && dist > 0 && currentFloor?.backgroundImage) {
-            const scale = currentFloor.backgroundImage.scale * (distanceCm / dist);
-            if (Number.isFinite(scale) && scale > 0) updateBackgroundImage({ scale });
-          }
-          calibrationMode.set(false);
-          return [];
-        }
-        return newPts;
-      });
-      return;
-    }
-
     // Column and stair placement moved earlier (before select-mode handlers)
 
     if (tool === 'furniture' && currentPlacingId) {
@@ -2600,6 +2599,11 @@
         const selWall = currentFloor.walls.find(w => w.id === currentSelectedId);
         if (selWall) {
           const epThreshold = 15 / zoom;
+          const curveHandle = selWall.curvePoint ?? { x: (selWall.start.x + selWall.end.x) / 2, y: (selWall.start.y + selWall.end.y) / 2 };
+          if (isWallLocked(selWall) && [selWall.start, selWall.end, curveHandle].some(handle => Math.hypot(wp.x - handle.x, wp.y - handle.y) < epThreshold)) {
+            lockedPress = 'wallLock.blocked';
+            return;
+          }
           if (Math.hypot(wp.x - selWall.start.x, wp.y - selWall.start.y) < epThreshold) {
             draggingWallEndpoint = { wallId: selWall.id, endpoint: 'start' };
             draggingConnectedEndpoints = findConnectedEndpoints(selWall.start, selWall.id);
@@ -2769,18 +2773,27 @@
           selectedRoomId.set(room.id);
           selectedElementId.set(null);
           selectedElementIds.set(new Set());
-          // Start room drag
-          draggingRoomId = room.id;
-          roomDragStartMouse = { x: wp.x, y: wp.y };
+          // Start room drag; a room with a locked wall is only selected
           roomDragStartPositions.clear();
-          for (const wid of room.walls) {
-            const w = currentFloor!.walls.find(wall => wall.id === wid);
-            if (w) roomDragStartPositions.set(wid, wallGeometryOf(w));
+          if (!roomMovable(currentFloor!.walls, room.walls)) lockedPress = 'wallLock.blockedRoom';
+          else {
+            draggingRoomId = room.id;
+            roomDragStartMouse = { x: wp.x, y: wp.y };
+            for (const wid of room.walls) {
+              const w = currentFloor!.walls.find(wall => wall.id === wid);
+              if (w) roomDragStartPositions.set(wid, wallGeometryOf(w));
+            }
           }
         } else {
-          // Empty space — start marquee selection
-          marqueeStart = { ...wp };
-          marqueeEnd = { ...wp };
+          const bg = currentFloor?.backgroundImage;
+          // Nothing else was hit: an unlocked background image under the pointer is dragged,
+          // anywhere else (or when it is locked) the press starts a marquee selection.
+          if (bg && !bg.locked && bgImage && backgroundContains(bg, bgImage, wp)) {
+            draggingBackground = { from: { ...wp }, origin: { ...bg.position } };
+          } else {
+            marqueeStart = { ...wp };
+            marqueeEnd = { ...wp };
+          }
           if (!e.shiftKey) {
             selectedElementId.set(null);
             selectedElementIds.set(new Set());
@@ -2901,6 +2914,11 @@
     const rect = canvas.getBoundingClientRect();
     mousePos = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
 
+    if (lockedPress && Math.hypot(e.clientX - canvasPressPosition.x, e.clientY - canvasPressPosition.y) >= 3) {
+      noticeWallLocked(lockedPress);
+      lockedPress = null;
+    }
+
     if ((draggingFurnitureId || draggingHandle) && !furnitureGestureStarted) {
       // Treat small pointer movement during a click as selection, not a snapped move.
       if (Math.hypot(e.clientX - canvasPressPosition.x, e.clientY - canvasPressPosition.y) < 3) return;
@@ -2910,8 +2928,11 @@
 
     if ((draggingWallEndpoint || draggingWallParallel || draggingCurveHandle || draggingRoomId
       || draggingStairId || draggingColumnId || draggingTextAnnotationId || draggingDimension || draggingMultiSelect
-      || draggingDoorId || draggingWindowId || draggingGuideId || draggingEntourageId || resizingEntourageId) && !geometryGestureStarted) {
-      if (Math.hypot(e.clientX - canvasPressPosition.x, e.clientY - canvasPressPosition.y) < 3) return;
+      || draggingDoorId || draggingWindowId || draggingGuideId || draggingEntourageId || resizingEntourageId || draggingBackground) && !geometryGestureStarted) {
+      // A press inside a room selects it; the room moves only once the pointer has clearly travelled.
+      // The tracing image likewise: a press meant for a selection rectangle must not shift it.
+      if (draggingRoomId || draggingBackground ? !roomDragStarted(canvasPressPosition, { x: e.clientX, y: e.clientY }, singleTouchActive)
+        : Math.hypot(e.clientX - canvasPressPosition.x, e.clientY - canvasPressPosition.y) < 3) return;
       beginUndoGroup();
       geometryGestureStarted = true;
     }
@@ -3104,6 +3125,12 @@
         editingTextAnnotationPos = { x: sp.x, y: sp.y };
       }
     }
+    if (draggingBackground) {
+      moveBackgroundImage({
+        x: draggingBackground.origin.x + mousePos.x - draggingBackground.from.x,
+        y: draggingBackground.origin.y + mousePos.y - draggingBackground.from.y,
+      });
+    }
     if (draggingColumnId && currentFloor?.columns) {
       const basePos = { x: mousePos.x - columnDragOffset.x, y: mousePos.y - columnDragOffset.y };
       moveColumn(draggingColumnId, { x: snap(basePos.x), y: snap(basePos.y) });
@@ -3248,9 +3275,16 @@
       endUndoGroup(draggingHandle === 'rotate' ? 'Rotated furniture' : draggingHandle ? 'Resized furniture' : 'Moved furniture');
       furnitureGestureStarted = false;
     }
+    lockedPress = null;
     if (geometryGestureStarted) {
+      // A whole room or several walls moved at once: say how far, with a way back.
+      const origins = draggingRoomId ? roomDragStartPositions : draggingMultiSelect?.origPositions;
+      const moved = origins && currentFloor ? movedDistance(origins, currentFloor.walls) : 0;
       endUndoGroup('Moved plan geometry');
       geometryGestureStarted = false;
+      if (moved > 0) showPlanNotice({ message: draggingRoomId ? 'wallLock.roomMoved' : 'wallLock.wallsMoved', tone: 'done', distanceCm: moved, undo: true });
+      // A press meant for a selection rectangle can land on an unlocked tracing image: say it moved, with a way back.
+      else if (draggingBackground && currentFloor?.backgroundImage && (currentFloor.backgroundImage.position.x !== draggingBackground.origin.x || currentFloor.backgroundImage.position.y !== draggingBackground.origin.y)) showPlanNotice({ message: 'backgroundProperties.moved', tone: 'done', undo: true });
     }
     draggingTextAnnotationId = null;
     draggingDimension = null;
@@ -3264,6 +3298,7 @@
     resizingEntourageId = null;
     draggingStairId = null;
     draggingColumnId = null;
+    draggingBackground = null;
     draggingDoorId = null;
     draggingWindowId = null;
     draggingHandle = null;
@@ -3468,6 +3503,34 @@
     return drawnWallEnd(wallStart, endPt, lenCm, currentFloor?.walls ?? [], dimSettings.wallMeasureMode);
   }
 
+  let nudgeBurst = 0;
+  const nudgeMessages = { ArrowLeft: 'nudge.left', ArrowRight: 'nudge.right', ArrowUp: 'nudge.up', ArrowDown: 'nudge.down' } as const;
+  // Places where the arrow keys already mean something. Text fields, sliders and open dialogs never get this far.
+  const NUDGE_KEEPS_OUT = '[data-arrow-keys], [role="menu"], [role="listbox"], [role="combobox"], [role="tablist"], [role="dialog"], dialog';
+  /**
+   * An arrow key moves the selection by an exact step (src/lib/utils/nudge.ts), like the other plan shortcuts
+   * wherever focus is except where arrows already do something. False leaves the key to whatever else wants it.
+   */
+  function nudgeWithKey(key: NudgeKey, e: KeyboardEvent): boolean {
+    const target = e.target as Element | null;
+    if (e.defaultPrevented || !currentFloor || elevationOpen || canvasGestureActive || ctxMenuVisible || wallStart || measureStart || annotationStart) return false;
+    if (target?.closest?.(NUDGE_KEEPS_OUT)) return false;
+    const ids = fitSelectionIds();
+    if (selectedGuideId) ids.add(selectedGuideId);
+    // A selected room moves as its walls do when it is dragged.
+    for (const wallId of detectedRooms.find(room => room.id === currentSelectedRoomId)?.walls ?? []) ids.add(wallId);
+    if (!ids.size) return false;
+    e.preventDefault();
+    // The repeats of a held key join the Undo step of the press that started them.
+    if (!e.repeat) nudgeBurst++;
+    const units = dimSettings.units;
+    const outcome = nudgeSelection(ids, nudgeDelta(key, nudgeStep(units, e.shiftKey)), `nudge:${nudgeBurst}`);
+    if (outcome.wallLocked) noticeWallLocked(currentSelectedRoomId ? 'wallLock.blockedRoom' : ids.size > 1 ? 'wallLock.blockedSelection' : 'wallLock.blocked');
+    if (!e.repeat) speak(outcome.moved ? nudgeMessages[key] : 'nudge.none', { distance: nudgeStepLabel(units, e.shiftKey) });
+    markDirty();
+    return true;
+  }
+
   function onKeyDown(e: KeyboardEvent) {
     if (hasOpenModal()) return;
     if (e.target === canvas && (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) {
@@ -3513,6 +3576,9 @@
         return;
       }
     }
+
+    const nudgeKey = nudgeKeyOf(e);
+    if (nudgeKey && nudgeWithKey(nudgeKey, e)) return;
 
     if ((e.key === 'Delete' || e.key === 'Backspace') && currentSelectedIds.size >= 2) clearAuxiliarySelection();
 
@@ -4013,8 +4079,12 @@
 
       // Lock/Unlock
       case 'toggle-lock':
-        if (id) toggleFurnitureLock(id);
+        // Right-clicking one of several selected items locks them all, like Ctrl+L.
+        if (id && ctxMenuTargetType === 'wall') toggleSelectionLock(currentSelectedIds.has(id) ? currentSelectedIds : new Set([id]));
+        else if (id) toggleFurnitureLock(id);
         break;
+      case 'lock-outer-walls': setOuterWallsLocked(true); break;
+      case 'unlock-outer-walls': setOuterWallsLocked(false); break;
 
       // Group/Ungroup
       case 'group':
@@ -4066,6 +4136,8 @@
     draggingWindowId ? 'move' :
     draggingStairId ? 'move' :
     draggingColumnId ? 'move' :
+    draggingBackground ? 'move' :
+    isCalibrating ? 'crosshair' :
     draggingTextAnnotationId ? 'move' :
     draggingDimension ? 'move' :
     draggingWallParallel ? 'move' :
@@ -4102,6 +4174,7 @@
     ondragleave={onDragLeave}
     ondrop={onDrop}
   ></canvas>
+  {#if isCalibrating}<BackgroundFitBar />{/if}
   <!-- Elevation pick mode hint chip -->
   {#if pickingElevation}
     <div class="absolute top-3 left-1/2 -translate-x-1/2 z-30 bg-slate-800/90 text-white text-xs font-medium px-3.5 py-1.5 rounded-full shadow-lg pointer-events-none flex items-center gap-1.5">
@@ -4545,6 +4618,7 @@
   {/if}
 
   <ClipboardNotice />
+  <PlanNotice />
 
   <!-- Context Menu -->
   <ContextMenu
