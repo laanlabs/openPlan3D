@@ -12,6 +12,7 @@
   import { currentProject, viewMode, selectedElementId, selectedRoomId, createDefaultProject, loadProject, selectedTool, placingFurnitureId, placingEntourageId, elevationWallId, elevationPickMode } from '$lib/stores/project';
   import { USER_GUIDE_URL } from '$lib/stores/exportNotice';
   import { interchangeProjectName } from '$lib/utils/interchange';
+  import { captureProjectName } from '$lib/utils/defaultNames';
   import { localStore, storageErrorMessage, downloadLibraryBackup } from '$lib/services/datastore';
   import { autoSave, markClean, saveState } from '$lib/stores/saveStatus';
   import { startAgentBridge } from '$lib/services/agentBridge';
@@ -108,7 +109,7 @@
         throw new CaptureImportError('captureImport.format');
       }
       // A sibling planner's plan keeps its own title; iPhone captures keep the code-based name.
-      const project = createProjectFromRoomPlan(data, interchangeProjectName(data, `Room Capture ${code}`));
+      const project = createProjectFromRoomPlan(data, interchangeProjectName(data, captureProjectName(code)));
       loadProject(project);
       // A storage failure must not discard a successfully downloaded capture.
       await autoSave();

@@ -1,4 +1,6 @@
 import type { Project, Floor, Wall, Door, Window, FurnitureItem } from '$lib/models/types';
+import { templateProjectName } from './defaultNames';
+import { defaultFloorName } from './floors';
 
 function uid(): string {
   return Math.random().toString(36).slice(2, 10);
@@ -13,10 +15,11 @@ export interface HouseTemplate {
   create: () => Project;
 }
 
+/** `name` is the template's own (English) name; the plan is named as the template is listed, in the interface language. */
 function makeProject(name: string, floor: Floor): Project {
   return {
     id: uid(),
-    name,
+    name: templateProjectName(name),
     floors: [floor],
     activeFloorId: floor.id,
     createdAt: new Date(),
@@ -28,8 +31,7 @@ function makeFloor(walls: Wall[], doors: Door[], windows: Window[], furniture: F
   const id = uid();
   return {
     id,
-    // Stored in English for now, like the template's project name; new plans, Add Floor and RoomPlan imports are localized.
-    name: 'Ground Floor',
+    name: defaultFloorName(0),
     level: 0,
     walls,
     rooms: [],

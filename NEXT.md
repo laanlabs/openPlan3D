@@ -44,6 +44,18 @@ default for existing users except where noted.
   own dimension label of a room drawn at an angle still shows its bounding box, not
   these numbers; a moved wall that runs on past the room moves whole (it is not
   split); `wallIsLocked` in the same file is the one place to connect a wall lock.
+- **Default names in the interface language.** Names the editor makes up are written in the
+  language shown when they are made (`src/lib/utils/defaultNames.ts`, with `defaultFloorName`
+  in `floors.ts`): a new plan, a template's plan and floor, a room named from its Room Type,
+  copies, and the floors and typed rooms of a scan or package that carries no names. Stored
+  names are never translated. A detected room nobody changed is still not stored; its
+  "Room N" label follows the language, and is written as shown to an interchange file. A room
+  is known by its type name in any of the eight languages (`src/lib/i18n/roomTypeNames.ts`)
+  for its tint, the Type menu and the section label of an interchange file. The statistics
+  block names an unlisted level in the interface language, as the iPhone app does. Left
+  English: what `readProject` gives a file without names, and level names for assistants
+  (`skills/shared.ts`). The floor count beside the switcher is a stack icon and number with
+  the count spelled out in its tooltip, instead of "1F".
 - **Dark theme (#164).** The plan canvas, grid, rulers, mini-map, status strip and
   elevation view follow the theme (`src/lib/utils/canvasPalette.ts`); before, only the
   panels did. Exports, the print sheet and library thumbnails keep the light palette.

@@ -137,7 +137,8 @@ export function nativeToWeb(plan: ObjectMap, mapping: PackageMapping, title: str
     floor.id = meta ? mapped(meta.id) : `native-floor-${level}`;
     floor.slabThickness = cm(meta?.slabThickness ?? 0.1);
     if (meta?.elevation != null) floor.elevation = cm(meta.elevation);
-    floor.name = meta?.name ?? (level === 0 ? 'Ground Floor' : `Floor ${level}`);
+    // A storey the package does not name keeps the default floor name, in the interface language.
+    if (meta?.name) floor.name = meta.name;
     floor.walls = plan.walls.filter((w: any) => (w.level ?? 0) === level).map((w: any) => ({ details: nativeItemDetails(w, 'walls'), id: mapped(w.id), start: point(w.start), end: point(w.end), thickness: cm(w.thickness ?? plan.defaults?.interiorWallThickness ?? 0.12), height: cm(w.height ?? plan.defaults?.ceilingHeight ?? 2.4), color: '#8e8e93' }));
     const wallIds = new Set(plan.walls.filter((w: any) => (w.level ?? 0) === level).map((w: any) => key(w.id)));
     const openings = plan.openings.filter((o: any) => wallIds.has(key(o.wallID)));

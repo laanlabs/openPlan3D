@@ -2,6 +2,7 @@ import type { PackageMapping, Project } from '$lib/models/types';
 import { resolveRoomGeometry } from '$lib/utils/roomDetection';
 import { roomHoles } from '$lib/utils/roomNesting';
 import { interiorRoomArea } from '$lib/utils/interiorArea';
+import { defaultFloorName } from '$lib/utils/floors';
 
 type ObjectMap = Record<string, any>;
 
@@ -23,11 +24,6 @@ const DEFAULT_CEILING = 2.4, DEFAULT_INTERIOR_THICKNESS = 0.12, DEFAULT_DOOR_HEI
 const round = (value: number) => Number.isFinite(value) ? Math.round(value * 1_000_000) / 1_000_000 : 0;
 const key = (id: string) => String(id).toLowerCase();
 
-function defaultLevelName(index: number): string {
-  if (index === 0) return 'Ground Floor';
-  if (index < 0) return index === -1 ? 'Basement' : `Basement ${-index}`;
-  return `Floor ${index}`;
-}
 
 /**
  * Derived quantities for the `statistics` block of an exported `plan.json`.
@@ -81,7 +77,7 @@ export function planStatistics(project: Project, plan: ObjectMap, mapping: Packa
   if (Number.isSafeInteger(plan.underlay?.level)) indices.add(plan.underlay.level);
   const named = new Map<number, string>((plan.levels ?? []).map((l: ObjectMap) => [l.index, l.name]));
   const levels = [...indices].sort((a, b) => a - b).map(index => ({
-    index, name: named.get(index) ?? defaultLevelName(index),
+    index, name: named.get(index) ?? defaultFloorName(index),
     totals: totals(walls.filter(w => level(w) === index), openings.filter(o => wallLevel.get(key(o.wallID)) === index),
       furniture.filter(f => level(f) === index), rooms.filter(r => level(r) === index)),
   }));

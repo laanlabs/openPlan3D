@@ -25,7 +25,7 @@ test('Portuguese room properties retain names, geometry and material IDs', async
   const name = panel.getByRole('textbox', { name: 'Nome do ambiente', exact: true });
   await expect(name).toHaveValue('Original {name}');
   await panel.getByRole('combobox', { name: 'Tipo de ambiente', exact: true }).selectOption('bedroom');
-  await expect(name).toHaveValue('Bedroom'); // Existing stored preset name stays stable.
+  await expect(name).toHaveValue('Quarto'); // The room takes the type's name as the menu words it.
   await name.fill('Meu {name} ambiente'); await name.press('Tab');
   await panel.getByRole('combobox', { name: 'Categoria', exact: true }).selectOption('outdoor');
   await panel.getByRole('button', { name: 'Carvalho claro', exact: true }).click();
