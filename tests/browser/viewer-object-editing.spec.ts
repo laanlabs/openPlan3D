@@ -176,8 +176,10 @@ test('the selected item drags with the mouse, Delete removes it, rooms are selec
       await page.waitForTimeout(40);
     }
     await page.mouse.up();
-    await expect.poll(async () => (await canvas.screenshot()).equals(view), { timeout: 4_000 }).toBe(false);
-  }).toPass({ timeout: 40_000 });
+    // One screenshot of the software-rendered canvas takes seconds on CI, so compare once per try.
+    await page.waitForTimeout(300);
+    expect((await canvas.screenshot()).equals(view)).toBe(false);
+  }).toPass({ timeout: 60_000 });
   expect(await exportedItem(page)).toEqual(moved);
 });
 
