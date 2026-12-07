@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { outerWallLock } from '$lib/utils/wallLock';
   import { wallMaterialLabels } from '$lib/i18n/wallMaterialLabels';
   import { entourageLabels } from '$lib/i18n/entourageLabels';
   import { wallEditingMessage } from '$lib/i18n/wallEditingMessages';
@@ -71,6 +72,8 @@
   let selectedTextAnnotation = $derived(floor?.textAnnotations?.find(t => t.id === selId) ?? null);
   let selectedEntourage = $derived(floor?.entourage?.find(en => en.id === selId) ?? null);
   let hasBgImage = $derived(!!floor?.backgroundImage);
+  // Worked out only while a wall's properties are showing.
+  let outerWallsLocked = $derived(!!selectedWall && !!floor && outerWallLock(floor.walls).allLocked);
   let roomFaces = $derived(floor && selRoomId ? resolveRoomGeometry(floor, detectedRooms) : []);
   // Background image position: X/Y state where a reference point of the image is on the rulers.
   // The lower left corner needs the image's pixel size; until that is known the centre is used.
@@ -466,8 +469,7 @@
     </h3>
     <div class="space-y-3">
       {#if selectedWall.locked}<p role="status" class="text-xs text-amber-800 bg-amber-50 rounded p-2">{$t('wallLock.lockedHelp')}</p>{/if}
-      <!-- Follows the selected wall's own lock, so finding the outer walls waits for the click. -->
-      <button data-outer-wall-lock class="w-full text-left text-xs text-blue-600 hover:text-blue-800 underline" onclick={() => setOuterWallsLocked(!selectedWall?.locked)}>{$t(selectedWall.locked ? 'wallLock.unlockOuter' : 'wallLock.lockOuter')}</button>
+      <button data-outer-wall-lock class="w-full text-left text-xs text-blue-600 hover:text-blue-800 underline" onclick={() => setOuterWallsLocked(!outerWallsLocked)}>{$t(outerWallsLocked ? 'wallLock.unlockOuter' : 'wallLock.lockOuter')}</button>
       <label class="block">
         <span class="text-xs text-gray-500" title={$t(wallLengthIsClearSpan ? 'wallProperties.lengthEdgeHelp' : 'wallProperties.lengthCenterlineHelp')}>{$t(wallLengthIsClearSpan ? 'wallProperties.lengthEdge' : 'wallProperties.length')} ({unitLabel()})</span>
         <input type="text" value={displayValue(wallLength)} disabled={!!selectedWall.locked} onblur={onWallLength} onkeydown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />

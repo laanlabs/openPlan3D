@@ -2371,7 +2371,8 @@
     const tool = currentTool;
     // Fit to plan owns every click until it ends, whatever the tool or what lies underneath.
     if (isCalibrating) {
-      onFitClick(wp);
+      // The second press of a double-click is not another point.
+      if (e.detail < 2) onFitClick(wp);
       return;
     }
     if (tool === 'select' && currentFloor && e.detail === 1) {
@@ -2929,7 +2930,8 @@
       || draggingStairId || draggingColumnId || draggingTextAnnotationId || draggingDimension || draggingMultiSelect
       || draggingDoorId || draggingWindowId || draggingGuideId || draggingEntourageId || resizingEntourageId || draggingBackground) && !geometryGestureStarted) {
       // A press inside a room selects it; the room moves only once the pointer has clearly travelled.
-      if (draggingRoomId ? !roomDragStarted(canvasPressPosition, { x: e.clientX, y: e.clientY }, singleTouchActive)
+      // The tracing image likewise: a press meant for a selection rectangle must not shift it.
+      if (draggingRoomId || draggingBackground ? !roomDragStarted(canvasPressPosition, { x: e.clientX, y: e.clientY }, singleTouchActive)
         : Math.hypot(e.clientX - canvasPressPosition.x, e.clientY - canvasPressPosition.y) < 3) return;
       beginUndoGroup();
       geometryGestureStarted = true;
@@ -3282,7 +3284,7 @@
       geometryGestureStarted = false;
       if (moved > 0) showPlanNotice({ message: draggingRoomId ? 'wallLock.roomMoved' : 'wallLock.wallsMoved', tone: 'done', distanceCm: moved, undo: true });
       // A press meant for a selection rectangle can land on an unlocked tracing image: say it moved, with a way back.
-      else if (draggingBackground) showPlanNotice({ message: 'backgroundProperties.moved', tone: 'done', undo: true });
+      else if (draggingBackground && currentFloor?.backgroundImage && (currentFloor.backgroundImage.position.x !== draggingBackground.origin.x || currentFloor.backgroundImage.position.y !== draggingBackground.origin.y)) showPlanNotice({ message: 'backgroundProperties.moved', tone: 'done', undo: true });
     }
     draggingTextAnnotationId = null;
     draggingDimension = null;

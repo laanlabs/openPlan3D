@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import PlanNotice from '$lib/components/editor/PlanNotice.svelte';
   import type * as THREE_NS from 'three';
   import type { OrbitControls as Orbit } from 'three/examples/jsm/controls/OrbitControls.js';
   import type { PickTag as Tag } from '$lib/utils/viewerPicking';
@@ -521,4 +522,6 @@
   {/each}
   <div bind:this={readout} role="status" style="display: none"
     class="absolute left-0 top-0 whitespace-nowrap rounded bg-black/80 px-2 py-1 text-xs font-medium text-white">{readoutText}</div>
+  <!-- Why an edit of a locked wall did nothing; the 2D canvas, which also shows it, is not mounted in 3D. -->
+  <div class="pointer-events-auto"><PlanNotice /></div>
 </div>

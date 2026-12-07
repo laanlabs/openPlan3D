@@ -163,6 +163,8 @@ export function endUndoGroup(description?: string) {
     if (before !== null && project) settleProjectStacks(project, JSON.parse(before) as Project);
     // Drag frames bump updatedAt; only changed content earns an entry and discards Redo.
     if (before !== null && project && JSON.stringify({ ...project, updatedAt }) !== before) {
+      // An Undo offer on a notice is for the edit that raised it; whoever ends this group raises its own afterwards.
+      withdrawUndoNotice();
       pushHistory(undoStack, { state: before, description: action, timestamp: Date.now(), selection });
       redoStack.length = 0;
       syncHistoryStore();
@@ -316,6 +318,7 @@ export function jumpToUndoStep(targetIndex: number) {
   const total = undoStack.length; // total past states; current state is at index `total`
   if (!Number.isInteger(targetIndex) || targetIndex < 0 || targetIndex > total) return;
   if (targetIndex === total) return; // already at current state
+  withdrawUndoNotice();
   const cur = get(currentProject);
   if (!cur) return;
   resetCoalescing();
@@ -1091,7 +1094,8 @@ export function addFloor(name?: string, seed: FloorSeed = 'outer', position: Flo
       // on (a front door does not repeat upstairs) and carry wall ids that no
       // longer resolve once the walls are re-issued.
       const source = seed === 'outer' ? getOuterWalls(cur.walls) : cur.walls;
-      floor.walls = source.map(w => ({ ...w, id: uid(), start: { ...w.start }, end: { ...w.end },
+      // Copies start unlocked, as duplicated and pasted walls do.
+      floor.walls = source.map(({ locked: _locked, ...w }) => ({ ...w, id: uid(), start: { ...w.start }, end: { ...w.end },
         ...(w.curvePoint ? { curvePoint: { ...w.curvePoint } } : {}) }));
     }
   }
