@@ -18,6 +18,8 @@
   import { catalogAssetUrl } from '$lib/utils/catalogAssetUrl';
 
   import { currentProject, activeFloor, selectedElementId, selectedRoomId, updateWall, resizeWallLength, resizeRoomWalls, reverseWall, updateDoor, updateWindow, updateRoom, updateFurniture, detectedRoomsStore, updateStair, updateColumn, updateBackgroundImage, setBackgroundImage, calibrationMode, calibrationPoints, doorJoinMode, updateTextAnnotation, toggleFurnitureLock, updateEntourageItem, removeElement, elevationWallId } from '$lib/stores/project';
+  import { loadImageSize, backgroundAnchorPoint, positionForAnchor, type BackgroundAnchor, type ImageSize } from '$lib/utils/backgroundImageFit';
+  import { selectedTool } from '$lib/stores/project';
   import { wallLength as calcWallLength, MIN_WALL_LENGTH, type WallEndpoint } from '$lib/utils/wallEditing';
   import { measuresClearSpan, planStatedWallResize, wallStatedLength } from '$lib/utils/wallClearSpan';
   import { openingDistances, openingPositionForDistance, type OpeningSide } from '$lib/utils/openingClearDistance';
@@ -68,6 +70,37 @@
   let selectedEntourage = $derived(floor?.entourage?.find(en => en.id === selId) ?? null);
   let hasBgImage = $derived(!!floor?.backgroundImage);
   let roomFaces = $derived(floor && selRoomId ? resolveRoomGeometry(floor, detectedRooms) : []);
+  // Background image position: X/Y state where a reference point of the image is on the rulers.
+  // The lower left corner needs the image's pixel size; until that is known the centre is used.
+  let bgSource = $derived(floor?.backgroundImage?.dataUrl);
+  let bgSize = $state<ImageSize | null>(null);
+  let bgAnchor = $state<BackgroundAnchor>('lowerLeft');
+  $effect(() => {
+    const source = bgSource;
+    bgSize = null;
+    if (!source) return;
+    let current = true;
+    loadImageSize(source).then(size => { if (current) bgSize = size; });
+    return () => { current = false; };
+  });
+  let bgReference = $derived<BackgroundAnchor>(bgSize ? bgAnchor : 'center');
+  let bgPoint = $derived(floor?.backgroundImage ? backgroundAnchorPoint(floor.backgroundImage, bgSize ?? { width: 0, height: 0 }, bgReference) : null);
+  function onBackgroundCoordinate(e: Event, axis: 'x' | 'y') {
+    const input = e.target as HTMLInputElement, bg = floor?.backgroundImage;
+    if (!bg || !bgPoint) return;
+    const value = inputToCm(input.valueAsNumber);
+    if (input.value.trim() && input.validity.valid && Number.isFinite(value)) {
+      if (input.valueAsNumber !== displayValue(bgPoint[axis])) updateBackgroundImage({
+        position: positionForAnchor(bg, bgSize ?? { width: 0, height: 0 }, bgReference, { ...bgPoint, [axis]: value }),
+      });
+    } else input.value = String(displayValue(bgPoint[axis]));
+  }
+  function toggleBackgroundFit() {
+    const start = !$calibrationMode;
+    calibrationPoints.set([]);
+    if (start) selectedTool.set('select');
+    calibrationMode.set(start);
+  }
   let selectedRoom = $derived(floor && selRoomId
     ? statedRoomAreas(roomFaces, floor.walls, settings.wallMeasureMode).find(r => r.id === selRoomId) ?? null
     : null);
@@ -1178,16 +1211,37 @@
           <span class="text-xs text-gray-500">{$t('backgroundProperties.rotation')}</span>
           <input type="number" value={floor.backgroundImage.rotation} oninput={(e) => scalarInput(e, floor!.backgroundImage!.rotation, value => updateBackgroundImage({ rotation: value }))} onblur={(e) => scalarInput(e, floor!.backgroundImage!.rotation, value => updateBackgroundImage({ rotation: value }))} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
         </label>
+        <fieldset class="space-y-2">
+          <legend class="text-xs text-gray-500">{$t('backgroundProperties.position')}</legend>
+          <select aria-label={$t('backgroundProperties.reference')} bind:value={bgAnchor} class="w-full px-2 py-1 border border-gray-200 rounded text-sm">
+            <option value="lowerLeft" disabled={!bgSize}>{$t('backgroundProperties.lowerLeft')}</option>
+            <option value="center">{$t('backgroundProperties.center')}</option>
+          </select>
+          {#if bgPoint}
+            <div class="grid grid-cols-2 gap-2">
+              {#each ['x', 'y'] as const as axis}
+                <label class="block">
+                  <span class="text-xs text-gray-500">{axis.toUpperCase()} ({unitLabel()})</span>
+                  <input type="number" step="any" data-background-coordinate={axis} value={displayValue(bgPoint[axis])} onchange={(e) => onBackgroundCoordinate(e, axis)} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+                </label>
+              {/each}
+            </div>
+          {/if}
+        </fieldset>
         <div class="flex gap-2">
           <button
             onclick={() => updateBackgroundImage({ locked: !floor!.backgroundImage!.locked })}
             class="flex-1 px-2 py-1.5 border rounded text-sm {floor.backgroundImage.locked ? 'bg-amber-100 border-amber-400 text-amber-700' : 'border-gray-200 hover:bg-gray-50'}"
           >{floor.backgroundImage.locked ? $t('symbolProperties.locked') : $t('symbolProperties.unlocked')}</button>
           <button
-            onclick={() => { calibrationPoints.set([]); calibrationMode.set(true); }}
-            class="flex-1 px-2 py-1.5 border rounded text-sm border-gray-200 hover:bg-gray-50"
-          >📏 {$t('backgroundProperties.calibrate')}</button>
+            onclick={toggleBackgroundFit}
+            disabled={is3D}
+            aria-pressed={$calibrationMode}
+            title={$t('backgroundProperties.fitHelp')}
+            class="flex-1 px-2 py-1.5 border rounded text-sm disabled:opacity-50 {$calibrationMode ? 'bg-blue-100 border-blue-400 text-blue-700' : 'border-gray-200 hover:bg-gray-50'}"
+          >📏 {$t('backgroundProperties.fit')}</button>
         </div>
+        <p class="text-xs text-gray-500">{$t(floor.backgroundImage.locked ? 'backgroundProperties.lockedHint' : 'backgroundProperties.moveHint')}</p>
         <button
           onclick={() => setBackgroundImage(undefined)}
           class="w-full px-2 py-1.5 border border-red-300 rounded text-sm text-red-600 hover:bg-red-50"

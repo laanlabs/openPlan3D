@@ -15,7 +15,7 @@
   import { planContentBounds, hasPlanContent } from '$lib/utils/planContentBounds';
   import { connectedWallEndpoints } from '$lib/utils/wallEditing';
   import { createDrawScheduler } from '$lib/utils/drawScheduler';
-  import { activeFloor, selectedTool, selectedElementId, selectedElementIds, selectedRoomId, addWall, addDoor, addWindow, updateWall, moveWallEndpoint, moveWallGeometryDuringDrag, updateDoor, updateWindow, addFurniture, moveFurniture, transformFurnitureDuringDrag, rotateFurniture, rotateSelection, setFurnitureRotation, scaleFurniture, removeElement, placingFurnitureId, placingRotation, placingDoorType, placingWindowType, detectedRoomsStore, duplicateDoor, duplicateWindow, duplicateFurniture, duplicateSelection, pasteSelection, moveWallParallel, splitWall, wallSplitIntersectsOpening, snapEnabled, placingStair, addStair, moveStair, updateStair, placingColumn, placingColumnShape, addColumn, moveColumn, updateColumn, calibrationMode, calibrationPoints, updateBackgroundImage, setBackgroundImage, canvasZoom, canvasMinimumZoom, canvasCamX, canvasCamY, panMode, showFurnitureStore, addGuide, moveGuide, removeGuide, beginUndoGroup, endUndoGroup, layerVisibility, updateRoom, addMeasurement, updateMeasurement, removeMeasurement, addAnnotation, removeAnnotation, updateAnnotation, addTextAnnotation, removeTextAnnotation, updateTextAnnotation, moveTextAnnotation, toggleFurnitureLock, toggleSelectionLock, createGroup, ungroupElements, findGroupForElement, placingEntourageId, addEntourageItem, moveEntourage, resizeEntourage, currentProject, elevationWallId, elevationPickMode, doorJoinMode, joinScanDoors } from '$lib/stores/project';
+  import { activeFloor, selectedTool, selectedElementId, selectedElementIds, selectedRoomId, addWall, addDoor, addWindow, updateWall, moveWallEndpoint, moveWallGeometryDuringDrag, updateDoor, updateWindow, addFurniture, moveFurniture, transformFurnitureDuringDrag, rotateFurniture, rotateSelection, setFurnitureRotation, scaleFurniture, removeElement, placingFurnitureId, placingRotation, placingDoorType, placingWindowType, detectedRoomsStore, duplicateDoor, duplicateWindow, duplicateFurniture, duplicateSelection, pasteSelection, moveWallParallel, splitWall, wallSplitIntersectsOpening, snapEnabled, placingStair, addStair, moveStair, updateStair, placingColumn, placingColumnShape, addColumn, moveColumn, updateColumn, calibrationMode, calibrationPoints, updateBackgroundImage, moveBackgroundImage, setBackgroundImage, canvasZoom, canvasMinimumZoom, canvasCamX, canvasCamY, panMode, showFurnitureStore, addGuide, moveGuide, removeGuide, beginUndoGroup, endUndoGroup, layerVisibility, updateRoom, addMeasurement, updateMeasurement, removeMeasurement, addAnnotation, removeAnnotation, updateAnnotation, addTextAnnotation, removeTextAnnotation, updateTextAnnotation, moveTextAnnotation, toggleFurnitureLock, toggleSelectionLock, createGroup, ungroupElements, findGroupForElement, placingEntourageId, addEntourageItem, moveEntourage, resizeEntourage, currentProject, elevationWallId, elevationPickMode, doorJoinMode, joinScanDoors } from '$lib/stores/project';
   import type { Point, Wall, Door, Window as Win, FurnitureItem, Stair, Column, GuideLine, Measurement, Annotation, TextAnnotation, CustomEntourageDef } from '$lib/models/types';
   import type { Floor, Room } from '$lib/models/types';
   import { resolveRoomGeometry, roomLabelPosition, roomCentroid } from '$lib/utils/roomDetection';
@@ -54,6 +54,8 @@
   import { translatedWallGeometry, wallGeometryOf, type WallGeometry } from '$lib/utils/wallTranslation';
   import { marqueeSelectionIds } from '$lib/utils/marqueeSelection';
   import { isTracingImageType } from '$lib/utils/tracingImage';
+  import { addFitPoint, backgroundContains, drawFitMarkers, fitBackgroundToPoints, FIT_POINT_COUNT } from '$lib/utils/backgroundImageFit';
+  import BackgroundFitBar from './BackgroundFitBar.svelte';
   import { findRoomLabelAt as _findRoomLabelAt, positionOnWall, findWallAt as _findWallAt, findHandleAt as _findHandleAt, findFurnitureAt as _findFurnitureAt, findColumnAt as _findColumnAt, findStairAt as _findStairAt, findDoorAt as _findDoorAt, findWindowAt as _findWindowAt, findRoomAt as _findRoomAt, hitTestMeasurement as _hitTestMeasurement, hitTestAnnotation as _hitTestAnnotation, hitTestTextAnnotation as _hitTestTextAnnotation, findEntourageAt } from '$lib/utils/hitTesting';
 
   let canvas: HTMLCanvasElement;
@@ -311,6 +313,8 @@
   let draggingColumnId: string | null = $state(null);
   let columnDragOffset: Point = { x: 0, y: 0 };
   let isCalibrating: boolean = $state(false);
+  // Dragging the unlocked background image: press point and the image position at that moment.
+  let draggingBackground: { from: Point; origin: Point } | null = $state(null);
   let calPoints: Point[] = $state([]);
   let bgImage: HTMLImageElement | null = $state(null);
   let backgroundLoading = $state(false);
@@ -1563,27 +1567,10 @@
       _drawEntourageGhost(getCS(), currentEntourageDefId, customEntourageDefs, mousePos, ghostW);
     }
 
-    // Calibration points
-    if (isCalibrating && calPoints.length > 0) {
-      ctx.fillStyle = '#ef4444';
-      for (const pt of calPoints) {
-        const sp = worldToScreen(pt.x, pt.y);
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, 6, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      if (calPoints.length === 2) {
-        const sp1 = worldToScreen(calPoints[0].x, calPoints[0].y);
-        const sp2 = worldToScreen(calPoints[1].x, calPoints[1].y);
-        ctx.strokeStyle = '#ef4444';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([6, 4]);
-        ctx.beginPath();
-        ctx.moveTo(sp1.x, sp1.y);
-        ctx.lineTo(sp2.x, sp2.y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
+    // Fit to plan: points picked so far, and where the next plan point would snap
+    if (isCalibrating) {
+      const next = calPoints.length >= 2 ? magneticSnap(mousePos) : null;
+      drawFitMarkers(ctx, calPoints.map(p => worldToScreen(p.x, p.y)), palette.background, next && worldToScreen(next.x, next.y));
     }
 
     // Furniture placement preview
@@ -2292,6 +2279,17 @@
   let geometryGestureStarted = false;
   let selectionPress: { floorId: string; x: number; y: number; world: Point } | null = null;
 
+  /** One click of Fit to plan: two points on the image, then the two plan points they belong on. */
+  function onFitClick(wp: Point) {
+    const bg = currentFloor?.backgroundImage;
+    const points = bg ? addFitPoint(calPoints, wp, magneticSnap(wp), 4 / zoom) : [];
+    if (bg && points.length < FIT_POINT_COUNT) { calibrationPoints.set(points); return; }
+    calibrationMode.set(false);
+    calibrationPoints.set([]);
+    const fitted = bg && fitBackgroundToPoints(bg, [points[0], points[1]], [points[2], points[3]]);
+    if (fitted) updateBackgroundImage(fitted);
+  }
+
   function sameSelectionPress(e: MouseEvent) {
     return currentTool === 'select' && selectionPress !== null && selectionPress.floorId === currentFloor?.id &&
       Math.hypot(e.clientX - selectionPress.x, e.clientY - selectionPress.y) <= 8;
@@ -2360,6 +2358,11 @@
     const rect = canvas.getBoundingClientRect();
     const wp = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
     const tool = currentTool;
+    // Fit to plan owns every click until it ends, whatever the tool or what lies underneath.
+    if (isCalibrating) {
+      onFitClick(wp);
+      return;
+    }
     if (tool === 'select' && currentFloor && e.detail === 1) {
       selectionPress = { floorId: currentFloor.id, x: e.clientX, y: e.clientY, world: wp };
     }
@@ -2535,26 +2538,6 @@
         return;
       }
       selectedAnnotationId = null;
-    }
-
-    // Calibration mode click
-    if (isCalibrating) {
-      calibrationPoints.update(pts => {
-        const newPts = [...pts, { x: wp.x, y: wp.y }];
-        if (newPts.length >= 2) {
-          const dist = Math.hypot(newPts[1].x - newPts[0].x, newPts[1].y - newPts[0].y);
-          const realDist = prompt($t('backgroundProperties.distancePrompt'));
-          const distanceCm = Number(realDist && decimalPoint(realDist));
-          if (Number.isFinite(distanceCm) && distanceCm > 0 && Number.isFinite(dist) && dist > 0 && currentFloor?.backgroundImage) {
-            const scale = currentFloor.backgroundImage.scale * (distanceCm / dist);
-            if (Number.isFinite(scale) && scale > 0) updateBackgroundImage({ scale });
-          }
-          calibrationMode.set(false);
-          return [];
-        }
-        return newPts;
-      });
-      return;
     }
 
     // Column and stair placement moved earlier (before select-mode handlers)
@@ -2782,9 +2765,15 @@
             if (w) roomDragStartPositions.set(wid, wallGeometryOf(w));
           }
         } else {
-          // Empty space — start marquee selection
-          marqueeStart = { ...wp };
-          marqueeEnd = { ...wp };
+          const bg = currentFloor?.backgroundImage;
+          // Nothing else was hit: an unlocked background image under the pointer is dragged,
+          // anywhere else (or when it is locked) the press starts a marquee selection.
+          if (bg && !bg.locked && bgImage && backgroundContains(bg, bgImage, wp)) {
+            draggingBackground = { from: { ...wp }, origin: { ...bg.position } };
+          } else {
+            marqueeStart = { ...wp };
+            marqueeEnd = { ...wp };
+          }
           if (!e.shiftKey) {
             selectedElementId.set(null);
             selectedElementIds.set(new Set());
@@ -2914,7 +2903,7 @@
 
     if ((draggingWallEndpoint || draggingWallParallel || draggingCurveHandle || draggingRoomId
       || draggingStairId || draggingColumnId || draggingTextAnnotationId || draggingDimension || draggingMultiSelect
-      || draggingDoorId || draggingWindowId || draggingGuideId || draggingEntourageId || resizingEntourageId) && !geometryGestureStarted) {
+      || draggingDoorId || draggingWindowId || draggingGuideId || draggingEntourageId || resizingEntourageId || draggingBackground) && !geometryGestureStarted) {
       if (Math.hypot(e.clientX - canvasPressPosition.x, e.clientY - canvasPressPosition.y) < 3) return;
       beginUndoGroup();
       geometryGestureStarted = true;
@@ -3108,6 +3097,12 @@
         editingTextAnnotationPos = { x: sp.x, y: sp.y };
       }
     }
+    if (draggingBackground) {
+      moveBackgroundImage({
+        x: draggingBackground.origin.x + mousePos.x - draggingBackground.from.x,
+        y: draggingBackground.origin.y + mousePos.y - draggingBackground.from.y,
+      });
+    }
     if (draggingColumnId && currentFloor?.columns) {
       const basePos = { x: mousePos.x - columnDragOffset.x, y: mousePos.y - columnDragOffset.y };
       moveColumn(draggingColumnId, { x: snap(basePos.x), y: snap(basePos.y) });
@@ -3268,6 +3263,7 @@
     resizingEntourageId = null;
     draggingStairId = null;
     draggingColumnId = null;
+    draggingBackground = null;
     draggingDoorId = null;
     draggingWindowId = null;
     draggingHandle = null;
@@ -4070,6 +4066,8 @@
     draggingWindowId ? 'move' :
     draggingStairId ? 'move' :
     draggingColumnId ? 'move' :
+    draggingBackground ? 'move' :
+    isCalibrating ? 'crosshair' :
     draggingTextAnnotationId ? 'move' :
     draggingDimension ? 'move' :
     draggingWallParallel ? 'move' :
@@ -4106,6 +4104,7 @@
     ondragleave={onDragLeave}
     ondrop={onDrop}
   ></canvas>
+  {#if isCalibrating}<BackgroundFitBar />{/if}
   <!-- Elevation pick mode hint chip -->
   {#if pickingElevation}
     <div class="absolute top-3 left-1/2 -translate-x-1/2 z-30 bg-slate-800/90 text-white text-xs font-medium px-3.5 py-1.5 rounded-full shadow-lg pointer-events-none flex items-center gap-1.5">

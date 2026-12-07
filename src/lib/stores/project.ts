@@ -593,6 +593,16 @@ export function updateBackgroundImage(updates: Partial<BackgroundImage>) {
   });
 }
 
+/** One frame of dragging the image. The caller's undo group makes the whole drag one step. */
+export function moveBackgroundImage(position: Point) {
+  const p = get(currentProject);
+  const bg = p?.floors.find((f) => f.id === p.activeFloorId)?.backgroundImage;
+  if (!p || !bg || samePoint(bg.position, position)) return;
+  bg.position = position;
+  p.updatedAt = new Date();
+  currentProject.set({ ...p });
+}
+
 // Column functions
 export function addColumn(position: Point, shape: 'round' | 'square' = 'round'): string {
   const id = uid();
