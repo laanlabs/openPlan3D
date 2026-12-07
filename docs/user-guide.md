@@ -1051,13 +1051,31 @@ To draw over an existing plan or sketch:
    places an image when nothing from the plan is on the internal clipboard).
    Images over 5 MB still import and show the note "Large image imported. The
    image is larger than 5 MB and may slow down the editor." under the button.
-2. The image appears on the current floor at reduced opacity. Click it to open
-   **Background Image** in Properties: **Opacity**, **Scale**, **Rotation**,
-   **Set Scale** and **Remove Image**.
-3. **Set Scale**: click two points on the image whose real distance you know,
-   then answer "Enter the real-world distance between these two points (in
-   cm):". The image is rescaled so the plan matches.
-4. Draw walls (W) over the image. Each floor can have its own image. Images are
+2. The image appears on the current floor at reduced opacity, centred on the
+   rulers' 0,0, and **Background Image** opens in Properties: **Opacity**,
+   **Scale**, **Rotation**, **Position on the rulers**, the lock, **Fit to
+   Plan** and **Remove Image**.
+3. **Move it.** While the image is **Unlocked**, drag it with the Select tool
+   (mouse or one finger). A press on a wall, room, object or note moves that
+   instead, and the drawing tools never move the image. A drag is one Undo
+   step. For exact placement type **X** and **Y**: they state where the
+   image's **Lower left corner** (or its **Centre**, chosen above the fields)
+   is on the rulers, in your units. X 0 and Y 0 put the lower left corner on
+   the rulers' origin. Y grows downwards, as on the left ruler. A rotated image
+   turns about its centre, and the corner meant is the image's own lower left
+   corner.
+4. **Fit to Plan** scales, turns and moves the image in one step. A bar over
+   the canvas says what to click:
+   1. the first point on the image, 2. the second point on the image,
+   3. where point 1 belongs on the plan, 4. where point 2 belongs on the plan.
+   Plan points snap to wall ends, walls and the grid like other placing. To set
+   only the size, type the real distance between the two image points at
+   step 3 (for example `400`, `4 m` or `13'`) and press **Set scale**; the
+   image then keeps its position and rotation. **Esc** or **Cancel** ends the
+   fit at any step without a change.
+5. **Lock** the image once it fits. A locked image cannot be dragged, so a
+   drag on empty canvas selects with a rectangle again.
+6. Draw walls (W) over the image. Each floor can have its own image. Images are
    saved inside the project (and in JSON exports), so very large images make
    the project large.
 

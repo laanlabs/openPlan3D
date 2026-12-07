@@ -4,6 +4,20 @@ The user-facing goal status is maintained in [STATUS.md](STATUS.md). Update it
 when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
+## Move and fit the background image (#170) — December 7
+
+- **Background image placement (#170).** An imported image sat centred on 0,0 and
+  could not be moved; the lock did nothing. Now an unlocked image is dragged with the
+  Select tool when the press hits nothing else (one Undo step), Properties has X/Y for
+  its lower left corner or centre, and **Fit to Plan** replaces **Set Scale**: two
+  points on the image, then two on the plan, or a typed distance for scale only
+  (`src/lib/utils/backgroundImageFit.ts`, `BackgroundFitBar.svelte`). No file format
+  change. Changed for existing users: images are unlocked unless they were locked, so a
+  drag that starts on empty canvas over an unlocked image now moves the image instead of
+  drawing a selection rectangle; locking restores the rectangle. Open: the Scale slider
+  stops at 5 while a fit can set any scale; a typed distance scales about the image
+  centre, as Set Scale did.
+
 ## Issues #121, #161, #163, #164 and the rebuild of #117 — November 29
 
 Seven pieces, each built on its own branch and merged into one. None changes a
