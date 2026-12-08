@@ -33,7 +33,7 @@ test('Portuguese tool hints guide walls, openings, furniture, measuring, text an
   await page.keyboard.press('Escape');
   await expect(wallHint).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Ajustar à tela', exact: true }).click();
+  await page.getByRole('button', { name: 'Mostrar a planta inteira', exact: true }).click();
   const bounds = (await canvas.boundingBox())!;
   await page.getByRole('button', { name: 'Simples 90cm de abrir', exact: true }).click();
   await canvas.hover({ position: { x: bounds.width * .35, y: bounds.height / 2 } });

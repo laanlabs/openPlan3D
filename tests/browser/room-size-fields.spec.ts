@@ -29,7 +29,7 @@ async function openRoom(page: Page, corners: Corner[], locale?: string) {
     return { id: `w${i}`, start: { x, y }, end: { x: x2, y: y2 }, thickness: 15, height: 250, color: '#eeeeee' };
   });
   await page.goto('/editor');
-  const names = locale === 'de' ? { export: 'Exportieren', importJson: 'JSON importieren' } : { export: 'Export', importJson: 'Import JSON' };
+  const names = locale === 'de' ? { export: 'Datei', importJson: 'JSON importieren' } : { export: 'File', importJson: 'Import JSON' };
   await page.getByRole('button', { name: names.export, exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: names.importJson, exact: true }).click();

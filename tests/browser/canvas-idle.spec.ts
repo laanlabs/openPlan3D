@@ -39,7 +39,7 @@ async function idle(page: Page) {
 }
 async function importHome(page: Page, project = benchmarkProject('medium')) {
   await page.goto('/editor');
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
   await (await chooser).setFiles({ name: 'idle.openplan.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });
@@ -61,7 +61,7 @@ test('2D sleeps between display, camera, tool, geometry and history changes', as
   for (const title of ['Toggle Grid (G)', 'Toggle Rulers', 'Zoom In (+)']) {
     await changed(page, () => page.getByTitle(title, { exact: true }).press('Enter'));
   }
-  await changed(page, () => page.getByTitle('Zoom to Fit (F)', { exact: true }).first().press('Enter'));
+  await changed(page, () => page.getByTitle('Show whole plan (F)', { exact: true }).first().press('Enter'));
   await page.getByTitle('Layer Visibility', { exact: true }).press('Enter');
   for (const label of ['Room Labels', 'Automatic dimensions']) {
     await changed(page, () => page.getByRole('checkbox', { name: label, exact: true }).press('Space'));
@@ -72,7 +72,7 @@ test('2D sleeps between display, camera, tool, geometry and history changes', as
   await page.getByTitle('Toggle Mini-map', { exact: true }).press('Enter'); await idle(page);
   await page.getByTitle('Toggle Mini-map', { exact: true }).press('Enter'); await idle(page);
   expect(await minimap.evaluate((node: HTMLCanvasElement) => node.getContext('2d')!.getImageData(0, 0, node.width, node.height).data.some(value => value !== 0))).toBe(true);
-  await page.getByTitle('Zoom to Fit (F)', { exact: true }).first().press('Enter'); await idle(page);
+  await page.getByTitle('Show whole plan (F)', { exact: true }).first().press('Enter'); await idle(page);
   let bounds = (await canvas(page).boundingBox())!;
   const move = (x: number, y: number) => page.mouse.move(bounds.x + bounds.width * x, bounds.y + bounds.height * y);
   await page.getByRole('button', { name: 'Measure Measure distances (M)', exact: true }).press('Enter'); await idle(page);

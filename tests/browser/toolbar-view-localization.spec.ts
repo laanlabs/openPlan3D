@@ -16,10 +16,9 @@ for (const width of [390, 1440]) test(`Portuguese view controls at ${width}px pr
     const snapBefore = await snap.textContent();
     await snap.click();
     await expect(snap).not.toHaveText(snapBefore!);
-    await page.getByRole('button', { name: 'Ampliar', exact: true }).click();
-    await expect(page.getByRole('button', { name: /Redefinir zoom/ })).toContainText('125%');
-    await page.getByRole('button', { name: /Redefinir zoom/ }).click();
-    await expect(page.getByRole('button', { name: /Redefinir zoom/ })).toContainText('100%');
+    // Zoom is on the canvas only; the menu carries the snap step beside the snap switch.
+    await expect(page.getByRole('button', { name: /^(Ampliar|Reduzir|Redefinir zoom.*)$/ })).toHaveCount(0);
+    await expect(page.locator('[data-popup="menu"]').getByTitle(/^(Alternar passo do ajuste|O botão Ajustar à grade)/)).toBeVisible();
     await expect(page.getByRole('button', { name: /Mostrar móveis/ })).toBeVisible();
   } else {
     const snap = page.getByRole('button', { name: 'Ajustar à grade', exact: true });

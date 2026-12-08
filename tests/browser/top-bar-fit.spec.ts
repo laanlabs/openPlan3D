@@ -18,9 +18,10 @@ const widths = [1440, 1280, 1180, 1024, 820, 768, 390];
 const cases = [
   // Japanese stands for the languages whose labels can break between any two characters.
   ...['en', 'de', 'ja'].flatMap(language => widths.map(width => ({ language, width }))),
-  // The full row starts at 1280 px, where the longer languages were too wide; 1366 px is a common laptop.
-  ...['pt', 'fr', 'es', 'ko', 'zh'].map(language => ({ language, width: 1280 })),
-  { language: 'de', width: 1366 },
+  // The full row starts at 1280 px, where the longer languages were too wide, and its labels return at
+  // 1440 and 1600 px; 1366 and 1536 px are common laptops.
+  ...['pt', 'fr', 'es', 'ko', 'zh'].flatMap(language => [1280, 1440].map(width => ({ language, width }))),
+  ...[1366, 1536, 1600].map(width => ({ language: 'de', width })),
 ];
 
 async function openEditor(page: Page, language: string, width: number) {
@@ -74,9 +75,12 @@ for (const { language, width } of cases) {
 
     const { problems, names } = await barProblems(page);
     expect(problems).toEqual([]);
+    // The project name is the part that gives way; it must keep room for a few letters.
+    const name = bar.getByRole('button', { name: words['library.untitled'], exact: true });
+    expect(await name.evaluate(el => el.scrollWidth <= el.clientWidth || el.clientWidth >= 48)).toBe(true);
 
     // Always in the bar itself, at every width.
-    for (const key of ['projectToolbar.undo', 'projectToolbar.redo', 'exportMenu.title', 'saveControls.save'] as const) {
+    for (const key of ['projectToolbar.undo', 'projectToolbar.redo', 'fileMenu.title', 'saveControls.save'] as const) {
       await expect(bar.getByRole('button', { name: words[key], exact: true })).toBeVisible();
     }
     for (const label of ['2D', '3D']) await expect(bar.getByRole('button', { name: label, exact: true })).toBeVisible();
@@ -97,6 +101,8 @@ for (const { language, width } of cases) {
       [words['versions.title'], words['versions.title']],
       [words['areaSummary.title'], words['areaSummary.title']],
       [words['settings.title'], words['settings.title']],
+      [words['editorPanels.layers'], words['layers.title']],
+      [words['shortcuts.title'], words['shortcuts.title']],
     ];
     const missing = movable.filter(([inBar]) => !names.includes(inBar));
     const more = bar.getByRole('button', { name: words['toolbarView.moreActions'], exact: true });
@@ -121,8 +127,8 @@ for (const { language, width } of cases) {
       await expect(menu).toBeHidden();
     }
 
-    // The Export menu opens inside the window too.
-    await bar.getByRole('button', { name: words['exportMenu.title'], exact: true }).click();
+    // The File menu opens inside the window too.
+    await bar.getByRole('button', { name: words['fileMenu.title'], exact: true }).click();
     const exportMenu = bar.locator('[data-popup="menu"]');
     await expect(exportMenu).toBeVisible();
     const exportBox = (await exportMenu.boundingBox())!;
@@ -142,5 +148,7 @@ test('a long project name gives way before any control does (German, 1280 px)', 
   expect((await barProblems(page)).problems).toEqual([]);
   // The icon-only controls keep their names.
   await expect(bar.getByRole('link', { name: de['projectToolbar.projects'], exact: true })).toBeVisible();
-  await expect(bar.getByRole('button', { name: de['exportMenu.title'], exact: true })).toHaveAttribute('title', de['exportMenu.title']);
+  await expect(bar.getByRole('button', { name: de['fileMenu.title'], exact: true })).toHaveAttribute('title', de['fileMenu.title']);
+  await expect(bar.getByRole('button', { name: de['toolbarView.plan'], exact: true })).toBeVisible();
+  await expect(bar.getByRole('button', { name: de['toolbarView.elevation'], exact: true })).toBeVisible();
 });

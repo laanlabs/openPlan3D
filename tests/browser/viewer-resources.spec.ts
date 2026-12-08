@@ -73,7 +73,7 @@ test('textured scene rebuilds retain a bounded number of GPU resources', async (
   const samples: any[] = [];
   try {
     await page.goto('/editor');
-    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    await page.getByRole('button', { name: 'File', exact: true }).click();
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
     await (await chooser).setFiles(resolve('tests/fixtures/connected-dimensions.openplan.json'));

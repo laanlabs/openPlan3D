@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 test('Portuguese wall length controls preserve connections and reject invalid drafts', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('o3d_locale', 'pt'));
   await page.goto('/editor');
-  await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+  await page.getByRole('button', { name: 'Arquivo', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Importar JSON', exact: true }).click();
   await (await chooser).setFiles(resolve('tests/fixtures/connected-dimensions.openplan.json'));
@@ -14,7 +14,7 @@ test('Portuguese wall length controls preserve connections and reject invalid dr
   const length = page.getByRole('textbox', { name: 'Comprimento (cm)', exact: true });
   await expect(length).toHaveValue('600.5');
   async function exported() {
-    await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+    await page.getByRole('button', { name: 'Arquivo', exact: true }).click();
     const pending = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Baixar JSON', exact: true }).click();
     return JSON.parse(await readFile((await (await pending).path())!, 'utf8')).floors[0];

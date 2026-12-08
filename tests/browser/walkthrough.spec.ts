@@ -74,7 +74,7 @@ async function openWalkthrough(page: Page, pointerLock = false, locale = 'en') {
     } else HTMLCanvasElement.prototype.requestPointerLock = () => Promise.reject(new DOMException('Denied', 'NotAllowedError'));
   }, pointerLock);
   await page.goto('/editor');
-  await page.getByRole('button', { name: locale === 'pt' ? 'Exportar' : 'Export', exact: true }).click();
+  await page.getByRole('button', { name: locale === 'pt' ? 'Arquivo' : 'File', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: locale === 'pt' ? 'Importar JSON' : 'Import JSON', exact: true }).click();
   await (await chooser).setFiles(resolve('tests/fixtures/top-down-framing.openplan.json'));

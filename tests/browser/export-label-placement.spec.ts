@@ -5,7 +5,7 @@ import { benchmarkProject } from '../fixtures/render-benchmark';
 test('exports moved room labels without clipping and caps raster dimensions', async ({ page }, testInfo) => {
  const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
  await page.goto('/editor');
- await page.getByRole('button', { name: 'Export', exact: true }).click();
+ await page.getByRole('button', { name: 'File', exact: true }).click();
  const chooser = page.waitForEvent('filechooser');
  await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
  const project = benchmarkProject('small');
@@ -15,7 +15,7 @@ test('exports moved room labels without clipping and caps raster dimensions', as
  await (await chooser).setFiles({ name: 'labels.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });
  await page.waitForLoadState('networkidle');
  async function download(name: string) {
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name, exact: true }).click();
   return readFile((await (await pending).path())!);

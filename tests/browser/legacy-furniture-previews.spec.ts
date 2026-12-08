@@ -58,7 +58,7 @@ for (const width of [1440, 390]) test(`saved legacy furniture refreshes without 
   await expect(page.getByRole('region', { name: 'Item details', exact: true })).toContainText('Item photos (1)');
   // Opening, selecting and exporting must not trigger the one-second autosave.
   await page.waitForTimeout(1500);
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const exported = JSON.parse((await download(page, 'Download JSON')).toString());
   expect(exported.projectPackage.furnitureCategoriesVersion).toBe(1);
   expect(exported.floors[0].furniture.map((item: any) => item.catalogId)).toEqual(['sofa', 'stairs', 'bed_queen', 'desk', 'sink_b', 'washer_dryer', 'washer_dryer', 'imported_object']);
@@ -70,7 +70,7 @@ for (const width of [1440, 390]) test(`saved legacy furniture refreshes without 
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect.poll(async () => (await savedProjects(page))[id].floors[0].furniture[2].width).toBe(119.125);
   await page.reload();
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const files = readPackageZip(new Uint8Array(await download(page, 'Download project package')));
   const plan = packageJSON(files['plan.json']);
   expect(plan.furniture.map((item: any) => item.category)).toEqual(['sofa', 'stairs', 'bed', 'desk', 'sink', 'washerDryer', 'washerdryer', 'future-appliance']);

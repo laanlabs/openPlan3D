@@ -7,7 +7,7 @@ test('area summary keeps measurements and imported room names across languages',
   plan.floors[0].rooms[0].roomType = 'retained-category';
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('/editor');
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
   await (await chooser).setFiles({ name: 'areas.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(plan)) });

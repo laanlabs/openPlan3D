@@ -33,7 +33,7 @@ test('Share with Assistant uploads the open plan and shows its one-time code and
     if (request.method() === 'POST') await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify(reply) });
     else await route.fulfill({ status: 204 });
   });
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   await page.getByRole('button', { name: 'Share with Assistant…', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Share with Assistant', exact: true });
   // The editor holds this project in reactive state; packaging it must not fail to clone it.
@@ -58,7 +58,7 @@ test('a share in progress survives repeated Escape and still shows its one-time 
     await responded;
     await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify(reply) });
   });
-  const exportMenu = page.getByRole('button', { name: 'Export', exact: true });
+  const exportMenu = page.getByRole('button', { name: 'File', exact: true });
   const opener = page.getByRole('button', { name: 'Share with Assistant…', exact: true });
   const dialog = page.getByRole('dialog', { name: 'Share with Assistant', exact: true });
   await exportMenu.click(); await opener.click();

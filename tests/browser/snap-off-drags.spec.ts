@@ -29,7 +29,7 @@ async function openPlanWithSnappingOff(page: Page) {
     { id: 'b', text: 'Map B', x: 500, y: -500, fontSize: 10, rotation: 0, color: '#555555' },
   ];
   await page.goto('/editor');
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
   await (await chooser).setFiles({ name: 'snap-off.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(plan)) });
@@ -43,7 +43,7 @@ async function openPlanWithSnappingOff(page: Page) {
 /** Fit the plan, then map plan centimetres to screen pixels from where the reference notes are painted. */
 async function fitAndMap(page: Page) {
   const frame = await page.evaluate(() => (window as any).__mapFrame ?? 0);
-  await page.getByTitle('Zoom to Fit (F)', { exact: true }).first().press('Enter');
+  await page.getByTitle('Show whole plan (F)', { exact: true }).first().press('Enter');
   await expect.poll(() => page.evaluate(() => (window as any).__mapFrame ?? 0)).toBeGreaterThan(frame);
   // Panel changes can queue a resize after the first fit frame; use the settled transform.
   await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
@@ -59,7 +59,7 @@ async function fitAndMap(page: Page) {
 }
 
 async function exported(page: Page) {
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download JSON', exact: true }).click();
   return JSON.parse(await readFile((await (await pending).path())!, 'utf8')).floors[0];

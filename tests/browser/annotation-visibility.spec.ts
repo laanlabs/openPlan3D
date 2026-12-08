@@ -20,11 +20,11 @@ for(const [key,category,label] of [['textAnnotations','Text notes','Note 1 (Hidd
   floor.furniture=[{id:'chair',catalogId:'chair',position:{x:500,y:500},rotation:0,scale:{x:1,y:1,z:1}}];
   floor[key]=[key==='textAnnotations'?{id:'hidden',x:100,y:100,text:'Hidden note',fontSize:16,rotation:0,color:'#123456'}:
    {id:'hidden',x1:100,y1:100,x2:300,y2:100,...(key==='annotations'?{offset:40,label:'Hidden dimension'}:{})}];
-  await page.goto('/editor');await page.getByRole('button',{name:'Export',exact:true}).click();
+  await page.goto('/editor');await page.getByRole('button',{name:'File',exact:true}).click();
   const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Import JSON',exact:true}).click();await(await chooser).setFiles({name:'visibility.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(plan))});
   await expect(page.getByRole('button',{name:plan.name,exact:true})).toBeVisible();
   const save=page.getByRole('button',{name:'Save',exact:true});
-  async function exported(){await page.getByRole('button',{name:'Export',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Download JSON',exact:true}).click();return JSON.parse(await readFile((await(await pending).path())!,'utf8')).floors[0];}
+  async function exported(){await page.getByRole('button',{name:'File',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Download JSON',exact:true}).click();return JSON.parse(await readFile((await(await pending).path())!,'utf8')).floors[0];}
   const before=await exported();await save.press('f');
   await page.evaluate(()=>new Promise<void>(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
   const point=await page.evaluate(()=>(window as any).__annotationPoint);

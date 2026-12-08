@@ -40,7 +40,7 @@ async function download(page: Page, button: string) {
   return readFile((await (await pending).path())!);
 }
 async function packageFiles(page: Page) {
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   return readPackageZip(new Uint8Array(await download(page, 'Download project package')));
 }
 async function addPhoto(page: Page, path = resolve('tests/fixtures/large-item-photo.png')) {
@@ -205,7 +205,7 @@ for (const locale of ['en', 'pt']) test(`${locale}: room, wall and opening metad
   await page.getByRole('combobox', { name: tr('Construction material', 'Material de construção'), exact: true }).selectOption({ label: tr('Wood', 'Madeira') });
   await page.getByRole('button', { name: tr('🚪 single door 1', '🚪 Porta simples 1'), exact: true }).click();
   await fill(page, tr('Item cost', 'Custo do item'), '12.345', true);
-  await page.getByRole('button', { name: tr('Export', 'Exportar'), exact: true }).click();
+  await page.getByRole('button', { name: tr('File', 'Arquivo'), exact: true }).click();
   const files = await readPackageZip(new Uint8Array(await download(page, tr('Download project package', 'Baixar pacote de projeto'))));
   const plan = packageJSON(files['plan.json']);
   expect(plan.rooms[0]).toMatchObject({ note: 'Web room update', ceilingHeight: 2.97625, type: 'office' });

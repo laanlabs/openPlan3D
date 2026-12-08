@@ -25,12 +25,12 @@ for(const kind of ['saved','defaults']) {
     const plan=JSON.parse(await readFile('tests/fixtures/connected-dimensions.openplan.json','utf8')),floor=plan.floors[0];
     for(const key of ['walls','doors','windows','furniture','stairs','columns','entourage','rooms','guides','measurements','annotations','textAnnotations'])floor[key]=[];
     floor.furniture=[{id:'missing',catalogId:'missing-custom-model',position:{x:100,y:200},rotation:kind==='saved'?30:0,color:'#123456',...(kind==='saved'?{width:160,depth:80,height:90,scale:{x:-1.5,y:.75,z:1}}:{})}];
-    await page.goto('/editor');await page.getByRole('button',{name:'Export',exact:true}).click();
+    await page.goto('/editor');await page.getByRole('button',{name:'File',exact:true}).click();
     const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Import JSON',exact:true}).click();await(await chooser).setFiles({name:'missing.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(plan))});
     await expect(page.getByRole('button',{name:plan.name,exact:true})).toBeVisible();
     const save=page.getByRole('button',{name:'Save',exact:true});
-    async function exported(){await page.getByRole('button',{name:'Export',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Download JSON',exact:true}).click();return JSON.parse(await readFile((await(await pending).path())!,'utf8')).floors[0];}
-    async function fitted(){await page.getByTitle('Zoom to Fit (F)',{exact:true}).first().press('Enter');await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));}
+    async function exported(){await page.getByRole('button',{name:'File',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Download JSON',exact:true}).click();return JSON.parse(await readFile((await(await pending).path())!,'utf8')).floors[0];}
+    async function fitted(){await page.getByTitle('Show whole plan (F)',{exact:true}).first().press('Enter');await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));}
     const before=await exported();await fitted();
     await expect.poll(()=>page.evaluate(()=>!!(window as any).__unknownCenter)).toBe(true);
     expect(await page.evaluate(()=>(window as any).__captionDeterminant)).toBeGreaterThan(0);

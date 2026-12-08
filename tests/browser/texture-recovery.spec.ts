@@ -27,7 +27,7 @@ for (const view of ['2D', '3D']) for (const kind of ['wall', 'floor']) {
       project.floors[0].rooms[0].floorTexture = kind === 'floor' ? 'light-oak' : 'none';
       if (kind === 'wall') for (const wall of project.floors[0].walls) wall.texture = 'red-brick';
       await page.goto('/editor');
-      await page.getByRole('button', { name: 'Export', exact: true }).click();
+      await page.getByRole('button', { name: 'File', exact: true }).click();
       const chooser = page.waitForEvent('filechooser');
       await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
       await (await chooser).setFiles({ name: 'texture-recovery.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });

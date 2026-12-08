@@ -94,7 +94,7 @@ for (const locale of ['en', 'pt']) test(`${locale}: requested annotation editing
   await expect(menu).toHaveCount(0);
   await page.getByRole('button', { name: locale === 'pt' ? 'Salvar' : 'Save', exact: true }).click();
   async function exported() {
-    await page.getByRole('button', { name: locale === 'pt' ? 'Exportar' : 'Export', exact: true }).click();
+    await page.getByRole('button', { name: locale === 'pt' ? 'Arquivo' : 'File', exact: true }).click();
     const pending = page.waitForEvent('download');
     await page.getByRole('button', { name: locale === 'pt' ? 'Baixar JSON' : 'Download JSON', exact: true }).click();
     return JSON.parse(await readFile((await (await pending).path())!, 'utf8'));

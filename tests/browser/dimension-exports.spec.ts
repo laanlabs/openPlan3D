@@ -2,13 +2,13 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { benchmarkProject } from '../fixtures/render-benchmark';
 test('saved dimensions export with signed and zero offsets',async({page},testInfo)=>{
- await page.goto('/editor');await page.getByRole('button',{name:'Export',exact:true}).click();
+ await page.goto('/editor');await page.getByRole('button',{name:'File',exact:true}).click();
  const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Import JSON',exact:true}).click();
  const project=benchmarkProject('small'),floor=project.floors[0];floor.furniture=[];floor.doors=[];floor.windows=[];
  floor.annotations=[{id:'dim',x1:-600,y1:-400,x2:-200,y2:-400,offset:-200,label:'Saved dimension'},{id:'zero',x1:-600,y1:-200,x2:-200,y2:-200,offset:0,label:'Zero offset'}];
  await(await chooser).setFiles({name:'dimensions.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});
  await page.waitForLoadState('networkidle');
- async function download(name:string){await page.getByRole('button',{name:'Export',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click();return readFile((await(await pending).path())!);}
+ async function download(name:string){await page.getByRole('button',{name:'File',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click();return readFile((await(await pending).path())!);}
  const svg=(await download('Export as SVG')).toString();
  const result=await page.evaluate(svg=>{
   const doc=new DOMParser().parseFromString(svg,'image/svg+xml');
@@ -43,7 +43,7 @@ test('plan exports leave out the dimensions, notes and stairs hidden in the 2D v
    return maxWidth===undefined?fill.call(this,text,x,y):fill.call(this,text,x,y,maxWidth);
   };
  });
- await page.goto('/editor');await page.getByRole('button',{name:'Export',exact:true}).click();
+ await page.goto('/editor');await page.getByRole('button',{name:'File',exact:true}).click();
  const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Import JSON',exact:true}).click();
  const project=benchmarkProject('small'),floor=project.floors[0];floor.furniture=[];floor.doors=[];floor.windows=[];
  floor.annotations=[{id:'dim',x1:0,y1:-150,x2:900,y2:-150,offset:-40,label:'Estimated width'}];
@@ -51,7 +51,7 @@ test('plan exports leave out the dimensions, notes and stairs hidden in the 2D v
  floor.stairs=[{id:'stair',position:{x:225,y:225},width:100,depth:280,rotation:0,riserCount:14,direction:'up',stairType:'straight'}];
  await(await chooser).setFiles({name:'shell.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});
  await page.waitForLoadState('networkidle');
- async function download(name:string){await page.getByRole('button',{name:'Export',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click();return readFile((await(await pending).path())!);}
+ async function download(name:string){await page.getByRole('button',{name:'File',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click();return readFile((await(await pending).path())!);}
  async function drawn(name:string){await page.evaluate(()=>{(window as any).__exportText=[];});const file=await download(name);return {file,text:await page.evaluate(()=>(window as any).__exportText as string[])};}
  const wallLengths=(svg:string)=>svg.match(/>\d+ cm<\/text>/g)??[];
  let svg=(await download('Export as SVG')).toString();
@@ -81,7 +81,7 @@ test('plan exports leave out the dimensions, notes and stairs hidden in the 2D v
  expect(dxf).toContain('Room 1,1');
 
  await page.evaluate(()=>{(window as any).__exportText=[];});
- await page.getByRole('button',{name:'Export',exact:true}).click();await page.getByRole('button',{name:'Print Layout',exact:true}).click();
+ await page.getByRole('button',{name:'File',exact:true}).click();await page.getByRole('button',{name:'Print Layout',exact:true}).click();
  const dialog=page.getByRole('dialog',{name:'Print Preview',exact:true});
  await expect.poll(()=>page.evaluate(()=>((window as any).__exportText as string[]).some(text=>text.startsWith('Scale:')))).toBe(true);
  const printed=await page.evaluate(()=>(window as any).__exportText as string[]);
@@ -101,7 +101,7 @@ test('plan exports leave out the dimensions, notes and stairs hidden in the 2D v
 });
 
 test('a floor whose every item is hidden explains itself instead of exporting an empty file',async({page})=>{
- await page.goto('/editor');await page.getByRole('button',{name:'Export',exact:true}).click();
+ await page.goto('/editor');await page.getByRole('button',{name:'File',exact:true}).click();
  const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Import JSON',exact:true}).click();
  const project=benchmarkProject('small'),floor=project.floors[0];
  for(const key of ['walls','doors','windows','rooms','furniture'] as const)floor[key]=[];
@@ -110,11 +110,11 @@ test('a floor whose every item is hidden explains itself instead of exporting an
  await page.waitForLoadState('networkidle');
  const layers=page.getByTitle('Layer Visibility',{exact:true});
  await layers.press('Enter');await page.getByRole('checkbox',{name:'Text notes',exact:true}).uncheck();await layers.press('Enter');
- await page.getByRole('button',{name:'Export',exact:true}).click();await page.getByRole('button',{name:'Export 2D as PNG',exact:true}).click();
+ await page.getByRole('button',{name:'File',exact:true}).click();await page.getByRole('button',{name:'Export 2D as PNG',exact:true}).click();
  await expect(page.getByRole('alert')).toContainText("Couldn't export 2D PNG");
  await expect(page.getByRole('alert')).toContainText('Everything on the active floor is on a hidden layer.');
  await page.getByRole('button',{name:'Dismiss export notice',exact:true}).click();
- await page.getByRole('button',{name:'Export',exact:true}).click();await page.getByRole('button',{name:'Print Layout',exact:true}).click();
+ await page.getByRole('button',{name:'File',exact:true}).click();await page.getByRole('button',{name:'Print Layout',exact:true}).click();
  const dialog=page.getByRole('dialog',{name:'Print Preview',exact:true});
  await expect(dialog.getByRole('status')).toContainText('Everything on this floor is on a hidden layer.');
  await dialog.getByRole('button',{name:'Close',exact:true}).click();

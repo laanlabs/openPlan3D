@@ -74,22 +74,31 @@ them as copies. **Restore a library backup** also takes a project from
 
 ### The editor at a glance
 
-- **Top bar** (left to right): **Projects** (back to the library), the project
-  name (click it to rename), the floor selector with **Add Floor** (+),
-  **Undo** / **Redo**, **Snap to Grid**, **Select mode (V)** / **Pan mode (H)**,
-  **Toggle Furniture**, **Plan** / **Elevation**, **2D** / **3D**,
-  **Version History**, **Area Summary**, **Settings**, the **Export** menu, the
-  save status ("Saved ✓", "Saving…" or "Unsaved •") and **Save**.
+- **Top bar**, sorted by task from left to right. *Where you are:* **Projects**
+  (back to the library), the project name (click it to rename), the floor
+  selector with **Add Floor** (+), **2D** / **3D** and **Plan** / **Elevation**.
+  *Tools:* **Undo**, the small arrow beside it that opens **Undo History**,
+  **Redo**, **Select mode (V)** / **Pan mode (H)**, **Snap to Grid** with the
+  snap step beside it, **Toggle Furniture** and **Layers Panel (L)**. *File:*
+  the **File** menu (open, back up, print and export), **Save**, **Version
+  History** and **Area Summary**, then **Settings** and **Keyboard Shortcuts**
+  (**?**). The save state is the grey text at the right end: "Saving…",
+  "Unsaved •" or "Saved ✓" with the time of the last save. It is not a
+  button, and it turns to a warning colour ("Not saved") only when a save
+  failed. Between 1280 and 1600 px wide some labels are shown as icons only;
+  their names are in the tooltips.
 - **Left sidebar** with three tabs: **Build** (tools, stairs, columns, text,
   dimensions, measure, import, doors and windows), **Rooms** (room presets and
   templates) and **Objects** (furniture catalog, your own 3D models, 2D
   entourage symbols).
 - **Canvas** in the middle. An empty project shows "Start building your floor
-  plan — Draw walls with W or drag items from the sidebar". The status bar
-  under the canvas counts rooms, walls, doors, windows and objects, shows
-  "Zoom: …%", and has the **Fit**, **Grid**, **Snap**, **Furniture**,
-  **Layers**, **Rulers** and **Map** toggles plus zoom buttons (**Zoom out**,
-  **Zoom to 100%**, **Zoom in**, **Zoom to fit**, **Fit selection**).
+  plan — Draw walls with W or drag items from the sidebar". At the bottom
+  right, one box states what the plan contains (rooms and their area, walls,
+  doors, windows, objects, and how many items are selected) and a second box
+  has the switches for what the canvas shows: **Grid**, **Layers** (show or
+  hide by kind), **Rulers** and **Map**. Zoom is at the bottom left only:
+  **Zoom out**, **Zoom to 100%** (it shows the current zoom), **Zoom in**,
+  **Show whole plan** and, while something is selected, **Show selection**.
 - **Properties** panel on the right. It appears when something is selected and
   shows the settings for that wall, door, window, room, furniture item, stair,
   column, text note, symbol or background image. It closes again when nothing
@@ -98,15 +107,14 @@ them as copies. **Restore a library backup** also takes a project from
   Click the tab to keep the panel open: with nothing selected it then says
   "Nothing is selected" and what to click, and the arrow at its top right
   hides it again. The choice is remembered in this browser.
-- **Round buttons at the bottom left**: **?** (Keyboard Shortcuts), **Layers
-  Panel (L)** and **Undo History**.
 - **Command Palette**: press Ctrl+K or `/` and type to "Search furniture,
   tools, actions…".
 - **Phones and small windows**: the sidebar becomes a drawer opened with the
   blue tools button at the bottom left, and the top bar folds secondary items
-  into a **More** menu (floors, Zoom In / Zoom Out / Reset Zoom, Pan Mode, Snap
-  to Grid, Show Furniture, Layers, Elevation View, Undo History, Version
-  History, Area Summary, Settings, User guide). On a touch screen, drag with one finger to
+  into a **More** menu (floors, Pan Mode, Snap to Grid and the snap step, Show
+  Furniture, Layers, Elevation View, Undo History on a phone, Version History,
+  Area Summary, Settings, Keyboard Shortcuts, User guide). Zoom is not in the
+  menu: the zoom control is on the canvas at every size. On a touch screen, drag with one finger to
   use the current tool, use two fingers to pinch-zoom and pan, and double-tap
   where the guide says double-click.
 
@@ -139,8 +147,8 @@ Useful while drawing:
   [Automatic dimensions](#automatic-dimensions)).
 - **Snapping.** Endpoints snap to nearby wall ends and walls. The top-bar
   **Snap to Grid** button turns all snapping (grid, angle and magnetic) on or
-  off. The **Snap** button in the status bar (**S**) switches between the
-  25 cm grid and a finer step; while Snap to Grid is off it reads **Snap off**.
+  off. The step beside it (**S**) switches between the 25 cm grid and a finer
+  step; while Snap to Grid is off it reads **Off**.
   **G** shows or hides the grid.
 
 ### Editing walls
@@ -345,7 +353,7 @@ Bay 200×150cm).
   for basements. Wall heights and other floors stay unchanged. Defaults are 300
   cm apart.") and "slab thickness (cm)" ("Extends below the floor surface in
   enclosed rooms.").
-- The status bar's **Layers** popover can show **Floor Below** as a ghost
+- The **Layers** popover (bottom right) can show **Floor Below** as a ghost
   while you draw the floor above.
 - In 3D, **Show All Floors Stacked** / **Active Floor Only** switches between
   the whole building and one floor.
@@ -400,8 +408,8 @@ picks one (in the box, the first result) and **Esc** clears the search.
   Fabric, Leather, Glass, Plastic, Stone, Ceramic, or "Original materials").
   "Color tints the 3D model; materials adjust its finish. Reset to defaults
   restores the original appearance."
-- **Toggle Furniture** in the top bar (or **Furniture** in the status bar)
-  hides all furniture so you can work on walls.
+- **Toggle Furniture** in the top bar (the same switch as **Furniture** in the
+  **Layers** popover) hides all furniture so you can work on walls.
 
 ### Selecting several things
 
@@ -535,7 +543,7 @@ line. A wall that ends against the middle of another wall (a T-junction) is
 still measured to that wall's centre line, and the **Wall Length** total in
 the area summary stays a centreline total. Walls are always drawn centred on
 the line you click.
-In the status bar's **Layers** popover, **Automatic dimensions** is the same
+In the **Layers** popover (bottom right), **Automatic dimensions** is the same
 switch as **Settings → Dimensions → Dimensions**, and **Room Labels** hides room
 names and areas until you turn it back on. The exports follow these switches:
 with automatic dimensions or **External Dimensions** off, the PNG, SVG, DXF
@@ -561,21 +569,21 @@ type, and press Enter (Escape cancels). Double-click a note to edit it; the
 
 ### Guides, rulers, grid and map
 
-- **Rulers** (status bar) shows rulers; double-click a ruler to add a
+- **Rulers** (bottom right) shows rulers; double-click a ruler to add a
   horizontal or vertical guide. Guides can be dragged and deleted.
-- **Grid** (**G**) shows the grid. **Snap** (**S**) switches the snap step
-  between the 25 cm grid and 10 cm and shows the step in use (9.8" or 3.9"
-  in feet and inches); **Snap to Grid** in the top bar turns snapping off.
-  While it is off, Snap reads **Snap off**, and **S** still picks the step
-  used once snapping is back on.
+- **Grid** (**G**) shows the grid. Snapping is set in the top bar only:
+  **Snap to Grid** turns it on or off, and the step beside it (**S**) switches
+  between the 25 cm grid and 10 cm and shows the step in use (9.8" or 3.9" in
+  feet and inches). While snapping is off the step reads **Off**, and **S**
+  still picks the step used once snapping is back on.
 - **Map** shows a mini-map of the whole floor for large plans.
-- Zoom with the mouse wheel or pinch; **F** fits the whole plan, **Shift+F**
-  fits the selection. Pan with **Space+drag**, the middle mouse button, **Pan
+- Zoom with the mouse wheel or pinch; **F** (**Show whole plan**) fits the
+  whole plan, **Shift+F** (**Show selection**) fits the selection. Pan with **Space+drag**, the middle mouse button, **Pan
   mode (H)**, or Shift+drag on empty canvas.
 
 ### Layers panel
 
-**L** (or the 🗂 button) opens **Layers**: every element on the floor grouped
+**L** (or **Layers Panel** in the top bar) opens **Layers**: every element on the floor grouped
 as Walls, Doors, Windows, Furniture, Entourage, Stairs, Columns, Guides,
 Measurements, Annotations, Text notes and Rooms. Each group can be hidden or
 shown, and clicking an entry selects it on the canvas — useful for small or
@@ -689,8 +697,12 @@ wall **Length** field accepts values such as `5'6"`, `12"` or `2.5 m`.
 ### Autosave
 
 Every change is saved to the browser about one second after you stop editing.
-The top bar shows **Unsaved •**, **Saving…**, then **Saved ✓**; hovering the
-status shows "Last saved: …". **Save** (or **Ctrl+S**) saves immediately. The
+The grey text at the right end of the top bar shows **Unsaved •**,
+**Saving…**, then **Saved ✓** with the time of the save; hovering it shows
+"Last saved: …". You do not need to press anything. **Save** (or **Ctrl+S**)
+saves at once and also keeps a version in **Version History**; the button is
+plain while autosave works and takes a warning colour, with **Not saved** at
+the right end and a message under the bar, when a save failed. The
 editor also saves when you switch tabs, go back to **Projects** or close the
 window.
 
@@ -754,8 +766,8 @@ History."), and **Clear all versions** deletes them. If the history cannot be re
 offers **Download version backup** (`openplan3d-version-history-backup.json`).
 
 Version history is separate from **Undo** / **Redo** (Ctrl+Z / Ctrl+Y), which
-keeps up to 50 steps for the current session; the **Undo History** panel lists
-them by name ("Added wall", "Moved furniture", …).
+keeps up to 50 steps for the current session; the **Undo History** panel (the
+small arrow beside **Undo**) lists them by name ("Added wall", "Moved furniture", …).
 
 ### Library backups
 
@@ -790,9 +802,12 @@ reload**.
 
 ## 11. Exporting and downloads
 
-### The Export menu
+### The File menu
 
-The **Export** button in the top bar opens:
+The **File** button in the top bar opens one menu in four parts: **Open**
+(**New Project**, **Import JSON**, **Import project package**), **Back up**
+(**Download JSON**, **Download project package**), **Print and export**, and
+the other planners and **Share with Assistant…**. Its downloads are:
 
 | Menu item | File you get | What it contains |
 | --- | --- | --- |
@@ -832,7 +847,7 @@ Export as SVG, PNG or PDF instead." (or "A DWG …").
 
 ### Printing to scale (Print Layout)
 
-**Export → Print Layout** (or Ctrl+P) opens **Print Preview**:
+**File → Print Layout** (or Ctrl+P) opens **Print Preview**:
 
 - **Page:** Letter or A4. **Orientation:** Landscape or Portrait.
 - **Scale:** **Fit to page**, 1:25, 1:50, 1:100 or 1:200. If the plan does not
@@ -862,7 +877,7 @@ Greek, Cyrillic and others, in labels or in your own names) is drawn with your
 device's fonts and placed as an image: it prints correctly but cannot be
 selected or searched in the PDF. The 3D
 page is only possible while the 3D view is open: switch to **3D**, wait for
-it to render, then choose **Export → Export as PDF**. Exporting from 2D gives
+it to render, then choose **File → Export as PDF**. Exporting from 2D gives
 "PDF exported without the 3D view — The floor plan was exported. Reopen the 3D
 view and try again to include it." It is not printed to a fixed scale; use
 **Print Layout** for that.
@@ -877,12 +892,12 @@ lengths. Everything that shows by default is exported by default.
 
 | On screen | Left out of the exports while it is off |
 | --- | --- |
-| **Settings → Dimensions → Dimensions**, or **Automatic dimensions** in the status bar's **Layers** popover (the same switch) | Automatic wall lengths, and the room width × depth that Print Layout prints with **Internal Dimensions** on |
+| **Settings → Dimensions → Dimensions**, or **Automatic dimensions** in the **Layers** popover (bottom right) (the same switch) | Automatic wall lengths, and the room width × depth that Print Layout prints with **Internal Dimensions** on |
 | **Settings → Dimensions → External Dimensions** | Automatic wall lengths |
 | **Settings → Dimensions → Internal Dimensions** (off by default) | Room width × depth, which only Print Layout prints |
-| A group in **Layers** (**L**), or its checkbox in the status bar's **Layers** popover: Walls, Doors, Windows, Furniture, Entourage, Stairs, Columns, Measurements, Annotations (**Dimensions** in the popover: the Dimension tool's lines), Text notes | That group. Hidden walls take their lengths with them, but rooms stay filled because they are traced from the walls |
-| **Room Labels** in the status bar's **Layers** popover | Room names and areas |
-| **Furniture** in the status bar, **Toggle Furniture** in the top bar or **Show Furniture** in the **More** menu | Furniture (the same switch as the Furniture group) |
+| A group in **Layers** (**L**), or its checkbox in the **Layers** popover (bottom right): Walls, Doors, Windows, Furniture, Entourage, Stairs, Columns, Measurements, Annotations (**Dimensions** in the popover: the Dimension tool's lines), Text notes | That group. Hidden walls take their lengths with them, but rooms stay filled because they are traced from the walls |
+| **Room Labels** in the **Layers** popover (bottom right) | Room names and areas |
+| **Toggle Furniture** in the top bar or **Show Furniture** in the **More** menu | Furniture (the same switch as the Furniture group) |
 
 The grid, guides, rulers, mini-map, selection handles, the distances shown
 while a door, window or furniture item is selected, and the Floor Below ghost
@@ -899,7 +914,7 @@ everything.
 
 ### 3D images
 
-- **Export → Export 3D as PNG** gives `<project>-3d.png` from the main view.
+- **File → Export 3D as PNG** gives `<project>-3d.png` from the main view.
 - In 3D, **Save 3D Screenshot** gives `floorplan-3d.png`; the **Interior
   Camera**'s **Capture 1920×1080** gives `<project>-interior-photo.png`.
 - If the capture fails ("The 3D view could not be captured. Reopen the 3D
@@ -916,7 +931,7 @@ everything.
   OpenPlan3D iPhone app or another browser. It carries the plan, photos,
   custom models and any original iPhone data that was retained from an import,
   even when the web editor does not display it. Import it with **Import
-  project package** on the library page or in the editor's Export menu. The
+  project package** on the library page or in the editor's File menu. The
   format is described in
   [project-package-v1.md](project-package-v1.md).
 - **Download library backup** — every project in this browser plus version
@@ -932,7 +947,7 @@ from OpenPlan3D.").
 OpenLandscape3D (<https://openlandscape3d.com>), OpenKitchen3D
 (<https://openkitchen3d.com>) and OpenCatio3D (<https://opencatio3d.com>) are
 free web planners from the same makers that read and write the same plan
-file. Under the **Other planners** caption of the Export menu:
+file. Under the **Other planners** caption of the File menu:
 
 - **Open in OpenLandscape3D**, **Open in OpenKitchen3D** and **Open in
   OpenCatio3D** open that planner in a new tab with your plan already loaded:
@@ -1020,9 +1035,9 @@ project, the copy is named "… (Imported copy)". The one exception is **Add to
 this plan** in the Import RoomPlan dialog, which stitches a scan into the open
 project (below).
 
-### Import JSON (Export menu)
+### Import JSON (File menu)
 
-**Export → Import JSON** accepts:
+**File → Import JSON** accepts:
 
 - a web project `.json` from **Download JSON** (or from a JSON backup);
 - an "Export Editable Plan (JSON)" file from the OpenPlan3D iPhone app;
@@ -1097,7 +1112,7 @@ Those planners export "OpenPlan3D JSON" — the interchange file described in
 section 11 — and OpenLandscape3D and OpenCatio3D also have an **Open in
 OpenPlan3D** button that opens this editor directly with the design (you see
 "Importing capture from iOS app…", then a new project), falling back to a file
-download when the link cannot be made. Open a downloaded file with **Export →
+download when the link cannot be made. Open a downloaded file with **File →
 Import JSON** or **Build → Import RoomPlan**; the new project takes the title
 the plan had in that planner (other RoomPlan files take the file name). The
 kitchen, garden or catio
@@ -1106,7 +1121,7 @@ other planner knows and this editor cannot show (cabinet runs, plants,
 structures) stays attached to the project and is written back by **Download
 interchange JSON** and the **Open in …** items.
 
-### Import project package (library page or Export menu)
+### Import project package (library page or File menu)
 
 On the library page (or the Welcome screen) choose **Import project package**
 ("Bring an edited plan and its attachments from iPhone or another browser.
@@ -1117,7 +1132,7 @@ Item details." **Import as copy** adds it to the library; "Import creates an
 independent copy. Existing projects and work in other tabs stay available."
 Packages must be under 64 MiB.
 
-In the editor, **Export → Import project package** opens the same dialog. After
+In the editor, **File → Import project package** opens the same dialog. After
 **Import as copy** the plan you were editing is saved and the editor switches
 to the imported copy; if it cannot be opened here, the copy is still in the
 library and the reason is shown after you close the dialog.
@@ -1178,7 +1193,7 @@ found. It may have expired — share it again from the iOS app.", generate a new
 link in the app. The link route is limited to 1 MiB per capture.
 
 **Files (no upload).** In the app, **Export Editable Plan (JSON)** saves a file
-you can AirDrop or send to yourself and open with **Export → Import JSON** or
+you can AirDrop or send to yourself and open with **File → Import JSON** or
 **Build → Import RoomPlan**. To also bring photos, notes, costs and the original
 scan data, use the app's **Export Project Package (ZIP)** and the web library's
 **Import project package**; packages exported from the web editor can be
@@ -1188,7 +1203,7 @@ trip are in [project-package-v1.md](project-package-v1.md) and
 
 ## 14. Sharing with an assistant
 
-**Export → Share with Assistant…** uploads a copy "for seven days so an
+**File → Share with Assistant…** uploads a copy "for seven days so an
 assistant such as Claude can summarize it, review its photos or build a
 contractor handoff."
 
@@ -1224,9 +1239,9 @@ Press **?** in the editor to see this list on screen (**Copy All** copies it;
 | **M** | Measure tool |
 | **N** | Dimension (annotate) tool |
 | **T** | Text tool |
-| **S** | Switch snap step: 25 cm grid or 10 cm (status bar Snap) |
+| **S** | Switch snap step: 25 cm grid or 10 cm (beside Snap to Grid in the top bar) |
 | **G** | Toggle grid |
-| **F** / **Shift+F** | Zoom to fit / Fit selection |
+| **F** / **Shift+F** | Show whole plan / Show selection |
 | **+** / **−** (also **=** / **_** and the numpad keys) | Zoom in / out, 25% steps between the minimum zoom and 1000% |
 | **L** | Toggle Layers panel |
 | **Tab** | Toggle 2D / 3D |
@@ -1285,7 +1300,7 @@ Messages are quoted as the editor shows them.
   data was cleared (a "delete on close" setting, a cleanup tool, or the
   browser freeing space; see "Persistent storage" in section 10) and only
   your own files can bring it back: **Restore library backup** reads a
-  library backup, and **Import JSON** (Export menu) or **Import a Plan**
+  library backup, and **Import JSON** (File menu) or **Import a Plan**
   (Welcome screen) opens a project's JSON file.
 - "Could not save to browser storage. Download your project as JSON to keep a
   copy." — A general write failure; retry, and download JSON if it persists.

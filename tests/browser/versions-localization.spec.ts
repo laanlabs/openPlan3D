@@ -13,7 +13,7 @@ test('Portuguese failed restore explains the unchanged plan and preserves recove
   }, { current, history });
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto(`/editor?id=${current.id}`);
-  await page.getByRole('button', { name: /^(?:Export|Exportar)$/, exact: true }).click();
+  await page.getByRole('button', { name: /^(?:File|Arquivo)$/, exact: true }).click();
   const baselineDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: /^(?:Download\ JSON|Baixar\ JSON)$/, exact: true }).click();
   const baseline = JSON.parse(await readFile((await (await baselineDownload).path())!, 'utf8'));
@@ -37,7 +37,7 @@ test('Portuguese failed restore explains the unchanged plan and preserves recove
   expect(await readFile((await (await downloading).path())!, 'utf8')).toBe(historyBefore);
   await dialog.getByRole('button', { name: 'Fechar', exact: true }).click();
   await expect(page.getByTitle(/^(?:Click\ to\ rename|Clique\ para\ renomear)$/, { exact: true })).toHaveText(current.name);
-  await page.getByRole('button', { name: /^(?:Export|Exportar)$/, exact: true }).click();
+  await page.getByRole('button', { name: /^(?:File|Arquivo)$/, exact: true }).click();
   const exporting = page.waitForEvent('download');
   await page.getByRole('button', { name: /^(?:Download\ JSON|Baixar\ JSON)$/, exact: true }).click();
   const saved = JSON.parse(await readFile((await (await exporting).path())!, 'utf8'));
@@ -111,7 +111,7 @@ test('Portuguese history confirmations preserve cancellation and restore the sel
   await restore;
   await expect(dialog).toHaveCount(0);
   await expect(page.getByTitle(/^(?:Click\ to\ rename|Clique\ para\ renomear)$/, { exact: true })).toHaveText(prior.name);
-  await page.getByRole('button', { name: /^(?:Export|Exportar)$/, exact: true }).click();
+  await page.getByRole('button', { name: /^(?:File|Arquivo)$/, exact: true }).click();
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: /^(?:Download\ JSON|Baixar\ JSON)$/, exact: true }).click();
   const saved = JSON.parse(await readFile((await (await downloading).path())!, 'utf8'));

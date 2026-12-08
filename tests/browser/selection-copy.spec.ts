@@ -14,19 +14,19 @@ for (const locale of ['en', 'pt']) for (const kind of ['mixed','entourage']) {
     if (kind === 'entourage') for (const key of ['walls','doors','windows','rooms','furniture','stairs','columns']) floor[key]=[];
     floor.groups = kind === 'mixed' ? [{id:'group',elementIds:['f','e']}] : [];
     await page.goto('/editor');
-    await page.getByRole('button',{name:locale === 'pt' ? 'Exportar' : 'Export',exact:true}).click();
+    await page.getByRole('button',{name:locale === 'pt' ? 'Arquivo' : 'File',exact:true}).click();
     const chooser=page.waitForEvent('filechooser');
     await page.getByRole('button',{name:locale === 'pt' ? 'Importar JSON' : 'Import JSON',exact:true}).click();
     await (await chooser).setFiles({name:'copy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(plan))});
     await expect(page.getByRole('button',{name:plan.name,exact:true})).toBeVisible();
     async function exported() {
-      await page.getByRole('button',{name:locale === 'pt' ? 'Exportar' : 'Export',exact:true}).click(); const pending=page.waitForEvent('download');
+      await page.getByRole('button',{name:locale === 'pt' ? 'Arquivo' : 'File',exact:true}).click(); const pending=page.waitForEvent('download');
       await page.getByRole('button',{name:locale === 'pt' ? 'Baixar JSON' : 'Download JSON',exact:true}).click();
       return JSON.parse(await readFile((await (await pending).path())!,'utf8')).floors[0];
     }
     const original = await exported();
     await page.getByRole('button',{name:locale === 'pt' ? 'Salvar' : 'Save',exact:true}).press('ControlOrMeta+a');
-    await page.getByTitle(locale === 'pt' ? 'Ajustar à tela (F)' : 'Zoom to Fit (F)',{exact:true}).first().press('Enter');
+    await page.getByTitle(locale === 'pt' ? 'Mostrar a planta inteira (F)' : 'Show whole plan (F)',{exact:true}).first().press('Enter');
     await page.getByRole('button',{name:locale === 'pt' ? 'Duplicar' : 'Duplicate',exact:true}).click();
     const copied = await exported();
     const keys = ['walls','doors','windows','furniture','stairs','columns','entourage','groups'];

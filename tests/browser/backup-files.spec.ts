@@ -86,7 +86,7 @@ for (const kind of kinds) {
     await page.goto('/editor');
     await expect(page.getByRole('application')).toBeVisible();
     const importJSON = async () => {
-      await page.getByRole('button', { name: 'Export', exact: true }).click();
+      await page.getByRole('button', { name: 'File', exact: true }).click();
       await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
     };
     await choose(page, importJSON, { ...kind, buffer: await projectFile() }, '.json,.zip');

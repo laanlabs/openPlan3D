@@ -9,7 +9,7 @@ const categoryKey = (category: any) => typeof category === 'string' ? category :
 
 async function importFixture(page: Page) {
   await page.goto('/editor');
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
   await (await chooser).setFiles(fixturePath);
@@ -20,7 +20,7 @@ async function importFixture(page: Page) {
 
 test('the interchange download keeps the OpenKitchen3D block and every object identity', async ({ page }) => {
   const fixture = await importFixture(page);
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download interchange JSON', exact: true }).click();
   const download = await pending;
@@ -42,7 +42,7 @@ test('Open in OpenCatio3D opens a transfer link in a new tab with the whole plan
     ? route.continue()
     : route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>stub</title>' }));
   const fixture = await importFixture(page);
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const popup = context.waitForEvent('page');
   await page.getByRole('button', { name: 'Open in OpenCatio3D', exact: true }).click();
   const tab = await popup;

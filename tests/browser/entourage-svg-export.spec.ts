@@ -7,8 +7,8 @@ test('entourage-only SVG embeds custom images and frames rotated vector symbols'
  const project=benchmarkProject('small'),floor=project.floors[0];for(const k of ['walls','doors','windows','rooms','furniture','stairs','columns'] as const)floor[k]=[];
  project.customEntourage=[{id:'custom',name:'Custom symbol',dataUrl,aspect:2}];
  floor.entourage=[{id:'car',defId:'car-sedan',position:{x:-700,y:-700},width:460,rotation:35,opacity:.8},{id:'tree',defId:'tree-deciduous',position:{x:-100,y:-650},width:300,rotation:0},{id:'custom-item',defId:'custom',position:{x:0,y:0},width:220,rotation:-25,opacity:.5}];
- await page.getByRole('button',{name:'Export',exact:true}).click();const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Import JSON',exact:true}).click();await(await chooser).setFiles({name:'entourage.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});await expect(page.getByRole('button',{name:project.name,exact:true})).toBeVisible();
- async function download(name:string){await page.getByRole('button',{name:'Export',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click();return readFile((await(await pending).path())!,'utf8');}
+ await page.getByRole('button',{name:'File',exact:true}).click();const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Import JSON',exact:true}).click();await(await chooser).setFiles({name:'entourage.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});await expect(page.getByRole('button',{name:project.name,exact:true})).toBeVisible();
+ async function download(name:string){await page.getByRole('button',{name:'File',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click();return readFile((await(await pending).path())!,'utf8');}
  const before=JSON.parse(await download('Download JSON'));
  const svg=await download('Export as SVG');expect(svg).toContain(dataUrl);expect(svg).toContain('opacity="0.5"');
  const result=await page.evaluate(async svg=>{

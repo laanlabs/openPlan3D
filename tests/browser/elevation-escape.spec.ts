@@ -46,7 +46,7 @@ test('a wall elevation leaves Escape to open menus, panels and focused fields', 
 
   // A top-bar menu closes on Escape while focus stays on its trigger; the elevation and
   // the selected wall (the plan canvas must not act on the key) are kept.
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const download = page.getByRole('button', { name: 'Download JSON', exact: true });
   await expect(download).toBeVisible();
   await page.keyboard.press('Escape');

@@ -5,14 +5,14 @@ import { benchmarkProject } from '../fixtures/render-benchmark';
 test('PDF captures only the main 3D canvas and skips unrelated canvases', async ({ page }, testInfo) => {
  test.slow(); // Lazy 3D startup plus multiple PDF exports on software renderers.
  await page.goto('/editor');
- await page.getByRole('button',{name:'Export',exact:true}).click();
+ await page.getByRole('button',{name:'File',exact:true}).click();
  const chooser=page.waitForEvent('filechooser');
  await page.getByRole('button',{name:'Import JSON',exact:true}).click();
  const project=benchmarkProject('small');project.floors[0].furniture=[];
  await (await chooser).setFiles({name:'pdf-source.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});
  await page.waitForLoadState('networkidle');
  async function download() {
-  await page.getByRole('button',{name:'Export',exact:true}).click();
+  await page.getByRole('button',{name:'File',exact:true}).click();
   const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Export as PDF',exact:true}).click();
   return readFile((await (await pending).path())!);
  }
@@ -53,7 +53,7 @@ test('PDF captures only the main 3D canvas and skips unrelated canvases', async 
   HTMLCanvasElement.prototype.toDataURL=()=>{throw new Error('Forced plan-image failure');};
  });
  let failedDownloads=0;page.on('download',()=>failedDownloads++);
- await page.getByRole('button',{name:'Export',exact:true}).click();
+ await page.getByRole('button',{name:'File',exact:true}).click();
  await page.getByRole('button',{name:'Export as PDF',exact:true}).click();
  await expect(page.getByRole('alert')).toContainText("Couldn't export PDF");
  await page.getByRole('button',{name:'Dismiss export notice'}).click();

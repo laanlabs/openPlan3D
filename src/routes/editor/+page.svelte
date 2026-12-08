@@ -34,6 +34,7 @@
   import ElevationView from '$lib/components/editor/ElevationView.svelte';
   import PrintLayout from '$lib/components/editor/PrintLayout.svelte';
   import OnboardingTooltip from '$lib/components/OnboardingTooltip.svelte';
+  import { closeTip } from '$lib/stores/onboarding.svelte';
 
   let commandPaletteOpen = $state(false);
   let printOpen = $state(false);
@@ -199,6 +200,16 @@
       url.searchParams.set('id', project.id);
       replaceState(url, page.state);
     });
+    // A hint belongs to the view it opened in: changing between 2D and 3D, to another floor or project, or
+    // into or out of an elevation takes it away. It is not counted as read, so it can return when it fits.
+    let view = '';
+    const closeHintOnViewChange = () => {
+      const project = get(currentProject);
+      const next = `${get(viewMode)}|${project?.id}|${project?.activeFloorId}|${get(elevationWallId) ?? ''}`;
+      if (view && next !== view) closeTip();
+      view = next;
+    };
+    const stopHintWatch = [viewMode, currentProject, elevationWallId].map(store => store.subscribe(closeHintOnViewChange));
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       if (get(saveState) !== 'saved') {
         void autoSave();
@@ -214,6 +225,7 @@
     return () => {
       stopAgentBridge();
       stopSyncProjectUrl();
+      stopHintWatch.forEach(stop => stop());
       window.removeEventListener('beforeunload', onBeforeUnload);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
@@ -237,7 +249,7 @@
 
 {#if ready}
   <div class="h-screen flex flex-col overflow-hidden">
-    <TopBar onToggleLayers={() => showLayers = !showLayers} layersOpen={showLayers} onToggleHistory={toggleHistory} historyOpen={showUndoHistory} />
+    <TopBar onToggleLayers={() => showLayers = !showLayers} layersOpen={showLayers} onToggleHistory={toggleHistory} historyOpen={showUndoHistory} onHelp={() => showHelp = !showHelp} />
     <!-- Keep canvas/viewer controls beneath toolbar menus and project dialogs. -->
     <div class="flex flex-1 overflow-hidden isolate">
       {#if mode === '2d'}
@@ -291,43 +303,8 @@
     </button>
   {/if}
 
-  <!-- Layers toggle button -->
-  {#if mode === '2d'}
-    <button
-      class="max-md:hidden fixed bottom-4 left-14 w-8 h-8 rounded-full shadow-lg hover:bg-slate-600 transition-colors z-50 text-sm"
-      class:bg-blue-600={showLayers}
-      class:text-white={showLayers}
-      class:bg-slate-700={!showLayers}
-      class:text-gray-300={!showLayers}
-      onclick={() => showLayers = !showLayers}
-      title={$t('editorPanels.layersTitle')}
-      aria-label={$t('editorPanels.layers')}
-      aria-expanded={showLayers}
-    >🗂</button>
-  {/if}
-
-  <!-- Undo History toggle button -->
-  <button
-    class="max-md:hidden fixed bottom-4 left-24 w-8 h-8 rounded-full shadow-lg hover:bg-slate-600 transition-colors z-50 text-sm"
-    class:bg-blue-600={showUndoHistory}
-    class:text-white={showUndoHistory}
-    class:bg-slate-700={!showUndoHistory}
-    class:text-gray-300={!showUndoHistory}
-    onclick={(event) => toggleHistory(event.currentTarget)}
-    title={$t('undoHistory.title')}
-    aria-label={$t('editorPanels.history')}
-      aria-expanded={showUndoHistory}
-  >⟲</button>
-
+  <!-- Layers, recent steps and Help are opened from the top bar (or its overflow menu below 1280 px). -->
   <UndoHistoryPanel bind:visible={showUndoHistory} returnFocusTo={historyTrigger} />
-
-  <!-- Help button (desktop only — keyboard shortcuts are meaningless on touch) -->
-  <button
-    class="max-md:hidden fixed bottom-4 left-4 w-8 h-8 rounded-full bg-slate-700 text-white text-sm font-bold shadow-lg hover:bg-slate-600 transition-colors z-50"
-    onclick={() => showHelp = !showHelp}
-    title={`${$t('shortcuts.title')} (?)`}
-    aria-label={$t('shortcuts.title')}
-  >?</button>
 
   <!-- Shortcuts overlay -->
   {#if showHelp}

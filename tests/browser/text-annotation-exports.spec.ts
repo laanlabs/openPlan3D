@@ -2,13 +2,13 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { benchmarkProject } from '../fixtures/render-benchmark';
 test('rotated multiline notes are visible and framed in plan exports',async({page},testInfo)=>{
- await page.goto('/editor');await page.getByRole('button',{name:'Export',exact:true}).click();
+ await page.goto('/editor');await page.getByRole('button',{name:'File',exact:true}).click();
  const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Import JSON',exact:true}).click();
  const project=benchmarkProject('small'),floor=project.floors[0];floor.furniture=[];floor.doors=[];floor.windows=[];
  floor.textAnnotations=[{id:'note',x:-600,y:-400,text:'Saved note\nSecond line\nFinal line',fontSize:48,color:'#c00000',rotation:30}];
  await(await chooser).setFiles({name:'notes.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});
  await page.waitForLoadState('networkidle');
- async function download(name:string){await page.getByRole('button',{name:'Export',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click();return readFile((await(await pending).path())!);}
+ async function download(name:string){await page.getByRole('button',{name:'File',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click();return readFile((await(await pending).path())!);}
  const svg=(await download('Export as SVG')).toString();
  const layout=await page.evaluate(svg=>{
   const holder=document.createElement('div');holder.style.position='absolute';holder.style.left='-10000px';holder.innerHTML=svg;document.body.append(holder);

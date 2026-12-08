@@ -116,7 +116,7 @@ test('a Draco model with WebP textures is imported, shown in 2D and 3D, saved, r
   await page.getByRole('button', { name: '2D', exact: true }).click();
 
   // Exported in a project package, byte for byte, with its definition.
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download project package', exact: true }).click();
   const zip = (await (await pending).path())!, files = readPackageZip(new Uint8Array(await readFile(zip)));
@@ -125,7 +125,7 @@ test('a Draco model with WebP textures is imported, shown in 2D and 3D, saved, r
   expect(packageJSON(files['web.json']).customModels).toEqual(saved.customModels);
 
   // Imported again from that package: the copy has the same model and shows it.
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   await page.getByRole('button', { name: 'Import project package', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Choose project package', exact: true }).click();

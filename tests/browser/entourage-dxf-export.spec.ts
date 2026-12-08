@@ -5,8 +5,8 @@ test('built-in entourage-only plans export editable DXF linework',async({page},t
  test.setTimeout(90_000);await page.goto('/editor');
  const project=benchmarkProject('small'),floor=project.floors[0];for(const k of ['walls','doors','windows','rooms','furniture','stairs','columns'] as const)floor[k]=[];
  floor.entourage=['person','car-sedan','tree-deciduous','hedge'].map((defId,i)=>({id:`e${i}`,defId,position:{x:(i%2)*600-500,y:Math.floor(i/2)*600-500},width:300,rotation:i===1?35:0,opacity:[1,.25,.5,.75][i]}));
- await page.getByRole('button',{name:'Export',exact:true}).click();const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Import JSON',exact:true}).click();await(await chooser).setFiles({name:'entourage.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});await expect(page.getByRole('button',{name:project.name,exact:true})).toBeVisible();
- async function download(name:string){await page.getByRole('button',{name:'Export',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click();return readFile((await(await pending).path())!,'utf8');}
+ await page.getByRole('button',{name:'File',exact:true}).click();const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Import JSON',exact:true}).click();await(await chooser).setFiles({name:'entourage.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});await expect(page.getByRole('button',{name:project.name,exact:true})).toBeVisible();
+ async function download(name:string){await page.getByRole('button',{name:'File',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click();return readFile((await(await pending).path())!,'utf8');}
  const before=JSON.parse(await download('Download JSON'));
  const dxf=await download('Export as DXF');expect(dxf).toContain('ENTOURAGE');expect(dxf).toContain('SPLINE');expect(dxf).not.toMatch(/NaN|Infinity/);for(const alpha of [64,128,191])expect(dxf).toContain(`\n440\n${0x02000000|alpha}\n`);
  const cadPreview=await page.evaluate(dxf=>{

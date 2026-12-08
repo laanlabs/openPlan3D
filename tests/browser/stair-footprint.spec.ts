@@ -25,7 +25,7 @@ for (const width of [1440, 390]) for (const kind of ['l-shaped', 'u-shaped']) {
     for (const key of ['walls','doors','windows','rooms','furniture']) floor[key] = [];
     floor.stairs = [{ id: 's', position: { x: 9000, y: -8000 }, width: 100, depth: 900, rotation: 30, stairType: kind, riserCount: 14, direction: 'up' }];
     await page.goto('/editor');
-    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    await page.getByRole('button', { name: 'File', exact: true }).click();
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
     await (await chooser).setFiles({ name: 'stairs.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(plan)) });
@@ -41,7 +41,7 @@ for (const width of [1440, 390]) for (const kind of ['l-shaped', 'u-shaped']) {
     });
     await page.mouse.click(target.x,target.y);
     await expect(page.getByRole('spinbutton', { name: 'Width (cm)', exact: true })).toHaveValue('100');
-    await page.getByTitle('Zoom to Fit (F)', { exact: true }).first().press('Enter');
+    await page.getByTitle('Show whole plan (F)', { exact: true }).first().press('Enter');
     await testInfo.attach(`stair-footprint-${kind}-${width}`, { body: await page.screenshot(), contentType: 'image/png' });
   });
 }

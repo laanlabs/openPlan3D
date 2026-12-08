@@ -6,7 +6,7 @@ test('dragging a furnished room template places walls and furniture in one undo'
   await page.goto('/editor');
   let projectId = '';
   async function exported() {
-    await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+    await page.getByRole('button', { name: 'Arquivo', exact: true }).click();
     const pending = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Baixar JSON', exact: true }).click();
     const project = JSON.parse(await readFile((await (await pending).path())!, 'utf8'));

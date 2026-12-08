@@ -5,7 +5,7 @@ import { benchmarkProject } from '../fixtures/render-benchmark';
 test('3D PNG waits for the main viewer and restores 2D after success or failure',async({page},testInfo)=>{
  test.setTimeout(90000); // Two viewer mounts plus the bounded encoding wait.
  await page.goto('/editor');
- await page.getByRole('button',{name:'Export',exact:true}).click();
+ await page.getByRole('button',{name:'File',exact:true}).click();
  const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Import JSON',exact:true}).click();
  const project=benchmarkProject('small');project.floors[0].furniture=[];
  await(await chooser).setFiles({name:'png-source.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});
@@ -22,7 +22,7 @@ test('3D PNG waits for the main viewer and restores 2D after success or failure'
   };
  });
  const main=page.locator('canvas[data-plan3d-canvas="true"]');await expect(main).toHaveCount(0);
- await page.getByRole('button',{name:'Export',exact:true}).click();
+ await page.getByRole('button',{name:'File',exact:true}).click();
  const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Export 3D as PNG',exact:true}).click();
  const downloaded=await Promise.race([pending, page.getByRole('alert').waitFor().then(async()=>{
   throw new Error('Capture failure: '+JSON.stringify(await page.locator('body').evaluate(body=>({...body.dataset}))));
@@ -34,7 +34,7 @@ test('3D PNG waits for the main viewer and restores 2D after success or failure'
  await expect(main).toHaveCount(0);
  await page.evaluate(()=>{HTMLCanvasElement.prototype.toBlob=callback=>callback(null);});
  let downloads=0;page.on('download',()=>downloads++);
- await page.getByRole('button',{name:'Export',exact:true}).click();
+ await page.getByRole('button',{name:'File',exact:true}).click();
  await page.getByRole('button',{name:'Export 3D as PNG',exact:true}).click();
  await expect(page.getByRole('alert')).toContainText("Couldn't export 3D PNG");
  await expect(main).toHaveCount(0);expect(downloads).toBe(0);

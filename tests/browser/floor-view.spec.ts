@@ -24,7 +24,7 @@ for (const locale of ['en', 'pt']) for (const width of [1440, 390]) {
     }));
     plan.activeFloorId = 'floor-0';
     await page.goto('/editor');
-    await page.getByRole('button', { name: locale === 'pt' ? 'Exportar' : 'Export', exact: true }).click();
+    await page.getByRole('button', { name: locale === 'pt' ? 'Arquivo' : 'File', exact: true }).click();
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: locale === 'pt' ? 'Importar JSON' : 'Import JSON', exact: true }).click();
     await (await chooser).setFiles({ name: 'floors.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(plan)) });
@@ -65,7 +65,7 @@ for (const locale of ['en', 'pt']) for (const width of [1440, 390]) {
     await expect.poll(async () => (await point()).x).toBeCloseTo(panned.x, 1);
     expect((await point()).y).toBeCloseTo(panned.y, 1);
     await selectFloor(1); await expectFramed('QA floor 2');
-    await page.getByRole('button', { name: locale === 'pt' ? 'Exportar' : 'Export', exact: true }).click();
+    await page.getByRole('button', { name: locale === 'pt' ? 'Arquivo' : 'File', exact: true }).click();
     const pending = page.waitForEvent('download');
     await page.getByRole('button', { name: locale === 'pt' ? 'Baixar JSON' : 'Download JSON', exact: true }).click();
     const saved = JSON.parse(await readFile((await (await pending).path())!, 'utf8'));

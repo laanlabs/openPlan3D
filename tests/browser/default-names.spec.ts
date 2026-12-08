@@ -28,7 +28,7 @@ const roomLabels = (page: Page) => page.evaluate(() => ((window as any).__roomLa
 const settled = (page: Page) => page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
 
 async function downloadedProject(page: Page, english = false) {
-  await page.getByRole('button', { name: english ? 'Export' : 'Exportieren', exact: true }).click();
+  await page.getByRole('button', { name: english ? 'File' : 'Datei', exact: true }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: english ? 'Download JSON' : 'JSON herunterladen', exact: true }).click();
   return JSON.parse(await readFile((await (await pending).path())!, 'utf8'));

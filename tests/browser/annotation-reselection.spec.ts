@@ -26,16 +26,16 @@ for(const width of [1440,390]) {
     floor.textAnnotations=[{id:'note',x:100,y:50,text:'Group note',fontSize:16,rotation:25,color:'#123456'}];
     floor.measurements=[{id:'measure',x1:100,y1:200,x2:300,y2:200}];
     floor.annotations=[{id:'dimension',x1:100,y1:300,x2:300,y2:300,offset:40,label:'Dimension'}];
-    await page.goto('/editor');await page.getByRole('button',{name:'Export',exact:true}).click();
+    await page.goto('/editor');await page.getByRole('button',{name:'File',exact:true}).click();
     const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Import JSON',exact:true}).click();await(await chooser).setFiles({name:'annotations.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(plan))});
     await expect(page.getByRole('button',{name:plan.name,exact:true})).toBeVisible();
     const save=page.getByRole('button',{name:'Save',exact:true});
-    async function exported(){await page.getByRole('button',{name:'Export',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Download JSON',exact:true}).click();return JSON.parse(await readFile((await(await pending).path())!,'utf8')).floors[0];}
+    async function exported(){await page.getByRole('button',{name:'File',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Download JSON',exact:true}).click();return JSON.parse(await readFile((await(await pending).path())!,'utf8')).floors[0];}
 
     await save.press('ControlOrMeta+a');await save.press('ControlOrMeta+g');
     const before=await exported();expect(before.groups).toHaveLength(1);
     async function clickTarget(name:string,modifier?:'Shift'|'ControlOrMeta') {
-      await page.getByTitle('Zoom to Fit (F)',{exact:true}).first().press('Enter');
+      await page.getByTitle('Show whole plan (F)',{exact:true}).first().press('Enter');
       await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
       const target=await page.evaluate(name=>(window as any).__targets[name],name);
       if(modifier)await page.keyboard.down(modifier);
@@ -48,7 +48,7 @@ for(const width of [1440,390]) {
       expect(await exported()).toEqual(before);
     }
     await save.press('Escape');
-    await page.getByTitle('Zoom to Fit (F)',{exact:true}).first().press('Enter');
+    await page.getByTitle('Show whole plan (F)',{exact:true}).first().press('Enter');
     await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
     const start=await page.evaluate(()=>(window as any).__targets['Group note']);
     await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(start.x+20,start.y+20,{steps:5});await page.mouse.up();
@@ -67,7 +67,7 @@ for(const width of [1440,390]) {
     await clickTarget('Group note','Shift');
     await expect(page.getByText('2 selected',{exact:true})).toHaveCount(0);
     expect(await exported()).toEqual(before);
-    await save.press('Delete');await expect(page.getByRole('button',{name:'Fit selection',exact:true})).toBeDisabled();const deleted=await exported();
+    await save.press('Delete');await expect(page.getByRole('button',{name:'Show selection',exact:true})).toHaveCount(0);const deleted=await exported();
     expect(deleted.measurements).toEqual([]);expect(deleted.textAnnotations).toEqual(before.textAnnotations);expect(deleted.annotations).toEqual(before.annotations);
     await page.getByRole('button',{name:'Undo',exact:true}).click();expect(await exported()).toEqual(before);
   });

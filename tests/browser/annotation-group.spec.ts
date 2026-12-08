@@ -26,13 +26,13 @@ for(const width of [1440,390]) {
     floor.textAnnotations=[{id:'note',x:100,y:50,text:'Group note',fontSize:16,rotation:25,color:'#123456'}];
     floor.measurements=[{id:'measure',x1:100,y1:200,x2:300,y2:200}];
     floor.annotations=[{id:'dimension',x1:100,y1:300,x2:300,y2:300,offset:40,label:'Dimension'}];
-    await page.goto('/editor');await page.getByRole('button',{name:'Export',exact:true}).click();
+    await page.goto('/editor');await page.getByRole('button',{name:'File',exact:true}).click();
     const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Import JSON',exact:true}).click();await(await chooser).setFiles({name:'annotations.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(plan))});
     await expect(page.getByRole('button',{name:plan.name,exact:true})).toBeVisible();
     const save=page.getByRole('button',{name:'Save',exact:true});
-    async function exported(){await page.getByRole('button',{name:'Export',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Download JSON',exact:true}).click();return JSON.parse(await readFile((await(await pending).path())!,'utf8')).floors[0];}
+    async function exported(){await page.getByRole('button',{name:'File',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Download JSON',exact:true}).click();return JSON.parse(await readFile((await(await pending).path())!,'utf8')).floors[0];}
     const before=await exported();
-    await page.getByTitle('Zoom to Fit (F)',{exact:true}).first().press('Enter');
+    await page.getByTitle('Show whole plan (F)',{exact:true}).first().press('Enter');
     await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
     const canvas=(await page.getByLabel('Floor plan editor canvas',{exact:true}).boundingBox())!;
     await page.mouse.move(canvas.x+20,canvas.y+20);await page.mouse.down();await page.mouse.move(canvas.x+canvas.width-20,canvas.y+canvas.height-20,{steps:5});await page.mouse.up();
@@ -41,7 +41,7 @@ for(const width of [1440,390]) {
     await expect(page.getByText('3 selected',{exact:true}).first()).toBeVisible();
     await save.press('ControlOrMeta+d');await save.press('Delete');expect(await exported()).toEqual(before);
     await save.press('ControlOrMeta+a');
-    await page.getByRole('button',{name:'Fit selection',exact:true}).click();
+    await page.getByRole('button',{name:'Show selection',exact:true}).click();
     await expect.poll(()=>page.evaluate(()=>{
       const n=(window as any).__note,g=(window as any).__group;
       return !!n&&!!g&&n.x>g.left&&n.x<g.right&&n.y>g.top&&n.y<g.bottom;

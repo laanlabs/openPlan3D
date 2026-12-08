@@ -15,7 +15,7 @@ function observe(page: Page) {
 }
 async function openFixture(page: Page) {
   await page.goto('/editor');
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const pending = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
   await (await pending).setFiles(fixture);

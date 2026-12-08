@@ -4,7 +4,7 @@ import { benchmarkProject } from '../fixtures/render-benchmark';
 
 test('curved wall exports draw the arc, leave its chord empty and include the stroke bounds', async ({ page }, testInfo) => {
  await page.goto('/editor');
- await page.getByRole('button', { name: 'Export', exact: true }).click();
+ await page.getByRole('button', { name: 'File', exact: true }).click();
  const chooser = page.waitForEvent('filechooser');
  await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
  const project = benchmarkProject('small'), floor = project.floors[0];
@@ -13,7 +13,7 @@ test('curved wall exports draw the arc, leave its chord empty and include the st
  await (await chooser).setFiles({ name: 'curve.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });
  await page.waitForLoadState('networkidle');
  async function download(name: string) {
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const pending=page.waitForEvent('download'); await page.getByRole('button',{name,exact:true}).click();
   return readFile((await (await pending).path())!);
  }
@@ -44,7 +44,7 @@ test('curved wall exports draw the arc, leave its chord empty and include the st
 
 test('curved door and window exports clear their wall intervals', async ({ page }, testInfo) => {
  await page.goto('/editor');
- await page.getByRole('button', { name: 'Export', exact: true }).click();
+ await page.getByRole('button', { name: 'File', exact: true }).click();
  const chooser = page.waitForEvent('filechooser');
  await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
  const project = benchmarkProject('small'), floor = project.floors[0];
@@ -55,7 +55,7 @@ test('curved door and window exports clear their wall intervals', async ({ page 
  await (await chooser).setFiles({name:'openings.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});
  await page.waitForLoadState('networkidle');
  async function download(name:string) {
-  await page.getByRole('button',{name:'Export',exact:true}).click();
+  await page.getByRole('button',{name:'File',exact:true}).click();
   const pending=page.waitForEvent('download'); await page.getByRole('button',{name,exact:true}).click();
   return readFile((await (await pending).path())!);
  }
