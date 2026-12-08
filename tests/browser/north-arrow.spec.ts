@@ -32,7 +32,7 @@ async function openPlan(page: Page) {
   ];
   expect(plan.north).toBeUndefined();
   await page.goto('/editor');
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
   await (await chooser).setFiles({ name: 'north.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(plan)) });
@@ -66,7 +66,7 @@ async function openPlan(page: Page) {
     return { x: letter.x - Math.sin(a) * LETTER, y: letter.y + Math.cos(a) * LETTER };
   }
   async function download(name: string) {
-    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    await page.getByRole('button', { name: 'File', exact: true }).click();
     const pending = page.waitForEvent('download');
     await page.getByRole('button', { name, exact: true }).click();
     return readFile((await (await pending).path())!, 'utf8');
@@ -286,13 +286,13 @@ test('the arrow follows the theme on screen and is in the PNG, the print sheet a
     };
   });
   const sheetLetters = () => page.evaluate(() => ((window as any).__sheetText ?? []).filter((entry: string) => entry.startsWith('N|')));
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const png = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export 2D as PNG', exact: true }).click();
   await png;
   expect(await sheetLetters()).toEqual(['N|bold 21px sans-serif|#1e293b']);
   await page.evaluate(() => { (window as any).__sheetText = []; });
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   await page.getByRole('button', { name: 'Print Layout', exact: true }).click();
   const print = page.getByRole('dialog', { name: 'Print Preview', exact: true });
   await expect(print.locator('canvas')).toBeVisible();
