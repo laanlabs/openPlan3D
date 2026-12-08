@@ -4,6 +4,17 @@ The user-facing goal status is maintained in [STATUS.md](STATUS.md). Update it
 when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
+## Pan mode no longer swallows a placement (#173) — December 7
+
+- **Pan mode gives way to a choice (#173).** With Pan mode (the hand) on, an object
+  picked in the Objects panel, stairs, a column, a symbol, a tool from the Build panel
+  or command palette, Fit to Plan, the elevation wall pick and the scan door join all
+  looked armed, but the click only moved the view. Only W, D, V, T, M and N switched the
+  hand off. Now the stores that hold "what the next click does" are made with
+  `armingStore` (`src/lib/utils/armingStore.ts`), which switches the hand off on every
+  armed write, so a new panel cannot forget it. Kept as it was: switching the hand on
+  while something is picked pauses the placement and Select mode resumes it.
+
 ## Move and fit the background image (#170) — December 7
 
 - **Background image placement (#170).** An imported image sat centred on 0,0 and

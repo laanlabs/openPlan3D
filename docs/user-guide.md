@@ -572,6 +572,12 @@ type, and press Enter (Escape cancels). Double-click a note to edit it; the
 - Zoom with the mouse wheel or pinch; **F** fits the whole plan, **Shift+F**
   fits the selection. Pan with **Space+drag**, the middle mouse button, **Pan
   mode (H)**, or Shift+drag on empty canvas.
+- While **Pan mode** is on, a click on the plan only moves the view. Choosing
+  anything to draw or place (a tool, a door or window type, stairs, a column,
+  an object or symbol, **Fit to Plan**, a wall for the elevation view) switches
+  it off, so the next click does what you chose. Switching Pan mode on while
+  something is picked only pauses it: the **Select mode** button in the top bar
+  takes it up again.
 
 ### Layers panel
 
