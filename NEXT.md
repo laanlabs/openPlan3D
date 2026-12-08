@@ -4,6 +4,17 @@ The user-facing goal status is maintained in [STATUS.md](STATUS.md). Update it
 when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
+## File-size budget and kept unknown fields (#177, #176) — December 7
+
+- **File-size budget (#177).** `npm run file-size` (`tooling/file-size.mjs`) checks that
+  source files stay within 600 lines. The ten files that are larger today are listed in
+  `tooling/file-size-baseline.json` and may shrink but not grow; locale dictionaries are
+  left out. CI prints warnings and does not fail. Not done: splitting `FloorPlanCanvas`
+  and `ThreeViewer`, a linter, and making the check an error.
+- **Unknown fields (#176).** `docs/project-package-v1.md` now states that fields the editor
+  does not know are kept in the web project, with what to expect on copy and delete;
+  `tests/project-unknown-fields.test.ts` holds it. No data model change.
+
 ## Move and fit the background image (#170) — December 7
 
 - **Background image placement (#170).** An imported image sat centred on 0,0 and

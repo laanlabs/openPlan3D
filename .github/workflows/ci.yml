@@ -27,6 +27,8 @@ jobs:
       - run: npm run catalog:check
       # Fails on high and critical advisories, except those excepted in tooling/audit-exceptions.json.
       - run: npm run audit:gate
+      # Warns, does not fail: tooling/file-size.mjs explains the budget and its baseline.
+      - run: npm run file-size
       - run: npm run check
       - run: npm test
       - run: npm run build
