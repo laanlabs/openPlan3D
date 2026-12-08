@@ -559,6 +559,32 @@ measurement line with its distance. Select and press Delete to remove it.
 type, and press Enter (Escape cancels). Double-click a note to edit it; the
 **Text Annotation** panel sets **Text** and **Font Size**.
 
+### North arrow
+
+A project has one north direction, for all of its floors. Until you set it,
+nothing is drawn and nothing changes.
+
+- **Settings → Project → North arrow**: tick **Show north arrow on the plan**
+  and type the **North direction (°)**: degrees clockwise from the top of the
+  plan, so 0 means north is up, 90 means north is to the right and 180 means
+  north is down. The two round-arrow buttons turn it 15° at a time.
+- The arrow (a circle with a pointer and an "N") appears beside the top right
+  corner of the plan on every floor. Click it with the Select tool to select
+  it: **Properties** then shows the same controls. Drag it to place it
+  somewhere else (the place is then the same on every floor), and drag its
+  round handle to turn it: north follows the pointer in whole degrees, and in
+  15° steps while **Shift** is held. **Return to automatic position** puts it
+  back beside the plan.
+- **Delete** on the selected arrow, or clearing the tick box, hides the arrow
+  and keeps the direction. **Remove north direction** forgets it.
+- The arrow belongs to the **Text notes** layer: hiding that layer hides it on
+  screen, in Print Layout and in the PNG, SVG, PDF and DXF exports (in DXF it
+  is on its own `NORTH` layer). It is 60 cm across on the plan, so it prints
+  6 mm wide at 1:100 and 12 mm at 1:50.
+- Every change is one Undo step. North is saved with the project, in its JSON
+  file and in the project package; the iPhone app and the other planners do
+  not read it. The 3D view's sun does not follow it yet.
+
 ### Guides, rulers, grid and map
 
 - **Rulers** (status bar) shows rulers; double-click a ruler to add a
@@ -640,8 +666,8 @@ The **Settings** dialog (gear icon in the top bar, or Settings in the More
 menu) has four tabs:
 
 - **Project**: **Project Name**, **Description** (printed in the PDF title
-  block) and **Floor elevations** (see section 5). These are saved with the
-  project.
+  block), **Floor elevations** (see section 5) and **North arrow** (see
+  [section 7](#north-arrow)). These are saved with the project.
 - **Dimensions**: **Wall snapping**; **Metrics unit** — **m, cm** or
   **ft, inch**; **Measure walls** — **Centerline** or **Edge to edge**; the
   **Dimensions**, **External Dimensions**, **Internal Dimensions**, **Extension
@@ -880,7 +906,7 @@ lengths. Everything that shows by default is exported by default.
 | **Settings → Dimensions → Dimensions**, or **Automatic dimensions** in the status bar's **Layers** popover (the same switch) | Automatic wall lengths, and the room width × depth that Print Layout prints with **Internal Dimensions** on |
 | **Settings → Dimensions → External Dimensions** | Automatic wall lengths |
 | **Settings → Dimensions → Internal Dimensions** (off by default) | Room width × depth, which only Print Layout prints |
-| A group in **Layers** (**L**), or its checkbox in the status bar's **Layers** popover: Walls, Doors, Windows, Furniture, Entourage, Stairs, Columns, Measurements, Annotations (**Dimensions** in the popover: the Dimension tool's lines), Text notes | That group. Hidden walls take their lengths with them, but rooms stay filled because they are traced from the walls |
+| A group in **Layers** (**L**), or its checkbox in the status bar's **Layers** popover: Walls, Doors, Windows, Furniture, Entourage, Stairs, Columns, Measurements, Annotations (**Dimensions** in the popover: the Dimension tool's lines), Text notes | That group; the north arrow goes with Text notes. Hidden walls take their lengths with them, but rooms stay filled because they are traced from the walls |
 | **Room Labels** in the status bar's **Layers** popover | Room names and areas |
 | **Furniture** in the status bar, **Toggle Furniture** in the top bar or **Show Furniture** in the **More** menu | Furniture (the same switch as the Furniture group) |
 

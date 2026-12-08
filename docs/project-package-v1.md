@@ -149,6 +149,12 @@ Web wall `locked` (boolean, absent = unlocked; the web editor refuses to move, r
 reshape or delete such a wall) has no native slot either. It stays in `web.json`; a
 wall moved on iPhone still returns with its new geometry and its lock.
 
+Web project `north` (`{ angle, showArrow?, position? }`: the north direction in degrees
+clockwise from the plan's up direction, 0 ≤ angle < 360, whether its arrow is shown
+(absent = shown) and where the arrow is in plan centimetres (absent = automatic)) has no
+native slot. It stays in `web.json` and survives package returns; `plan.json` does not
+carry it and the iPhone app draws no north arrow.
+
 Native focused tests and web package/category tests pass. Actual cross-platform
 UI/package height qualification and broader regression results remain tracked in
 NEXT and STATUS; the reflection qualification does not prove height qualification.

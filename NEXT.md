@@ -4,6 +4,25 @@ The user-facing goal status is maintained in [STATUS.md](STATUS.md). Update it
 when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
+## North arrow — December 7
+
+- **North arrow.** A project can have a north direction: `north: { angle, showArrow?,
+  position? }` on the project, `angle` in degrees clockwise from the plan's up
+  direction (0–360, 0 = up), absent = not set and nothing drawn. Set in Settings →
+  Project → North arrow or in Properties with the arrow selected; on the plan the
+  arrow is dragged to place it and turned by a handle (free in whole degrees, 15°
+  steps with Shift, as the furniture rotate handle). One north for all floors; the
+  arrow is on every floor, beside the top right corner of that floor's plan until it
+  is placed. It is drawn with the Text notes layer in Print Layout, PNG, SVG, PDF and
+  DXF (`NORTH` layer), and the sheet grows to hold it (`src/lib/utils/northArrow.ts`,
+  `NorthControls.svelte`). Web-only: project JSON and the package's `web.json`; the
+  interchange format and native `plan.json` are unchanged. Open: the symbol has a
+  fixed size (60 cm across on the plan); the 3D sun does not follow north (the
+  viewer's azimuth is a view setting measured from the plan's down direction towards
+  its right, so a compass bearing maps to `180 − north.angle − bearing`; the Noon
+  preset now lights from the top of the plan, so following north would change how
+  existing plans look at noon); no compass in 3D; the letter is "N" in every language.
+
 ## Move and fit the background image (#170) — December 7
 
 - **Background image placement (#170).** An imported image sat centred on 0,0 and
