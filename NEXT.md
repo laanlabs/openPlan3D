@@ -15,7 +15,6 @@ file as the detailed backlog and evidence history.
   does not know are kept in the web project, with what to expect on copy and delete;
   `tests/project-unknown-fields.test.ts` holds it. No data model change.
 
-## Move and fit the background image (#170) — December 7
 ## Pan mode no longer swallows a placement (#173) — December 7
 
 - **Pan mode gives way to a choice (#173).** With Pan mode (the hand) on, an object
@@ -27,7 +26,7 @@ file as the detailed backlog and evidence history.
   armed write, so a new panel cannot forget it. Kept as it was: switching the hand on
   while something is picked pauses the placement and Select mode resumes it.
 
-## Two panels called Layers (#173) — December 7
+## Two panels called Layers (#174) — December 7
 
 - **Element List (#173).** The side panel opened with **L** (every element on the floor,
   click to select) and the status bar's show/hide popover were both headed "Layers".
@@ -38,6 +37,7 @@ file as the detailed backlog and evidence history.
   "Layers" still hold. The panels themselves are unchanged. The command palette has no
   entry for either panel.
 
+## Move and fit the background image (#170) — December 7
 
 - **Background image placement (#170).** An imported image sat centred on 0,0 and
   could not be moved; the lock did nothing. Now an unlocked image is dragged with the
