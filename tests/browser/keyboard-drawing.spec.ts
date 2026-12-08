@@ -171,13 +171,13 @@ test('the pointer and the keyboard cursor take turns, and keys typed into a fiel
   await expect(said).toHaveText(/^x 51 cm, y 25 cm/);
   await page.keyboard.press('Enter');
   await expect(said).toHaveText(/^First point, x 51 cm, y 25 cm/);
-  // Without a typed length Enter sets the next point at the cursor; Space does the same.
+  // Without a typed length Enter sets the next point at the cursor.
   await press(page, 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight');
   await expect(said).toHaveText(/^x 1\.75 m, y 25 cm/);
   await page.keyboard.press('Enter');
   await expect(said).toHaveText(/^Wall added, 1\.24 m/);
   await press(page, 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown');
-  await page.keyboard.press('Space');
+  await page.keyboard.press('Enter');
   await expect(said).toHaveText(/^Wall added, 1 m/);
 
   // Typing in a text field: W, the arrows and Enter stay in the field.

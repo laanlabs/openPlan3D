@@ -1231,6 +1231,7 @@ export function setNorthAngle(angle: number) {
 
 /** Show or hide the arrow on the plan and in its exports. Showing it on a project without north sets north to up. */
 export function setNorthArrowShown(shown: boolean) {
+  if (!shown && !get(currentProject)?.north) return;
   changeNorth(north => { if (shown) delete north.showArrow; else north.showArrow = false; }, () => snapshot('Changed north arrow'));
 }
 
@@ -1316,6 +1317,14 @@ export function selectImportedElements(floorId: string, ids: string[]) {
  *  (see utils/moveToFloor), as one undo step. The target floor becomes the active one with the
  *  moved elements selected. Returns their ids; nothing changes when nothing would move. */
 export function moveSelectionToFloor(ids: ReadonlySet<string>, targetFloorId: string): string[] {
+  // Said in its own words: the elements leave the active floor first, which would be heard as a deletion.
+  const moved = quietly(() => moveSelectionToFloorQuietly(ids, targetFloorId));
+  const floor = moved.length ? get(currentProject)?.floors.find(f => f.id === targetFloorId) : undefined;
+  if (floor) announce(translate(get(locale), 'announce.floor', { name: floor.name }));
+  return moved;
+}
+
+function moveSelectionToFloorQuietly(ids: ReadonlySet<string>, targetFloorId: string): string[] {
   const p = get(currentProject);
   if (!p || !ids.size || targetFloorId === p.activeFloorId) return [];
   const source = p.floors.find(f => f.id === p.activeFloorId), target = p.floors.find(f => f.id === targetFloorId);

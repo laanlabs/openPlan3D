@@ -161,7 +161,7 @@ the arrow keys, press **Enter**, type `320`, press **Enter**.
   the finer step or with Snap to Grid off). **Shift** moves it 1 m. **Alt**
   moves it 1 cm (half an inch in feet and inches) and places exactly there,
   without snapping. The view scrolls to keep the cursor on screen.
-- **Enter** (or **Space**) does what a click at the cursor would do: it starts
+- **Enter** does what a click at the cursor would do: it starts
   a wall, sets the next corner, places the door, window or object, or sets a
   measuring point. The cursor snaps to wall ends and walls as the mouse does.
 - **Typed length.** After Enter has started a wall, type a length and press
@@ -1340,7 +1340,7 @@ Press **?** in the editor to see this list on screen (**Copy All** copies it;
 | **Shift** (wall tool) | Lock the angle to 45° steps |
 | **digits + Enter** (wall tool) | Place the wall at the typed length |
 | **←** **↑** **↓** **→** (drawing or placing tool) | Move the keyboard cursor by the snap step; with **Shift** 1 m, with **Alt** 1 cm exactly |
-| **Enter** or **Space** (keyboard cursor showing) | Do what a click at the cursor would do |
+| **Enter** (keyboard cursor showing) | Do what a click at the cursor would do |
 | **Esc** (keyboard cursor showing, wall chain or measurement started) | End the chain and keep the tool; again to leave the tool |
 | **F6** | Move focus to the plan |
 | **Alt+drag** middle handle | Curve a wall |

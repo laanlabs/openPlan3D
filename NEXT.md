@@ -9,9 +9,11 @@ file as the detailed backlog and evidence history.
 - **Share uploads from the iPhone.** Production logs for November 30 to December 7: 2,370
   uploads to `/api/handoffs` accepted (median 0.23 s), 8 answered 503 after 5.1 s with
   `handoff_unavailable` / `network`, three of them in a row from one phone. A storage call
-  stalled until its 5 s limit. `HandoffStorage.send` now gives the first try 3.5 s and
-  tries once more (5 s), logging `handoff_storage_retry`; every call has a precondition or
-  only reads, so a retry cannot write twice. To check after release: count
+  stalled until its 5 s limit, most likely the first one (the ledger read), since the
+  answer came after 5.1 s. The two small reads (ledger, object metadata) now get 3.5 s
+  and one more try of 5 s, logging `handoff_storage_retry`. Writes and downloads keep a
+  single try: a write whose answer was lost would be counted or stored twice. To check
+  after release: count
   `handoff_storage_retry` against `handoff_unavailable`. Not looked into: which storage
   call stalls, and whether a failed upload keeps its quota reservation.
 
@@ -90,8 +92,8 @@ file as the detailed backlog and evidence history.
 
 - **Keyboard cursor and live region (#174).** The plan could not be drawn on without a
   mouse and screen readers heard nothing when it changed. Now, with a drawing or placing
-  tool, the arrow keys move a crosshair (`src/lib/utils/keyboardCursor.ts`) and Enter or
-  Space runs the canvas's own click code at that point, so each tool places as a click
+  tool, the arrow keys move a crosshair (`src/lib/utils/keyboardCursor.ts`) and Enter
+  runs the canvas's own click code at that point, so each tool places as a click
   does; typed wall lengths continue from there. One live region
   (`stores/announce.ts`, `LiveAnnouncer.svelte`, `utils/planAnnouncements.ts`) reads out
   elements added and deleted, keyboard moves, Undo/Redo, tool, floor and selection; it

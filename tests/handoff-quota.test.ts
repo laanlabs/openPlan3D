@@ -217,24 +217,33 @@ it('round-trips the live ledger wire format without losing its version or counte
   expect(await store.read()).toEqual({ generation: '1788645246013944', metageneration: '1', state });
 });
 
-it('tries a stalled or failed storage call once more, then reports a network failure', async () => {
+it('tries a stalled read once more, but never a write or a download', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const ledger = { generation: '1', metageneration: '1', metadata: { quota: JSON.stringify(emptyState()) } };
   const transport = vi.fn<typeof fetch>()
     .mockRejectedValueOnce(new DOMException('The operation timed out.', 'TimeoutError'))
-    .mockResolvedValueOnce(new Response(null, { status: 200 }));
+    .mockResolvedValueOnce(Response.json(ledger));
   const store = new HandoffStorage('example.test', async () => 'test-token', transport);
-  expect(await store.create('inbox/ABCDEFGH.json', new Uint8Array([1]))).toBe(true);
+  expect(await store.read()).toMatchObject({ generation: '1' });
   expect(transport).toHaveBeenCalledTimes(2);
   expect(transport.mock.calls[1][0]).toBe(transport.mock.calls[0][0]);
-  expect(warn).toHaveBeenCalledWith(JSON.stringify({ event: 'handoff_storage_retry', method: 'POST' }));
-
-  // The first try may have written the object before its answer was lost: the retry sees the name taken.
-  transport.mockReset();
-  transport.mockRejectedValueOnce(new Error('socket hang up')).mockResolvedValueOnce(new Response(null, { status: 412 }));
-  expect(await store.create('inbox/ABCDEFGH.json', new Uint8Array([1]))).toBe(false);
+  expect(warn).toHaveBeenCalledWith(JSON.stringify({ event: 'handoff_storage_retry' }));
 
   transport.mockReset(); transport.mockRejectedValue(new Error('socket hang up'));
   await expect(store.read()).rejects.toMatchObject({ operation: 'network' });
   expect(transport).toHaveBeenCalledTimes(2);
+  await expect(store.metadata('shares/ABCDEFGH')).rejects.toMatchObject({ operation: 'network' });
+  expect(transport).toHaveBeenCalledTimes(4);
+
+  // A write whose answer was lost may have landed, and a download may need its time: one try each.
+  for (const call of [
+    () => store.create('inbox/ABCDEFGH.json', new Uint8Array([1])),
+    () => store.write({ state: emptyState(), generation: '1', metageneration: '1' }, emptyState()),
+    () => store.get('shares/ABCDEFGH', 10),
+  ]) {
+    transport.mockClear();
+    await expect(call()).rejects.toMatchObject({ operation: 'network' });
+    expect(transport).toHaveBeenCalledTimes(1);
+  }
   warn.mockRestore();
 });

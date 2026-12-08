@@ -3722,9 +3722,10 @@
     // direction, so the wall, and its preview while the digits are typed, takes that of the last arrow pressed.
     if (keyCursorOn && currentTool === 'wall' && wallStart && (e.key === 'Enter' || /^[0-9.,]$/.test(e.key))
       && Math.hypot(mousePos.x - wallStart.x, mousePos.y - wallStart.y) < 1) mousePos = headingPoint(wallStart, keyCursorHeading);
-    // Enter, Space and Escape stay with whatever control has focus; they are the plan's only while it has it.
+    // Enter and Escape stay with whatever control has focus; they are the plan's only while it has it.
     if ((target !== canvas && target !== document.body) || e.ctrlKey || e.metaKey || e.altKey) return false;
-    if (e.key === 'Enter' || (e.key === ' ' && keyCursorOn)) {
+    // Space is not a second Enter: it is hold-to-pan, also while the keyboard cursor shows.
+    if (e.key === 'Enter') {
       if (e.key === 'Enter' && currentTool === 'wall' && wallStart && typedWallLengthCm() !== null) return false;
       e.preventDefault();
       if (e.repeat) return true;
@@ -3871,7 +3872,9 @@
     }
 
     // Delete on the selected north arrow hides it; the direction stays in Settings.
-    if ((e.key === 'Delete' || e.key === 'Backspace') && northSelected && !currentSelectedId && currentSelectedIds.size === 0) {
+    // The arrow can be gone while still marked selected (Undo, Remove north direction): then there is nothing to hide.
+    if (northSelected && !northPlacement()) northArrowSelected.set(false);
+    else if ((e.key === 'Delete' || e.key === 'Backspace') && northSelected && !currentSelectedId && currentSelectedIds.size === 0) {
       setNorthArrowShown(false);
       northArrowSelected.set(false);
       e.preventDefault();
