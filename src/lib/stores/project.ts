@@ -7,7 +7,8 @@ import { applyCopiedProperties, type PropertyPaste } from '$lib/utils/pastePrope
 import { settleStacks } from '$lib/utils/furnitureStacking';
 import { writable, derived, get, type Writable } from 'svelte/store';
 import { armingStore } from '$lib/utils/armingStore';
-import type { Project, Floor, Wall, Door, Window as Win, FurnitureItem, Point, Stair, Column, BackgroundImage, GuideLine, ElementGroup, EntourageItem, InterchangeState } from '$lib/models/types';
+import type { Project, Floor, Wall, Door, Window as Win, FurnitureItem, Point, Stair, Column, BackgroundImage, GuideLine, ElementGroup, EntourageItem, InterchangeState, NorthSetting } from '$lib/models/types';
+import { normalizeNorthAngle } from '$lib/utils/northArrow';
 import { planWallResize, finitePoint, validPositiveDimension, validOpeningPosition, type WallEndpoint } from '$lib/utils/wallEditing';
 import { getOuterWalls } from '$lib/utils/outerWalls';
 import { defaultProjectName } from '$lib/utils/defaultNames';
@@ -1193,6 +1194,46 @@ export function updateProjectDescription(description: string) {
   if (!p || (p.description ?? '') === description) return;
   snapshot('Changed project description', 'project-description');
   p.description = description;
+  p.updatedAt = new Date();
+  currentProject.set({ ...p });
+}
+
+/** Apply one change to `project.north`; identical values record nothing. Inside an undo group this is one frame of a drag. */
+function changeNorth(change: (north: NorthSetting) => void, record: () => void) {
+  const p = get(currentProject);
+  if (!p) return;
+  const next: NorthSetting = { ...(p.north ?? { angle: 0 }) };
+  change(next);
+  if (JSON.stringify(next) === JSON.stringify(p.north)) return;
+  record();
+  p.north = next;
+  p.updatedAt = new Date();
+  currentProject.set({ ...p });
+}
+
+/** North, in degrees clockwise from the plan's up direction. Sets it at 0–360 whatever is passed; typing shares one Undo step. */
+export function setNorthAngle(angle: number) {
+  if (!Number.isFinite(angle)) return;
+  changeNorth(north => { north.angle = normalizeNorthAngle(angle); }, () => snapshot('Set north direction', 'north-angle'));
+}
+
+/** Show or hide the arrow on the plan and in its exports. Showing it on a project without north sets north to up. */
+export function setNorthArrowShown(shown: boolean) {
+  changeNorth(north => { if (shown) delete north.showArrow; else north.showArrow = false; }, () => snapshot('Changed north arrow'));
+}
+
+/** Place the arrow (plan centimetres, every floor), or pass null to return it to its automatic place beside the plan. */
+export function moveNorthArrow(position: Point | null) {
+  if (position && !(Number.isFinite(position.x) && Number.isFinite(position.y))) return;
+  changeNorth(north => { if (position) north.position = { x: position.x, y: position.y }; else delete north.position; }, () => snapshot('Moved north arrow'));
+}
+
+/** Forget the north direction: the project is as it was before north was set. */
+export function clearNorth() {
+  const p = get(currentProject);
+  if (!p || p.north === undefined) return;
+  snapshot('Removed north direction');
+  delete p.north;
   p.updatedAt = new Date();
   currentProject.set({ ...p });
 }

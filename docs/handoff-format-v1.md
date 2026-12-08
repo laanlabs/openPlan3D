@@ -248,7 +248,7 @@ and the retained blocks:
   types other than sliding → `fixed`; custom models export as their catalog
   box; stairs, columns, dimension and text annotations, measurements, guides,
   entourage, background images, colours, textures and item details are not
-  exported. Floor openings (**Open to floor below**) and floor elevations and
+  exported. The project's north direction and north arrow are not exported either. Floor openings (**Open to floor below**) and floor elevations and
   slab thicknesses are not represented either: a section has no opening flag
   and a `stories` entry is only `{ index, name }`, so on import the room has
   its slab again and each floor stands at level × 300 cm on a 5 cm slab. An

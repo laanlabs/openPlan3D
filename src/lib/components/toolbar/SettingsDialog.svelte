@@ -4,6 +4,7 @@
   import { modalDialog } from '$lib/utils/modalDialog';
   import { projectSettings } from '$lib/stores/settings';
   import type { ProjectSettings } from '$lib/stores/settings';
+  import NorthControls from '$lib/components/sidebar/NorthControls.svelte';
   import { currentProject, updateProjectDescription, updateProjectName } from '$lib/stores/project';
   import type { Project } from '$lib/models/types';
   import { themePreference, type ThemePreference } from '$lib/stores/theme';
@@ -161,6 +162,10 @@
               ></textarea>
             </label>
             <FloorElevations />
+            <section aria-labelledby="settings-north-heading" class="pt-3 border-t border-gray-200 dark:border-gray-700">
+              <h3 id="settings-north-heading" class="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">{$t('north.heading')}</h3>
+              <NorthControls idPrefix="settings-north" />
+            </section>
           </div>
 
         {:else if activeTab === 'dimensions'}

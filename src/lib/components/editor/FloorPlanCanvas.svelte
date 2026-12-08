@@ -15,7 +15,10 @@
   import { planContentBounds, hasPlanContent } from '$lib/utils/planContentBounds';
   import { connectedWallEndpoints } from '$lib/utils/wallEditing';
   import { createDrawScheduler } from '$lib/utils/drawScheduler';
+  import { setNorthAngle, moveNorthArrow, setNorthArrowShown } from '$lib/stores/project';
   import { activeFloor, selectedTool, selectedElementId, selectedElementIds, selectedRoomId, addWall, addDoor, addWindow, updateWall, moveWallEndpoint, moveWallGeometryDuringDrag, updateDoor, updateWindow, addFurniture, moveFurniture, transformFurnitureDuringDrag, rotateFurniture, rotateSelection, setFurnitureRotation, scaleFurniture, removeElement, placingFurnitureId, placingRotation, placingDoorType, placingWindowType, detectedRoomsStore, duplicateDoor, duplicateWindow, duplicateFurniture, duplicateSelection, pasteSelection, moveWallParallel, splitWall, wallSplitIntersectsOpening, snapEnabled, placingStair, addStair, moveStair, updateStair, placingColumn, placingColumnShape, addColumn, moveColumn, updateColumn, calibrationMode, calibrationPoints, updateBackgroundImage, moveBackgroundImage, setBackgroundImage, canvasZoom, canvasMinimumZoom, canvasCamX, canvasCamY, panMode, showFurnitureStore, addGuide, moveGuide, removeGuide, beginUndoGroup, endUndoGroup, layerVisibility, updateRoom, addMeasurement, updateMeasurement, removeMeasurement, addAnnotation, removeAnnotation, updateAnnotation, addTextAnnotation, removeTextAnnotation, updateTextAnnotation, moveTextAnnotation, toggleFurnitureLock, toggleSelectionLock, createGroup, ungroupElements, findGroupForElement, placingEntourageId, addEntourageItem, moveEntourage, resizeEntourage, currentProject, elevationWallId, elevationPickMode, doorJoinMode, joinScanDoors, nudgeSelection, setOuterWallsLocked } from '$lib/stores/project';
+  import { northArrowSelected } from '$lib/stores/northArrow';
+  import { drawNorthArrow, hitTestNorthArrow, northAngleToward, northArrowBounds, northArrowPlacement } from '$lib/utils/northArrow';
   import type { Point, Wall, Door, Window as Win, FurnitureItem, Stair, Column, GuideLine, Measurement, Annotation, TextAnnotation, CustomEntourageDef } from '$lib/models/types';
   import type { Floor, Room } from '$lib/models/types';
   import { resolveRoomGeometry, roomLabelPosition, roomCentroid } from '$lib/utils/roomDetection';
@@ -88,6 +91,13 @@
   let palette = LIGHT_CANVAS;
   onDestroy(resolvedTheme.subscribe((theme) => { palette = canvasPalette(theme); markDirty(); }));
   function getCS(): CanvasState { return { ctx, width, height, zoom, camX, camY, palette }; }
+  // North arrow (utils/northArrow.ts): a project-wide symbol on the Text notes layer, moved by its body and turned by its handle.
+  let northSelected = false;
+  onDestroy(northArrowSelected.subscribe(v => { northSelected = v; markDirty(); }));
+  let northDrag = $state<{ kind: 'rotate' | 'body'; origin: Point; started: boolean } | null>(null);
+  function northPlacement() {
+    return layerVis.textAnnotations ? northArrowPlacement(get(currentProject)?.north, currentFloor) : null;
+  }
   // Sync zoom with shared store
   onDestroy(canvasZoom.subscribe(v => { zoom = v; }));
   $effect(() => { canvasZoom.set(zoom); });
@@ -1806,6 +1816,7 @@
     if (annotating && annotationStart) drawAnnotationPreview();
     // Text annotations
     if (layerVis.textAnnotations && floor) drawTextAnnotations(floor);
+    if (floor === currentFloor) drawNorthArrow(getCS(), northPlacement(), { selected: northSelected, showAngle: northDrag?.kind === 'rotate' && northDrag.started });
 
     // Rotation angle tooltip while dragging rotation handle
     if (draggingHandle === 'rotate' && currentSelectedId && currentFloor) {
@@ -1973,6 +1984,7 @@
     });
     const unsub_layers = layerVisibility.subscribe((v) => {
       layerVis = v;
+      if (!v.textAnnotations) northArrowSelected.set(false);
       const hiddenIds = new Set([
         ...(!v.textAnnotations ? currentFloor?.textAnnotations ?? [] : []),
         ...(!v.measurements ? currentFloor?.measurements ?? [] : []),
@@ -2118,7 +2130,13 @@
   }
 
   function getFitBounds(fittedZoom = 1) {
-    return (currentFloor && boundsForFloor(currentFloor, fittedZoom))
+    const content = currentFloor && boundsForFloor(currentFloor, fittedZoom), north = content && northPlacement();
+    if (content && north) {
+      // Fit shows the north arrow with the plan.
+      const b = northArrowBounds(north);
+      return { minX: Math.min(content.minX, b.minX), minY: Math.min(content.minY, b.minY), maxX: Math.max(content.maxX, b.maxX), maxY: Math.max(content.maxY, b.maxY) };
+    }
+    return content
       || (layerVis.floorBelow && floorBelow && boundsForFloor({
         ...floorBelow, furniture: [], doors: [], windows: [], columns: [], entourage: [],
         measurements: [], annotations: [], textAnnotations: [], backgroundImage: undefined,
@@ -2488,6 +2506,21 @@
       return;
     }
 
+    // North arrow: press its handle to turn it, the symbol to select and move it.
+    const northHit = tool === 'select' ? hitTestNorthArrow(wp, northPlacement(), zoom, northSelected) : null;
+    if (northHit) {
+      const placed = northPlacement()!;
+      clearAuxiliarySelection();
+      selectedElementIds.set(new Set());
+      selectedRoomId.set(null);
+      selectedElementId.set(null);
+      northArrowSelected.set(true);
+      northDrag = { kind: northHit, origin: { x: placed.x, y: placed.y }, started: false };
+      beginUndoGroup();
+      return;
+    }
+    northArrowSelected.set(false);
+
     // Guide line click detection (select / start drag)
     if (tool === 'select' && currentFloor?.guides) {
       const GUIDE_HIT = 6 / zoom; // 6px tolerance in world units
@@ -2823,6 +2856,8 @@
     const R = RULER_SIZE;
     const selectionPoint = e.detail >= 2 && sameSelectionPress(e) ? selectionPress!.world : screenToWorld(sx, sy);
     selectionPress = null;
+    // A double-click on the north arrow is not one on the room or note beneath it.
+    if (currentTool === 'select' && hitTestNorthArrow(selectionPoint, northPlacement(), zoom, northSelected)) return;
 
     // Double-click on horizontal ruler → add horizontal guide
     if (sy < R && sx > R) {
@@ -2913,6 +2948,21 @@
     markDirty();
     const rect = canvas.getBoundingClientRect();
     mousePos = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+
+    if (northDrag) {
+      // A press that barely moves is a selection, not a move.
+      if (!northDrag.started && Math.hypot(e.clientX - canvasPressPosition.x, e.clientY - canvasPressPosition.y) < 3) return;
+      northDrag.started = true;
+      const placed = northPlacement();
+      if (northDrag.kind === 'rotate') {
+        const angle = placed ? northAngleToward(placed, mousePos, e.shiftKey || shiftDown) : null;
+        if (angle !== null) setNorthAngle(angle);
+      } else {
+        // By how far the pointer has travelled on screen: selecting the arrow opens Properties, which shifts the plan under the pointer.
+        moveNorthArrow({ x: snap(northDrag.origin.x + (e.clientX - canvasPressPosition.x) / zoom), y: snap(northDrag.origin.y + (e.clientY - canvasPressPosition.y) / zoom) });
+      }
+      return;
+    }
 
     if (lockedPress && Math.hypot(e.clientX - canvasPressPosition.x, e.clientY - canvasPressPosition.y) >= 3) {
       noticeWallLocked(lockedPress);
@@ -3233,6 +3283,11 @@
     canvasGestureActive = false;
     isPanning = false;
     draggingGuideId = null;
+    if (northDrag) {
+      endUndoGroup(northDrag.kind === 'rotate' ? 'Set north direction' : 'Moved north arrow');
+      northDrag = null;
+      return;
+    }
 
     // Finalize only actual label movement, never a selection click.
     if (draggingRoomLabelId) {
@@ -3600,6 +3655,14 @@
       return;
     }
 
+    // Delete on the selected north arrow hides it; the direction stays in Settings.
+    if ((e.key === 'Delete' || e.key === 'Backspace') && northSelected && !currentSelectedId && currentSelectedIds.size === 0) {
+      setNorthArrowShown(false);
+      northArrowSelected.set(false);
+      e.preventDefault();
+      return;
+    }
+
     // Delete selected text annotation
     if ((e.key === 'Delete' || e.key === 'Backspace') && currentSelectedIds.size < 2 && selectedTextAnnotationId && !editingTextAnnotationId) {
       removeTextAnnotation(selectedTextAnnotationId);
@@ -3627,6 +3690,7 @@
       doorJoinMode.set(null);
       finishCanvasGesture();
       clearAuxiliarySelection();
+      northArrowSelected.set(false);
       selectedRoomId.set(null);
       elevationPickMode.set(false);
       wallStart = null; wallSequenceFirst = null; typedWallLength = '';
@@ -4139,6 +4203,7 @@
     draggingBackground ? 'move' :
     isCalibrating ? 'crosshair' :
     draggingTextAnnotationId ? 'move' :
+    northDrag ? (northDrag.kind === 'rotate' ? 'grabbing' : 'move') :
     draggingDimension ? 'move' :
     draggingWallParallel ? 'move' :
     draggingCurveHandle ? 'crosshair' :

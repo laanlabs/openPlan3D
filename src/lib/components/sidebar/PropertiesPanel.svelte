@@ -37,6 +37,8 @@
     import type { Floor, Wall, Door, Window as Win, Room, FurnitureItem, Stair, Column, RoomCategory, TextAnnotation } from '$lib/models/types';
   import { getWallStartHeight, getWallEndHeight } from '$lib/models/types';
   import { propertiesInUse } from '$lib/stores/panelState';
+  import { northArrowSelected } from '$lib/stores/northArrow';
+  import NorthControls from './NorthControls.svelte';
 
   let floor = $state<Floor | null>(null);
   let selId: string | null = $state(null);
@@ -448,7 +450,9 @@
     { label: '🧶 Carpet', ids: ['carpet-beige', 'carpet-gray'] },
   ];
 
-  let hasSelection = $derived(!!selectedWall || !!selectedDoor || !!selectedWindow || !!selectedFurniture || !!selectedRoom || !!selectedStair || !!selectedColumn || !!selectedTextAnnotation || !!selectedEntourage || (!is3D && hasBgImage));
+  // The north arrow belongs to the project, not to a floor; it is selected on the 2D plan only.
+  let northSelected = $derived(!is3D && $northArrowSelected && !!$currentProject?.north);
+  let hasSelection = $derived(!!selectedWall || !!selectedDoor || !!selectedWindow || !!selectedFurniture || !!selectedRoom || !!selectedStair || !!selectedColumn || !!selectedTextAnnotation || !!selectedEntourage || northSelected || (!is3D && hasBgImage));
   // The tab that brings this panel back (PropertiesTab) shows while this is false.
   $effect(() => { propertiesInUse.set(hasSelection); });
 </script>
@@ -1200,6 +1204,12 @@
         <input type="number" value={selectedTextAnnotation.y} oninput={(e) => scalarInput(e, selectedTextAnnotation!.y, value => updateTextAnnotation(selectedTextAnnotation!.id, { y: value }))} onblur={(e) => scalarInput(e, selectedTextAnnotation!.y, value => updateTextAnnotation(selectedTextAnnotation!.id, { y: value }))} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
     </div>
+  {:else if northSelected}
+    <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+      <span class="w-6 h-6 bg-gray-200 rounded flex items-center justify-center text-xs font-bold" aria-hidden="true">N</span>
+      {$t('north.heading')}
+    </h3>
+    <NorthControls idPrefix="properties-north" />
   {/if}
 
   {#if detailTarget}
