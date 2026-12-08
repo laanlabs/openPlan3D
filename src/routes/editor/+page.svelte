@@ -30,6 +30,7 @@
   import { nudgeStepLabel } from '$lib/utils/nudge';
   import AlignmentToolbar from '$lib/components/editor/AlignmentToolbar.svelte';
   import UndoHistoryPanel from '$lib/components/editor/UndoHistoryPanel.svelte';
+  import LiveAnnouncer from '$lib/components/editor/LiveAnnouncer.svelte';
   import CommandPalette from '$lib/components/editor/CommandPalette.svelte';
   import ElevationView from '$lib/components/editor/ElevationView.svelte';
   import PrintLayout from '$lib/components/editor/PrintLayout.svelte';
@@ -247,6 +248,7 @@
 
 <svelte:window on:keydown={onEditorKeydown} />
 
+<LiveAnnouncer />
 {#if ready}
   <div class="h-screen flex flex-col overflow-hidden">
     <TopBar onToggleLayers={() => showLayers = !showLayers} layersOpen={showLayers} onToggleHistory={toggleHistory} historyOpen={showUndoHistory} onHelp={() => showHelp = !showHelp} />
@@ -375,6 +377,14 @@
                   '── ' + $t('shortcuts.walls') + ' ──',
                   $t('shortcuts.doubleClick') + ' ' + $t('shortcuts.finishWall'),
                   "C          " + $t('shortcuts.closeWall'),
+                  "0-9 Enter  " + $t('shortcuts.typeLength'),
+                  '',
+                  '── ' + $t('shortcuts.keyboardDrawing') + ' ──',
+                  "\u2190\u2191\u2193\u2192       " + $t('shortcuts.cursorMove'),
+                  "\u21e7 / Alt +\u2190\u2191\u2193\u2192 " + $t('shortcuts.cursorSteps'),
+                  "Enter      " + $t('shortcuts.cursorPlace'),
+                  "Esc        " + $t('shortcuts.cursorStop'),
+                  "F6         " + $t('shortcuts.focusPlan'),
                 ].join('\n');
                 try {
                   await navigator.clipboard.writeText(text);
@@ -480,6 +490,20 @@
               <div class="space-y-1.5">
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.finishWall')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">{$t('shortcuts.doubleClick')}</kbd></div>
                 <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.closeWall')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">C</kbd></div>
+                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.typeLength')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">0–9 ⏎</kbd></div>
+              </div>
+
+              <!-- Drawing by keyboard -->
+              <div class="flex items-center gap-2 mb-2 mt-5">
+                <span class="text-xs font-bold uppercase tracking-wider text-rose-500">{$t('shortcuts.keyboardDrawing')}</span>
+                <div class="flex-1 h-px bg-rose-100"></div>
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.cursorMove')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">←↑↓→</kbd></div>
+                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.cursorSteps')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">⇧ / Alt +←↑↓→</kbd></div>
+                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.cursorPlace')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Enter</kbd></div>
+                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.cursorStop')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">Esc</kbd></div>
+                <div class="flex justify-between"><span class="text-gray-600">{$t('shortcuts.focusPlan')}</span><kbd class="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono text-slate-700 border border-gray-200">F6</kbd></div>
               </div>
             </div>
           </div>

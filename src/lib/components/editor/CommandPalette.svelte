@@ -6,7 +6,7 @@
   import { tick } from 'svelte';
   import { modalDialog } from '$lib/utils/modalDialog';
   import { furnitureCatalog } from '$lib/utils/furnitureCatalog';
-  import { selectedTool, snapEnabled, placingFurnitureId, undo, redo, currentProject, viewMode, setOuterWallsLocked } from '$lib/stores/project';
+  import { selectedTool, chooseTool, snapEnabled, placingFurnitureId, undo, redo, currentProject, viewMode, setOuterWallsLocked } from '$lib/stores/project';
   import { exportAsJSON } from '$lib/utils/export';
   import { canPastePropertiesToSelection, pastePropertiesToSelection } from '$lib/stores/planClipboard';
   import { themePreference } from '$lib/stores/theme';
@@ -35,7 +35,7 @@
   };
 
   const tools: ResultItem[] = $derived([
-    { id: 't-select', name: $t('commandPalette.selectTool'), icon: '🔧', category: 'tool', categoryLabel: `🔧 ${$t('commandPalette.tool')}`, action: () => selectedTool.set('select') },
+    { id: 't-select', name: $t('commandPalette.selectTool'), icon: '🔧', category: 'tool', categoryLabel: `🔧 ${$t('commandPalette.tool')}`, action: () => chooseTool('select') },
     { id: 't-wall', name: $t('commandPalette.wallTool'), icon: '🔧', category: 'tool', categoryLabel: `🔧 ${$t('commandPalette.tool')}`, action: () => selectedTool.set('wall') },
     { id: 't-door', name: $t('commandPalette.doorTool'), icon: '🔧', category: 'tool', categoryLabel: `🔧 ${$t('commandPalette.tool')}`, action: () => selectedTool.set('door') },
     { id: 't-window', name: $t('commandPalette.windowTool'), icon: '🔧', category: 'tool', categoryLabel: `🔧 ${$t('commandPalette.tool')}`, action: () => selectedTool.set('window') },

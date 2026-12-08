@@ -28,6 +28,9 @@ npm run test:browser -- tests/browser/<name>.spec.ts --project=chromium
 - An imported plan draws once at zoom 1 and is fitted to the canvas a frame later. A browser test
   that reads canvas positions must wait for the fitted view (see `openPlan` in
   `tests/browser/dimension-editing.spec.ts`).
+- Source files have a size budget of 600 lines (`npm run file-size`, rules in `tooling/file-size.mjs`).
+  New files stay under it; the larger files listed in `tooling/file-size-baseline.json` may shrink
+  but not grow, so put new logic in a new file under `src/lib/utils/` and call it. CI warns, it does not fail.
 - CI fails on a high or critical `npm audit` advisory (`npm run audit:gate`). Do not add an
   exception to `tooling/audit-exceptions.json`; that is the maintainers' decision.
 

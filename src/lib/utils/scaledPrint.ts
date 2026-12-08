@@ -11,6 +11,7 @@ import { statedRooms } from './statedRoomArea';
 import { drawRooms, drawDoorOnWall, drawWindowOnWall, drawFurnitureItem, drawStair, drawColumn, drawAnnotations, drawPersistedMeasurements, drawTextAnnotations, drawEntourageItems } from './canvasRenderer';
 import { worldToScreen, type CanvasState } from './canvasInteraction';
 import { activePrintFloor, printPageLayout, type PrintInk, type PrintOptions } from './printLayout';
+import { drawNorthArrow, northArrowPlacement } from './northArrow';
 
 const PIXELS_PER_MM = 6;
 
@@ -27,7 +28,8 @@ function printInk(canvas: HTMLCanvasElement, project: Project, visibility: PlanE
 /** Preview and PDF use the same fixed physical page, independent of screen size/DPR. Layers hidden in the 2D view are left out. */
 export function renderPrintPage(canvas: HTMLCanvasElement, project: Project, options: PrintOptions, language: Locale = 'en', visibility: PlanExportVisibility = currentPlanExportVisibility()) {
   const source = activePrintFloor(project), floor = source && visiblePlanFloor(source, visibility);
-  const layout = floor && printPageLayout(floor, project.customEntourage, options, printInk(canvas, project, visibility, language));
+  const north = visibility.textAnnotations ? northArrowPlacement(project.north, floor) : null;
+  const layout = floor && printPageLayout(floor, project.customEntourage, options, printInk(canvas, project, visibility, language), north);
   if (!floor || !layout) return null;
   const ctx = canvas.getContext('2d')!;
   const { pageWidth, pageHeight, area, center, mmPerCm } = layout;
@@ -80,6 +82,7 @@ export function renderPrintPage(canvas: HTMLCanvasElement, project: Project, opt
   drawAnnotations(cs, floor, null, settings);
   drawPersistedMeasurements(cs, floor, null, settings);
   drawTextAnnotations(cs, floor, null, null);
+  drawNorthArrow(cs, north);
   ctx.restore();
   ctx.textAlign = 'left'; ctx.fillStyle = '#64748b'; ctx.font = '2.5px sans-serif';
   ctx.fillText(translate(language, 'print.sheetFooter'), 12, pageHeight - 7, pageWidth - 24);
@@ -94,7 +97,8 @@ export function renderPrintPage(canvas: HTMLCanvasElement, project: Project, opt
 
 export function createPrintPDF(canvas: HTMLCanvasElement, project: Project, options: PrintOptions, language: Locale = 'en', visibility: PlanExportVisibility = currentPlanExportVisibility()) {
   const source = activePrintFloor(project), floor = source && visiblePlanFloor(source, visibility);
-  const layout = floor && printPageLayout(floor, project.customEntourage, options, printInk(canvas, project, visibility, language));
+  const north = visibility.textAnnotations ? northArrowPlacement(project.north, floor) : null;
+  const layout = floor && printPageLayout(floor, project.customEntourage, options, printInk(canvas, project, visibility, language), north);
   if (!floor || !layout) throw new Error(translate(language, 'print.empty'));
   if (!layout.fits) throw new Error(translate(language, 'print.pdfOverflow'));
   const pdf = new jsPDF({ unit: 'mm', format: options.pageSize, orientation: options.orientation });

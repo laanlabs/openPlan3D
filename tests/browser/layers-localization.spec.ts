@@ -64,14 +64,14 @@ for (const width of [1440, 390]) test(`Portuguese layers preserve visibility, se
     await expect(walls).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Mais ações', exact: true }).click();
-    await page.getByRole('button', { name: 'Camadas', exact: true }).click();
+    await page.getByRole('button', { name: 'Lista de elementos', exact: true }).click();
   } else {
-    const layers = page.getByRole('button', { name: 'Alternar painel de camadas', exact: true });
+    const layers = page.getByRole('button', { name: 'Alternar lista de elementos', exact: true });
     await expect(layers).toHaveAttribute('aria-expanded', 'false');
     await layers.click();
     await expect(layers).toHaveAttribute('aria-expanded', 'true');
   }
-  await expect(page.locator('div').filter({ hasText: /^🗂 Camadas$/ })).toBeVisible();
+  await expect(page.locator('div').filter({ hasText: /^🗂 Lista de elementos$/ })).toBeVisible();
   const hide = page.getByTitle('Ocultar Paredes', { exact: true });
   await hide.focus();
   await page.keyboard.press('Space');

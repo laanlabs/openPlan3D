@@ -37,7 +37,7 @@ test('the bar reads by task and Tab follows it', async ({ page }) => {
   expect(leftToRight).toBe(true);
   expect(names).toEqual([
     'Projects', 'Untitled Project', 'Current floor', 'Rename floor', 'Add Floor', '2D', '3D', 'Plan', 'Elevation',
-    'Undo', 'Toggle Undo History', 'Redo', 'Select mode', 'Pan mode', 'Snap to Grid', 'Snap 25 cm', 'Toggle Furniture', 'Toggle Layers Panel',
+    'Undo', 'Toggle Undo History', 'Redo', 'Select mode', 'Pan mode', 'Snap to Grid', 'Snap 25 cm', 'Toggle Furniture', 'Toggle Element List',
     'File', 'Save', 'Version History', 'Area Summary', 'Settings', 'Keyboard Shortcuts',
   ]);
   // The save state is the last thing in the bar and is text, not a control.
@@ -228,7 +228,7 @@ for (const width of [1024, 768, 390]) {
     await bar(page).getByRole('button', { name: de['toolbarView.moreActions'], exact: true }).click();
     const menu = bar(page).locator('[data-popup="menu"]');
     const items = await menu.locator('button:visible, a:visible').allTextContents();
-    for (const key of ['floorControls.rename', 'toolbarView.pan', 'toolbarView.snap', 'toolbarView.showFurniture', 'layers.title', 'toolbarView.elevationView', 'versions.title', 'areaSummary.title', 'settings.title', 'shortcuts.title', 'help.userGuide'] as const) {
+    for (const key of ['floorControls.rename', 'toolbarView.pan', 'toolbarView.snap', 'toolbarView.showFurniture', 'layers.listTitle', 'toolbarView.elevationView', 'versions.title', 'areaSummary.title', 'settings.title', 'shortcuts.title', 'help.userGuide'] as const) {
       expect(items.some(text => text.includes(de[key])), de[key]).toBe(true);
     }
     // The snap step sits under the snap switch; zoom is not repeated here.

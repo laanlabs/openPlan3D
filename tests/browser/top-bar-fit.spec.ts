@@ -101,7 +101,7 @@ for (const { language, width } of cases) {
       [words['versions.title'], words['versions.title']],
       [words['areaSummary.title'], words['areaSummary.title']],
       [words['settings.title'], words['settings.title']],
-      [words['editorPanels.layers'], words['layers.title']],
+      [words['editorPanels.layers'], words['layers.listTitle']],
       [words['shortcuts.title'], words['shortcuts.title']],
     ];
     const missing = movable.filter(([inBar]) => !names.includes(inBar));

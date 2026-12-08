@@ -5,6 +5,7 @@ import { wallPointAt, entourageAspect } from './canvasRenderer';
 import { planContentBounds } from './planContentBounds';
 import { getRoomPolygon } from './roomDetection';
 import { statedRooms } from './statedRoomArea';
+import { northArrowBounds } from './northArrow';
 
 export type PrintOptions = { pageSize: 'a4' | 'letter'; orientation: 'landscape' | 'portrait'; scale: 'fit' | 25 | 50 | 100 | 200 };
 export type Bounds = { minX: number; minY: number; maxX: number; maxY: number };
@@ -58,9 +59,15 @@ export type PrintInk = {
  * not crop them. Captions keep their size on paper, so their extent in plan centimetres grows as the
  * scale shrinks: Fit is measured again at each scale until it settles.
  */
-export function printPageLayout(floor: Floor, customEntourage: CustomEntourageDef[] | undefined, options: PrintOptions, ink?: PrintInk) {
+export function printPageLayout(floor: Floor, customEntourage: CustomEntourageDef[] | undefined, options: PrintOptions, ink?: PrintInk, north?: Point | null) {
   const geometry = printBounds(floor, customEntourage);
   if (!geometry) return null;
+  // The north arrow is part of the drawing: Fit and the overflow check keep it on the page.
+  if (north) {
+    const b = northArrowBounds(north);
+    geometry.minX = Math.min(geometry.minX, b.minX); geometry.minY = Math.min(geometry.minY, b.minY);
+    geometry.maxX = Math.max(geometry.maxX, b.maxX); geometry.maxY = Math.max(geometry.maxY, b.maxY);
+  }
   let layout = calculatePrintLayout(geometry, options);
   if (!ink) return layout;
   const rooms = ink.roomLabels || ink.roomDimensions ? statedRooms(floor, ink.wallMeasureMode).map(room => ({ room, polygon: getRoomPolygon(room, floor.walls) })) : [];
