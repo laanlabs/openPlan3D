@@ -23,6 +23,9 @@ import { doorJoin } from '$lib/utils/scanAlignment';
 import { nudgeFloor, type NudgeOutcome } from '$lib/utils/nudge';
 import { isWallLocked, lockedWallIds, nextWallLock, outerWallLock, unlockedWallUpdates } from '$lib/utils/wallLock';
 import { noticeWallLocked, withdrawUndoNotice } from './planNotice';
+import { announce, quietly } from './announce';
+import { locale, translate } from '$lib/i18n';
+import { undoMessage } from '$lib/i18n/undoMessages';
 
 
 function uid(): string {
@@ -302,6 +305,12 @@ function restoreHistoryProject(state: string, selection?: SelectionSnapshot) {
   pruneFloorContext(project);
 }
 
+/** Tell screen readers what Undo or Redo just did, in the words the history panel uses for the step. */
+function sayHistory(message: 'announce.undone' | 'announce.redone', description: string) {
+  const language = get(locale);
+  announce(translate(language, message, { action: undoMessage(description, language) }));
+}
+
 export function undo() {
   withdrawUndoNotice();
   resetCoalescing();
@@ -309,7 +318,8 @@ export function undo() {
   if (!prev) return;
   const cur = get(currentProject);
   if (cur) pushHistory(redoStack, { state: JSON.stringify(cur), description: prev.description, timestamp: prev.timestamp, selection: captureSelection() });
-  restoreHistoryProject(prev.state, prev.selection);
+  quietly(() => restoreHistoryProject(prev.state, prev.selection));
+  sayHistory('announce.undone', prev.description);
   syncHistoryStore();
 }
 
@@ -320,7 +330,8 @@ export function redo() {
   if (!next) return;
   const cur = get(currentProject);
   if (cur) pushHistory(undoStack, { state: JSON.stringify(cur), description: next.description, timestamp: next.timestamp, selection: captureSelection() });
-  restoreHistoryProject(next.state, next.selection);
+  quietly(() => restoreHistoryProject(next.state, next.selection));
+  sayHistory('announce.redone', next.description);
   syncHistoryStore();
 }
 
@@ -344,7 +355,8 @@ export function jumpToUndoStep(targetIndex: number) {
     state = entry.state;
     selection = entry.selection;
   }
-  restoreHistoryProject(state, selection);
+  quietly(() => restoreHistoryProject(state, selection));
+  announce(translate(get(locale), 'announce.undoneSteps', { count: stepsBack }));
   syncHistoryStore();
 }
 

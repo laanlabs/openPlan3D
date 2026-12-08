@@ -86,6 +86,24 @@ file as the detailed backlog and evidence history.
   Plans already made from a template are not changed. Open: rooms in templates have no
   names or types; kitchens have no fixtures; the L-Shaped House's living room is still
   only 2.5 m deep between the bedrooms and the outside wall.
+## Drawing by keyboard and announcements (#174, point 5) — December 7
+
+- **Keyboard cursor and live region (#174).** The plan could not be drawn on without a
+  mouse and screen readers heard nothing when it changed. Now, with a drawing or placing
+  tool, the arrow keys move a crosshair (`src/lib/utils/keyboardCursor.ts`) and Enter or
+  Space runs the canvas's own click code at that point, so each tool places as a click
+  does; typed wall lengths continue from there. One live region
+  (`stores/announce.ts`, `LiveAnnouncer.svelte`, `utils/planAnnouncements.ts`) reads out
+  elements added and deleted, keyboard moves, Undo/Redo, tool, floor and selection; it
+  watches the project store, so no editing code calls it. No file format change.
+  Changed for existing users: with a tool active the arrow keys move the cursor instead
+  of nudging the selection; Escape pressed while the keyboard cursor shows ends the wall
+  chain first and leaves the tool on the second press; **F6** moves focus to the plan.
+  Open: **Tab** is the 2D/3D shortcut on the page
+  and on the plan, so focus cannot leave the plan with Tab and a new page cannot be
+  entered with it (owner's decision); no keyboard way to select one existing element;
+  Alt+arrows may be taken by a browser or screen reader; not tried with VoiceOver, NVDA
+  or JAWS; room and elevation tools are not covered.
 
 ## Move and fit the background image (#170) — December 7
 
