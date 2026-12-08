@@ -41,7 +41,13 @@ version history are saved in this browser." (See
 - **Templates** opens **Floor Plan Templates**, "Complete house layouts with
   walls, doors & windows": Studio Apartment (~30m²), 1-Bedroom Apartment
   (~50m²), 2-Bedroom House (~80m²), Open Concept Home (~100m²) and L-Shaped
-  House (~120m²). Choosing one creates a new project from it.
+  House (~120m²). Choosing one creates a new project from it. Each is a
+  home you can walk through: every room is reached through a door from the
+  front door, doors and windows sit in clear stretches of wall away from
+  corners and wall joints, and the furniture stands clear of the doorways.
+  The 2-Bedroom House has a hallway 1.2 m wide between the living room, both
+  bedrooms and the bathroom; the L-Shaped House has its garage door on the
+  outside wall and a door from the garage into the house.
 - Each card has a menu ("Project actions for …") with **Open**, **Rename**,
   **Duplicate** and **Delete**. On a desktop the menu button appears when you
   point at a card. Deleting asks: "Delete “name” and its version history from

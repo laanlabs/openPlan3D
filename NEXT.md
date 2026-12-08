@@ -54,6 +54,27 @@ file as the detailed backlog and evidence history.
   its right, so a compass bearing maps to `180 − north.angle − bearing`; the Noon
   preset now lights from the top of the plan, so following north would change how
   existing plans look at noon); no compass in 3D; the letter is "N" in every language.
+## House templates that work as homes (#172) — December 7
+
+- **The five house templates (#172).** A user reported doors and windows over wall
+  joints, a dead-end hallway, a space with no door and a wall drawn twice. A new unit
+  test (`tests/house-template-layout.test.ts`) reads every template as the app does and
+  uses the app's own room detection and Edge to edge opening distances; on the old
+  templates it found 43 problems, more than the report: besides the reported ones,
+  several windows and doors were at the wrong end of walls drawn right to left (the
+  2-Bedroom House's "bathroom" window was in the living room), the Open Concept Home's
+  second bathroom was not a room, the L-Shaped House's garage door opened into a
+  bathroom and its second bathroom cut the dining end off behind one door, one wall
+  stood loose in the 1-Bedroom Apartment, and furniture stood in doorways and through
+  walls. The templates now pass: openings at least 5 cm clear of wall faces and ends, no
+  doubled or loose walls, every room reached by doors from the front door, no room
+  under 1.2 m, windows only in outside walls, furniture inside its room and out of the
+  doorways. Sizes, room programmes, names and descriptions are unchanged; the 2-Bedroom
+  House has 5 rooms instead of 7 (a real hallway replaces a corridor and two 1 m
+  strips). Openings are now placed by plan coordinate, not by a fraction of the wall.
+  Plans already made from a template are not changed. Open: rooms in templates have no
+  names or types; kitchens have no fixtures; the L-Shaped House's living room is still
+  only 2.5 m deep between the bedrooms and the outside wall.
 
 ## Move and fit the background image (#170) — December 7
 
