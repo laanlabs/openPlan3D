@@ -4,6 +4,119 @@ The user-facing goal status is maintained in [STATUS.md](STATUS.md). Update it
 when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
+## Stalled share uploads are tried once more — December 7
+
+- **Share uploads from the iPhone.** Production logs for November 30 to December 7: 2,370
+  uploads to `/api/handoffs` accepted (median 0.23 s), 8 answered 503 after 5.1 s with
+  `handoff_unavailable` / `network`, three of them in a row from one phone. A storage call
+  stalled until its 5 s limit, most likely the first one (the ledger read), since the
+  answer came after 5.1 s. The two small reads (ledger, object metadata) now get 3.5 s
+  and one more try of 5 s, logging `handoff_storage_retry`. Writes and downloads keep a
+  single try: a write whose answer was lost would be counted or stored twice. To check
+  after release: count
+  `handoff_storage_retry` against `handoff_unavailable`. Not looked into: which storage
+  call stalls, and whether a failed upload keeps its quota reservation.
+
+## File-size budget and kept unknown fields (#177, #176) — December 7
+
+- **File-size budget (#177).** `npm run file-size` (`tooling/file-size.mjs`) checks that
+  source files stay within 600 lines. The ten files that are larger today are listed in
+  `tooling/file-size-baseline.json` and may shrink but not grow; locale dictionaries are
+  left out. CI prints warnings and does not fail. Not done: splitting `FloorPlanCanvas`
+  and `ThreeViewer`, a linter, and making the check an error.
+- **Unknown fields (#176).** `docs/project-package-v1.md` now states that fields the editor
+  does not know are kept in the web project, with what to expect on copy and delete;
+  `tests/project-unknown-fields.test.ts` holds it. No data model change.
+
+## Pan mode no longer swallows a placement (#173) — December 7
+
+- **Pan mode gives way to a choice (#173).** With Pan mode (the hand) on, an object
+  picked in the Objects panel, stairs, a column, a symbol, a tool from the Build panel
+  or command palette, Fit to Plan, the elevation wall pick and the scan door join all
+  looked armed, but the click only moved the view. Only W, D, V, T, M and N switched the
+  hand off. Now the stores that hold "what the next click does" are made with
+  `armingStore` (`src/lib/utils/armingStore.ts`), which switches the hand off on every
+  armed write, so a new panel cannot forget it. Kept as it was: switching the hand on
+  while something is picked pauses the placement and Select mode resumes it.
+
+## Two panels called Layers (#174) — December 7
+
+- **Element List (#173).** The side panel opened with **L** (every element on the floor,
+  click to select) and the status bar's show/hide popover were both headed "Layers".
+  The list is now the **Element List** in its heading, its round button, the More menu
+  and the shortcut help, in all eight languages (new key `layers.listTitle`; the values
+  of `shortcuts.layers`, `editorPanels.layers` and `editorPanels.layersTitle` changed).
+  The popover keeps the name Layers, so the print and export notices that point to
+  "Layers" still hold. The panels themselves are unchanged. The command palette has no
+  entry for either panel.
+## North arrow — December 7
+
+- **North arrow.** A project can have a north direction: `north: { angle, showArrow?,
+  position? }` on the project, `angle` in degrees clockwise from the plan's up
+  direction (0–360, 0 = up), absent = not set and nothing drawn. Set in Settings →
+  Project → North arrow or in Properties with the arrow selected; on the plan the
+  arrow is dragged to place it and turned by a handle (free in whole degrees, 15°
+  steps with Shift, as the furniture rotate handle). One north for all floors; the
+  arrow is on every floor, beside the top right corner of that floor's plan until it
+  is placed. It is drawn with the Text notes layer in Print Layout, PNG, SVG, PDF and
+  DXF (`NORTH` layer), and the sheet grows to hold it (`src/lib/utils/northArrow.ts`,
+  `NorthControls.svelte`). Web-only: project JSON and the package's `web.json`; the
+  interchange format and native `plan.json` are unchanged. Open: the symbol has a
+  fixed size (60 cm across on the plan); the 3D sun does not follow north (the
+  viewer's azimuth is a view setting measured from the plan's down direction towards
+  its right, so a compass bearing maps to `180 − north.angle − bearing`; the Noon
+  preset now lights from the top of the plan, so following north would change how
+  existing plans look at noon); no compass in 3D; the letter is "N" in every language.
+## House templates that work as homes (#172) — December 7
+
+- **The five house templates (#172).** A user reported doors and windows over wall
+  joints, a dead-end hallway, a space with no door and a wall drawn twice. A new unit
+  test (`tests/house-template-layout.test.ts`) reads every template as the app does and
+  uses the app's own room detection and Edge to edge opening distances; on the old
+  templates it found 43 problems, more than the report: besides the reported ones,
+  several windows and doors were at the wrong end of walls drawn right to left (the
+  2-Bedroom House's "bathroom" window was in the living room), the Open Concept Home's
+  second bathroom was not a room, the L-Shaped House's garage door opened into a
+  bathroom and its second bathroom cut the dining end off behind one door, one wall
+  stood loose in the 1-Bedroom Apartment, and furniture stood in doorways and through
+  walls. The templates now pass: openings at least 5 cm clear of wall faces and ends, no
+  doubled or loose walls, every room reached by doors from the front door, no room
+  under 1.2 m, windows only in outside walls, furniture inside its room and out of the
+  doorways. Sizes, room programmes, names and descriptions are unchanged; the 2-Bedroom
+  House has 5 rooms instead of 7 (a real hallway replaces a corridor and two 1 m
+  strips). Openings are now placed by plan coordinate, not by a fraction of the wall.
+  Plans already made from a template are not changed. Open: rooms in templates have no
+  names or types; kitchens have no fixtures; the L-Shaped House's living room is still
+  only 2.5 m deep between the bedrooms and the outside wall.
+## Drawing by keyboard and announcements (#174, point 5) — December 7
+
+- **Keyboard cursor and live region (#174).** The plan could not be drawn on without a
+  mouse and screen readers heard nothing when it changed. Now, with a drawing or placing
+  tool, the arrow keys move a crosshair (`src/lib/utils/keyboardCursor.ts`) and Enter
+  runs the canvas's own click code at that point, so each tool places as a click
+  does; typed wall lengths continue from there. One live region
+  (`stores/announce.ts`, `LiveAnnouncer.svelte`, `utils/planAnnouncements.ts`) reads out
+  elements added and deleted, keyboard moves, Undo/Redo, tool, floor and selection; it
+  watches the project store, so no editing code calls it. No file format change.
+  Changed for existing users: with a tool active the arrow keys move the cursor instead
+  of nudging the selection; Escape pressed while the keyboard cursor shows ends the wall
+  chain first and leaves the tool on the second press; **F6** moves focus to the plan.
+  Open: **Tab** is the 2D/3D shortcut on the page
+  and on the plan, so focus cannot leave the plan with Tab and a new page cannot be
+  entered with it (owner's decision); no keyboard way to select one existing element;
+  Alt+arrows may be taken by a browser or screen reader; not tried with VoiceOver, NVDA
+  or JAWS; room and elevation tools are not covered.
+## Top bar cut off at 1280 px (#174) — December 7
+
+- **Nothing in the top bar is cut off.** At exactly 1280 px (where the full row starts) the
+  bar was wider than the window in German (63 px, Save cut in half) and French (6 px), and in
+  Japanese the squeezed labels broke into two lines taller than the bar. From 1280 to 1439 px
+  the **Projects** and **Export** labels now give way to their icons (names kept for tooltips
+  and screen readers), and top bar labels never wrap. `tests/browser/top-bar-fit.spec.ts`
+  checks every control at 1440, 1280, 1180, 1024, 820, 768 and 390 px in English, German
+  and Japanese, and at 1280 px in the other five languages. A long project name is still
+  shortened with an ellipsis, as before.
+
 ## Move and fit the background image (#170) — December 7
 
 - **Background image placement (#170).** An imported image sat centred on 0,0 and

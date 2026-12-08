@@ -1,0 +1,15 @@
+{
+  "budget": 600,
+  "files": {
+    "src/lib/components/editor/FloorPlanCanvas.svelte": 4921,
+    "src/lib/components/viewer3d/ThreeViewer.svelte": 2941,
+    "src/lib/utils/canvasRenderer.ts": 1879,
+    "src/lib/utils/furnitureModels3d.ts": 1841,
+    "src/lib/stores/project.ts": 1809,
+    "src/lib/components/sidebar/PropertiesPanel.svelte": 1279,
+    "src/lib/utils/furnitureIcons.ts": 1017,
+    "src/lib/utils/roomplanImport.ts": 975,
+    "src/lib/utils/export.ts": 963,
+    "src/lib/components/toolbar/TopBar.svelte": 817
+  }
+}

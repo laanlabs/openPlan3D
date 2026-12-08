@@ -6,6 +6,8 @@ import { parseQuotaState, type QuotaSnapshot, type QuotaState, type QuotaStore }
 // IAM still limits this token to the existing runtime identity's permissions.
 const auth = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/devstorage.full_control'] });
 export const HANDOFF_LEDGER = '_system/handoff-admission-v1';
+/** Time allowed for the first try of a small read and for its one retry. */
+const READ_ATTEMPTS_MS = [3500, 5000];
 
 export class HandoffStorageFailure extends Error {
   constructor(public operation: 'credentials' | 'network' | 'ledger-read' | 'ledger-format' | 'ledger-write' | 'object-create' | 'object-read' | 'object-patch' | 'object-delete', public status?: number) {
@@ -25,19 +27,30 @@ export class HandoffStorage implements QuotaStore {
     this.bucketUrl = `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(bucket)}/o`;
   }
 
-  private async send(url: string, init: RequestInit = {}) {
+  private async send(url: string, init: RequestInit = {}, retry = false) {
     let token;
     try { token = await this.accessToken(); }
     catch { throw new HandoffStorageFailure('credentials'); }
     if (!token) throw new HandoffStorageFailure('credentials');
     const headers = new Headers(init.headers);
     headers.set('Authorization', `Bearer ${token}`);
-    try { return await this.request(url, { ...init, headers, signal: AbortSignal.timeout(5000) }); }
-    catch { throw new HandoffStorageFailure('network'); }
+    // About one upload in 300 stalled on its first storage call, which normally takes 0.3 s (production
+    // logs, December 2026). Only calls that read a small answer and change nothing (`retry`) get a short
+    // first try and a second one. Writes and downloads keep one try of 5 s: a write whose answer was lost
+    // would be counted or stored twice, and a large body may fairly need the time.
+    const attempts = retry ? READ_ATTEMPTS_MS : [5000];
+    for (const [attempt, timeout] of attempts.entries()) {
+      try { return await this.request(url, { ...init, headers, signal: AbortSignal.timeout(timeout) }); }
+      catch {
+        if (attempt === attempts.length - 1) break;
+        console.warn(JSON.stringify({ event: 'handoff_storage_retry' }));
+      }
+    }
+    throw new HandoffStorageFailure('network');
   }
 
   async read(): Promise<QuotaSnapshot | null> {
-    const response = await this.send(`${this.bucketUrl}/${encodeURIComponent(this.ledgerName)}?fields=generation,metageneration,metadata`);
+    const response = await this.send(`${this.bucketUrl}/${encodeURIComponent(this.ledgerName)}?fields=generation,metageneration,metadata`, {}, true);
     if (response.status === 404) { await response.body?.cancel(); return null; }
     if (!response.ok) { await response.body?.cancel(); throw new HandoffStorageFailure('ledger-read', response.status); }
     try {
@@ -77,7 +90,7 @@ export class HandoffStorage implements QuotaStore {
 
   /** Custom metadata plus preconditions for one object, or null when it does not exist. */
   async metadata(name: string): Promise<{ metadata: Record<string, string>; generation: string; metageneration: string; size: number } | null> {
-    const response = await this.send(`${this.bucketUrl}/${encodeURIComponent(name)}?fields=generation,metageneration,metadata,size`);
+    const response = await this.send(`${this.bucketUrl}/${encodeURIComponent(name)}?fields=generation,metageneration,metadata,size`, {}, true);
     if (response.status === 404) { await response.body?.cancel(); return null; }
     if (!response.ok) { await response.body?.cancel(); throw new HandoffStorageFailure('object-read', response.status); }
     const data = await response.json();

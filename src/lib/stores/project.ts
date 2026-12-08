@@ -6,7 +6,9 @@ import { duplicatePlanSelection, pasteClipboardSelection, shiftedOpeningPosition
 import { applyCopiedProperties, type PropertyPaste } from '$lib/utils/pasteProperties';
 import { settleStacks } from '$lib/utils/furnitureStacking';
 import { writable, derived, get, type Writable } from 'svelte/store';
-import type { Project, Floor, Wall, Door, Window as Win, FurnitureItem, Point, Stair, Column, BackgroundImage, GuideLine, ElementGroup, EntourageItem, InterchangeState } from '$lib/models/types';
+import { armingStore } from '$lib/utils/armingStore';
+import type { Project, Floor, Wall, Door, Window as Win, FurnitureItem, Point, Stair, Column, BackgroundImage, GuideLine, ElementGroup, EntourageItem, InterchangeState, NorthSetting } from '$lib/models/types';
+import { normalizeNorthAngle } from '$lib/utils/northArrow';
 import { planWallResize, finitePoint, validPositiveDimension, validOpeningPosition, type WallEndpoint } from '$lib/utils/wallEditing';
 import { getOuterWalls } from '$lib/utils/outerWalls';
 import { defaultProjectName } from '$lib/utils/defaultNames';
@@ -21,6 +23,9 @@ import { doorJoin } from '$lib/utils/scanAlignment';
 import { nudgeFloor, type NudgeOutcome } from '$lib/utils/nudge';
 import { isWallLocked, lockedWallIds, nextWallLock, outerWallLock, unlockedWallUpdates } from '$lib/utils/wallLock';
 import { noticeWallLocked, withdrawUndoNotice } from './planNotice';
+import { announce, quietly } from './announce';
+import { locale, translate } from '$lib/i18n';
+import { undoMessage } from '$lib/i18n/undoMessages';
 
 
 function uid(): string {
@@ -53,7 +58,16 @@ export const activeFloor = derived(currentProject, ($p) => {
 });
 
 export type Tool = 'select' | 'wall' | 'door' | 'window' | 'furniture' | 'text' | 'measure' | 'annotate';
-export const selectedTool = writable<Tool>('select');
+/** Choosing anything to draw, place, measure or pick on the plan switches "move the view" off; see armingStore. */
+function handOff() { panMode.set(false); }
+const isSet = (value: unknown) => value !== null && value !== false;
+export const selectedTool = armingStore<Tool>('select', (tool) => tool !== 'select', handOff);
+
+/** The user picked a tool by name (Build panel, command palette): the hand goes off for Select too, as with V. */
+export function chooseTool(tool: Tool) {
+  handOff();
+  selectedTool.set(tool);
+}
 
 /** Shared activation for the sidebar and keyboard measurement tools. */
 export function activateMeasurementTool(tool: 'measure' | 'annotate') {
@@ -291,6 +305,12 @@ function restoreHistoryProject(state: string, selection?: SelectionSnapshot) {
   pruneFloorContext(project);
 }
 
+/** Tell screen readers what Undo or Redo just did, in the words the history panel uses for the step. */
+function sayHistory(message: 'announce.undone' | 'announce.redone', description: string) {
+  const language = get(locale);
+  announce(translate(language, message, { action: undoMessage(description, language) }));
+}
+
 export function undo() {
   withdrawUndoNotice();
   resetCoalescing();
@@ -298,7 +318,8 @@ export function undo() {
   if (!prev) return;
   const cur = get(currentProject);
   if (cur) pushHistory(redoStack, { state: JSON.stringify(cur), description: prev.description, timestamp: prev.timestamp, selection: captureSelection() });
-  restoreHistoryProject(prev.state, prev.selection);
+  quietly(() => restoreHistoryProject(prev.state, prev.selection));
+  sayHistory('announce.undone', prev.description);
   syncHistoryStore();
 }
 
@@ -309,7 +330,8 @@ export function redo() {
   if (!next) return;
   const cur = get(currentProject);
   if (cur) pushHistory(undoStack, { state: JSON.stringify(cur), description: next.description, timestamp: next.timestamp, selection: captureSelection() });
-  restoreHistoryProject(next.state, next.selection);
+  quietly(() => restoreHistoryProject(next.state, next.selection));
+  sayHistory('announce.redone', next.description);
   syncHistoryStore();
 }
 
@@ -333,7 +355,8 @@ export function jumpToUndoStep(targetIndex: number) {
     state = entry.state;
     selection = entry.selection;
   }
-  restoreHistoryProject(state, selection);
+  quietly(() => restoreHistoryProject(state, selection));
+  announce(translate(get(locale), 'announce.undoneSteps', { count: stepsBack }));
   syncHistoryStore();
 }
 
@@ -678,14 +701,14 @@ export function moveColumn(id: string, position: Point) {
 }
 
 /** Tool for placing columns */
-export const placingColumn = writable<boolean>(false);
+export const placingColumn = armingStore<boolean>(false, isSet, handOff);
 export const placingColumnShape = writable<'round' | 'square'>('round');
 
 /** Tool for placing stairs */
-export const placingStair = writable<boolean>(false);
+export const placingStair = armingStore<boolean>(false, isSet, handOff);
 
 // --- Entourage (2D presentation symbols) ---
-export const placingEntourageId = writable<string | null>(null);
+export const placingEntourageId = armingStore<string | null>(null, isSet, handOff);
 
 export function addEntourageItem(defId: string, position: Point, width: number): string {
   const id = uid();
@@ -743,7 +766,7 @@ export function addCustomEntourage(name: string, dataUrl: string, aspect: number
 }
 
 /** Scale calibration mode */
-export const calibrationMode = writable<boolean>(false);
+export const calibrationMode = armingStore<boolean>(false, isSet, handOff);
 export const calibrationPoints = writable<Point[]>([]);
 
 /** Delete a room's exclusive boundary and metadata, preserving neighboring rooms. */
@@ -1187,6 +1210,47 @@ export function updateProjectDescription(description: string) {
   currentProject.set({ ...p });
 }
 
+/** Apply one change to `project.north`; identical values record nothing. Inside an undo group this is one frame of a drag. */
+function changeNorth(change: (north: NorthSetting) => void, record: () => void) {
+  const p = get(currentProject);
+  if (!p) return;
+  const next: NorthSetting = { ...(p.north ?? { angle: 0 }) };
+  change(next);
+  if (JSON.stringify(next) === JSON.stringify(p.north)) return;
+  record();
+  p.north = next;
+  p.updatedAt = new Date();
+  currentProject.set({ ...p });
+}
+
+/** North, in degrees clockwise from the plan's up direction. Sets it at 0–360 whatever is passed; typing shares one Undo step. */
+export function setNorthAngle(angle: number) {
+  if (!Number.isFinite(angle)) return;
+  changeNorth(north => { north.angle = normalizeNorthAngle(angle); }, () => snapshot('Set north direction', 'north-angle'));
+}
+
+/** Show or hide the arrow on the plan and in its exports. Showing it on a project without north sets north to up. */
+export function setNorthArrowShown(shown: boolean) {
+  if (!shown && !get(currentProject)?.north) return;
+  changeNorth(north => { if (shown) delete north.showArrow; else north.showArrow = false; }, () => snapshot('Changed north arrow'));
+}
+
+/** Place the arrow (plan centimetres, every floor), or pass null to return it to its automatic place beside the plan. */
+export function moveNorthArrow(position: Point | null) {
+  if (position && !(Number.isFinite(position.x) && Number.isFinite(position.y))) return;
+  changeNorth(north => { if (position) north.position = { x: position.x, y: position.y }; else delete north.position; }, () => snapshot('Moved north arrow'));
+}
+
+/** Forget the north direction: the project is as it was before north was set. */
+export function clearNorth() {
+  const p = get(currentProject);
+  if (!p || p.north === undefined) return;
+  snapshot('Removed north direction');
+  delete p.north;
+  p.updatedAt = new Date();
+  currentProject.set({ ...p });
+}
+
 export function loadProject(project: Project) {
   undoStack.length = 0;
   redoStack.length = 0;
@@ -1253,6 +1317,14 @@ export function selectImportedElements(floorId: string, ids: string[]) {
  *  (see utils/moveToFloor), as one undo step. The target floor becomes the active one with the
  *  moved elements selected. Returns their ids; nothing changes when nothing would move. */
 export function moveSelectionToFloor(ids: ReadonlySet<string>, targetFloorId: string): string[] {
+  // Said in its own words: the elements leave the active floor first, which would be heard as a deletion.
+  const moved = quietly(() => moveSelectionToFloorQuietly(ids, targetFloorId));
+  const floor = moved.length ? get(currentProject)?.floors.find(f => f.id === targetFloorId) : undefined;
+  if (floor) announce(translate(get(locale), 'announce.floor', { name: floor.name }));
+  return moved;
+}
+
+function moveSelectionToFloorQuietly(ids: ReadonlySet<string>, targetFloorId: string): string[] {
   const p = get(currentProject);
   if (!p || !ids.size || targetFloorId === p.activeFloorId) return [];
   const source = p.floors.find(f => f.id === p.activeFloorId), target = p.floors.find(f => f.id === targetFloorId);
@@ -1270,7 +1342,7 @@ export function moveSelectionToFloor(ids: ReadonlySet<string>, targetFloorId: st
 }
 
 /** Door-to-door scan alignment: the door picked first, until a second door is clicked or the mode is cancelled. */
-export const doorJoinMode = writable<{ firstDoorId: string } | null>(null);
+export const doorJoinMode = armingStore<{ firstDoorId: string } | null>(null, isSet, handOff);
 
 /**
  * Carry the wall group holding `movingDoorId` onto the far side of `targetDoorId`'s wall
@@ -1293,7 +1365,7 @@ export const selectedRoomId = writable<string | null>(null);
 /** Detected rooms (synced from canvas room detection) */
 export const detectedRoomsStore = writable<import('$lib/models/types').Room[]>([]);
 /** catalogId currently being placed (null = not placing) */
-export const placingFurnitureId = writable<string | null>(null);
+export const placingFurnitureId = armingStore<string | null>(null, isSet, handOff);
 /** Rotation angle for furniture being placed */
 export const placingRotation = writable<number>(0);
 /** Door subtype currently selected for placement */
@@ -1727,7 +1799,7 @@ export function findGroupForElement(floor: Floor, elementId: string): ElementGro
 export const elevationWallId = writable<string | null>(null);
 /** Armed when Elevation is requested with no wall selected: the next wall
  *  clicked in the plan canvas opens its elevation; empty click / Esc cancels */
-export const elevationPickMode = writable<boolean>(false);
+export const elevationPickMode = armingStore<boolean>(false, isSet, handOff);
 
 // Zoom store for 2D canvas — shared between FloorPlanCanvas and TopBar
 export const canvasZoom = writable<number>(1);

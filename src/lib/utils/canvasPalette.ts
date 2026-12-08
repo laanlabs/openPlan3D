@@ -55,6 +55,9 @@ export interface CanvasPalette {
   elevationDoorStroke: string;
   elevationWindowFill: string;
   elevationWindowStroke: string;
+  /** The keyboard cursor's crosshair, and the halo that keeps it readable over walls and furniture. */
+  keyCursor: string;
+  keyCursorHalo: string;
   /**
    * A colour that belongs to the project or the settings (text notes, dimension lines, furniture),
    * as drawn on this canvas. Saved values are never changed.
@@ -101,6 +104,8 @@ export const LIGHT_CANVAS: CanvasPalette = {
   elevationDoorStroke: '#b45309',
   elevationWindowFill: '#dbeafe',
   elevationWindowStroke: '#2563eb',
+  keyCursor: '#be123c',
+  keyCursorHalo: '#ffffff',
   legible: color => color,
 };
 
@@ -144,6 +149,8 @@ export const DARK_CANVAS: CanvasPalette = {
   elevationDoorStroke: '#f59e0b',
   elevationWindowFill: '#1e3a5f',
   elevationWindowStroke: '#60a5fa',
+  keyCursor: '#fda4af',
+  keyCursorHalo: '#111827',
   legible: color => asVisibleOnDark(color),
 };
 

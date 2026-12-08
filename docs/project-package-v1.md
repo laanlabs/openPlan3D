@@ -83,6 +83,27 @@ Version-history records with package attachments now use `{format: "openplan3d-h
 
 Undo/redo retains at most 50 steps and approximately 32 MiB of serialized strings per direction, always keeping the latest step for an existing oversized project. Large projects may therefore have fewer undo steps. Saved versions remain separate from undo history.
 
+## Fields the editor does not know
+
+A host app or a fork may add its own fields to the web project (the JSON export and `web.json`): on
+the project itself, on a floor, or on a wall, door, window or other element. The editor does not
+read them and does not show them, but it keeps them: they survive opening the file, editing,
+undo and redo, saving, the JSON export and the package's `web.json`. For example, a file with
+`buildings`, `site`, `floors[].buildingId` or `floors[].roof` comes back with those fields unchanged.
+
+What to expect:
+
+- Unknown fields are not validated. A later editor version may start using a name; pick names
+  that are unlikely to collide, or tell us in an issue which ones you use.
+- A copy carries them along: a duplicated element or a floor added as a copy has the same unknown
+  fields as its source, including any ID stored inside them.
+- Deleting an element deletes its unknown fields with it.
+- They stay in the web project only. They are not written to the native `plan.json`, the handoff
+  file or the interchange format.
+- A known field with an invalid value is still rejected when the file is opened.
+
+`tests/project-unknown-fields.test.ts` holds this rule.
+
 ## Contract fixtures and release verification
 
 Matching `native-project-package.zip` and `web-project-package.zip` fixtures live in both test suites. Native XCTest imports the real web package, edits it, and exports a `swift-return-project-package.zip` attachment. The web suite imports that actual Swift output and asserts both edits and retained web-only data. Additional tests cover unknown fields, attachments, deleted metadata, cross-floor moves, tracing placement, quota retry, cancellation, corrupt archives and independent copies. Browser CI covers desktop/390 px import, metadata edits, optimized/reused photos, undo/redo, item detachment and explicit file deletion, save/reload, ZIP and library exports, quota recovery, stale image decoding and 3D with no external network requests. `web-metadata-package.zip` is imported and edited in XCTest; the actual `swift-metadata-return.zip` verifies native edits and cleared metadata in the web suite.
@@ -148,6 +169,12 @@ web-only fields; iPhone previews draw the item on its floor.
 Web wall `locked` (boolean, absent = unlocked; the web editor refuses to move, resize,
 reshape or delete such a wall) has no native slot either. It stays in `web.json`; a
 wall moved on iPhone still returns with its new geometry and its lock.
+
+Web project `north` (`{ angle, showArrow?, position? }`: the north direction in degrees
+clockwise from the plan's up direction, 0 ≤ angle < 360, whether its arrow is shown
+(absent = shown) and where the arrow is in plan centimetres (absent = automatic)) has no
+native slot. It stays in `web.json` and survives package returns; `plan.json` does not
+carry it and the iPhone app draws no north arrow.
 
 Native focused tests and web package/category tests pass. Actual cross-platform
 UI/package height qualification and broader regression results remain tracked in

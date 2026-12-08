@@ -281,7 +281,22 @@ export interface InterchangeState {
   planNotes?: string;
 }
 
+/**
+ * Web editor only: the project's north direction and its arrow on the 2D plan. One for the whole
+ * project, whatever the floor. Absent = north is not set and nothing is drawn.
+ */
+export interface NorthSetting {
+  /** Degrees clockwise from the plan's up direction (−y: the top of the screen and of an exported sheet) to north; 0 ≤ angle < 360. 90 = north points right. */
+  angle: number;
+  /** False keeps the direction but draws no arrow. Absent = the arrow is shown. */
+  showArrow?: boolean;
+  /** Centre of the arrow in plan centimetres, the same on every floor. Absent = automatic: beside the top right corner of each floor's plan. */
+  position?: Point;
+}
+
 export interface Project {
+  /** Web editor only; see NorthSetting. Not part of the interchange format or the native plan.json. */
+  north?: NorthSetting;
   customModels?: CustomModelDef[];
   attachmentNames?: Record<string, string>;
   projectPackage?: ProjectPackageState;

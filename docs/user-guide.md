@@ -41,7 +41,13 @@ version history are saved in this browser." (See
 - **Templates** opens **Floor Plan Templates**, "Complete house layouts with
   walls, doors & windows": Studio Apartment (~30m²), 1-Bedroom Apartment
   (~50m²), 2-Bedroom House (~80m²), Open Concept Home (~100m²) and L-Shaped
-  House (~120m²). Choosing one creates a new project from it.
+  House (~120m²). Choosing one creates a new project from it. Each is a
+  home you can walk through: every room is reached through a door from the
+  front door, doors and windows sit in clear stretches of wall away from
+  corners and wall joints, and the furniture stands clear of the doorways.
+  The 2-Bedroom House has a hallway 1.2 m wide between the living room, both
+  bedrooms and the bathroom; the L-Shaped House has its garage door on the
+  outside wall and a door from the garage into the house.
 - Each card has a menu ("Project actions for …") with **Open**, **Rename**,
   **Duplicate** and **Delete**. On a desktop the menu button appears when you
   point at a card. Deleting asks: "Delete “name” and its version history from
@@ -98,14 +104,14 @@ them as copies. **Restore a library backup** also takes a project from
   Click the tab to keep the panel open: with nothing selected it then says
   "Nothing is selected" and what to click, and the arrow at its top right
   hides it again. The choice is remembered in this browser.
-- **Round buttons at the bottom left**: **?** (Keyboard Shortcuts), **Layers
-  Panel (L)** and **Undo History**.
+- **Round buttons at the bottom left**: **?** (Keyboard Shortcuts), **Element
+  List (L)** and **Undo History**.
 - **Command Palette**: press Ctrl+K or `/` and type to "Search furniture,
   tools, actions…".
 - **Phones and small windows**: the sidebar becomes a drawer opened with the
   blue tools button at the bottom left, and the top bar folds secondary items
   into a **More** menu (floors, Zoom In / Zoom Out / Reset Zoom, Pan Mode, Snap
-  to Grid, Show Furniture, Layers, Elevation View, Undo History, Version
+  to Grid, Show Furniture, Element List, Elevation View, Undo History, Version
   History, Area Summary, Settings, User guide). On a touch screen, drag with one finger to
   use the current tool, use two fingers to pinch-zoom and pan, and double-tap
   where the guide says double-click.
@@ -142,6 +148,50 @@ Useful while drawing:
   off. The **Snap** button in the status bar (**S**) switches between the
   25 cm grid and a finer step; while Snap to Grid is off it reads **Snap off**.
   **G** shows or hides the grid.
+
+### Drawing and placing with the keyboard
+
+Everything above can be done without a mouse. Try it: press **W**, move with
+the arrow keys, press **Enter**, type `320`, press **Enter**.
+
+- **The cursor.** While a drawing or placing tool is active (walls, doors,
+  windows, an object, stairs, a column or a symbol chosen for placing, text,
+  measure, dimension), the first arrow key shows a crosshair at the centre of
+  the view. Further arrow keys move it by the snap step (25 cm, or 10 cm with
+  the finer step or with Snap to Grid off). **Shift** moves it 1 m. **Alt**
+  moves it 1 cm (half an inch in feet and inches) and places exactly there,
+  without snapping. The view scrolls to keep the cursor on screen.
+- **Enter** does what a click at the cursor would do: it starts
+  a wall, sets the next corner, places the door, window or object, or sets a
+  measuring point. The cursor snaps to wall ends and walls as the mouse does.
+- **Typed length.** After Enter has started a wall, type a length and press
+  Enter, as with the mouse. The wall runs toward the cursor; if the cursor has
+  not left the starting point, it runs in the direction of the last arrow key
+  you pressed.
+- **Escape** ends the wall chain and keeps the tool; a second Escape leaves the
+  tool. (With the mouse, one Escape still does both.)
+- **Doors and windows.** With the door or window tool the cursor sits on a
+  wall. Arrow keys along the wall slide it; an arrow across the wall, or past
+  the last place a door can go, moves it to the next wall in that direction.
+- **Objects.** Choose the object in the Objects panel with Enter, press **F6**
+  to move focus to the plan, then place it with the arrow keys and Enter.
+- **Mouse and keyboard together.** Moving the mouse hides the cursor. The next
+  arrow key shows it again where it last stood (at the centre of the view if
+  that place is no longer on screen); that first press does not move it.
+- **Arrow keys with no tool** move the selection, as before (see
+  [Keyboard shortcuts](#15-keyboard-shortcuts)).
+- **Reaching the plan.** **F6** moves focus to the plan from anywhere. An arrow
+  key pressed with a tool active does too, except in a text field or in a list
+  that uses the arrows itself (the object list, menus). The plan is also in
+  the Tab order, but on the page itself or on the plan **Tab** is the 2D / 3D
+  shortcut, so Tab only moves on from buttons and fields.
+
+**Screen readers.** The editor announces what changes: an element added
+("Wall added, 3.2 m", "Door added to wall", "Sofa added") or deleted, a move
+with the arrow keys, Undo and Redo with the name of the step, the tool, the
+floor and the selection, and the cursor's position as it moves ("x 50 cm,
+y 25 cm", with "on wall" or "at corner" when it snapped; for doors and
+windows, how far along the wall it is). Dragging and saving are not announced.
 
 ### Editing walls
 
@@ -559,6 +609,32 @@ measurement line with its distance. Select and press Delete to remove it.
 type, and press Enter (Escape cancels). Double-click a note to edit it; the
 **Text Annotation** panel sets **Text** and **Font Size**.
 
+### North arrow
+
+A project has one north direction, for all of its floors. Until you set it,
+nothing is drawn and nothing changes.
+
+- **Settings → Project → North arrow**: tick **Show north arrow on the plan**
+  and type the **North direction (°)**: degrees clockwise from the top of the
+  plan, so 0 means north is up, 90 means north is to the right and 180 means
+  north is down. The two round-arrow buttons turn it 15° at a time.
+- The arrow (a circle with a pointer and an "N") appears beside the top right
+  corner of the plan on every floor. Click it with the Select tool to select
+  it: **Properties** then shows the same controls. Drag it to place it
+  somewhere else (the place is then the same on every floor), and drag its
+  round handle to turn it: north follows the pointer in whole degrees, and in
+  15° steps while **Shift** is held. **Return to automatic position** puts it
+  back beside the plan.
+- **Delete** on the selected arrow, or clearing the tick box, hides the arrow
+  and keeps the direction. **Remove north direction** forgets it.
+- The arrow belongs to the **Text notes** layer: hiding that layer hides it on
+  screen, in Print Layout and in the PNG, SVG, PDF and DXF exports (in DXF it
+  is on its own `NORTH` layer). It is 60 cm across on the plan, so it prints
+  6 mm wide at 1:100 and 12 mm at 1:50.
+- Every change is one Undo step. North is saved with the project, in its JSON
+  file and in the project package; the iPhone app and the other planners do
+  not read it. The 3D view's sun does not follow it yet.
+
 ### Guides, rulers, grid and map
 
 - **Rulers** (status bar) shows rulers; double-click a ruler to add a
@@ -572,15 +648,26 @@ type, and press Enter (Escape cancels). Double-click a note to edit it; the
 - Zoom with the mouse wheel or pinch; **F** fits the whole plan, **Shift+F**
   fits the selection. Pan with **Space+drag**, the middle mouse button, **Pan
   mode (H)**, or Shift+drag on empty canvas.
+- While **Pan mode** is on, a click on the plan only moves the view. Choosing
+  anything to draw or place (a tool, a door or window type, stairs, a column,
+  an object or symbol, **Fit to Plan**, a wall for the elevation view) switches
+  it off, so the next click does what you chose. Switching Pan mode on while
+  something is picked only pauses it: the **Select mode** button in the top bar
+  takes it up again.
 
-### Layers panel
+### Element List
 
-**L** (or the 🗂 button) opens **Layers**: every element on the floor grouped
-as Walls, Doors, Windows, Furniture, Entourage, Stairs, Columns, Guides,
+**L** (or the round 🗂 button at the bottom left) opens the **Element List**:
+every element on the floor grouped as Walls, Doors, Windows, Furniture, Entourage, Stairs, Columns, Guides,
 Measurements, Annotations, Text notes and Rooms. Each group can be hidden or
 shown, and clicking an entry selects it on the canvas — useful for small or
 overlapping items. A hidden group is also left out of Print Layout and the 2D
 exports (see [section 11](#what-the-2d-exports-show)).
+
+The Element List is not the status bar's **Layers** popover: that one only
+shows or hides whole groups (and Floor Below, Room Labels and Automatic
+dimensions) and lists no single elements. Hiding a group in either place
+hides it in both.
 
 ## 8. 3D view and walkthrough
 
@@ -640,8 +727,8 @@ The **Settings** dialog (gear icon in the top bar, or Settings in the More
 menu) has four tabs:
 
 - **Project**: **Project Name**, **Description** (printed in the PDF title
-  block) and **Floor elevations** (see section 5). These are saved with the
-  project.
+  block), **Floor elevations** (see section 5) and **North arrow** (see
+  [section 7](#north-arrow)). These are saved with the project.
 - **Dimensions**: **Wall snapping**; **Metrics unit** — **m, cm** or
   **ft, inch**; **Measure walls** — **Centerline** or **Edge to edge**; the
   **Dimensions**, **External Dimensions**, **Internal Dimensions**, **Extension
@@ -880,7 +967,7 @@ lengths. Everything that shows by default is exported by default.
 | **Settings → Dimensions → Dimensions**, or **Automatic dimensions** in the status bar's **Layers** popover (the same switch) | Automatic wall lengths, and the room width × depth that Print Layout prints with **Internal Dimensions** on |
 | **Settings → Dimensions → External Dimensions** | Automatic wall lengths |
 | **Settings → Dimensions → Internal Dimensions** (off by default) | Room width × depth, which only Print Layout prints |
-| A group in **Layers** (**L**), or its checkbox in the status bar's **Layers** popover: Walls, Doors, Windows, Furniture, Entourage, Stairs, Columns, Measurements, Annotations (**Dimensions** in the popover: the Dimension tool's lines), Text notes | That group. Hidden walls take their lengths with them, but rooms stay filled because they are traced from the walls |
+| A group in the **Element List** (**L**), or its checkbox in the status bar's **Layers** popover: Walls, Doors, Windows, Furniture, Entourage, Stairs, Columns, Measurements, Annotations (**Dimensions** in the popover: the Dimension tool's lines), Text notes | That group; the north arrow goes with Text notes. Hidden walls take their lengths with them, but rooms stay filled because they are traced from the walls |
 | **Room Labels** in the status bar's **Layers** popover | Room names and areas |
 | **Furniture** in the status bar, **Toggle Furniture** in the top bar or **Show Furniture** in the **More** menu | Furniture (the same switch as the Furniture group) |
 
@@ -1228,7 +1315,7 @@ Press **?** in the editor to see this list on screen (**Copy All** copies it;
 | **G** | Toggle grid |
 | **F** / **Shift+F** | Zoom to fit / Fit selection |
 | **+** / **−** (also **=** / **_** and the numpad keys) | Zoom in / out, 25% steps between the minimum zoom and 1000% |
-| **L** | Toggle Layers panel |
+| **L** | Toggle Element List |
 | **Tab** | Toggle 2D / 3D |
 | **?** | Show shortcuts |
 | **Ctrl+K** or **/** | Command Palette |
@@ -1252,6 +1339,10 @@ Press **?** in the editor to see this list on screen (**Copy All** copies it;
 | **C** (wall tool) | Close the wall loop |
 | **Shift** (wall tool) | Lock the angle to 45° steps |
 | **digits + Enter** (wall tool) | Place the wall at the typed length |
+| **←** **↑** **↓** **→** (drawing or placing tool) | Move the keyboard cursor by the snap step; with **Shift** 1 m, with **Alt** 1 cm exactly |
+| **Enter** (keyboard cursor showing) | Do what a click at the cursor would do |
+| **Esc** (keyboard cursor showing, wall chain or measurement started) | End the chain and keep the tool; again to leave the tool |
+| **F6** | Move focus to the plan |
 | **Alt+drag** middle handle | Curve a wall |
 | **Alt+drag** end handle | Move a wall corner freely (no snapping) |
 | **Shift+drag** end handle | Keep the wall on the nearest 45° step |
