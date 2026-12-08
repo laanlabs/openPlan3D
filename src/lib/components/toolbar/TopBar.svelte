@@ -392,9 +392,11 @@
      then the tools (undo and recent steps, select/pan, snapping, furniture, layers), then the file
      (File menu, Save, versions, areas), Settings and Help, and the save state at the right end.
      The full row is used from 1280 px. Below 1600 px Plan and Elevation show icons only, and below
-     1440 px so do Projects and File (names kept for tooltips and screen readers). Labels never wrap: a
+     1440 px so do Projects and File (names kept for tooltips and screen readers). Spacing is tighter
+     below 1600 px and on phones: fonts on Linux and Windows run wider than on a Mac, and the project
+     name is what gets squeezed. Labels never wrap: a
      squeezed Japanese, Korean or Chinese label would otherwise break into two lines taller than the bar. -->
-<div data-testid="top-bar" class="h-12 bg-gradient-to-r from-slate-800 to-slate-700 flex items-center px-4 gap-2 max-xl:px-2 max-xl:gap-1 shrink-0 shadow-sm whitespace-nowrap">
+<div data-testid="top-bar" class="h-12 bg-gradient-to-r from-slate-800 to-slate-700 flex items-center px-4 gap-2 xl:max-[1599px]:gap-1.5 max-xl:px-2 max-xl:gap-1 max-sm:px-1.5 shrink-0 shadow-sm whitespace-nowrap">
   <!-- Back to Projects -->
   <a
     href={resolve('/')}
@@ -691,7 +693,7 @@
   <div class="relative" bind:this={exportRef}>
     <button
       onclick={() => { exportOpen = !exportOpen; if (exportOpen) triggerTip('first-export', 300, 60); }}
-      class="px-3 py-1.5 max-xl:px-2 text-sm text-white/90 hover:text-white hover:bg-white/10 rounded transition-colors flex items-center gap-1.5"
+      class="px-3 py-1.5 max-xl:px-2 max-sm:px-1.5 text-sm text-white/90 hover:text-white hover:bg-white/10 rounded transition-colors flex items-center gap-1.5"
       title={$t('fileMenu.title')}
       aria-label={$t('fileMenu.title')}
       aria-expanded={exportOpen}
@@ -768,7 +770,7 @@
   </div>
   <!-- Autosave does the saving; this button saves at once and keeps a version (Ctrl+S). It is quiet
        while autosave works and takes the warning colour when a save failed. -->
-  <button onclick={save} title={$t('saveControls.saveHint')} class="shrink-0 whitespace-nowrap px-3 py-1 max-xl:px-2.5 text-sm rounded-lg transition-colors {$saveError ? 'bg-amber-300 text-slate-900 font-semibold hover:bg-amber-200 shadow-sm' : 'border border-white/30 text-white/90 hover:text-white hover:bg-white/10'}">
+  <button onclick={save} title={$t('saveControls.saveHint')} class="shrink-0 whitespace-nowrap px-3 py-1 max-xl:px-2.5 max-sm:px-1.5 text-sm rounded-lg transition-colors {$saveError ? 'bg-amber-300 text-slate-900 font-semibold hover:bg-amber-200 shadow-sm' : 'border border-white/30 text-white/90 hover:text-white hover:bg-white/10'}">
     {$t('saveControls.save')}
   </button>
   <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>

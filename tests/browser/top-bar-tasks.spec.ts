@@ -90,7 +90,8 @@ test('the save state is quiet text with the time, and warns only when a save fai
   await save.press('Delete');
   await expect(page.getByRole('alert')).toContainText('Changes are not saved.');
   await expect(saveState(page)).toHaveText(/^\s*Not saved\s*$/);
-  expect(await colour(saveState(page))).not.toBe(quiet);
+  // The colour fades in over 300 ms.
+  await expect.poll(() => colour(saveState(page))).not.toBe(quiet);
   await expect(save).toHaveClass(/bg-amber-300/);
   await expect(save).toBeVisible();
   expect((await saveState(page).boundingBox())!.width).toBe(width);
