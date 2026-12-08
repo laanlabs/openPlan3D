@@ -104,6 +104,16 @@ file as the detailed backlog and evidence history.
   entered with it (owner's decision); no keyboard way to select one existing element;
   Alt+arrows may be taken by a browser or screen reader; not tried with VoiceOver, NVDA
   or JAWS; room and elevation tools are not covered.
+## Top bar cut off at 1280 px (#174) — December 7
+
+- **Nothing in the top bar is cut off.** At exactly 1280 px (where the full row starts) the
+  bar was wider than the window in German (63 px, Save cut in half) and French (6 px), and in
+  Japanese the squeezed labels broke into two lines taller than the bar. From 1280 to 1439 px
+  the **Projects** and **Export** labels now give way to their icons (names kept for tooltips
+  and screen readers), and top bar labels never wrap. `tests/browser/top-bar-fit.spec.ts`
+  checks every control at 1440, 1280, 1180, 1024, 820, 768 and 390 px in English, German
+  and Japanese, and at 1280 px in the other five languages. A long project name is still
+  shortened with an ellipsis, as before.
 
 ## Move and fit the background image (#170) — December 7
 
