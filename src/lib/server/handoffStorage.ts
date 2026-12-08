@@ -6,6 +6,8 @@ import { parseQuotaState, type QuotaSnapshot, type QuotaState, type QuotaStore }
 // IAM still limits this token to the existing runtime identity's permissions.
 const auth = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/devstorage.full_control'] });
 export const HANDOFF_LEDGER = '_system/handoff-admission-v1';
+/** Time allowed for the first try of a storage call and for its one retry. */
+const NETWORK_ATTEMPTS_MS = [3500, 5000];
 
 export class HandoffStorageFailure extends Error {
   constructor(public operation: 'credentials' | 'network' | 'ledger-read' | 'ledger-format' | 'ledger-write' | 'object-create' | 'object-read' | 'object-patch' | 'object-delete', public status?: number) {
@@ -32,8 +34,18 @@ export class HandoffStorage implements QuotaStore {
     if (!token) throw new HandoffStorageFailure('credentials');
     const headers = new Headers(init.headers);
     headers.set('Authorization', `Bearer ${token}`);
-    try { return await this.request(url, { ...init, headers, signal: AbortSignal.timeout(5000) }); }
-    catch { throw new HandoffStorageFailure('network'); }
+    // About one upload in 300 stalled on a storage call that normally takes 0.3 s (production logs,
+    // December 2026). A stalled or failed call is tried once more on a fresh request. Every call here
+    // carries a precondition or only reads, so a second try cannot write twice; if a create did land
+    // before its answer was lost, the second try reports the name as taken and the caller picks another.
+    for (const [attempt, timeout] of NETWORK_ATTEMPTS_MS.entries()) {
+      try { return await this.request(url, { ...init, headers, signal: AbortSignal.timeout(timeout) }); }
+      catch {
+        if (attempt === NETWORK_ATTEMPTS_MS.length - 1) break;
+        console.warn(JSON.stringify({ event: 'handoff_storage_retry', method: init.method ?? 'GET' }));
+      }
+    }
+    throw new HandoffStorageFailure('network');
   }
 
   async read(): Promise<QuotaSnapshot | null> {

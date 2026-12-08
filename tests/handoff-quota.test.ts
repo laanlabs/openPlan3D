@@ -216,3 +216,25 @@ it('round-trips the live ledger wire format without losing its version or counte
   const store = new HandoffStorage('example.test', async () => 'test-token', transport);
   expect(await store.read()).toEqual({ generation: '1788645246013944', metageneration: '1', state });
 });
+
+it('tries a stalled or failed storage call once more, then reports a network failure', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const transport = vi.fn<typeof fetch>()
+    .mockRejectedValueOnce(new DOMException('The operation timed out.', 'TimeoutError'))
+    .mockResolvedValueOnce(new Response(null, { status: 200 }));
+  const store = new HandoffStorage('example.test', async () => 'test-token', transport);
+  expect(await store.create('inbox/ABCDEFGH.json', new Uint8Array([1]))).toBe(true);
+  expect(transport).toHaveBeenCalledTimes(2);
+  expect(transport.mock.calls[1][0]).toBe(transport.mock.calls[0][0]);
+  expect(warn).toHaveBeenCalledWith(JSON.stringify({ event: 'handoff_storage_retry', method: 'POST' }));
+
+  // The first try may have written the object before its answer was lost: the retry sees the name taken.
+  transport.mockReset();
+  transport.mockRejectedValueOnce(new Error('socket hang up')).mockResolvedValueOnce(new Response(null, { status: 412 }));
+  expect(await store.create('inbox/ABCDEFGH.json', new Uint8Array([1]))).toBe(false);
+
+  transport.mockReset(); transport.mockRejectedValue(new Error('socket hang up'));
+  await expect(store.read()).rejects.toMatchObject({ operation: 'network' });
+  expect(transport).toHaveBeenCalledTimes(2);
+  warn.mockRestore();
+});

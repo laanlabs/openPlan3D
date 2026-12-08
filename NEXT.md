@@ -4,6 +4,17 @@ The user-facing goal status is maintained in [STATUS.md](STATUS.md). Update it
 when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
+## Stalled share uploads are tried once more — December 7
+
+- **Share uploads from the iPhone.** Production logs for November 30 to December 7: 2,370
+  uploads to `/api/handoffs` accepted (median 0.23 s), 8 answered 503 after 5.1 s with
+  `handoff_unavailable` / `network`, three of them in a row from one phone. A storage call
+  stalled until its 5 s limit. `HandoffStorage.send` now gives the first try 3.5 s and
+  tries once more (5 s), logging `handoff_storage_retry`; every call has a precondition or
+  only reads, so a retry cannot write twice. To check after release: count
+  `handoff_storage_retry` against `handoff_unavailable`. Not looked into: which storage
+  call stalls, and whether a failed upload keeps its quota reservation.
+
 ## File-size budget and kept unknown fields (#177, #176) — December 7
 
 - **File-size budget (#177).** `npm run file-size` (`tooling/file-size.mjs`) checks that
