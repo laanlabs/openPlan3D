@@ -6,6 +6,7 @@ import { duplicatePlanSelection, pasteClipboardSelection, shiftedOpeningPosition
 import { applyCopiedProperties, type PropertyPaste } from '$lib/utils/pasteProperties';
 import { settleStacks } from '$lib/utils/furnitureStacking';
 import { writable, derived, get, type Writable } from 'svelte/store';
+import { armingStore } from '$lib/utils/armingStore';
 import type { Project, Floor, Wall, Door, Window as Win, FurnitureItem, Point, Stair, Column, BackgroundImage, GuideLine, ElementGroup, EntourageItem, InterchangeState } from '$lib/models/types';
 import { planWallResize, finitePoint, validPositiveDimension, validOpeningPosition, type WallEndpoint } from '$lib/utils/wallEditing';
 import { getOuterWalls } from '$lib/utils/outerWalls';
@@ -53,7 +54,16 @@ export const activeFloor = derived(currentProject, ($p) => {
 });
 
 export type Tool = 'select' | 'wall' | 'door' | 'window' | 'furniture' | 'text' | 'measure' | 'annotate';
-export const selectedTool = writable<Tool>('select');
+/** Choosing anything to draw, place, measure or pick on the plan switches "move the view" off; see armingStore. */
+function handOff() { panMode.set(false); }
+const isSet = (value: unknown) => value !== null && value !== false;
+export const selectedTool = armingStore<Tool>('select', (tool) => tool !== 'select', handOff);
+
+/** The user picked a tool by name (Build panel, command palette): the hand goes off for Select too, as with V. */
+export function chooseTool(tool: Tool) {
+  handOff();
+  selectedTool.set(tool);
+}
 
 /** Shared activation for the sidebar and keyboard measurement tools. */
 export function activateMeasurementTool(tool: 'measure' | 'annotate') {
@@ -678,14 +688,14 @@ export function moveColumn(id: string, position: Point) {
 }
 
 /** Tool for placing columns */
-export const placingColumn = writable<boolean>(false);
+export const placingColumn = armingStore<boolean>(false, isSet, handOff);
 export const placingColumnShape = writable<'round' | 'square'>('round');
 
 /** Tool for placing stairs */
-export const placingStair = writable<boolean>(false);
+export const placingStair = armingStore<boolean>(false, isSet, handOff);
 
 // --- Entourage (2D presentation symbols) ---
-export const placingEntourageId = writable<string | null>(null);
+export const placingEntourageId = armingStore<string | null>(null, isSet, handOff);
 
 export function addEntourageItem(defId: string, position: Point, width: number): string {
   const id = uid();
@@ -743,7 +753,7 @@ export function addCustomEntourage(name: string, dataUrl: string, aspect: number
 }
 
 /** Scale calibration mode */
-export const calibrationMode = writable<boolean>(false);
+export const calibrationMode = armingStore<boolean>(false, isSet, handOff);
 export const calibrationPoints = writable<Point[]>([]);
 
 /** Delete a room's exclusive boundary and metadata, preserving neighboring rooms. */
@@ -1270,7 +1280,7 @@ export function moveSelectionToFloor(ids: ReadonlySet<string>, targetFloorId: st
 }
 
 /** Door-to-door scan alignment: the door picked first, until a second door is clicked or the mode is cancelled. */
-export const doorJoinMode = writable<{ firstDoorId: string } | null>(null);
+export const doorJoinMode = armingStore<{ firstDoorId: string } | null>(null, isSet, handOff);
 
 /**
  * Carry the wall group holding `movingDoorId` onto the far side of `targetDoorId`'s wall
@@ -1293,7 +1303,7 @@ export const selectedRoomId = writable<string | null>(null);
 /** Detected rooms (synced from canvas room detection) */
 export const detectedRoomsStore = writable<import('$lib/models/types').Room[]>([]);
 /** catalogId currently being placed (null = not placing) */
-export const placingFurnitureId = writable<string | null>(null);
+export const placingFurnitureId = armingStore<string | null>(null, isSet, handOff);
 /** Rotation angle for furniture being placed */
 export const placingRotation = writable<number>(0);
 /** Door subtype currently selected for placement */
@@ -1727,7 +1737,7 @@ export function findGroupForElement(floor: Floor, elementId: string): ElementGro
 export const elevationWallId = writable<string | null>(null);
 /** Armed when Elevation is requested with no wall selected: the next wall
  *  clicked in the plan canvas opens its elevation; empty click / Esc cancels */
-export const elevationPickMode = writable<boolean>(false);
+export const elevationPickMode = armingStore<boolean>(false, isSet, handOff);
 
 // Zoom store for 2D canvas — shared between FloorPlanCanvas and TopBar
 export const canvasZoom = writable<number>(1);
