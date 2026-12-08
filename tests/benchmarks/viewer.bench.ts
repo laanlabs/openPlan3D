@@ -13,7 +13,7 @@ for (const size of Object.keys(benchmarkSizes) as BenchmarkSize[]) test(`${size}
     if (/\.glb$/.test(request.url())) assets.add(request.url());
   });
   await page.goto('/editor');
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
   await (await chooser).setFiles({ name: `${size}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });

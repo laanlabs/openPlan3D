@@ -1,6 +1,6 @@
 # Local project packages, version 1
 
-Choose **Download project package** from the web editor's Export menu, or **Export Project Package (ZIP)** in the iPhone review screen. Import using **Import project package** in the web library/welcome screen or **Import Project Package** on iPhone's Home screen. A preview appears before an independent copy is added. Files can be transferred through Files, AirDrop, local downloads or other user-selected file transport; the app never uploads a package to Firebase.
+Choose **Download project package** from the web editor's File menu, or **Export Project Package (ZIP)** in the iPhone review screen. Import using **Import project package** in the web library/welcome screen or **Import Project Package** on iPhone's Home screen. A preview appears before an independent copy is added. Files can be transferred through Files, AirDrop, local downloads or other user-selected file transport; the app never uploads a package to Firebase.
 
 This format carries the current edited plan and its attachments. Full-library backups remain the separate format for all web projects and version histories. Raw iPhone capture datasets remain separate; a dataset with an edited `plan.json` cannot silently reopen the older `room.json`.
 

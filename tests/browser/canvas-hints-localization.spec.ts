@@ -36,7 +36,7 @@ for (const width of [1440, 390]) test(`Portuguese canvas hints guide drawing and
   await page.mouse.click(box.x + box.width * .65, box.y + box.height * .3);
   await page.keyboard.press('Escape');
   await expect(hint).toHaveCount(0);
-  await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+  await page.getByRole('button', { name: 'Arquivo', exact: true }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Baixar JSON', exact: true }).click();
   const saved = JSON.parse(await readFile((await (await pending).path())!, 'utf8'));

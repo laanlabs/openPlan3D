@@ -19,7 +19,7 @@ for (const width of [1440, 390]) {
     floor.walls = []; floor.doors = []; floor.windows = []; floor.rooms = [];
     floor.backgroundImage = { dataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j8ioAAAAASUVORK5CYII=', position: { x: 4000, y: -3000 }, scale: 200, opacity: .5, rotation: 45, locked: true };
     await page.goto('/editor');
-    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    await page.getByRole('button', { name: 'File', exact: true }).click();
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
     await (await chooser).setFiles({ name: 'background.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(plan)) });
@@ -55,7 +55,7 @@ for (const width of [1440, 390]) {
       upper.backgroundImage = { dataUrl: 'http://127.0.0.1:4188/qa-delayed-fit.svg', position: { x: 8000, y: -8000 }, scale: 2, opacity: 1, rotation: 0, locked: true };
       plan.floors.push(upper); plan.activeFloorId = upper.id;
       await page.goto('/editor');
-      await page.getByRole('button', { name: 'Export', exact: true }).click();
+      await page.getByRole('button', { name: 'File', exact: true }).click();
       const chooser = page.waitForEvent('filechooser');
       await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
       await (await chooser).setFiles({ name: 'delayed.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(plan)) });

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
 async function exportedFloor(page: Page) {
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download JSON', exact: true }).click();
   return JSON.parse(await readFile((await (await pending).path())!, 'utf8')).floors[0];
@@ -15,7 +15,7 @@ for (const width of [1440, 390]) {
     plan.floors[0].stairs = [{ id: 'qa-stair', position: { x: 100, y: 100 }, width: 100.125, depth: 300.125, rotation: 15.5, riserCount: 14, direction: 'up', stairType: 'straight' }];
     plan.floors[0].columns = [{ id: 'qa-column', position: { x: 400, y: 100 }, diameter: 30.125, height: 280.125, rotation: 0, shape: 'round', color: '#cccccc' }];
     await page.goto('/editor');
-    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    await page.getByRole('button', { name: 'File', exact: true }).click();
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
     await (await chooser).setFiles({ name: 'structural.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(plan)) });
@@ -23,7 +23,8 @@ for (const width of [1440, 390]) {
     await page.getByRole('button', { name: '🪜 Stair 1 (up)', exact: true }).click();
     async function edit(name: string, value: string) {
       const field = page.getByRole('spinbutton', { name, exact: true });
-      await field.fill(value); await field.press('Tab');
+      // Rotation is the last control on the page: Firefox under test keeps focus there on Tab, so leave the field outright too.
+      await field.fill(value); await field.press('Tab'); await field.blur();
       return field;
     }
     for (const [name, saved, invalid] of [

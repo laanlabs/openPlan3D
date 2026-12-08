@@ -12,14 +12,14 @@ test('self-hosted sharing fails closed without cloud configuration', async ({ re
 });
 
 async function importJSON(page: Page, file: string | { name: string; mimeType: string; buffer: Buffer }) {
-  await page.getByRole('button', { name: 'Export', exact: true }).press('Enter');
+  await page.getByRole('button', { name: 'File', exact: true }).press('Enter');
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Import JSON', exact: true }).press('Enter');
   await (await chooser).setFiles(file);
 }
 
 async function exportJSON(page: Page) {
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download JSON', exact: true }).click();
   const path = await (await download).path();

@@ -54,7 +54,6 @@
   import { drawnWallEnd, drawnWallStatedLength } from '$lib/utils/wallClearSpan';
   import { keepsPlanView } from '$lib/utils/floorViewKeeping';
   import type { ProjectSettings } from '$lib/stores/settings';
-  import { snapStatus } from '$lib/utils/snapStep';
   import { angleSnapWithin, resizeFurnitureFromHandle, snap as _snap, type CanvasState } from '$lib/utils/canvasInteraction';
   import { canvasPalette, LIGHT_CANVAS, provideLightFrame } from '$lib/utils/canvasPalette';
   import { resolvedTheme } from '$lib/stores/theme';
@@ -320,8 +319,6 @@
   let currentSnapToGrid: boolean = $state(true);
   let currentSnapToWalls: boolean = $state(true);
   let currentGridSize: number = $state(25);
-  // Status-bar Snap button: the step S picked, or "Snap off" while the top-bar switch is off.
-  let snapControl = $derived(snapStatus($t, { enabled: currentSnapEnabled, snapToGrid: currentSnapToGrid, gridSize: currentGridSize }, $projectSettings.units));
   let isPlacingStair: boolean = $state(false);
   let draggingStairId: string | null = $state(null);
   let stairDragOffset: Point = { x: 0, y: 0 };
@@ -4596,7 +4593,10 @@
     ></canvas>
   {/if}
   <!-- Keep controls above classic horizontal scrollbars, which consume height on Linux. -->
-  <div style:--visible-bottom={`${zoomControlsBottom}px`} class="absolute bottom-2 right-2 max-md:bottom-[calc(var(--visible-bottom)+3rem)] max-md:left-2 max-md:overflow-x-auto max-md:min-h-12 max-md:items-center whitespace-nowrap [&>*]:shrink-0 md:max-w-[calc(100%-14.5rem)] md:justify-end md:overflow-hidden bg-white/80 rounded px-2 py-1 text-xs text-gray-500 flex gap-3">
+  <!-- Two boxes: what the plan contains, and what the canvas shows. Zoom is in the zoom control only,
+       snapping in the top bar only, and furniture is one of the layers (and has its top bar button). -->
+  <div style:--visible-bottom={`${zoomControlsBottom}px`} class="absolute bottom-2 right-2 max-md:bottom-[calc(var(--visible-bottom)+3rem)] max-md:left-2 max-md:overflow-x-auto max-md:min-h-12 max-md:items-center whitespace-nowrap [&>*]:shrink-0 md:max-w-[calc(100%-14.5rem)] xl:max-w-[calc(100%-26rem)] md:justify-end md:overflow-hidden text-xs text-gray-500 flex gap-2">
+   <div data-testid="plan-facts" class="flex gap-3 bg-white/80 rounded px-2 py-1">
     {#if detectedRooms.length > 0}
       <span>{$t(detectedRooms.length === 1 ? 'canvasStatus.roomsOne' : 'canvasStatus.roomsMany', { count: detectedRooms.length })}</span>
       <span>{formatArea(statedRoomAreas(detectedRooms.map(room => ({ room, polygon: roomPolygons.get(room.id) ?? [] })), currentFloor?.walls ?? [], $projectSettings.wallMeasureMode).reduce((s, r) => s + r.area, 0), $projectSettings.units)}</span>
@@ -4613,23 +4613,15 @@
       {#if currentFloor.furniture.length > 0}
         <span>{$t(currentFloor.furniture.length === 1 ? 'canvasStatus.objectsOne' : 'canvasStatus.objectsMany', { count: currentFloor.furniture.length })}</span>
       {/if}
-      <span class="text-gray-300">|</span>
     {/if}
     {#if currentSelectedIds.size > 1}
-      <span class="text-blue-600 font-medium">{$t('canvasStatus.selected', { count: currentSelectedIds.size })}</span>
       <span class="text-gray-300">|</span>
+      <span class="text-blue-600 font-medium">{$t('canvasStatus.selected', { count: currentSelectedIds.size })}</span>
     {/if}
-    <span>{$t('canvasStatus.zoom', { value: Math.round(zoom * 100) })}</span>
-    <button class="hover:text-gray-700" onclick={() => zoomToFit()} title={$t('canvasZoom.fitHint')}>⊞ {$t('canvasDisplay.fit')}</button>
+   </div>
+   <div data-testid="view-switches" class="flex gap-3 bg-white/80 rounded px-2 py-1">
     <button class="hover:text-gray-700" onclick={() => showGrid = !showGrid} title={$t('canvasDisplay.gridHint')} aria-pressed={showGrid}>
       {showGrid ? '▦' : '▢'} {$t('canvasDisplay.grid')}
-    </button>
-    <!-- Snap (S) picks the step snapping rounds to and shows it; the top-bar Snap to Grid turns snapping off, and then this reads "Snap off". -->
-    <button class="hover:text-gray-700" onclick={() => projectSettings.update(s => ({ ...s, snapToGrid: !s.snapToGrid }))} title={snapControl.title} aria-pressed={snapControl.pressed}>
-      <span class:opacity-40={!currentSnapEnabled}>🧲</span> {snapControl.label}
-    </button>
-    <button class="hover:text-gray-700" onclick={() => layerVisibility.update(v => ({ ...v, furniture: !v.furniture }))} title={$t('canvasDisplay.furnitureHint')} aria-pressed={showFurniture}>
-      {showFurniture ? '🪑' : '👻'} {$t('canvasDisplay.furniture')}
     </button>
     <button class="hover:text-gray-700" onclick={() => showLayerPanel = !showLayerPanel} title={$t('layerVisibility.title')}>
       🗂 {$t('layers.title')}
@@ -4640,6 +4632,7 @@
     <button class="hover:text-gray-700" onclick={() => showMinimap = !showMinimap} title={$t('canvasDisplay.mapHint')} aria-pressed={showMinimap}>
       {showMinimap ? '🗺' : '🗺'} {$t('canvasDisplay.map')}
     </button>
+   </div>
   </div>
   <!-- Layer Visibility Panel -->
   {#if showLayerPanel}
@@ -4880,19 +4873,21 @@
       }}
     >+</button>
     <div class="w-px h-5 bg-gray-200"></div>
+    <!-- Words from 1280 px; below that the icons, with the same names for tooltips and screen readers. -->
     <button
-      class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700 text-sm"
+      class="h-7 px-1.5 flex items-center gap-1 justify-center rounded hover:bg-gray-100 text-gray-600 hover:text-gray-800 text-xs whitespace-nowrap"
       title={$t('canvasZoom.fitHint')}
       aria-label={$t('canvasZoom.fit')}
       onclick={() => zoomToFit()}
-    >⊞</button>
-    <button
-      class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700 text-sm disabled:opacity-30 disabled:cursor-not-allowed"
-      title={$t('canvasZoom.selectionHint')}
-      aria-label={$t('canvasZoom.selection')}
-      disabled={fitSelectionIds().size === 0}
-      onclick={() => zoomToFit(true)}
-    >⊡</button>
+    ><span aria-hidden="true" class="xl:hidden text-sm">⊞</span><span class="max-xl:hidden">{$t('canvasZoom.fit')}</span></button>
+    {#if fitSelectionIds().size > 0}
+      <button
+        class="h-7 px-1.5 flex items-center gap-1 justify-center rounded hover:bg-gray-100 text-blue-700 hover:text-blue-800 text-xs whitespace-nowrap"
+        title={$t('canvasZoom.selectionHint')}
+        aria-label={$t('canvasZoom.selection')}
+        onclick={() => zoomToFit(true)}
+      ><span aria-hidden="true" class="xl:hidden text-sm">⊡</span><span class="max-xl:hidden">{$t('canvasZoom.selection')}</span></button>
+    {/if}
   </div>
 
   {#if splitBlocked}

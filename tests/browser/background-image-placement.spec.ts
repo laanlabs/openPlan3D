@@ -34,7 +34,7 @@ async function importImage(page: Page) {
   await expect(zoom).toHaveText('100%');
 
   async function background(): Promise<Background> {
-    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    await page.getByRole('button', { name: 'File', exact: true }).click();
     const pending = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download JSON', exact: true }).click();
     const project = JSON.parse(await readFile((await (await pending).path())!, 'utf8'));

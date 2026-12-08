@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function exportedWalls(page: Page) {
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download JSON', exact: true }).click();
   const walls = JSON.parse(await readFile((await (await pending).path())!, 'utf8')).floors[0].walls as { start: { x: number; y: number }; end: { x: number; y: number } }[];

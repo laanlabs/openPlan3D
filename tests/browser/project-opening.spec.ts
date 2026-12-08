@@ -26,13 +26,13 @@ async function rename(page: Page, name: string) {
   await page.getByRole('textbox', { name: 'Project name' }).press('Enter');
 }
 async function importJSON(page: Page, file = fixture) {
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const pending = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
   await (await pending).setFiles(file);
 }
 async function exportJSON(page: Page) {
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download JSON', exact: true }).click();
   return JSON.parse(await readFile((await (await pending).path())!, 'utf8'));
@@ -88,7 +88,7 @@ test('a failed current save blocks import and New Project, with backup and retry
   expect((await exportJSON(page)).name).toBe('Unsaved work to recover');
   expect(await library(page)).toEqual(originalLibrary);
   await page.getByRole('button', { name: 'Dismiss import error', exact: true }).click();
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   await page.getByRole('button', { name: 'New Project', exact: true }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Your current plan could not be saved' })).toBeVisible();
   expect(page.url()).toBe(url);
@@ -140,7 +140,7 @@ test('sidebar RoomPlan import and toolbar New Project preserve pending predecess
   expect(importedPreview).toBeTruthy();
   await rename(page, 'Before New Project');
   expect((await library(page))[imported.id].name).toBe(imported.name);
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   await page.getByRole('button', { name: 'New Project', exact: true }).click();
   await expect(page.getByRole('application')).toContainText('0 walls');
   const created = await exportJSON(page);

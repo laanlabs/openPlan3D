@@ -26,7 +26,7 @@ for (const width of [1440, 390]) {
     floor.measurements = [{ id: 'measurement', x1: -1_000_000, y1: -50, x2: -1_000_000, y2: 50 }];
     floor.annotations = [{ id: 'dimension', x1: 1_000_000, y1: -50, x2: 1_000_000, y2: 50, offset: 0, label: 'Boundary dimension caption' }];
     await page.goto('/editor');
-    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    await page.getByRole('button', { name: 'File', exact: true }).click();
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
     await (await chooser).setFiles({ name: 'captions.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(plan)) });
@@ -40,9 +40,9 @@ for (const width of [1440, 390]) {
     await page.getByTitle('Layer Visibility', { exact: true }).press('Enter');
     await page.getByRole('checkbox', { name: 'Measurements', exact: true }).uncheck();
     await page.getByTitle('Layer Visibility', { exact: true }).press('Enter');
-    await page.getByTitle('Zoom to Fit (F)', { exact: true }).first().press('Enter');
+    await page.getByTitle('Show whole plan (F)', { exact: true }).first().press('Enter');
     await expect(zoomButton).not.toHaveText(bothZoom!);
-    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    await page.getByRole('button', { name: 'File', exact: true }).click();
     const pending = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download JSON', exact: true }).click();
     const saved = JSON.parse(await readFile((await (await pending).path())!, 'utf8')).floors[0];

@@ -28,7 +28,7 @@ async function openEditor(page: Page, theme?: 'dark') {
 
 /** The saved floor, fetched with the keyboard only. */
 async function exported(page: Page) {
-  await page.getByRole('button', { name: 'Export', exact: true }).press('Enter');
+  await page.getByRole('button', { name: 'File', exact: true }).press('Enter');
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download JSON', exact: true }).press('Enter');
   return JSON.parse(await readFile((await (await pending).path())!, 'utf8')).floors[0];
@@ -190,7 +190,7 @@ test('the pointer and the keyboard cursor take turns, and keys typed into a fiel
   await expect(search).toBeFocused();
   await expect(said).not.toHaveText(/Tool: Door|^x /);
 
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download JSON', exact: true }).click();
   const floor = JSON.parse(await readFile((await (await pending).path())!, 'utf8')).floors[0];

@@ -10,7 +10,7 @@ test('Portuguese vector downloads use localized furniture captions', async ({ pa
   }, project);
   await page.goto(`/editor?id=${project.id}`);
   async function download(name: string) {
-    await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+    await page.getByRole('button', { name: 'Arquivo', exact: true }).click();
     const pending = page.waitForEvent('download');
     await page.getByRole('button', { name, exact: true }).click();
     return readFile((await (await pending).path())!, 'utf8');

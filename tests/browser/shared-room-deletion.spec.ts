@@ -6,12 +6,12 @@ for (const width of [1440, 390]) test(`deleting one room preserves its neighbors
   await page.setViewportSize({ width, height: 900 });
   const plan = benchmarkProject('small');
   await page.goto('/editor');
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
   await (await chooser).setFiles({ name: 'neighbors.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(plan)) });
   async function exported() {
-    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    await page.getByRole('button', { name: 'File', exact: true }).click();
     const pending = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download JSON', exact: true }).click();
     return JSON.parse(await readFile((await (await pending).path())!, 'utf8')).floors[0];

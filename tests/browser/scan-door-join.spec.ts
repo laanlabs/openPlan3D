@@ -17,7 +17,7 @@ async function addScanToPlan(page: Page) {
 }
 
 async function exportJSON(page: Page) {
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download JSON', exact: true }).click();
   return JSON.parse(await readFile((await (await pending).path())!, 'utf8'));
@@ -89,7 +89,7 @@ test('joining a door of the second scan to one of the first snaps the scan onto 
   const moving = doorsOf(second).reduce((best: any, d: any) => doorCentre(floor, d).x < doorCentre(floor, best).x ? d : best);
   const sibling = doorsOf(second).find((d: any) => d !== moving);
   // Map plan centimetres to screen pixels from where the two room labels are drawn.
-  await page.getByTitle('Zoom to Fit (F)', { exact: true }).first().press('Enter');
+  await page.getByTitle('Show whole plan (F)', { exact: true }).first().press('Enter');
   const onScreen = async (p: Point) => {
     const [a, b] = await roomLabels(page), ca = centroid(floor, first), cb = centroid(floor, second);
     const zoom = (b.x - a.x) / (cb.x - ca.x);

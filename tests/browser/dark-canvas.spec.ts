@@ -15,7 +15,7 @@ async function openPlan(page: Page) {
   const plan = JSON.parse(await readFile('tests/fixtures/connected-dimensions.openplan.json', 'utf8'));
   plan.floors[0].textAnnotations = [{ id: 'note', x: 300, y: 120, text: 'Pantry', fontSize: 16, rotation: 0, color: '#1e293b' }];
   await page.goto('/editor');
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
   await (await chooser).setFiles({ name: 'plan.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(plan)) });
@@ -163,13 +163,13 @@ test('exports, the print sheet and the library thumbnail are the same in dark mo
   await expectLight(page);
 
   async function exported(item: string) {
-    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    await page.getByRole('button', { name: 'File', exact: true }).click();
     const pending = page.waitForEvent('download');
     await page.getByRole('button', { name: item, exact: true }).click();
     return readFile((await (await pending).path())!);
   }
   async function printSheet() {
-    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    await page.getByRole('button', { name: 'File', exact: true }).click();
     await page.getByRole('button', { name: 'Print Layout', exact: true }).click();
     const sheet = page.locator('canvas[aria-label="Floor plan print preview"]');
     await expect(page.getByRole('button', { name: 'Download PDF', exact: true })).toBeEnabled();

@@ -4,7 +4,7 @@ import { translate, type Locale, type TranslationKey } from '$lib/i18n';
 import { SNAP, snap } from '$lib/utils/canvasInteraction';
 import { snapStatus, snapStepLabel } from '$lib/utils/snapStep';
 
-describe('the status-bar snap step', () => {
+describe('the snap step', () => {
   it('names the grid and the finer step in centimetres', () => {
     expect(snapStepLabel(25, 'metric')).toBe('25 cm');
     expect(snapStepLabel(SNAP, 'metric')).toBe('10 cm');
@@ -19,6 +19,14 @@ describe('the status-bar snap step', () => {
     expect(snap(137, true, true, 25)).toBe(125);
     expect(snap(137, true, false, 25)).toBe(140);
     expect(snap(137, false, true, 25)).toBe(137);
+  });
+
+  it('is set in one place: the top bar has the step button, and the canvas status boxes have no snap or zoom control', () => {
+    const canvas = readFileSync(new URL('../src/lib/components/editor/FloorPlanCanvas.svelte', import.meta.url), 'utf8');
+    const topBar = readFileSync(new URL('../src/lib/components/toolbar/TopBar.svelte', import.meta.url), 'utf8');
+    expect(canvas).not.toContain('snapStatus');
+    expect(canvas).not.toContain("canvasStatus.zoom");
+    expect(topBar.match(/snapStatus\(/g)).toHaveLength(1);
   });
 
   it('is the rounding the plan canvas ships: the canvas calls this snap() and keeps no copy of it or of SNAP', () => {
@@ -43,7 +51,7 @@ describe('the status-bar snap step', () => {
   }
 });
 
-describe('the status-bar Snap button', () => {
+describe('the Snap step button beside Snap to Grid', () => {
   const on = { enabled: true, snapToGrid: true, gridSize: 25 };
   const off = { ...on, enabled: false };
   const tFor = (language: Locale) => (key: TranslationKey, variables?: Record<string, string | number>) => translate(language, key, variables);

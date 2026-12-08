@@ -15,9 +15,9 @@ test('an open onboarding hint stays readable and dismissible through resizing', 
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await openEditorWithClock(page);
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   // Close the menu while leaving its introductory hint open.
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
 
   for (const viewport of [
     { width: 1440, height: 900 },
@@ -55,7 +55,7 @@ test('an open onboarding hint stays readable and dismissible through resizing', 
   await tip(page).getByRole('button', { name: 'Got it', exact: true }).click();
   await expect(tip(page)).not.toBeVisible();
   await page.reload();
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   await page.clock.runFor(400);
   await expect(tip(page)).not.toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('o3d_tips_seen')!))).toContain('first-export');
@@ -66,10 +66,10 @@ test('replacement hints get their own timer and resizing does not delay auto-dis
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await openEditorWithClock(page);
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   await page.clock.runFor(6000);
   await expect(tip(page)).toContainText(exportMessage);
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   await page.getByRole('button', { name: '3D', exact: true }).click();
   // The 3D hint replaces it once the viewer has started; the paused clock keeps the old timer waiting.
   await expect(tip(page)).toContainText(viewerMessage, { timeout: 30_000 });
@@ -91,7 +91,7 @@ test('replacement hints get their own timer and resizing does not delay auto-dis
   await page.clock.runFor(400);
   await expect(tip(page)).not.toBeVisible();
   // Replacing a tip must not mark that unfinished tip as seen.
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   await page.clock.runFor(400);
   await expect(tip(page)).toContainText(exportMessage);
   await tip(page).getByRole('button', { name: 'Got it', exact: true }).click();
@@ -111,7 +111,7 @@ test('hints close and stay closed for the session when storage cannot record the
     };
   });
   await openEditorWithClock(page);
-  const exportButton = page.getByRole('button', { name: 'Export', exact: true });
+  const exportButton = page.getByRole('button', { name: 'File', exact: true });
   await exportButton.click();
   await page.clock.runFor(400);
   await expect(tip(page)).toContainText(exportMessage);

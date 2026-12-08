@@ -4,6 +4,32 @@ The user-facing goal status is maintained in [STATUS.md](STATUS.md). Update it
 when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
+## Top bar by task, calmer feedback (#174, points 1 and 2) — December 7
+
+The owner said to merge it on December 8.
+
+- **Top bar sorted by task.** Left: project, floor, **2D/3D** (now always in the same place)
+  and **Plan/Elevation**. Middle: **Undo**, an arrow that opens **Undo History** under it,
+  **Redo**, select/pan, **Snap to Grid** with the snap step beside it, furniture, **Element
+  List**. Right: **File** (the former Export menu, in four parts: open, back up, print and
+  export, other apps), **Save**, versions, areas, **Settings**, **Keyboard Shortcuts** (Help),
+  and the save state as grey text at the end ("Saved ✓ 14:32"; warning colour and "Not
+  saved" only when a save failed). The three round buttons at the bottom left are gone.
+- **One place each.** Zoom only in the zoom control, with words (**Show whole plan**;
+  **Show selection** only while something is selected). Snapping only in the top bar. The
+  bottom right is two boxes: plan facts, and the view switches (Grid, Layers, Rulers, Map).
+  The overflow menu below 1280 px no longer repeats zoom and gains the snap step and Help.
+- **Hints** close when the view changes (2D/3D, floor, elevation, another project) without
+  being counted as read.
+- **Kept against the request:** the **Save** button stays (plain while autosave works): it
+  keeps a version, touch screens have no Ctrl+S, and about fifty browser specs use it.
+  **Version History** and **Area Summary** stay as buttons. **Toggle Furniture** stays in the
+  top bar. The 3D view's **Edit Mode** switch stays on the 3D view.
+- **Cost:** renamed for the feature: Export → **File**, Zoom to fit → **Show whole plan**,
+  Fit selection → **Show selection** (169 existing spec files, almost all a one-word change). Below
+  1600 px **Plan/Elevation** are icons; below 1440 px so are **Projects** and **File**.
+- Open: the Command Palette still says **Zoom to Fit**; **Snap to walls** is still in Settings.
+
 ## Stalled share uploads are tried once more — December 7
 
 - **Share uploads from the iPhone.** Production logs for November 30 to December 7: 2,370

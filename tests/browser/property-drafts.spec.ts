@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
 async function exportFloor(page: Page) {
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download JSON', exact: true }).click();
   return JSON.parse(await readFile((await (await pending).path())!, 'utf8')).floors[0];
@@ -31,7 +31,7 @@ for (const width of [1440, 390]) {
     floor.textAnnotations = [{ id: 'note', x: 100.125, y: 300.125, text: 'QA note', fontSize: 20.5, rotation: 5.125, color: '#123456' }];
     floor.backgroundImage = { dataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j8ioAAAAASUVORK5CYII=', position: { x: 0, y: 0 }, scale: 1, opacity: .5, rotation: 10.125, locked: true };
     await page.goto('/editor');
-    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    await page.getByRole('button', { name: 'File', exact: true }).click();
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
     await (await chooser).setFiles({ name: 'drafts.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(plan)) });
@@ -63,7 +63,7 @@ for (const width of [1440, 390]) {
     await expect(await edit('Rotation (degrees)', '')).toHaveValue('30.125');
     // Observe the actual painted text anchor so selection follows responsive canvas layout.
     await page.getByRole('button', { name: 'Save', exact: true }).press('l');
-    await page.getByTitle('Zoom to Fit (F)', { exact: true }).first().press('Enter');
+    await page.getByTitle('Show whole plan (F)', { exact: true }).first().press('Enter');
     await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     const point = await page.evaluate(() => (window as any).__notePoint);
     if (width < 768) {

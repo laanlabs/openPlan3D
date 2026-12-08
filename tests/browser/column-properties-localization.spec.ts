@@ -9,7 +9,7 @@ test('Portuguese column properties retain dimensions when switching shape', asyn
   const panel = page.locator('[data-plan-properties]');
   await expect(panel.getByRole('heading', { name: /Propriedades da coluna/ })).toBeVisible();
   async function exported() {
-    await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+    await page.getByRole('button', { name: 'Arquivo', exact: true }).click();
     const pending = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Baixar JSON', exact: true }).click();
     return JSON.parse(await readFile((await (await pending).path())!, 'utf8')).floors[0];

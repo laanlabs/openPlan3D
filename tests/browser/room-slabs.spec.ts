@@ -73,7 +73,7 @@ test('nested rooms export one slab at each point on active and stacked floors', 
       walls:[0,1,2,3].map(i=>`${floor.id}-${ring}-${i}`),floorTexture:'tile',area:999}));
   }
   await page.goto('/editor');
-  await page.getByRole('button', {name:'Export',exact:true}).click();
+  await page.getByRole('button', {name:'File',exact:true}).click();
   const chooser=page.waitForEvent('filechooser');
   await page.getByRole('button', {name:'Import JSON',exact:true}).click();
   await (await chooser).setFiles({name:'nested.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});
@@ -82,7 +82,7 @@ test('nested rooms export one slab at each point on active and stacked floors', 
   for (const value of ['36.0 m²','20.0 m²','12.0 m²','4.0 m²','Nested room 0']) await expect(summary).toContainText(value);
   await expect(summary).not.toContainText('999');
   await page.getByRole('button',{name:'Close area summary',exact:true}).click();
-  await page.getByTitle('Zoom to Fit (F)',{exact:true}).first().click();
+  await page.getByTitle('Show whole plan (F)',{exact:true}).first().click();
   await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
   const anchors=()=>page.evaluate(()=>(window as any).__nestedAnchors as Record<string,{x:number;y:number}>);
   let positions=await anchors();
@@ -121,7 +121,7 @@ test('nested rooms export one slab at each point on active and stacked floors', 
   }
   for (const format of ['PNG','SVG','PDF']) {
     await page.evaluate(capture=>(window as any).__capturePDF=capture,format==='PDF');
-    await page.getByRole('button',{name:'Export',exact:true}).click();
+    await page.getByRole('button',{name:'File',exact:true}).click();
     const download=page.waitForEvent('download');
     await page.getByRole('button',{name:format==='PNG'?'Export 2D as PNG':`Export as ${format}`,exact:true}).click();
     const bytes=await readFile((await (await download).path())!);
@@ -151,13 +151,13 @@ test('nested rooms export one slab at each point on active and stacked floors', 
   await opening.check();await expect(page.getByText('0.0 m²',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Undo',exact:true}).click();await expect(opening).not.toBeChecked();
   await page.getByRole('button',{name:'Redo',exact:true}).click();await expect(opening).toBeChecked();
-  await page.getByRole('button',{name:'Export',exact:true}).click();
+  await page.getByRole('button',{name:'File',exact:true}).click();
   const openingSVG=page.waitForEvent('download');
   await page.getByRole('button',{name:'Export as SVG',exact:true}).click();
   const svg=await readFile((await (await openingSVG).path())!,'utf8');
   expect(svg).not.toContain('fill="#bbf7d0"');
   expect(svg).toContain('fill-rule="evenodd"');
-  await page.getByRole('button',{name:'Export',exact:true}).click();
+  await page.getByRole('button',{name:'File',exact:true}).click();
   const packageFile=page.waitForEvent('download');
   await page.getByRole('button',{name:'Download project package',exact:true}).click();
   const files=readPackageZip(new Uint8Array(await readFile((await (await packageFile).path())!)));
@@ -166,12 +166,12 @@ test('nested rooms export one slab at each point on active and stacked floors', 
   expect(nativeOpening.floorOpening).toBe(true);
   expect(nativeOpening.boundaryWallIDs).toHaveLength(4);
   expect(nativeOpening.boundaryWallIDs.every((id:string)=>native.walls.some((w:any)=>w.id===id))).toBe(true);
-  await page.getByRole('button',{name:'Export',exact:true}).click();
+  await page.getByRole('button',{name:'File',exact:true}).click();
   const saved=page.waitForEvent('download');
   await page.getByRole('button',{name:'Download JSON',exact:true}).click();
   const savedBytes=await readFile((await (await saved).path())!);
   expect(JSON.parse(savedBytes.toString()).floors[0].rooms.find((r:any)=>r.name==='Nested room 2').floorOpening).toBe(true);
-  await page.getByRole('button',{name:'Export',exact:true}).click();
+  await page.getByRole('button',{name:'File',exact:true}).click();
   const reload=page.waitForEvent('filechooser');
   await page.getByRole('button',{name:'Import JSON',exact:true}).click();
   await (await reload).setFiles({name:'opening.json',mimeType:'application/json',buffer:savedBytes});
@@ -204,7 +204,7 @@ test('nested rooms export one slab at each point on active and stacked floors', 
 test('room slabs preserve recesses and separate rooms across active-floor switches', async ({ page }, testInfo) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   await page.goto('/editor');
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
   await (await chooser).setFiles(resolve('tests/fixtures/room-slabs.openplan.json'));
@@ -215,12 +215,12 @@ test('room slabs preserve recesses and separate rooms across active-floor switch
   await thickness.fill('0'); await thickness.press('Tab');
   await expect(thickness).toHaveValue('32.5');
   await page.getByRole('button', { name: 'Close settings', exact: true }).click();
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const saved = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download JSON', exact: true }).click();
   const savedPath = (await (await saved).path())!;
   expect(JSON.parse(await readFile(savedPath, 'utf8')).floors[1].slabThickness).toBe(32.5);
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const reload = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
   await (await reload).setFiles({ name: 'slabs.json', mimeType: 'application/json', buffer: await readFile(savedPath) });

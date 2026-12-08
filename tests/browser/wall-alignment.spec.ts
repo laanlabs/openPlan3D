@@ -15,12 +15,12 @@ for (const width of [1440,390]) for (const op of ['Align Left','Distribute Horiz
     ];
     floor.doors=[{id:'door',wallId:'b',position:0.2,width:60,height:200,type:'single',swingDirection:'left',flipSide:false}];
     floor.windows=[{id:'window',wallId:'c',position:0.6,width:80,height:120,sillHeight:90,type:'standard'}];
-    await page.goto('/editor'); await page.getByRole('button',{name:'Export',exact:true}).click();
+    await page.goto('/editor'); await page.getByRole('button',{name:'File',exact:true}).click();
     const chooser=page.waitForEvent('filechooser'); await page.getByRole('button',{name:'Import JSON',exact:true}).click();
     await (await chooser).setFiles({name:'align.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(plan))});
     await expect(page.getByRole('button',{name:plan.name,exact:true})).toBeVisible();
     async function exported() {
-      await page.getByRole('button',{name:'Export',exact:true}).click();const pending=page.waitForEvent('download');
+      await page.getByRole('button',{name:'File',exact:true}).click();const pending=page.waitForEvent('download');
       await page.getByRole('button',{name:'Download JSON',exact:true}).click();
       return JSON.parse(await readFile((await (await pending).path())!,'utf8')).floors[0];
     }

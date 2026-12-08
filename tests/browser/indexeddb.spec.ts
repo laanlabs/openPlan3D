@@ -33,7 +33,7 @@ test('legacy migration preserves images and history, then saves beyond the old q
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   // Large embedded image payload is ordinary project JSON; no cloud storage needed.
   const large = { ...source, id: 'qa-large-local-project', name: 'QA Large local project', extensions: { image: 'data:image/png;base64,' + 'A'.repeat(6 * 1024 * 1024) } };
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
   await (await chooser).setFiles({ name: 'large.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(large)) });

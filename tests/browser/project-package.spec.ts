@@ -17,7 +17,7 @@ function observe(page: Page) {
   return () => { expect(errors).toEqual([]); expect(external).toEqual([]); };
 }
 async function packageDownload(page: Page) {
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download project package', exact: true }).click();
   const path = (await (await pending).path())!;
@@ -166,7 +166,7 @@ test('the editor imports a project package from the Export menu and opens the co
   const check = observe(page);
   await page.goto('/editor');
   await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   await page.getByRole('button', { name: 'Import project package', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Import project package', exact: true });
   await choose(page);

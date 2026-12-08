@@ -10,7 +10,7 @@ for (const width of [1440, 390]) test(`Portuguese room choices preserve geometry
   await expect(page.getByRole('heading', { name: 'Formatos de ambientes', exact: true })).toBeVisible();
   await page.getByRole('button', { name: /Retângulo$/ }).click();
   async function exported() {
-    await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+    await page.getByRole('button', { name: 'Arquivo', exact: true }).click();
     const pending = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Baixar JSON', exact: true }).click();
     return JSON.parse(await readFile((await (await pending).path())!, 'utf8')).floors[0];

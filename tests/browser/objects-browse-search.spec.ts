@@ -14,7 +14,7 @@ async function openObjects(page: Page, locale: 'en' | 'pt' = 'en') {
 }
 
 async function exported(page: Page) {
-  await page.getByRole('button', { name: /^(?:Export|Exportar)$/ }).click();
+  await page.getByRole('button', { name: /^(?:File|Arquivo)$/ }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: /^(?:Download JSON|Baixar JSON)$/ }).click();
   return JSON.parse(await readFile((await (await pending).path())!, 'utf8'));

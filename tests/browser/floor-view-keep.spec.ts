@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 
 async function importPlan(page: Page, plan: { name: string }) {
   await page.goto('/editor');
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
   await (await chooser).setFiles({ name: 'floors.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(plan)) });
@@ -74,7 +74,7 @@ test('the plan keeps its pan and zoom across floors only with the option on', as
   const shown = async (floor: number) => {
     await expect.poll(() => page.evaluate(() => Object.keys((window as any).__notes ?? {}))).toEqual([`QA floor ${floor}`]);
   };
-  const zoom = () => page.getByText(/^Zoom: \d+%$/).textContent();
+  const zoom = () => page.getByRole('button', { name: 'Zoom to 100%', exact: true }).textContent();
   async function pan(dx: number, dy: number) {
     const before = (await note())!;
     await page.mouse.move(720, 300); await page.mouse.down({ button: 'middle' });

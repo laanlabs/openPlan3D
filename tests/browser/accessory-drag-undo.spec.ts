@@ -27,14 +27,14 @@ for (const kind of ['door','window','guide','entourage','entourage-resize']) {
     floor.guides = kind==='guide' ? [{ id:'g',orientation:'horizontal',position:450 }] : [];
     floor.entourage = kind.startsWith('entourage') ? [{ id:'e',defId:'person',position:{x:400,y:300},width:100,rotation:0,locked:false }] : [];
     await page.goto('/editor');
-    await page.getByRole('button',{name:'Export',exact:true}).click();
+    await page.getByRole('button',{name:'File',exact:true}).click();
     const chooser=page.waitForEvent('filechooser');
     await page.getByRole('button',{name:'Import JSON',exact:true}).click();
     await (await chooser).setFiles({name:'drag.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(plan))});
     await expect(page.getByRole('button',{name:plan.name,exact:true})).toBeVisible();
     async function fit() {
       const frame = await page.evaluate(() => (window as any).__mapFrame ?? 0);
-      await page.getByTitle('Zoom to Fit (F)', { exact:true }).first().press('Enter');
+      await page.getByTitle('Show whole plan (F)', { exact:true }).first().press('Enter');
       await expect.poll(() => page.evaluate(() => (window as any).__mapFrame ?? 0)).toBeGreaterThan(frame);
       await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     }
@@ -63,7 +63,7 @@ for (const kind of ['door','window','guide','entourage','entourage-resize']) {
     await page.mouse.move(start.x,start.y); await page.mouse.down();
     await page.mouse.move(start.x+40,start.y+35,{steps:6}); await page.mouse.up();
     async function exported() {
-      await page.getByRole('button',{name:'Export',exact:true}).click(); const pending=page.waitForEvent('download');
+      await page.getByRole('button',{name:'File',exact:true}).click(); const pending=page.waitForEvent('download');
       await page.getByRole('button',{name:'Download JSON',exact:true}).click();
       return JSON.parse(await readFile((await (await pending).path())!,'utf8')).floors[0];
     }

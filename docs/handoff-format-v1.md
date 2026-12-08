@@ -2,9 +2,9 @@
 
 The iPhone app's **Export Editable Plan (JSON)** and **Open in OpenPlan3D** use the
 same geometry payload. Local JSON exchange needs no Firebase upload. Import it
-using the web toolbar's **Export → Import JSON** or **Build → Import RoomPlan**.
+using the web toolbar's **File → Import JSON** or **Build → Import RoomPlan**.
 
-Since October 15, 2026 the web editor also writes this format (**Export →
+Since October 15, 2026 the web editor also writes this format (**File →
 Download interchange JSON**, and the **Open in OpenLandscape3D / OpenKitchen3D /
 OpenCatio3D** links), and the OpenKitchen3D, OpenLandscape3D and OpenCatio3D
 planners read and write it with one extra block each. See
@@ -288,7 +288,7 @@ web → file → web mapping of every element kind.
   than ASCII letters and digits become one `-`, and an empty name becomes
   `plan` (`interchangeFileName`). The siblings and the iPhone app accept the
   file through their import actions; the web editor reads it back with
-  **Export → Import JSON** or **Build → Import RoomPlan**.
+  **File → Import JSON** or **Build → Import RoomPlan**.
 - **Handoff link:** the siblings' **Open in OpenPlan3D** posts the same JSON
   to `/api/handoffs` (above) and falls back to the file when the request is
   refused.

@@ -14,9 +14,9 @@ test('stair-only plans retain every shape in all plan export formats',async({pag
  await page.goto('/editor');const project=benchmarkProject('small'),floor=project.floors[0];
  for(const key of ['walls','doors','windows','rooms','columns','furniture'] as const)floor[key]=[];
  floor.stairs=(['straight','l-shaped','u-shaped','spiral'] as const).map((stairType,i)=>({id:`s${i}`,stairType,position:{x:(i%2)*650-500,y:Math.floor(i/2)*650-500},width:150,depth:300,rotation:i===1?35:i===2?-20:0,riserCount:15,direction:i%2?'down':'up'}));
- await page.getByRole('button',{name:'Export',exact:true}).click();const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Import JSON',exact:true}).click();
+ await page.getByRole('button',{name:'File',exact:true}).click();const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Import JSON',exact:true}).click();
  await(await chooser).setFiles({name:'stairs.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});await expect(page.getByRole('button',{name:project.name,exact:true})).toBeVisible();
- async function download(name:string){await page.getByRole('button',{name:'Export',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click();return readFile((await(await pending).path())!);}
+ async function download(name:string){await page.getByRole('button',{name:'File',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click();return readFile((await(await pending).path())!);}
  const before=JSON.parse((await download('Download JSON')).toString());
  const png=await download('Export 2D as PNG');expect(png.subarray(1,4).toString()).toBe('PNG');await testInfo.attach('stair-png',{body:png,contentType:'image/png'});
  const svg=(await download('Export as SVG')).toString();
@@ -71,9 +71,9 @@ test('Print Layout keeps stair captions and a multi-line note at the plan edge i
  for(const key of ['walls','doors','windows','rooms','columns','furniture'] as const)floor[key]=[];
  floor.stairs=(['straight','l-shaped','u-shaped','spiral'] as const).map((stairType,i)=>({id:`s${i}`,stairType,position:{x:(i%2)*650-500,y:Math.floor(i/2)*650-500},width:150,depth:300,rotation:i===1?35:i===2?-20:0,riserCount:15,direction:i%2?'down':'up'}));
  floor.textAnnotations=[{id:'note',x:-170,y:-760,text:'Upper landing\nmeasure again\non site',fontSize:24,color:'#1e293b',rotation:0}];
- await page.getByRole('button',{name:'Export',exact:true}).click();const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Import JSON',exact:true}).click();
+ await page.getByRole('button',{name:'File',exact:true}).click();const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Import JSON',exact:true}).click();
  await(await chooser).setFiles({name:'stairs-print.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});await expect(page.getByRole('button',{name:project.name,exact:true})).toBeVisible();
- const openPrint=async()=>{await page.getByRole('button',{name:'Export',exact:true}).click();await page.getByRole('button',{name:'Print Layout',exact:true}).click();};
+ const openPrint=async()=>{await page.getByRole('button',{name:'File',exact:true}).click();await page.getByRole('button',{name:'Print Layout',exact:true}).click();};
  const dialog=page.getByRole('dialog',{name:'Print Preview',exact:true});
  // Pick Fit, then reopen so the only sheet recorded is the Fit one (the dialog keeps its scale).
  await openPrint();await dialog.getByRole('combobox',{name:'Scale:',exact:true}).selectOption('fit');

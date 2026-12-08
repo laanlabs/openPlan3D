@@ -12,7 +12,7 @@ for (const width of [1440, 390]) for (const language of ['en', 'pt'] as const) t
   }, { project, language });
   await page.goto(`/editor?id=${project.id}`);
   async function exported() {
-    await page.getByRole('button', { name: /^(?:Export|Exportar)$/, exact: true }).click();
+    await page.getByRole('button', { name: /^(?:File|Arquivo)$/, exact: true }).click();
     const downloading = page.waitForEvent('download');
     await page.getByRole('button', { name: /^(?:Download JSON|Baixar JSON)$/, exact: true }).click();
     return JSON.parse(await readFile((await (await downloading).path())!, 'utf8'));

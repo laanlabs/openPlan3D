@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 // A smaller item dropped where a larger one stands rests on its top; seating stays on the floor.
 async function exportedFurniture(page: Page) {
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download JSON', exact: true }).click();
   return JSON.parse(await readFile((await (await pending).path())!, 'utf8')).floors[0].furniture as { catalogId: string; elevation?: number }[];

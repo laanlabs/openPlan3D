@@ -13,7 +13,7 @@ for (const width of [1440, 390]) test(`unknown furniture renders in 3D at ${widt
     { id: 'saved', catalogId: 'unavailable-model', position: { x: -150, y: 0 }, rotation: 30, width: 160, depth: 80, height: 90, color: '#ff00ff', scale: { x: -1.5, y: 0.75, z: 1.5 } },
     { id: 'defaults', catalogId: 'unavailable-default', position: { x: 150, y: 0 }, rotation: 15, color: '#00ff00', scale: { x: 1, y: 1, z: 1 } },
   ];
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
   await (await chooser).setFiles({ name: 'unknown-3d.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });

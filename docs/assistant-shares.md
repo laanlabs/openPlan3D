@@ -5,7 +5,7 @@ September 16, 2026. Implements Option A of the native repository's
 share codes without accounts, on the existing handoff service.
 
 A person chooses **Share with Assistant** in the iPhone, iPad or Mac app (or the
-web Export menu). The client uploads the ordinary project package; the server
+web File menu). The client uploads the ordinary project package; the server
 keeps only `manifest.json`, `plan.json` and the attachments the plan references,
 stores it for seven days, and returns an eight-character **code** and a 32-hex
 **secret**. In Claude, the OpenPlan3D connector's tools take that pair and run
@@ -104,7 +104,7 @@ shares then age out by lifecycle.
 
 ## Clients
 
-The web editor's Export menu has **Share with Assistant…**
+The web editor's File menu has **Share with Assistant…**
 (`AssistantShareDialog.svelte`, `src/lib/services/assistantShare.ts`): an
 include-photos checkbox, a plain statement of what is uploaded and for how
 long, then the code and secret shown once with copy buttons, the connector

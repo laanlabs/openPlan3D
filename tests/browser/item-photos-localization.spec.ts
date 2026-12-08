@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 test('Portuguese item photo controls preserve downloads and retained bytes', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('o3d_locale', 'pt'));
   await page.goto('/editor');
-  await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+  await page.getByRole('button', { name: 'Arquivo', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Importar JSON', exact: true }).click();
   await (await chooser).setFiles(resolve('tests/fixtures/furniture-fidelity.openplan.json'));
@@ -22,7 +22,7 @@ test('Portuguese item photo controls preserve downloads and retained bytes', asy
   const bytes = await readFile((await (await photoDownload).path())!);
   expect(bytes).toEqual(await readFile('tests/fixtures/item-photo.png'));
   async function exported() {
-    await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+    await page.getByRole('button', { name: 'Arquivo', exact: true }).click();
     const pending = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Baixar JSON', exact: true }).click();
     return JSON.parse(await readFile((await (await pending).path())!, 'utf8'));

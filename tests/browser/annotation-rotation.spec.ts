@@ -34,15 +34,15 @@ for(const kind of ['mixed','note','measurement','dimension']) {
       if(kind!=='measurement')floor.measurements=[];
       if(kind!=='dimension')floor.annotations=[];
     }
-    await page.goto('/editor');await page.getByRole('button',{name:'Export',exact:true}).click();
+    await page.goto('/editor');await page.getByRole('button',{name:'File',exact:true}).click();
     const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Import JSON',exact:true}).click();await(await chooser).setFiles({name:'annotations.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(plan))});
     await expect(page.getByRole('button',{name:plan.name,exact:true})).toBeVisible();
     const save=page.getByRole('button',{name:'Save',exact:true});
-    async function exported(){await page.getByRole('button',{name:'Export',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Download JSON',exact:true}).click();return JSON.parse(await readFile((await(await pending).path())!,'utf8')).floors[0];}
+    async function exported(){await page.getByRole('button',{name:'File',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Download JSON',exact:true}).click();return JSON.parse(await readFile((await(await pending).path())!,'utf8')).floors[0];}
 
     const before=await exported();
     if(kind==='mixed')await save.press('ControlOrMeta+a');
-    await page.getByTitle('Zoom to Fit (F)',{exact:true}).first().press('Enter');
+    await page.getByTitle('Show whole plan (F)',{exact:true}).first().press('Enter');
     await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
     if(kind!=='mixed') {
       const name=kind==='note'?'Group note':kind==='measurement'?'2 m':'Dimension';
@@ -77,7 +77,7 @@ for(const kind of ['mixed','note','measurement','dimension']) {
       expect(rotated.reduce((sum:any,p:any)=>sum+p.y,0)/rotated.length).toBeCloseTo(original.reduce((sum:any,p:any)=>sum+p.y,0)/original.length);
     }
     expect(after).not.toEqual(before);
-    await page.getByTitle('Zoom to Fit (F)',{exact:true}).first().press('Enter');
+    await page.getByTitle('Show whole plan (F)',{exact:true}).first().press('Enter');
     await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
     await testInfo.attach(`annotation-rotation-${kind}`,{body:await page.screenshot(),contentType:'image/png'});
     await page.getByRole('button',{name:'Undo',exact:true}).click();expect(await exported()).toEqual(before);

@@ -21,7 +21,7 @@ test(`saved room label offsets render, reset, drag and undo at the same anchor${
  });
 
  await page.goto('/editor');
- await page.getByRole('button', { name: 'Export', exact: true }).click();
+ await page.getByRole('button', { name: 'File', exact: true }).click();
  const chooser = page.waitForEvent('filechooser');
  await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
  const project = benchmarkProject('small');
@@ -29,7 +29,7 @@ test(`saved room label offsets render, reset, drag and undo at the same anchor${
  project.floors[0].rooms[0].labelOffset = { x: 100, y: 50 };
  await (await chooser).setFiles({ name: 'labels.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });
  await page.waitForLoadState('networkidle');
- await page.getByTitle('Zoom to Fit (F)', { exact: true }).first().press('Enter');
+ await page.getByTitle('Show whole plan (F)', { exact: true }).first().press('Enter');
  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
  const labels = () => page.evaluate(() => Object.fromEntries((window as any).__roomLabels.map((p: any) => [p.text, p])));
  await expect.poll(async () => Object.keys(await labels()).length).toBe(4);

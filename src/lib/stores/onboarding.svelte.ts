@@ -51,6 +51,11 @@ export function triggerTip(tipId: TipId, x: number, y: number) {
   _activeTip = { id: tipId, x, y };
 }
 
+/** Take the current tip off the screen without recording it as seen: it may come back when it fits again. */
+export function closeTip() {
+  _activeTip = null;
+}
+
 /** Dismiss the current tip */
 export function dismissTip() {
   if (_activeTip) {

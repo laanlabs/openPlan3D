@@ -6,6 +6,15 @@
 
   let { visible = $bindable(false), returnFocusTo } : { visible?: boolean; returnFocusTo?: HTMLElement } = $props();
   let panel: HTMLDivElement | undefined = $state();
+  // The panel opens under the control that opened it (the arrow beside Undo, or the overflow menu on a phone).
+  const WIDTH = 256, MARGIN = 8;
+  let viewportWidth = $state(1280);
+  const place = $derived.by(() => {
+    viewportWidth;
+    const box = visible && returnFocusTo?.isConnected ? returnFocusTo.getBoundingClientRect() : null;
+    const left = Math.max(MARGIN, Math.min(box ? box.left - 36 : 16, viewportWidth - WIDTH - MARGIN));
+    return { left, top: box ? box.bottom + 6 : 54 };
+  });
   $effect(() => {
     if (!visible) return;
     let cancelled = false;
@@ -49,8 +58,10 @@
   }
 </script>
 
+<svelte:window bind:innerWidth={viewportWidth} />
+
 {#if visible}
-  <div bind:this={panel} role="region" aria-label={$t('undoHistory.title')} data-popup="panel" class="undo-history fixed bottom-12 left-4 w-64 max-h-80 bg-white rounded-xl shadow-2xl border border-gray-200 z-50 flex flex-col overflow-hidden">
+  <div bind:this={panel} role="region" aria-label={$t('undoHistory.title')} data-popup="panel" style:left={`${place.left}px`} style:top={`${place.top}px`} class="undo-history fixed w-64 max-w-[calc(100vw-1rem)] max-h-80 bg-white rounded-xl shadow-2xl border border-gray-200 z-50 flex flex-col overflow-hidden">
     <!-- Header -->
     <div class="flex items-center justify-between px-3 py-2 border-b border-gray-100 bg-gray-50">
       <div class="flex items-center gap-1.5">

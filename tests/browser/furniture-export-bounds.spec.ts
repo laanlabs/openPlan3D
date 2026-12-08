@@ -2,13 +2,13 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { benchmarkProject } from '../fixtures/render-benchmark';
 for (const scaled of [false, true]) test(`exports ${scaled ? 'scaled' : 'unscaled'} include oversized rotated furniture outside the wall bounds`,async({page},testInfo)=>{
- await page.goto('/editor');await page.getByRole('button',{name:'Export',exact:true}).click();
+ await page.goto('/editor');await page.getByRole('button',{name:'File',exact:true}).click();
  const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Import JSON',exact:true}).click();
  const project=benchmarkProject('small'), floor=project.floors[0];floor.doors=[];floor.windows=[];
  floor.furniture=[{id:'large',catalogId:'unknown',position:{x:-600,y:-600},rotation:45,width:800,depth:300,color:'#e00000',scale:{x:scaled ? -2 : 1,y:scaled ? 0.5 : 1,z:1}}];
  await(await chooser).setFiles({name:'large-furniture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});
  await page.waitForLoadState('networkidle');
- async function download(name:string){await page.getByRole('button',{name:'Export',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click();return readFile((await(await pending).path())!);}
+ async function download(name:string){await page.getByRole('button',{name:'File',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click();return readFile((await(await pending).path())!);}
  const svg=(await download('Export as SVG')).toString();
  expect(svg).toContain('Unknown furniture');
  const size=await page.evaluate(({svg,scaled})=>{

@@ -33,7 +33,7 @@ for (const locale of ['en', 'pt'] as const) test(`${locale}: empty-floor PNG, SV
     ['Export as PDF', "Couldn't export PDF", 'PDF'],
   ];
   for (const [item, title, format] of menuItems) {
-    await page.getByRole('button', { name: pt ? 'Exportar' : 'Export', exact: true }).click();
+    await page.getByRole('button', { name: pt ? 'Arquivo' : 'File', exact: true }).click();
     await page.getByRole('button', { name: item, exact: true }).click();
     await expectEmptyNotice(title, format);
   }

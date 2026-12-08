@@ -16,7 +16,7 @@ test('Portuguese presentation symbols retain their IDs and sizes through placeme
   await page.getByRole('button', { name: 'Alternar lista de elementos', exact: true }).click();
   await expect(page.getByRole('button', { name: '🌳 Pessoa', exact: true })).toBeVisible();
   async function exported() {
-    await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+    await page.getByRole('button', { name: 'Arquivo', exact: true }).click();
     const pending = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Baixar JSON', exact: true }).click();
     return JSON.parse(await readFile((await (await pending).path())!, 'utf8')).floors[0];

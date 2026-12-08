@@ -28,7 +28,7 @@ for (const kind of ['straight','l-shaped','u-shaped','spiral']) {
     const stair = { id: 's', position: { x: 100,y: 100 }, width: 200,depth: 300,rotation: 15,riserCount: 14,direction: 'up',stairType: kind };
     floor.stairs = [stair];
     await page.goto('/editor');
-    await page.getByRole('button', { name: 'Export',exact: true }).click();
+    await page.getByRole('button', { name: 'File',exact: true }).click();
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Import JSON',exact: true }).click();
     await (await chooser).setFiles({ name: 'stair.json',mimeType: 'application/json',buffer: Buffer.from(JSON.stringify(plan)) });
@@ -47,9 +47,9 @@ for (const kind of ['straight','l-shaped','u-shaped','spiral']) {
     const tip = page.getByRole('button', { name: 'Got it',exact: true });
     await expect(tip).toBeHidden({ timeout: 15_000 });
     await page.getByRole('button', { name: 'Save',exact: true }).press('l');
-    await page.getByTitle('Zoom to Fit (F)', { exact: true }).first().press('Enter');
+    await page.getByTitle('Show whole plan (F)', { exact: true }).first().press('Enter');
     await testInfo.attach(`stair-down-${kind}`, { body: await page.screenshot(),contentType: 'image/png' });
-    await page.getByRole('button', { name: 'Export',exact: true }).click();
+    await page.getByRole('button', { name: 'File',exact: true }).click();
     const pending = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download JSON',exact: true }).click();
     const saved = JSON.parse(await readFile((await (await pending).path())!,'utf8')).floors[0];

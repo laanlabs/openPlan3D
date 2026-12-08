@@ -5,7 +5,7 @@ import { failProjectWrites, savedProjects, storedRecords } from './storage';
 
 const fixture = resolve('tests/fixtures/native-import.openplan.json');
 async function importJSON(page: Page) {
-  await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+  await page.getByRole('button', { name: 'Arquivo', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Importar JSON', exact: true }).click();
   await (await chooser).setFiles(fixture);
@@ -26,7 +26,7 @@ for (const width of [1440, 390]) {
     }, source);
     await page.goto(`/editor?id=${source.id}`);
     await expect(page.getByRole('application')).toContainText('1 ambiente');
-    await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+    await page.getByRole('button', { name: 'Arquivo', exact: true }).click();
     const baselineDownload = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Baixar JSON', exact: true }).click();
     const baseline = JSON.parse(await readFile((await (await baselineDownload).path())!, 'utf8'));
@@ -60,7 +60,7 @@ for (const width of [1440, 390]) {
     await expect(opening).toContainText('Não foi possível salvar sua planta atual.');
     await page.getByRole('button', { name: 'Fechar erro de importação', exact: true }).click();
 
-    await page.getByRole('button', { name: 'Exportar', exact: true }).click();
+    await page.getByRole('button', { name: 'Arquivo', exact: true }).click();
     await page.getByRole('button', { name: 'Novo projeto', exact: true }).click();
     await expect(opening).toContainText('Não foi possível salvar sua planta atual.');
     expect(page.url()).toBe(originalURL);

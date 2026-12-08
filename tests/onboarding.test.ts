@@ -46,6 +46,21 @@ describe('onboarding tips', () => {
     expect(data.has('o3d_tips_seen')).toBe(false);
   });
 
+  it('closes a tip when the view changes without counting it as read, so it returns when it fits again', async () => {
+    const data = mockStorage();
+    const tips = await load();
+    tips.triggerTip('first-export', 300, 60);
+    tips.closeTip();
+    expect(tips.getActiveTip()).toBeNull();
+    expect(data.has('o3d_tips_seen')).toBe(false);
+    tips.triggerTip('first-export', 300, 60);
+    expect(tips.getActiveTip()).toMatchObject({ id: 'first-export' });
+    // Closing with nothing open does nothing.
+    tips.dismissTip();
+    expect(() => tips.closeTip()).not.toThrow();
+    expect(JSON.parse(data.get('o3d_tips_seen')!)).toEqual(['first-export']);
+  });
+
   it('shows and dismisses tips in memory when site storage is blocked', async () => {
     Object.defineProperty(globalThis, 'localStorage', {
       configurable: true,
