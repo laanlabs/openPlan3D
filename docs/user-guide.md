@@ -143,6 +143,50 @@ Useful while drawing:
   25 cm grid and a finer step; while Snap to Grid is off it reads **Snap off**.
   **G** shows or hides the grid.
 
+### Drawing and placing with the keyboard
+
+Everything above can be done without a mouse. Try it: press **W**, move with
+the arrow keys, press **Enter**, type `320`, press **Enter**.
+
+- **The cursor.** While a drawing or placing tool is active (walls, doors,
+  windows, an object, stairs, a column or a symbol chosen for placing, text,
+  measure, dimension), the first arrow key shows a crosshair at the centre of
+  the view. Further arrow keys move it by the snap step (25 cm, or 10 cm with
+  the finer step or with Snap to Grid off). **Shift** moves it 1 m. **Alt**
+  moves it 1 cm (half an inch in feet and inches) and places exactly there,
+  without snapping. The view scrolls to keep the cursor on screen.
+- **Enter** (or **Space**) does what a click at the cursor would do: it starts
+  a wall, sets the next corner, places the door, window or object, or sets a
+  measuring point. The cursor snaps to wall ends and walls as the mouse does.
+- **Typed length.** After Enter has started a wall, type a length and press
+  Enter, as with the mouse. The wall runs toward the cursor; if the cursor has
+  not left the starting point, it runs in the direction of the last arrow key
+  you pressed.
+- **Escape** ends the wall chain and keeps the tool; a second Escape leaves the
+  tool. (With the mouse, one Escape still does both.)
+- **Doors and windows.** With the door or window tool the cursor sits on a
+  wall. Arrow keys along the wall slide it; an arrow across the wall, or past
+  the last place a door can go, moves it to the next wall in that direction.
+- **Objects.** Choose the object in the Objects panel with Enter, press **F6**
+  to move focus to the plan, then place it with the arrow keys and Enter.
+- **Mouse and keyboard together.** Moving the mouse hides the cursor. The next
+  arrow key shows it again where it last stood (at the centre of the view if
+  that place is no longer on screen); that first press does not move it.
+- **Arrow keys with no tool** move the selection, as before (see
+  [Keyboard shortcuts](#15-keyboard-shortcuts)).
+- **Reaching the plan.** **F6** moves focus to the plan from anywhere. An arrow
+  key pressed with a tool active does too, except in a text field or in a list
+  that uses the arrows itself (the object list, menus). The plan is also in
+  the Tab order, but on the page itself or on the plan **Tab** is the 2D / 3D
+  shortcut, so Tab only moves on from buttons and fields.
+
+**Screen readers.** The editor announces what changes: an element added
+("Wall added, 3.2 m", "Door added to wall", "Sofa added") or deleted, a move
+with the arrow keys, Undo and Redo with the name of the step, the tool, the
+floor and the selection, and the cursor's position as it moves ("x 50 cm,
+y 25 cm", with "on wall" or "at corner" when it snapped; for doors and
+windows, how far along the wall it is). Dragging and saving are not announced.
+
 ### Editing walls
 
 Press **V** (Select) and click a wall. The **Wall Properties** panel shows:
@@ -1252,6 +1296,10 @@ Press **?** in the editor to see this list on screen (**Copy All** copies it;
 | **C** (wall tool) | Close the wall loop |
 | **Shift** (wall tool) | Lock the angle to 45° steps |
 | **digits + Enter** (wall tool) | Place the wall at the typed length |
+| **←** **↑** **↓** **→** (drawing or placing tool) | Move the keyboard cursor by the snap step; with **Shift** 1 m, with **Alt** 1 cm exactly |
+| **Enter** or **Space** (keyboard cursor showing) | Do what a click at the cursor would do |
+| **Esc** (keyboard cursor showing, wall chain or measurement started) | End the chain and keep the tool; again to leave the tool |
+| **F6** | Move focus to the plan |
 | **Alt+drag** middle handle | Curve a wall |
 | **Alt+drag** end handle | Move a wall corner freely (no snapping) |
 | **Shift+drag** end handle | Keep the wall on the nearest 45° step |
