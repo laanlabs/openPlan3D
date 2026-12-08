@@ -4,6 +4,16 @@ The user-facing goal status is maintained in [STATUS.md](STATUS.md). Update it
 when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
+
+## Embed mode: message format written down, nothing built (#175) — December 8
+
+- `docs/embedding-v1.md` is a draft for DomusVox to review: who may embed (self-hosted only,
+  `PUBLIC_EMBED_ALLOWED_ORIGINS`), `frame-ancestors`, the sub path build, the messages (`ready`,
+  `load`, `loaded`, `changed`, `done`, `error`), storage by host `id`, and what is off while
+  embedded. Five open questions are at its end.
+- Next: wait for the answers on #175, then build it. `frame-ancestors 'self'` will also stop
+  other sites framing the public app; that part needs the owner's yes before it ships.
+
 ## Top bar by task, calmer feedback (#174, points 1 and 2) — December 7
 
 The owner said to merge it on December 8.
