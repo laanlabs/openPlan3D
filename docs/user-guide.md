@@ -98,14 +98,14 @@ them as copies. **Restore a library backup** also takes a project from
   Click the tab to keep the panel open: with nothing selected it then says
   "Nothing is selected" and what to click, and the arrow at its top right
   hides it again. The choice is remembered in this browser.
-- **Round buttons at the bottom left**: **?** (Keyboard Shortcuts), **Layers
-  Panel (L)** and **Undo History**.
+- **Round buttons at the bottom left**: **?** (Keyboard Shortcuts), **Element
+  List (L)** and **Undo History**.
 - **Command Palette**: press Ctrl+K or `/` and type to "Search furniture,
   tools, actions…".
 - **Phones and small windows**: the sidebar becomes a drawer opened with the
   blue tools button at the bottom left, and the top bar folds secondary items
   into a **More** menu (floors, Zoom In / Zoom Out / Reset Zoom, Pan Mode, Snap
-  to Grid, Show Furniture, Layers, Elevation View, Undo History, Version
+  to Grid, Show Furniture, Element List, Elevation View, Undo History, Version
   History, Area Summary, Settings, User guide). On a touch screen, drag with one finger to
   use the current tool, use two fingers to pinch-zoom and pan, and double-tap
   where the guide says double-click.
@@ -579,14 +579,19 @@ type, and press Enter (Escape cancels). Double-click a note to edit it; the
   something is picked only pauses it: the **Select mode** button in the top bar
   takes it up again.
 
-### Layers panel
+### Element List
 
-**L** (or the 🗂 button) opens **Layers**: every element on the floor grouped
-as Walls, Doors, Windows, Furniture, Entourage, Stairs, Columns, Guides,
+**L** (or the round 🗂 button at the bottom left) opens the **Element List**:
+every element on the floor grouped as Walls, Doors, Windows, Furniture, Entourage, Stairs, Columns, Guides,
 Measurements, Annotations, Text notes and Rooms. Each group can be hidden or
 shown, and clicking an entry selects it on the canvas — useful for small or
 overlapping items. A hidden group is also left out of Print Layout and the 2D
 exports (see [section 11](#what-the-2d-exports-show)).
+
+The Element List is not the status bar's **Layers** popover: that one only
+shows or hides whole groups (and Floor Below, Room Labels and Automatic
+dimensions) and lists no single elements. Hiding a group in either place
+hides it in both.
 
 ## 8. 3D view and walkthrough
 
@@ -886,7 +891,7 @@ lengths. Everything that shows by default is exported by default.
 | **Settings → Dimensions → Dimensions**, or **Automatic dimensions** in the status bar's **Layers** popover (the same switch) | Automatic wall lengths, and the room width × depth that Print Layout prints with **Internal Dimensions** on |
 | **Settings → Dimensions → External Dimensions** | Automatic wall lengths |
 | **Settings → Dimensions → Internal Dimensions** (off by default) | Room width × depth, which only Print Layout prints |
-| A group in **Layers** (**L**), or its checkbox in the status bar's **Layers** popover: Walls, Doors, Windows, Furniture, Entourage, Stairs, Columns, Measurements, Annotations (**Dimensions** in the popover: the Dimension tool's lines), Text notes | That group. Hidden walls take their lengths with them, but rooms stay filled because they are traced from the walls |
+| A group in the **Element List** (**L**), or its checkbox in the status bar's **Layers** popover: Walls, Doors, Windows, Furniture, Entourage, Stairs, Columns, Measurements, Annotations (**Dimensions** in the popover: the Dimension tool's lines), Text notes | That group. Hidden walls take their lengths with them, but rooms stay filled because they are traced from the walls |
 | **Room Labels** in the status bar's **Layers** popover | Room names and areas |
 | **Furniture** in the status bar, **Toggle Furniture** in the top bar or **Show Furniture** in the **More** menu | Furniture (the same switch as the Furniture group) |
 
@@ -1234,7 +1239,7 @@ Press **?** in the editor to see this list on screen (**Copy All** copies it;
 | **G** | Toggle grid |
 | **F** / **Shift+F** | Zoom to fit / Fit selection |
 | **+** / **−** (also **=** / **_** and the numpad keys) | Zoom in / out, 25% steps between the minimum zoom and 1000% |
-| **L** | Toggle Layers panel |
+| **L** | Toggle Element List |
 | **Tab** | Toggle 2D / 3D |
 | **?** | Show shortcuts |
 | **Ctrl+K** or **/** | Command Palette |

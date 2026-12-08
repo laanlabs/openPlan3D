@@ -9,7 +9,7 @@ test('clicking the project name sends typing to the rename field; Escape keeps t
   const original = (await name.textContent())!.trim();
   const field = page.getByRole('textbox', { name: 'Project name', exact: true });
   const canvas = page.getByLabel('Floor plan editor canvas', { exact: true });
-  const layers = page.getByRole('button', { name: 'Toggle Layers Panel', exact: true });
+  const layers = page.getByRole('button', { name: 'Toggle Element List', exact: true });
   const step = page.getByTitle('Switch snap step: 25 cm grid or 10 cm (S)', { exact: true });
 
   await name.click();

@@ -15,7 +15,17 @@ file as the detailed backlog and evidence history.
   armed write, so a new panel cannot forget it. Kept as it was: switching the hand on
   while something is picked pauses the placement and Select mode resumes it.
 
-## Move and fit the background image (#170) — December 7
+## Two panels called Layers (#173) — December 7
+
+- **Element List (#173).** The side panel opened with **L** (every element on the floor,
+  click to select) and the status bar's show/hide popover were both headed "Layers".
+  The list is now the **Element List** in its heading, its round button, the More menu
+  and the shortcut help, in all eight languages (new key `layers.listTitle`; the values
+  of `shortcuts.layers`, `editorPanels.layers` and `editorPanels.layersTitle` changed).
+  The popover keeps the name Layers, so the print and export notices that point to
+  "Layers" still hold. The panels themselves are unchanged. The command palette has no
+  entry for either panel.
+
 
 - **Background image placement (#170).** An imported image sat centred on 0,0 and
   could not be moved; the lock did nothing. Now an unlocked image is dragged with the
