@@ -47,7 +47,7 @@ npm run test:browser -- tests/browser/<name>.spec.ts --project=chromium
 |---|---|
 | Plan data model | `src/lib/models/types.ts`; every change to it goes through `src/lib/stores/project.ts` |
 | 2D editor | `src/lib/components/editor/FloorPlanCanvas.svelte`, helpers in `src/lib/utils/` |
-| 3D viewer | `src/lib/components/viewer3d/ThreeViewer.svelte` |
+| 3D viewer | `src/lib/components/viewer3d/ThreeViewer.svelte`; scene builders in `src/lib/utils/viewer3d/` |
 | Sidebar and properties | `src/lib/components/sidebar/` |
 | Opening and validating files | `src/lib/utils/projectValidation.ts`, `roomplanImport.ts`, `projectPackageBridge.ts` |
 | Text shown to users | `src/lib/i18n/locales/en.ts` and `pt.ts` (add every string to both) |

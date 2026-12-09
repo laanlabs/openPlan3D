@@ -4,6 +4,59 @@ The user-facing goal status is maintained in [STATUS.md](STATUS.md). Update it
 when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
+## Smaller files and a linter (#177) — December 9
+
+An outside project that follows `main` asked for smaller files and a linter, because every
+sync conflicts in the two largest files. This is the first step; no behaviour changed.
+
+- **Linter.** `npm run lint` runs Oxlint 1.97.0 with correctness rules only (`.oxlintrc.json`,
+  written here; no style rules, no formatting). CI fails on an error and only lists warnings.
+  Today: 0 errors, 90 warnings (unused names, needless escapes; listed, not cleaned up, so open
+  branches still merge). In `.svelte` files Oxlint reads the script blocks only: not the markup,
+  and no unused-variable reports there. Type-aware linting works (about 1 s) but is off: it needs
+  a second package and its roughly 210 extra findings are almost all in tests.
+- **`ThreeViewer.svelte`: 2,941 → 1,782 lines.** The parts that build the scene moved to plain
+  modules in `src/lib/utils/viewer3d/`, with the function bodies unchanged and component state
+  passed in as parameters:
+
+  | Moved | Now in |
+  |---|---|
+  | Wall bodies, baseboards, wall textures | `sceneWalls.ts` |
+  | Doors (all types and leaf styles), windows, frame boxes | `sceneOpenings.ts` |
+  | Room slabs, floor finishes, name labels, ceilings | `sceneRooms.ts` |
+  | Stairs (straight, L, U, spiral) | `sceneStairs.ts` |
+  | Columns, the stairwell under an open room, other floors of a stacked view, floor labels | `sceneFloors.ts` |
+  | Sky, ground and site floor textures, lights, time-of-day presets | `sceneEnvironment.ts` |
+  | Interior camera marker | `interiorCameraMarker.ts` |
+  | Walkthrough start position | `walkthroughStart.ts` |
+  | AI render choices, prompt and the Gemini request | `aiRender.ts` |
+
+  Each has unit tests (`tests/viewer3d-*.test.ts`). The 3D picture and the exported Blender
+  scene of eleven plans were compared before and after in six views each: identical, byte for byte.
+- **What stays in `ThreeViewer.svelte` for now, and the proposed order for it.** One part per
+  pull request, announced here first:
+  1. The panels in the markup (interior camera preview with AI render, furniture picker,
+     lighting, toolbar; about 500 lines) become child components.
+  2. Interior camera: its state, preview renderer and captures.
+  3. Pointer handling set up in `init` (placing the camera and furniture, double-click orbit,
+     hover cursor).
+  4. Walkthrough keys, entering and leaving.
+  5. The core stays: `rebuildScene`, the frame loop, mounting and disposal.
+- **`FloorPlanCanvas.svelte` (4,916 lines) is not touched yet**: features are being built in it.
+  Proposed order once they have landed, smallest risk first:
+  1. Drawing: `draw` (785 lines), rulers, grid and the placement previews (about 1,300 lines
+     together) move to drawing modules that only read state.
+  2. `handleContextMenuAction` (661 lines) becomes a table of actions in its own module.
+  3. Keyboard: `onKeyDown` and the keyboard cursor.
+  4. Zoom, wheel and touch.
+  5. Pointer handling (`onMouseDown`, `onMouseMove`, `onMouseUp`, double-click; about 1,000
+     lines), split by tool. Last, because these share the most state.
+- **For projects that follow `main`:** moved code keeps its text, so `git diff --color-moved`
+  and `git log -S` find it. If your change touches a block that moved, apply it to the new module.
+- Noticed, not changed: the moved code has three variables that are never read (`t` in the
+  window builder, `startH` and `endH` for stacked walls), and the 3D television model ignores
+  the item's colour (`createTelevision` makes a material from it and never uses it).
+
 ## Top bar by task, calmer feedback (#174, points 1 and 2) — December 7
 
 The owner said to merge it on December 8.
