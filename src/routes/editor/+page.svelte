@@ -20,7 +20,7 @@
   import TopBar from '$lib/components/toolbar/TopBar.svelte';
   import BuildPanel from '$lib/components/sidebar/BuildPanel.svelte';
   import PropertiesPanel from '$lib/components/sidebar/PropertiesPanel.svelte';
-  import LayersPanel from '$lib/components/sidebar/LayersPanel.svelte';
+  import ElementListPanel from '$lib/components/sidebar/ElementListPanel.svelte';
   import PropertiesTab from '$lib/components/sidebar/PropertiesTab.svelte';
   import PropertiesEmpty from '$lib/components/sidebar/PropertiesEmpty.svelte';
 
@@ -234,7 +234,8 @@
   function onEditorKeydown(e: KeyboardEvent) {
     if (hasOpenModal()) return;
     const target = e.target as HTMLElement | null;
-    const typing = !!target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable);
+    // A checkbox takes no text: L closes the Element List also right after one of its boxes was ticked.
+    const typing = !!target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable) && (target as HTMLInputElement).type !== 'checkbox';
     const mod = e.ctrlKey || e.metaKey;
     if (e.key === 'p' && mod) { e.preventDefault(); printOpen = true; }
     if ((e.key === 'k' && mod) || (e.key === '/' && !mod && !e.altKey && !typing)) {
@@ -285,7 +286,7 @@
         <PropertiesTab />
       </div>
       {#if showLayers && mode === '2d'}
-        <LayersPanel />
+        <ElementListPanel onClose={() => { showLayers = false; document.querySelector<HTMLElement>('[data-element-list-toggle]')?.focus(); }} />
       {/if}
       <PropertiesPanel is3D={mode === '3d'} />
       <PropertiesEmpty is3D={mode === '3d'} />

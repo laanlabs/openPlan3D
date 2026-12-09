@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { elementRow, unfoldElementList } from './helpers/element-list';
 import { readFile } from 'node:fs/promises';
 
 for (const action of ['Escape', 'Undo']) {
@@ -18,8 +19,8 @@ test(action === 'Escape' ? 'leaving elevation during a window drag retains an un
     return JSON.parse(await readFile((await (await pending).path())!, 'utf8')).floors[0];
   }
   const original = await exported();
-  await page.getByRole('button', { name: 'Save', exact: true }).press('l');
-  await page.getByRole('button', { name: '─ Wall 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).press('l'); await unfoldElementList(page);
+  await elementRow(page, 'walls', 0).click();
   await page.getByRole('button', { name: 'Elevation', exact: true }).first().click();
   const canvas = page.getByLabel('Wall elevation editor canvas', { exact: true });
   await expect(canvas).toBeVisible();

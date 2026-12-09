@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { elementRow, unfoldElementList } from './helpers/element-list';
 import { readFile } from 'node:fs/promises';
 for (const kind of ['straight','l-shaped','u-shaped','spiral']) {
   test(`${kind} direction updates arrows and survives undo redo`, async ({ page }, testInfo) => {
@@ -33,8 +34,8 @@ for (const kind of ['straight','l-shaped','u-shaped','spiral']) {
     await page.getByRole('button', { name: 'Import JSON',exact: true }).click();
     await (await chooser).setFiles({ name: 'stair.json',mimeType: 'application/json',buffer: Buffer.from(JSON.stringify(plan)) });
     await expect(page.getByRole('button', { name: plan.name,exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Save',exact: true }).press('l');
-    await page.getByRole('button', { name: '🪜 Stair 1 (up)',exact: true }).click();
+    await page.getByRole('button', { name: 'Save',exact: true }).press('l'); await unfoldElementList(page);
+    await elementRow(page, 'stairs', 'Stair 1 (up)').click();
     const heads = () => page.evaluate(() => (window as any).__arrowheads);
     await expect.poll(async () => (await heads())?.length).toBe(kind === 'u-shaped' ? 2 : 1);
     const up = await heads();
@@ -46,7 +47,7 @@ for (const kind of ['straight','l-shaped','u-shaped','spiral']) {
     await expect.poll(heads).not.toEqual(up);
     const tip = page.getByRole('button', { name: 'Got it',exact: true });
     await expect(tip).toBeHidden({ timeout: 15_000 });
-    await page.getByRole('button', { name: 'Save',exact: true }).press('l');
+    await page.getByRole('button', { name: 'Save',exact: true }).press('l'); await unfoldElementList(page);
     await page.getByTitle('Show whole plan (F)', { exact: true }).first().press('Enter');
     await testInfo.attach(`stair-down-${kind}`, { body: await page.screenshot(),contentType: 'image/png' });
     await page.getByRole('button', { name: 'File',exact: true }).click();

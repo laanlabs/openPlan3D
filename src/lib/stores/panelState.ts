@@ -24,3 +24,9 @@ export const propertiesInUse = writable(false);
  * and saying what to select.
  */
 export const propertiesKeptOpen = rememberedFlag('o3d_properties_open');
+
+/**
+ * The groups of the Element List that are unfolded. The list starts folded; what the user unfolds
+ * stays unfolded while the editor is open, also after the panel was closed. Not kept across reloads.
+ */
+export const elementListOpenGroups = writable<ReadonlySet<string>>(new Set());

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { elementRow, unfoldElementList } from './helpers/element-list';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
@@ -9,8 +10,8 @@ test('Portuguese wall length controls preserve connections and reject invalid dr
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Importar JSON', exact: true }).click();
   await (await chooser).setFiles(resolve('tests/fixtures/connected-dimensions.openplan.json'));
-  await page.getByRole('button', { name: 'Salvar', exact: true }).press('l');
-  await page.getByRole('button', { name: '─ Parede 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).press('l'); await unfoldElementList(page);
+  await elementRow(page, 'walls', 0).click();
   const length = page.getByRole('textbox', { name: 'Comprimento (cm)', exact: true });
   await expect(length).toHaveValue('600.5');
   async function exported() {

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { elementRow, unfoldElementList } from './helpers/element-list';
 import { readFile } from 'node:fs/promises';
 
 // With the top-bar Snap to Grid switch off nothing rounds to the snap step or jumps to a magnet: a
@@ -74,9 +75,9 @@ for (const kind of ['parallel', 'room', 'selection'] as const) {
     // inside the room, clear of its label and of the status bar and mini-map in the lower corner.
     const from = kind === 'parallel' ? { x: 300.25, y: 0 } : { x: 100, y: 100 };
     if (kind === 'parallel') {
-      await save.press('l');
-      await page.getByRole('button', { name: '─ Wall 1', exact: true }).click();
-      await save.press('l');
+      await save.press('l'); await unfoldElementList(page);
+      await elementRow(page, 'walls', 0).click();
+      await save.press('l'); await unfoldElementList(page);
     } else if (kind === 'selection') {
       await save.press('ControlOrMeta+a');
     } else {

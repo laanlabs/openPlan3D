@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { elementRow, unfoldElementList } from './helpers/element-list';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { storedRecords } from './storage';
@@ -16,8 +17,8 @@ async function seed(page: Page, locale = 'en') {
     }
   }, project);
   await page.goto(`/editor?id=${id}`);
-  await page.getByRole('button', { name: locale === 'pt' ? 'Salvar' : 'Save', exact: true }).press('l');
-  await page.getByRole('button', { name: locale === 'pt' ? '─ Parede 1' : '─ Wall 1', exact: true }).click();
+  await page.getByRole('button', { name: locale === 'pt' ? 'Salvar' : 'Save', exact: true }).press('l'); await unfoldElementList(page);
+  await elementRow(page, 'walls', 0).click();
   return project;
 }
 function observe(page: Page) {

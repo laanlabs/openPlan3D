@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { elementRow, unfoldElementList } from './helpers/element-list';
 import { readFile } from 'node:fs/promises';
 
 // Door and window distances as a tape measure reads them. With Settings > Dimensions > Measure
@@ -59,8 +60,8 @@ test('door and window distances are clear distances in Edge to edge mode', async
   const field = (name: string) => page.getByRole('spinbutton', { name, exact: true });
   const pills = () => page.evaluate(() => [...((window as any).__pills ?? [])].sort());
   const undo = page.getByRole('button', { name: 'Undo', exact: true });
-  await page.getByRole('button', { name: 'Save', exact: true }).press('l');
-  await page.getByRole('button', { name: /^🚪 .*door 1$/ }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).press('l'); await unfoldElementList(page);
+  await elementRow(page, 'doors', 0).click();
 
   // Centerline: from the door's centre to the wall's end points, as before.
   await expect(field('Distance from A (cm)')).toHaveValue('188');
@@ -107,13 +108,13 @@ test('door and window distances are clear distances in Edge to edge mode', async
   await expect(fromA).toHaveValue('100');
 
   // A window beyond the partition measures back to the partition's other face.
-  await page.getByRole('button', { name: /^🪟 .*window 1$/ }).click();
+  await elementRow(page, 'windows', 0).click();
   await expect(fromA).toHaveValue('37');
   await expect(fromB).toHaveValue('42.5');
   await expect.poll(pills).toEqual(['37 cm', '43 cm']);
 
   // Centerline shows the old numbers for the moved door.
-  await page.getByRole('button', { name: /^🚪 .*door 1$/ }).click();
+  await elementRow(page, 'doors', 0).click();
   await measureWalls(page, 'Centerline');
   await expect(field('Distance from A (cm)')).toHaveValue('161');
   await expect(field('Distance from B (cm)')).toHaveValue('339');

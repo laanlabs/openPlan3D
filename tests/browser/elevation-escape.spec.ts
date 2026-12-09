@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { elementRow, unfoldElementList } from './helpers/element-list';
 import { readFile } from 'node:fs/promises';
 
 const id = 'qa-elevation-escape';
@@ -13,8 +14,8 @@ async function seed(page: Page) {
     }
   }, project);
   await page.goto(`/editor?id=${id}`);
-  await page.getByRole('button', { name: 'Save', exact: true }).press('l');
-  await page.getByRole('button', { name: '─ Wall 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).press('l'); await unfoldElementList(page);
+  await elementRow(page, 'walls', 0).click();
 }
 function observe(page: Page) {
   const errors: string[] = [], external: string[] = [];

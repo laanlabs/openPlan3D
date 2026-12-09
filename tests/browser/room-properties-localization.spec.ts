@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { roomRow, unfoldElementList } from './helpers/element-list';
 import { readFile } from 'node:fs/promises';
 
 test('Portuguese room properties retain names, geometry and material IDs', async ({ page }) => {
@@ -18,8 +19,8 @@ test('Portuguese room properties retain names, geometry and material IDs', async
     return JSON.parse(await readFile((await (await pending).path())!, 'utf8')).floors[0];
   }
   const original = await exported();
-  await page.getByRole('button', { name: 'Salvar', exact: true }).press('l');
-  await page.getByRole('button', { name: /Original \{name\}/ }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).press('l'); await unfoldElementList(page);
+  await roomRow(page, /Original \{name\}/).click();
   const panel = page.locator('[data-plan-properties]');
   await expect(panel.getByRole('heading', { name: /Propriedades do ambiente/ })).toBeVisible();
   const name = panel.getByRole('textbox', { name: 'Nome do ambiente', exact: true });

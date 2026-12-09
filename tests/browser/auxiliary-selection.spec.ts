@@ -1,4 +1,5 @@
 import {expect,test} from '@playwright/test';
+import { unfoldElementList } from './helpers/element-list';
 import {readFile} from 'node:fs/promises';
 for(const [key,label] of [['guides','horizontal guide 1'],['measurements','Measurement 1'],['annotations','Annotation 1'],['textAnnotations','Note 1 (Off-screen note)']]) {
   test(`${key} selection clears on Escape and deletes only its target`,async({page})=>{
@@ -15,7 +16,7 @@ for(const [key,label] of [['guides','horizontal guide 1'],['measurements','Measu
     const save=page.getByRole('button',{name:'Save',exact:true});
     async function exported(){await page.getByRole('button',{name:'File',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Download JSON',exact:true}).click();return JSON.parse(await readFile((await(await pending).path())!,'utf8')).floors[0];}
     const before=await exported();
-    async function select(){await save.press('l');await page.getByRole('button',{name:new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))}).click();await save.press('l');}
+    async function select(){await save.press('l'); await unfoldElementList(page);await page.getByRole('button',{name:new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))}).click();await save.press('l'); await unfoldElementList(page);}
     await save.press('ControlOrMeta+a');await select();await save.press('Escape');await save.press('Delete');
     const escaped=await exported();expect(escaped).toEqual(before);
     await select();

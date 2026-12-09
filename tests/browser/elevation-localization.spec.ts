@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { elementRow, unfoldElementList } from './helpers/element-list';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
@@ -16,8 +17,8 @@ test('Portuguese elevation navigation preserves walls and openings', async ({ pa
     return JSON.parse(await readFile((await (await pending).path())!, 'utf8')).floors[0];
   }
   const original = await exported();
-  await page.getByRole('button', { name: 'Salvar', exact: true }).press('l');
-  await page.getByRole('button', { name: '─ Parede 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).press('l'); await unfoldElementList(page);
+  await elementRow(page, 'walls', 0).click();
   await page.getByRole('button', { name: 'Elevação', exact: true }).first().click();
   await expect(page.getByLabel('Tela de edição da elevação da parede', { exact: true })).toBeVisible();
   await expect(page.getByText(`Parede 1 de ${original.walls.length}`, { exact: true })).toBeVisible();

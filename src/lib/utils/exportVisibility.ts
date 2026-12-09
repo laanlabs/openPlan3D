@@ -2,11 +2,11 @@ import type { Floor, Project } from '$lib/models/types';
 import type { ProjectSettings } from '$lib/stores/settings';
 import { hasPlanExportContent } from './planExportContent';
 
-/** The 2D view's layer switches (`layerVisibility` in stores/project.ts): the Layers panel, the status bar's Layers popover and the Furniture buttons. */
+/** The 2D view's layer switches (`layerVisibility` in stores/project.ts): the Element List's checkboxes and the Furniture buttons. */
 export interface PlanLayerSwitches {
   walls: boolean; doors: boolean; windows: boolean; furniture: boolean; stairs: boolean; columns: boolean;
   entourage: boolean; measurements: boolean; annotations: boolean; textAnnotations: boolean;
-  /** Room names and areas (status bar → Layers → Room Labels). */
+  /** Room names and areas (Element List → Also show → Room Labels). */
   roomLabels: boolean;
 }
 
