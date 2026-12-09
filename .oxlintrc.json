@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // Correctness rules only: code that is wrong or does nothing. No style rules, no formatting.
+  // An error fails `npm run lint` and CI. A warning is printed and fails nothing.
+  // In .svelte files Oxlint reads the <script> blocks only. It does not check the markup, and it
+  // does not report unused variables there, because it cannot see what the markup uses.
+  "plugins": ["unicorn", "typescript", "oxc"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    // Dead code, not wrong code; most old hits are in tests. `const { photo, ...rest } = item` is
+    // how this code drops a field, so a name beside a rest element is not counted.
+    "no-unused-vars": ["warn", { "ignoreRestSiblings": true, "argsIgnorePattern": "^_" }],
+    // Extra backslashes that change nothing, all in test regular expressions and selectors.
+    "no-useless-escape": "warn",
+    // `{ ...(value ?? {}) }`: the fallback is not needed, the result is the same.
+    "unicorn/no-useless-fallback-in-spread": "warn",
+    // False positives here: `[...list]` copies a list that the loop then changes, and
+    // `[...text]` splits a string into characters. Following the advice would break both.
+    "unicorn/no-useless-spread": "off",
+    // A preference between startsWith/endsWith and a regular expression; both are correct.
+    "unicorn/prefer-string-starts-ends-with": "off",
+    // `new Array<T>(n)` is used on purpose to allocate a list of known length.
+    "unicorn/no-new-array": "off",
+    // SvelteKit files that hold only a comment (src/lib/index.ts, src/routes/+layout.ts).
+    "unicorn/no-empty-file": "off",
+    // Exports strip control characters from names on purpose.
+    "no-control-regex": "off",
+    // Test doubles for canvas and Image keep `this` to hand it to a callback.
+    "typescript/no-this-alias": "off"
+  },
+  "overrides": [
+    {
+      // Svelte 5: a bare `name;` inside $effect or $derived registers a dependency.
+      "files": ["**/*.svelte", "**/*.svelte.ts"],
+      "rules": { "no-unused-expressions": "off" }
+    }
+  ],
+  "ignorePatterns": ["build/**", ".svelte-kit/**", "static/**", "playwright-report/**", "test-results/**", "benchmark-results/**"]
+}

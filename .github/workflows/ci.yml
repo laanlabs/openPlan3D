@@ -29,6 +29,8 @@ jobs:
       - run: npm run audit:gate
       # Warns, does not fail: tooling/file-size.mjs explains the budget and its baseline.
       - run: npm run file-size
+      # Oxlint, correctness rules only (.oxlintrc.json): an error fails, warnings are only listed.
+      - run: npm run lint
       - run: npm run check
       - run: npm test
       - run: npm run build

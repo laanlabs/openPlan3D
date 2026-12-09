@@ -1,4 +1,4 @@
-import { distance, isNumber, levelIndices, levelName, levelOf, or, photosOf, pyRound, pySorted, sortedObject, strings, type LoadedPackage, type ObjectMap } from './shared';
+import { distance, isNumber, levelIndices, levelName, levelOf, or, photosOf, pyRound, pySorted, sortedObject, type LoadedPackage, type ObjectMap } from './shared';
 
 const DEFAULT_WALL_HEIGHT = 2.4, DEFAULT_CEILING_HEIGHT = 2.4, DEFAULT_DOOR_HEIGHT = 2.0, DEFAULT_WINDOW_HEIGHT = 1.2;
 
@@ -110,5 +110,4 @@ export function summarizePackage({ manifest, plan, assets: assetMap }: LoadedPac
       'Prices are user-entered and unverified; no currency is stored.',
     ],
   };
-  void strings;
 }
