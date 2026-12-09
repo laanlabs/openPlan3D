@@ -60,9 +60,10 @@ export function startEmbedController(onFirstPlan: () => void): () => void {
       post(planMessage(kind, hostId, revision, project), pinned);
     },
   });
+  let finishing = false;                  // Done is saving: its `done` carries the plan, no `changed` beside it
   const report = (kind: 'saved' | 'done') => {
     const project = get(currentProject);
-    if (!project || project.id !== storageId) return;
+    if (!project || project.id !== storageId || (finishing && kind === 'saved')) return;
     updatedAt = JSON.parse(JSON.stringify(project.updatedAt ?? null));
     outbox[kind](planContent(project));
   };
@@ -83,7 +84,9 @@ export function startEmbedController(onFirstPlan: () => void): () => void {
     const project = get(currentProject);
     if (!project || project.id !== storageId) return;
     // Done reports the plan on screen; it is saved first, and still reported if the browser cannot save it.
-    if (get(saveState) !== 'saved') await autoSave();
+    finishing = true;
+    try { if (get(saveState) !== 'saved') await autoSave(); }
+    finally { finishing = false; }
     report('done');
   });
 
@@ -127,7 +130,10 @@ export function startEmbedController(onFirstPlan: () => void): () => void {
 
     // What the user drew in the plan this one replaces is saved first.
     const before = get(currentProject);
-    if (before && get(saveState) !== 'saved') await autoSave();
+    if (before && get(saveState) !== 'saved' && !(await autoSave() && get(saveState) === 'saved') && before.id === storageId) {
+      // It could not be saved over the browser's copy (another tab changed it): keep it as a version instead.
+      await saveSnapshot(before, translate(get(locale), 'embed.beforeLoad'), true);
+    }
 
     // The slot decides the project id. Without browser storage the plan still opens, under an id for this visit.
     const slot = `${origin}#${request.id ?? ''}`;

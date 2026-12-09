@@ -102,6 +102,9 @@ Rules for both directions:
   origin; the browser delivers it only if the parent has that origin. All later
   messages go to the origin the first accepted `load` came from.
 - The host should check `event.origin` and `event.source` in the same way.
+- With more than one allowed origin the browser's console shows one "target
+  origin does not match" line per origin that is not the parent. That is the
+  browser dropping a `ready`, as intended.
 
 | Direction | `kind` | When |
 | --- | --- | --- |
@@ -158,6 +161,8 @@ only after `ready`.
 - `settings` apply to this visit. They are not written to the user's stored
   settings, and the user can still change language and theme while the frame is
   open.
+- A `load` that is refused applies none of its fields: not the settings, not
+  the name, not `done`.
 - A second `load` replaces the plan on screen. What the user had drawn is saved
   first (see [Two copies of the same plan](#two-copies-of-the-same-plan)). If
   it is for another `id`, a `changed` that was still waiting for its second is

@@ -33,8 +33,7 @@
   import AreaSummaryPanel from '$lib/components/sidebar/AreaSummaryPanel.svelte';
   import { saveState, saveError, lastSavedAt, manualSave, autoSave, initAutoSave } from '$lib/stores/saveStatus';
   import { initVersionHistory, stopVersionHistory, snapshotOnAction } from '$lib/stores/versionHistory';
-  import VersionHistoryPanel from './VersionHistoryPanel.svelte';
-  import { embedUi, requestEmbedDone } from '$lib/embed/session';
+  import VersionHistoryPanel from './VersionHistoryPanel.svelte'; import { embedUi, requestEmbedDone } from '$lib/embed/session';
 
   const openingLifetime = new AbortController();
   onDestroy(() => openingLifetime.abort());
@@ -410,9 +409,7 @@
 
   <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>{/if}
 
-  {#if $embedUi.nameLocked}
-    <span class="font-semibold text-white text-sm px-2 py-0.5 max-w-[12rem] truncate max-xl:max-w-[4rem]" title={projectName}>{projectName}</span>
-  {:else if editingName}
+  {#if $embedUi.nameLocked}<span class="font-semibold text-white text-sm px-2 py-0.5 max-w-[12rem] truncate max-xl:max-w-[4rem]" title={projectName}>{projectName}</span>{:else if editingName}
     <input
       use:focusInlineEditor={{ select: true }}
       type="text"
@@ -775,9 +772,7 @@
        while autosave works and takes the warning colour when a save failed. -->
   <button onclick={save} title={$t('saveControls.saveHint')} class="shrink-0 whitespace-nowrap px-3 py-1 max-xl:px-2.5 max-sm:px-1.5 text-sm rounded-lg transition-colors {$saveError ? 'bg-amber-300 text-slate-900 font-semibold hover:bg-amber-200 shadow-sm' : 'border border-white/30 text-white/90 hover:text-white hover:bg-white/10'}">
     {$t('saveControls.save')}
-  </button>
-  <!-- Embedded only: hand the plan back to the host page. The host closes the frame; the editor stays as it is. -->
-  {#if $embedUi.showDone}<button onclick={requestEmbedDone} title={$t('embed.doneHint')} class="shrink-0 whitespace-nowrap px-3 py-1 max-xl:px-2.5 max-sm:px-1.5 text-sm font-semibold rounded-lg bg-white text-slate-800 hover:bg-slate-100 transition-colors">{$t('embed.done')}</button>{/if}
+  </button><!-- Embedded only: Done hands the plan back to the host page, which closes the frame; the editor stays as it is. -->{#if $embedUi.showDone}<button onclick={requestEmbedDone} title={$t('embed.doneHint')} class="shrink-0 whitespace-nowrap px-3 py-1 max-xl:px-2.5 max-sm:px-1.5 text-sm font-semibold rounded-lg bg-white text-slate-800 hover:bg-slate-100 transition-colors"><svg aria-hidden="true" class="sm:hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><span class="max-sm:sr-only">{$t('embed.done')}</span></button>{/if}
   <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>
   <!-- Version History button -->
   <button

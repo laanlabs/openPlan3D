@@ -60,7 +60,8 @@ async function openHost(page: Page, { host = HOST, editor = EDITOR, path = '/', 
   // On the editor's own origin (the sub path arrangement) the page is answered here; elsewhere by this file's servers.
   if (host === EDITOR) await page.route(`${host}${path}`, route => route.fulfill({ contentType: 'text/html', body: hostPage(editor, extra) }));
   else pages.set(`${host}${path}`, hostPage(editor, extra));
-  await page.goto(`${host}${path}`);
+  // Not 'load': a frame the browser refuses (the framing rule) never fires it in Firefox.
+  await page.goto(`${host}${path}`, { waitUntil: 'domcontentloaded' });
   return page.frameLocator('#plan');
 }
 
@@ -155,6 +156,40 @@ test('ready, load, loaded: the host hands in a plan and the editor shows it', as
     return box.width > 0 && (box.left < 0 || box.right > document.documentElement.clientWidth + 0.5);
   }).length);
   expect(overflow).toBe(0);
+});
+
+// The embedded bar has no Projects link and one more button (Done). In the widest languages and at every width the
+// ordinary bar is checked at (tests/browser/top-bar-fit.spec.ts), each control must be whole and inside the frame.
+test('the top bar fits with Done in it', async ({ page }) => {
+  test.setTimeout(120_000);
+  const project = await plan();
+  const frame = await openHost(page);
+  for (const language of ['de', 'fr', 'ja']) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.reload();
+    await loadPlan(page, frame, { id: 'fit', name: 'Mehrfamilienhaus Musterstraße 5, Erdgeschoss', project, settings: { language } });
+    await expect(frame.locator('html')).toHaveAttribute('lang', language);
+    for (const width of [1600, 1440, 1366, 1280, 1180, 1024, 820, 768, 390]) {
+      await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
+      const problems = await frame.getByTestId('top-bar').evaluate(bar => {
+        const viewport = document.documentElement.clientWidth;
+        const controls = [...bar.querySelectorAll('button, a, select, input')].filter(el => el.getBoundingClientRect().width > 0);
+        const boxes = controls.map(el => el.getBoundingClientRect());
+        const name = (el: Element) => el.getAttribute('aria-label') || el.textContent?.trim() || el.getAttribute('title') || el.tagName;
+        const found: string[] = [];
+        controls.forEach((el, i) => {
+          const box = boxes[i];
+          if (box.left < -0.5 || box.right > viewport + 0.5) found.push(`${name(el)} is outside the frame`);
+          if (el.scrollWidth > el.clientWidth + 1 && !el.classList.contains('truncate') && el.tagName !== 'SELECT') found.push(`${name(el)} is cut off`);
+          if (i > 0 && !controls[i - 1].contains(el) && !el.contains(controls[i - 1]) && box.left < boxes[i - 1].right - 0.5 && box.top < boxes[i - 1].bottom && box.bottom > boxes[i - 1].top) found.push(`${name(el)} overlaps ${name(controls[i - 1])}`);
+        });
+        if (bar.scrollWidth > bar.clientWidth + 1) found.push('the bar is wider than the frame');
+        return found;
+      });
+      expect(problems, `${language} at ${width}px`).toEqual([]);
+      await expect(frame.getByTestId('top-bar').locator('button.bg-white.font-semibold.rounded-lg'), `${language} at ${width}px`).toBeVisible();
+    }
+  }
 });
 
 test('drawing reports changed with a growing revision, at most once per second, and Done reports done', async ({ page }) => {
@@ -301,11 +336,15 @@ test('a page on an origin that is not allowed cannot frame the editor, and gets 
   for (const path of ['/editor', '/editor?embed=1', '/']) {
     expect((await request.get(`${EDITOR}${path}`)).headers()['content-security-policy']).toBe(`frame-ancestors ${HOST} 'self'`);
   }
-  const frame = await openHost(page, { host: EVIL });
-  await page.waitForTimeout(2500);
-  await expect(frame.getByRole('status')).toHaveCount(0);
-  await expect(canvas(frame)).toHaveCount(0);
+  // Each browser says in the console that it refused the frame, and names the rule.
+  const refusals: string[] = [];
+  page.on('console', message => { if (message.text().includes('frame-ancestors')) refusals.push(message.text()); });
+  await openHost(page, { host: EVIL });
+  await expect.poll(() => refusals.length).toBeGreaterThan(0);
+  await page.waitForTimeout(1500);
   expect(await received(page)).toEqual([]);
+  // No editor runs in the frame: nothing of it can be reached from the page.
+  expect(await page.evaluate(() => { try { return (document.getElementById('plan') as HTMLIFrameElement).contentWindow!.length; } catch { return -1; } })).toBe(0);
 });
 
 test('second visit: the host plan wins and the browser copy is kept in Version History', async ({ page }) => {

@@ -887,6 +887,29 @@ When a new release is deployed you may see "An app update is ready. Reload to
 use the latest version. Your project will be saved first." — choose **Save and
 reload**.
 
+### The editor inside another site
+
+Someone who runs their own copy of OpenPlan3D can show the editor inside
+another site of theirs (app.openplan3d.com cannot be used this way). The plan
+then comes from that site and goes back to it:
+
+- The editor opens with "Waiting for the plan…" until the site hands one in.
+- Your changes are saved in the browser and sent to the site after each save.
+  **Done** hands the plan back; the site decides what happens next.
+- There is no project library, no **Projects** link, and nothing that opens
+  another project or sends the plan elsewhere (New Project, Import JSON, Import
+  project package, Share with Assistant, AI images, Open in another planner).
+  Drawing, 3D, Version History, Settings, Print and the downloads work as
+  usual.
+- If the site named the plan, the name cannot be changed in the editor.
+- When the site sends a plan that differs from what this browser last saved,
+  the site's plan is shown and yours is kept in **Version History** as "Before
+  load from host".
+- Language, theme and other settings you change there last until the page is
+  closed.
+
+For people who run such a copy: [embed mode](embedding-v1.md).
+
 ## 11. Exporting and downloads
 
 ### The File menu

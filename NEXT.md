@@ -5,14 +5,32 @@ when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
 
-## Embed mode: message format written down, nothing built (#175) — December 8
+## Embed mode, version 1: built, not released (#175) — December 9
 
-- `docs/embedding-v1.md` is a draft for DomusVox to review: who may embed (self-hosted only,
-  `PUBLIC_EMBED_ALLOWED_ORIGINS`), `frame-ancestors`, the sub path build, the messages (`ready`,
-  `load`, `loaded`, `changed`, `done`, `error`), storage by host `id`, and what is off while
-  embedded. Five open questions are at its end.
-- Next: wait for the answers on #175, then build it. `frame-ancestors 'self'` will also stop
-  other sites framing the public app; that part needs the owner's yes before it ships.
+- **What a host can do.** A self-hosted editor started with `PUBLIC_EMBED_ALLOWED_ORIGINS`
+  can be shown in a frame by the listed pages (`/editor?embed=1`). It waits for a plan
+  ("Waiting for the plan…"), takes it in a `load` message, and answers `loaded`, `changed`
+  after each save (at most one per second, always the latest plan), `done` when the user
+  chooses **Done**, and `error` with a code. `docs/embedding-v1.md` is the format and now
+  has a self-hosting section.
+- **Kept apart.** Embedded plans are saved in the browser by host origin and `id`, under
+  project ids the library never lists, opens or backs up. The host's plan wins; a differing
+  browser copy becomes the version "Before load from host".
+- **Off while embedded:** the library and the **Projects** link, New/Import, Share with
+  Assistant, AI images, analytics, Open in another planner. Each is hidden and also refuses
+  when called. Settings from the host or the user last for the visit.
+- **Sub path.** `OPENPLAN3D_BASE_PATH=/plan` at build time; checked by hand with a browser
+  (library, editor, 3D with a catalogue model, a language, the embedded editor: no request
+  outside `/plan`, none failed). There is no CI job for it.
+- **The public site is unchanged.** With the variable unset `embed=1` does nothing, messages
+  are ignored and no framing header is sent.
+- Open, for the owner: (1) `frame-ancestors 'self'` on the public site, as the spec says:
+  one line, `FRAME_ANCESTORS_WHEN_UNSET` in `src/lib/embed/origins.ts`; (2) while embedded a
+  save conflict offers the JSON backup but not **Save as copy** (the copy would be a library
+  project); (3) `changed` is still sent when the browser cannot save at all, so a host is
+  not cut off by blocked storage; (4) plans of ids a host no longer uses are never cleaned
+  up; (5) the five questions to DomusVox at the end of the document. CI needs a third
+  server in `playwright.config.ts` for `tests/browser/embed-mode.spec.ts`.
 
 ## Top bar by task, calmer feedback (#174, points 1 and 2) — December 7
 
