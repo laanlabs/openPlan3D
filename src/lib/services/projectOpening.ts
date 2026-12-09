@@ -6,6 +6,7 @@ import { readProject } from '$lib/utils/projectValidation';
 import { copyName } from '$lib/utils/defaultNames';
 import { localStore, ProjectConflictError } from './datastore';
 import { prepareToLeave } from './deployment';
+import { refuseWhenEmbedded } from '$lib/embed/session';
 
 let latestRequest = 0;
 
@@ -22,6 +23,8 @@ export async function openProject(
   kind: 'import' | 'new' = 'import',
   signal?: AbortSignal,
 ): Promise<Project | null> {
+  // An embedded editor shows the host's plan and no other (docs/embedding-v1.md).
+  refuseWhenEmbedded();
   const request = ++latestRequest;
   const originId = get(currentProject)?.id;
   const superseded = () => signal?.aborted || request !== latestRequest || get(currentProject)?.id !== originId;
@@ -71,6 +74,7 @@ export async function openProject(
 
 /** Open a project the library already holds (an imported package copy), after saving the current plan. */
 export async function openStoredProject(id: string, signal?: AbortSignal): Promise<Project | null> {
+  refuseWhenEmbedded();
   const request = ++latestRequest;
   const superseded = () => signal?.aborted || request !== latestRequest;
   try {

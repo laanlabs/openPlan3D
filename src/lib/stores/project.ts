@@ -5,7 +5,7 @@ import { wallPathProfile } from '$lib/utils/wallProfiles';
 import { duplicatePlanSelection, pasteClipboardSelection, shiftedOpeningPosition, type PasteOptions, type PasteResult } from '$lib/utils/duplicateSelection';
 import { applyCopiedProperties, type PropertyPaste } from '$lib/utils/pasteProperties';
 import { settleStacks } from '$lib/utils/furnitureStacking';
-import { writable, derived, get, type Writable } from 'svelte/store';
+import { writable, derived, get, type Writable } from 'svelte/store'; import { embedUi } from '$lib/embed/session';
 import { armingStore } from '$lib/utils/armingStore';
 import type { Project, Floor, Wall, Door, Window as Win, FurnitureItem, Point, Stair, Column, BackgroundImage, GuideLine, ElementGroup, EntourageItem, InterchangeState, NorthSetting } from '$lib/models/types';
 import { normalizeNorthAngle } from '$lib/utils/northArrow';
@@ -1193,7 +1193,7 @@ export function updateFloorSlabThickness(floorId: string, thickness?: number) {
 /** Every history entry restores the whole project, so a rename must be a step of its own. */
 export function updateProjectName(name: string) {
   const p = get(currentProject);
-  if (!p || p.name === name) return;
+  if (!p || p.name === name || get(embedUi).nameLocked) return; // a host that named the plan keeps the name
   snapshot('Renamed project', 'project-name');
   p.name = name;
   p.updatedAt = new Date();

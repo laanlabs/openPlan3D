@@ -1,4 +1,5 @@
 import { writable } from 'svelte/store';
+import { isEmbedded } from '$lib/embed/session';
 import type { Locale, TranslationKey } from '$lib/i18n';
 import type { Project } from '$lib/models/types';
 import { exportAsPNG, exportAsSVG, exportPDF } from '$lib/utils/export';
@@ -106,6 +107,8 @@ export type PlannerTab = { opener: unknown; location: { replace(url: string): vo
 export async function openInSiblingPlanner(project: Project, id: SiblingPlannerId,
   open: (url: string, target: string) => PlannerTab = (url, target) => window.open(url, target),
   download: (project: Project) => void = downloadInterchangeJson): Promise<boolean> {
+  // An embedded editor hands its plan to the host only (docs/embedding-v1.md).
+  if (isEmbedded()) return false;
   exportNotice.set(null);
   const tab = open('about:blank', '_blank');
   if (!tab) { exportNotice.set({ title: 'exportNotice.linkTitle', message: 'exportNotice.linkBlocked' }); return false; }

@@ -12,5 +12,7 @@ export const variables = defineEnvVars({
 	HANDOFF_BUCKET: { schema: optional },
 	HANDOFF_CORS_ALLOW_LOCAL: { schema: optional },
 	ASSISTANT_SHARES_ENABLED: { schema: optional },
-	PUBLIC_ENABLE_ANALYTICS: { public: true, schema: optional }
+	PUBLIC_ENABLE_ANALYTICS: { public: true, schema: optional },
+	// Embed mode (docs/embedding-v1.md): comma-separated origins that may frame the editor and hand it a plan.
+	PUBLIC_EMBED_ALLOWED_ORIGINS: { public: true, schema: optional }
 });

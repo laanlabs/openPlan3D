@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { dev } from '$app/env';
+  import { resolve } from '$app/paths';
   import type { createViewer, LabStatus } from '$lib/renderLab/viewer';
   let { startupModel = '' }: { startupModel?: string } = $props();
   let host: HTMLDivElement;
@@ -46,7 +47,7 @@
 <svelte:head><title>Render lab · OpenPlan3D</title><meta name="robots" content="noindex" /></svelte:head>
 <div class="lab">
   <header>
-    <a href="/" class="brand"><span class="mark">◈</span> OpenPlan3D <span class="divider">/</span> <span class="light">Render lab</span></a>
+    <a href={resolve('/')} class="brand"><span class="mark">◈</span> OpenPlan3D <span class="divider">/</span> <span class="light">Render lab</span></a>
     <div class="private"><span></span> {startupModel ? 'Browser rendering' : 'Local workspace'}</div>
   </header>
   <main>
