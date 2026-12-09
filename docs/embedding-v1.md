@@ -1,9 +1,10 @@
-# Embed mode, version 1 (draft for review)
+# Embed mode, version 1
 
-**Status: proposal. Nothing in this document is built yet.** It writes down the
-message format and the rules agreed in issue #175, so a host (DomusVox is the
-first) can check them against its own code before the editor changes. Points
-that are still open are listed under [Open questions](#open-questions).
+**Status: built, not yet released.** The editor does what this document says,
+with the differences listed under [What is built](#what-is-built). The message
+format was agreed in issue #175; the points a host (DomusVox is the first) has
+not answered yet are under [Open questions](#open-questions), each with what
+the editor does today.
 
 Embed mode lets a host page show the editor in an `iframe`, hand it one plan,
 and receive that plan back as it changes. The user never downloads a file from
@@ -32,6 +33,16 @@ every page:
 - `'self'` otherwise.
 
 This also changes the public site: other sites can no longer frame it.
+
+**Not switched on yet for the unset case.** While `PUBLIC_EMBED_ALLOWED_ORIGINS`
+is unset the server sends no framing rule, exactly as before embed mode
+existed, because the change to the public site waits for the owner's decision.
+`FRAME_ANCESTORS_WHEN_UNSET` in `src/lib/embed/origins.ts` is the one line to
+change. A server with the variable set sends the rule as described.
+
+A variable that is set but has no usable entry (only wildcards, say) sends
+`frame-ancestors 'none'`: the operator meant to restrict framing, so nobody may
+frame until the list is fixed. Refused entries are named in the server log.
 
 ### Sub path
 
@@ -78,6 +89,12 @@ Rules for both directions:
   code, inserted as HTML or used as an address to load a script from.
 - **Unknown fields are ignored**, so either side can add fields later without a
   new version.
+- **JSON data only.** `postMessage` can carry more than JSON (dates, maps,
+  typed arrays, the same object twice). The editor refuses those with
+  `invalid-message`; send what `JSON.parse` would give. A field set to
+  `undefined` at the top of the message counts as absent.
+- A message whose `type` is not `openplan3d` is not for the editor and gets no
+  answer.
 - **The editor listens only to its parent.** A message is handled only when it
   comes from `window.parent` and its origin is in the allowed list. Everything
   else is dropped without an answer.
@@ -128,12 +145,12 @@ only after `ready`.
 | `project` | one of the two | A web project, as **File → Download JSON** writes it (centimetres). |
 | `plan` | one of the two | A plan in the [handoff format v1](handoff-format-v1.md) (metres). The editor turns it into a new project, as **Import JSON** does. |
 | `id` | no | The host's name for this plan: 1 to 128 characters from `A–Z a–z 0–9 . _ -`. With the same `id` on every visit, Version History survives visits. |
-| `name` | no | Shown as the project name. When given, the user cannot rename the project. |
+| `name` | no | Shown as the project name, 1 to 200 characters. When given, the user cannot rename the project. |
 | `settings.language` | no | `en`, `pt`, `de`, `fr`, `es`, `ja`, `ko` or `zh`. |
 | `settings.theme` | no | `light`, `dark` or `system`. |
 | `settings.wallMeasure` | no | `centerline` or `edge`. |
 | `done` | no | `false` hides the **Done** button, for a host with its own way back. Default `true`. |
-| `requestId` | no | Any short text; returned in `loaded` or `error`. |
+| `requestId` | no | Any text of at most 128 characters; returned in `loaded` or `error`. |
 
 - The plan goes through the same validation as an imported file
   (`readProject()` for `project`, `validateRoomPlan()` for `plan`). A plan that
@@ -142,7 +159,11 @@ only after `ready`.
   settings, and the user can still change language and theme while the frame is
   open.
 - A second `load` replaces the plan on screen. What the user had drawn is saved
-  first (see [Two copies of the same plan](#two-copies-of-the-same-plan)).
+  first (see [Two copies of the same plan](#two-copies-of-the-same-plan)). If
+  it is for another `id`, a `changed` that was still waiting for its second is
+  sent first, so the host has the last state of the plan that leaves.
+- `project.id`, the id inside the host's file, is given back unchanged in
+  `changed` and `done`. The editor saves the plan under an id of its own.
 
 ### `loaded` (editor → host)
 
@@ -174,6 +195,11 @@ only after `ready`.
 - There is no answer and no retry. If the host is not listening, the editor
   goes on saving in the browser, so nothing is lost; the next `changed` or
   `done` carries the current plan.
+- "The same plan" ignores the time of the last edit: drawing a wall and undoing
+  it sends nothing if the first change had not gone out yet.
+- If the browser cannot save at all (storage blocked for a frame of another
+  site, or full), `changed` is still sent: the host has the only copy then. A
+  save refused because another tab changed the plan sends nothing.
 
 ### `done` (editor → host)
 
@@ -181,9 +207,10 @@ only after `ready`.
 { "type": "openplan3d", "version": 1, "kind": "done", "id": "house-42-ground-plan", "revision": 8, "project": { "…": "…" } }
 ```
 
-Sent when the user chooses **Done**. The editor saves first, so `project` is
-the current plan. The editor stays open; closing or hiding the frame is the
-host's job.
+Sent when the user chooses **Done**, also when nothing changed. The editor
+saves first, so `project` is the current plan; if that save fails, `done` still
+carries the plan on screen. The editor stays open; closing or hiding the frame
+is the host's job.
 
 ### `error` (editor → host)
 
@@ -197,8 +224,8 @@ host's job.
 | `unknown-kind` | `kind` is not one the editor accepts from a host. |
 | `invalid-message` | A field has the wrong type, `id` has other characters, or both or neither of `project` and `plan` were given. |
 | `invalid-project` | The plan failed validation. |
-| `too-large` | The message is larger than the editor accepts (see open questions). |
-| `busy` | The user is in the middle of a drag; send the `load` again in a moment. |
+| `too-large` | The message is larger than the editor accepts: 64 MB, counted as the length of the message written as JSON text (see open questions). |
+| `busy` | The user is in the middle of a drag; send the `load` again in a moment. The editor waits a quarter of a second for the drag to end before it answers this. |
 
 The message carries the code only, never a part of the plan or the reason in
 words. The reason is written to the browser console of the frame, where the
@@ -213,6 +240,11 @@ host's developer can read it.
 - **With an `id`,** the plan and its Version History are kept between visits.
 - **Without an `id`,** there is one slot per host origin. The next `load`
   without an `id` replaces it, and there is no Version History across visits.
+- A library backup (**Download library backup**) does not contain embedded
+  plans, and restoring one is unchanged. The host has its own copy.
+- The browser keeps one plan and up to ten versions per `id`. Nothing removes
+  the plan of an `id` the host no longer uses; see
+  [What is built](#what-is-built).
 
 ### Two copies of the same plan
 
@@ -226,8 +258,10 @@ plan again.
 - The `load` counts as opening the plan, so the first save after it does not
   report "changed in another tab".
 - Two frames or tabs that edit the same `id` at once follow the editor's usual
-  rule: the second one to save is told the plan changed elsewhere and can save
-  a copy. No `changed` is sent for a save that was refused.
+  rule: the second one to save is told the plan changed elsewhere. It can
+  download a JSON backup; **Save my version as a copy** is not offered, because
+  the copy would be a library project. No `changed` is sent for a save that was
+  refused.
 
 ## What is off while embedded
 
@@ -239,9 +273,12 @@ Hidden or switched off:
 - **Share**, **Share with Assistant**, AI images and analytics;
 - **Open in OpenLandscape3D / OpenKitchen3D / OpenCatio3D**, which hand the
   plan to another site;
-- import links in the address (`#/import/…`).
+- import links in the address (`?import=…`, `?id=…`; the editor has no
+  `#/import/…` reader of its own).
 
-No message turns any of these on.
+No message turns any of these on. Each is hidden and also refuses when
+something calls it anyway. Settings changed in the frame, also by the user, are
+not written to the browser's stored settings.
 
 Kept: drawing and editing, 3D, Version History, Settings, Print, and the
 exports to the user's own device (PNG, SVG, DXF, PDF, JSON, project package).
@@ -283,6 +320,68 @@ exports to the user's own device (PNG, SVG, DXF, PDF, JSON, project package).
 </script>
 ```
 
+## Self-hosting
+
+Two variables, both optional:
+
+| Variable | When | Meaning |
+| --- | --- | --- |
+| `PUBLIC_EMBED_ALLOWED_ORIGINS` | start of the server | Who may frame the editor and hand it a plan. Unset: embed mode is off. |
+| `OPENPLAN3D_BASE_PATH` | build | The path the editor is served under, such as `/plan`. Unset: the root. |
+
+The editor on its own origin, embedded by `https://home.example`:
+
+```sh
+NODE_ENV=production npm run build
+PUBLIC_EMBED_ALLOWED_ORIGINS=https://home.example ORIGIN=https://plan.home.example PORT=3000 node build/index.js
+```
+
+The editor under `/plan` of the host's own origin:
+
+```sh
+OPENPLAN3D_BASE_PATH=/plan NODE_ENV=production npm run build
+PUBLIC_EMBED_ALLOWED_ORIGINS=self ORIGIN=https://home.example PORT=3000 node build/index.js
+```
+
+The host's web server passes `/plan` and everything under it to port 3000
+**without removing the prefix**; the editor answers `/plan/editor`,
+`/plan/_app/…` and `/plan/api/…` itself. For nginx:
+
+```nginx
+location /plan { proxy_pass http://127.0.0.1:3000; proxy_set_header Host $host; proxy_set_header X-Forwarded-Proto $scheme; }
+```
+
+- `ORIGIN` is the public origin without the path (`https://home.example`, not
+  `https://home.example/plan`). It is the same variable every self-hosted copy
+  needs behind a proxy; the base path adds nothing to it.
+- The frame's address is then `https://home.example/plan/editor?embed=1`.
+- A build with a base path answers only under that path; `/` is not found.
+- An entry is an origin exactly as the browser writes it: scheme, host and,
+  unless it is the default, port. No path, no trailing slash, no wildcard. The
+  server log names every entry it refused.
+- Over plain `http` on a name other than `localhost` the editor works, with
+  the browser's usual limits for pages that are not secure.
+
+## What is built
+
+Everything above, with these differences and limits:
+
+1. **Framing rule when the variable is unset:** not sent (see
+   [Framing](#framing)). Waits for the owner.
+2. **Save a copy on a conflict** is not offered while embedded (see
+   [Two copies of the same plan](#two-copies-of-the-same-plan)).
+3. **`changed` when the browser cannot save** is sent anyway (see `changed`).
+4. **Old plans are not cleaned up.** Each `id` a host has ever used keeps its
+   plan and versions in the browser until the site's data is cleared.
+5. **Embed mode is decided when the frame's page loads.** The address must
+   have `embed=1` from the start.
+
+Where the code is: `src/lib/embed/` (`origins.ts` the variable and the header,
+`messages.ts` reading and writing messages, `outbox.ts` when `changed` is sent,
+`storage.ts` where plans are kept, `controller.ts` the editor's side,
+`session.ts` the switch the rest of the app asks), `src/hooks.server.ts` the
+header, and `tests/browser/embed-mode.spec.ts` a host written as a test.
+
 ## Not in version 1
 
 Left for later, as agreed in #175: models loaded by digest, live state (doors,
@@ -291,17 +390,22 @@ host offers beside the catalogue.
 
 ## Open questions
 
+Each question has the editor's present answer in italics; each is one place in
+the code.
+
 1. **Size of `changed`.** A project with a tracing image or imported models can
    be several megabytes, once per second. Is the whole project each time
    acceptable, or should `load` be able to ask for `changed` without the
-   images?
+   images? *Today: the whole project (`send` in `controller.ts`).*
 2. **Format on the way back.** `changed` and `done` always carry the web
    project format. Does a host that loads with `plan` (handoff format) need
-   that format back as well?
+   that format back as well? *Today: the web format only.*
 3. **Largest `load`.** We would refuse a message over 64 MB with `too-large`.
-   Is that enough?
+   Is that enough? *Today: 64 MB (`MAX_LOAD_SIZE` in `messages.ts`).*
 4. **`name` and renaming.** With `name` given, the project cannot be renamed
    in the editor. Should a host be able to allow renaming and read the new name
-   from `project.name`?
+   from `project.name`? *Today: `name` blocks renaming; without `name` the user
+   can rename and the new name is in `project.name`.*
 5. **Settings the user changes.** Language and theme changed inside the frame
-   last for the visit only. Should the editor report them to the host?
+   last for the visit only. Should the editor report them to the host? *Today:
+   not reported.*

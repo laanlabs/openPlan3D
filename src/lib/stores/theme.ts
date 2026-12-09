@@ -1,4 +1,5 @@
 import { writable } from 'svelte/store';
+import { isEmbedded } from '$lib/embed/session';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 
@@ -49,7 +50,7 @@ function createThemeStore() {
     });
     // Another tab saved a theme: apply it here as a reload would, so it also holds when the system theme changes.
     window.addEventListener('storage', (event) => {
-      if (event.key !== 'o3d_theme') return;
+      if (event.key !== 'o3d_theme' || isEmbedded()) return;
       preference = (event.newValue as ThemePreference | null) || 'system';
       set(preference);
       applyTheme(resolveTheme(preference));
@@ -61,7 +62,8 @@ function createThemeStore() {
     set(value: ThemePreference) {
       preference = value;
       set(value);
-      if (typeof window !== 'undefined') {
+      // A theme chosen in an embedded editor lasts for the visit (docs/embedding-v1.md).
+      if (typeof window !== 'undefined' && !isEmbedded()) {
         try { localStorage.setItem('o3d_theme', value); } catch { /* The choice still applies for this session. */ }
       }
       applyTheme(resolveTheme(value));

@@ -16,6 +16,7 @@
   import { localStore, storageErrorMessage, downloadLibraryBackup } from '$lib/services/datastore';
   import { autoSave, markClean, saveState } from '$lib/stores/saveStatus';
   import { startAgentBridge } from '$lib/services/agentBridge';
+  import { isEmbedded } from '$lib/embed/session';
   import { createProjectFromRoomPlan, isRoomPlanJson } from '$lib/utils/roomplanImport';
   import TopBar from '$lib/components/toolbar/TopBar.svelte';
   import BuildPanel from '$lib/components/sidebar/BuildPanel.svelte';
@@ -187,14 +188,27 @@
     }
   }
 
+  // Embed mode (docs/embedding-v1.md): nothing is opened from the library or the address; the plan comes from
+  // the host page in a message. The message code is fetched only here.
+  let embedWaiting = $state(false);
+  function startEmbedded(): () => void {
+    embedWaiting = true;
+    let stop = () => {}, left = false;
+    void Promise.all([import('$lib/embed/controller'), whenLocaleReady()]).then(([embed]) => {
+      if (!left) stop = embed.startEmbedController(() => { ready = true; embedWaiting = false; });
+    }).catch(() => reportLoadingFailure());
+    return () => { left = true; stop(); };
+  }
+
   onMount(() => {
-    void initializeEditor();
+    const embedded = isEmbedded();
+    const stopEmbedded = embedded ? startEmbedded() : (void initializeEditor(), () => {});
     // Local agent bridge (dev server only): agents read and edit this project; see docs/agent-bridge.md.
     const stopAgentBridge = startAgentBridge();
     // Imports can replace the active project from either sidebar or toolbar.
     // Keep reloads pointed at that project once initial route loading is complete.
     const stopSyncProjectUrl = currentProject.subscribe((project) => {
-      if (!ready || !project) return;
+      if (!ready || !project || embedded) return;
       const url = new URL(window.location.href);
       if (url.searchParams.get('id') === project.id) return;
       url.searchParams.delete('import');
@@ -224,6 +238,7 @@
     window.addEventListener('beforeunload', onBeforeUnload);
     document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
+      stopEmbedded();
       stopAgentBridge();
       stopSyncProjectUrl();
       stopHintWatch.forEach(stop => stop());
@@ -534,6 +549,8 @@
     {:else if importingCapture}
       <div class="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" aria-hidden="true"></div>
       <p class="text-gray-400">{$t('editorRecovery.importing')}</p>
+    {:else if embedWaiting}
+      <p role="status" class="text-gray-400">{$t('embed.waiting')}</p>
     {:else}
       <p class="text-gray-400">{$t('editorRecovery.loading')}</p>
     {/if}

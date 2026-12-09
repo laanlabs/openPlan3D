@@ -12,6 +12,7 @@
   import { themePreference } from '$lib/stores/theme';
   import { get } from 'svelte/store';
   import { goto } from '$app/navigation';
+  import { isEmbedded } from '$lib/embed/session';
   import { resolve } from '$app/paths';
 
   interface Props {
@@ -60,7 +61,8 @@
     { id: 'a-theme-dark', name: `${$t('settings.theme')}: ${$t('settings.themeDark')}`, icon: '⚡', category: 'action', categoryLabel: `⚡ ${$t('commandPalette.action')}`, action: () => themePreference.set('dark') },
     { id: 'a-theme-system', name: `${$t('settings.theme')}: ${$t('settings.themeSystem')}`, icon: '⚡', category: 'action', categoryLabel: `⚡ ${$t('commandPalette.action')}`, action: () => themePreference.set('system') },
     { id: 'a-settings', name: $t('settings.title'), icon: '⚡', category: 'action', categoryLabel: `⚡ ${$t('commandPalette.action')}`, action: () => { window.dispatchEvent(new CustomEvent('open-settings')); } },
-    { id: 'a-new-project', name: $t('library.new'), icon: '⚡', category: 'action', categoryLabel: `⚡ ${$t('commandPalette.action')}`, action: () => goto(resolve('/')) },
+    // An embedded editor has no library to go to (docs/embedding-v1.md).
+    ...(isEmbedded() ? [] : [{ id: 'a-new-project', name: $t('library.new'), icon: '⚡', category: 'action' as const, categoryLabel: `⚡ ${$t('commandPalette.action')}`, action: () => goto(resolve('/')) }]),
     { id: 'a-toggle-3d', name: $t('commandPalette.toggle2d3d'), icon: '⚡', category: 'action', categoryLabel: `⚡ ${$t('commandPalette.action')}`, action: () => { viewMode.update(m => m === '2d' ? '3d' : '2d'); } },
   ]);
 

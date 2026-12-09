@@ -1,8 +1,11 @@
 import type { Project } from '$lib/models/types';
+import { resolve } from '$app/paths';
+import { isEmbedded } from '$lib/embed/session';
 import { projectPackageBytes } from './projectPackage';
 
 /** Share with Assistant from the web editor: upload the project package and show the code and secret once. */
-export const ASSISTANT_SHARE_ENDPOINT = '/api/assistant-shares';
+// Under a base path (OPENPLAN3D_BASE_PATH) the endpoint moves with the app.
+export const ASSISTANT_SHARE_ENDPOINT = resolve('/api/assistant-shares');
 export const ASSISTANT_CONNECTOR_URL = 'https://app.openplan3d.com/mcp';
 export const ASSISTANT_SHARE_MAX_BYTES = 64 * 1024 * 1024;
 
@@ -28,6 +31,8 @@ async function failure(response: Response): Promise<AssistantShareError> {
 
 /** Never retried: an uncertain response may already hold a quota reservation. */
 export async function shareWithAssistant(project: Project, includePhotos: boolean, fetchImpl: typeof fetch = fetch): Promise<AssistantShare> {
+  // An embedded editor hands its plan to the host only (docs/embedding-v1.md).
+  if (isEmbedded()) throw new AssistantShareError(503, 'Assistant sharing is not available right now. Download the project package and attach it instead.');
   const bytes = projectPackageBytes(project);
   if (bytes.byteLength > ASSISTANT_SHARE_MAX_BYTES) throw new AssistantShareError(413, 'This project is too large to share with an assistant: 64 MiB with photos, 16 MiB without.');
   const response = await fetchImpl(includePhotos ? ASSISTANT_SHARE_ENDPOINT : `${ASSISTANT_SHARE_ENDPOINT}?photos=0`, {

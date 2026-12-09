@@ -9,6 +9,7 @@
   import type { Project } from '$lib/models/types';
   import { themePreference, type ThemePreference } from '$lib/stores/theme';
   import { getGeminiKey, setGeminiKey } from '$lib/stores/aiKeys';
+  import { embedUi } from '$lib/embed/session';
   import OpenAISettings from '$lib/components/ai/OpenAISettings.svelte';
   import FloorElevations from './FloorElevations.svelte';
 
@@ -128,13 +129,14 @@
           {$t('settings.tabAppearance')}
           {#if activeTab === 'appearance'}<div class="absolute bottom-0 left-0 right-0 h-0.5 bg-slate-700 dark:bg-slate-300 rounded-t"></div>{/if}
         </button>
-        <button
+        <!-- AI images call an outside service: off while embedded (docs/embedding-v1.md). -->
+        {#if !$embedUi.active}<button
           class="px-4 py-2 text-sm font-medium transition-colors relative {activeTab === 'ai' ? 'text-slate-800 dark:text-slate-200' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'}"
           onclick={() => activeTab = 'ai'}
         >
           {$t('settings.tabAi')}
           {#if activeTab === 'ai'}<div class="absolute bottom-0 left-0 right-0 h-0.5 bg-slate-700 dark:bg-slate-300 rounded-t"></div>{/if}
-        </button>
+        </button>{/if}
       </div>
 
       <!-- Content -->
@@ -147,6 +149,7 @@
                 type="text"
                 value={projectName}
                 oninput={onNameChange}
+                disabled={$embedUi.nameLocked}
                 class="mt-1 w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-slate-500 focus:border-slate-500 outline-none bg-white dark:bg-gray-700 dark:text-gray-100"
                 placeholder={$t('settings.projectNamePlaceholder')}
               />
@@ -342,7 +345,7 @@
               </div>
             </div>
           </div>
-        {:else if activeTab === 'ai'}
+        {:else if activeTab === 'ai' && !$embedUi.active}
           <div class="space-y-4">
             <div>
               <span class="text-sm font-medium text-gray-700 dark:text-gray-300 block mb-1">{$t('settings.geminiApiKey')}</span>

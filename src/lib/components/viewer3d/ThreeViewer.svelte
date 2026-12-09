@@ -7,7 +7,7 @@
   import { hasOpenModal } from '$lib/utils/modalDialog';
   import { onMount } from 'svelte';
   import { get } from 'svelte/store';
-  import { openAISettings, setOpenAIModel } from '$lib/stores/aiKeys';
+  import { openAISettings, setOpenAIModel } from '$lib/stores/aiKeys'; import { isEmbedded } from '$lib/embed/session';
   import { generateOpenAIRenderImage, validateOpenAIConfig, getEffectiveModel, normalizeBaseUrl } from '$lib/utils/openaiClient';
   import OpenAIModelPicker from '$lib/components/ai/OpenAIModelPicker.svelte';
   import { activeFloor, currentProject, selectedElementId } from '$lib/stores/project';
@@ -234,7 +234,7 @@
   }
 
   async function runAIRender() {
-    if (!scene || !interiorCamera || aiRendering) return;
+    if (!scene || !interiorCamera || aiRendering || isEmbedded()) return; // no outside service while embedded
     const controller = new AbortController();
     renderController = controller; aiRendering = true;
     aiRenderResult = null; aiRenderError = null;
@@ -2583,7 +2583,7 @@
       <div class="flex items-center justify-between px-3 py-2 border-b border-gray-700">
         <span class="text-white text-sm font-medium">{$t('viewerCamera.title')}</span>
         <div class="flex gap-2">
-          <button class="text-xs text-blue-400 hover:text-blue-300" onclick={() => { cancelAIRender(); aiRenderOpen = !aiRenderOpen; }}>
+          <button class="text-xs text-blue-400 hover:text-blue-300" hidden={isEmbedded()} onclick={() => { cancelAIRender(); aiRenderOpen = !aiRenderOpen; }}>
             {aiRenderOpen ? $t('viewerAI.hide') : $t('viewerAI.show')}
           </button>
           <button class="text-gray-400 hover:text-white text-lg leading-none" onclick={closeCamera} aria-label={$t('viewerCamera.close')}>✕</button>
@@ -2649,7 +2649,7 @@
       </div>
 
       <!-- AI Render Section -->
-      {#if aiRenderOpen}
+      {#if aiRenderOpen && !isEmbedded()}
         <div class="border-t border-gray-700 px-3 py-3 space-y-2">
           <div class="text-xs font-medium text-white">{$t('viewerAI.title')}</div>
 
