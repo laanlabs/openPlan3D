@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import type { FurnitureItem } from '$lib/models/types';
 import { DEPTH_ORDER, FURNITURE_DEPTH_LEVELS, FURNITURE_LEVEL_UNITS, depthOffset, furnitureDepthOffsets } from '$lib/utils/depthOrder';
@@ -64,7 +64,10 @@ it('keeps the order that settles the planes surfaces share in the viewer', () =>
 });
 
 it('is where the viewer takes every polygon offset from', () => {
-  const viewer = readFileSync(new URL('../src/lib/components/viewer3d/ThreeViewer.svelte', import.meta.url), 'utf8');
+  // The viewer is the component and the scene builders split out of it (src/lib/utils/viewer3d).
+  const builders = new URL('../src/lib/utils/viewer3d/', import.meta.url);
+  const viewer = [new URL('../src/lib/components/viewer3d/ThreeViewer.svelte', import.meta.url),
+    ...readdirSync(builders).sort().map(name => new URL(name, builders))].map(file => readFileSync(file, 'utf8')).join('\n');
   expect(viewer).not.toMatch(/polygonOffset/);
   const applied = new Set([...viewer.matchAll(/depthOffset\(DEPTH_ORDER\.(\w+)\)/g)].map(match => match[1]));
   expect([...applied].sort()).toEqual(Object.keys(DEPTH_ORDER).filter(key => key !== 'furniture').sort());
