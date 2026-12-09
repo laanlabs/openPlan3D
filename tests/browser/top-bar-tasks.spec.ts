@@ -131,7 +131,8 @@ test('zoom, snapping and plan facts each have one place', async ({ page }) => {
   const facts = page.getByTestId('plan-facts'), switches = page.getByTestId('view-switches');
   await expect(facts.getByRole('button')).toHaveCount(0);
   await expect(facts).toHaveText(/0 walls/);
-  await expect(switches.getByRole('button')).toHaveText([/Grid/, /Layers/, /Rulers/, /Map/]);
+  await expect(switches.getByRole('button')).toHaveText([/Grid/, /Rulers/, /Map/]);
+  await expect(facts.getByTestId('element-count')).toHaveText('0 elements');
   await expect(page.getByText(/^Zoom: /)).toHaveCount(0);
   // Zoom: one control, with words.
   const whole = page.getByRole('button', { name: 'Show whole plan', exact: true });

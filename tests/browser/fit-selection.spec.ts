@@ -1,4 +1,5 @@
 import {expect,test} from '@playwright/test';
+import { unfoldElementList } from './helpers/element-list';
 import {readFile} from 'node:fs/promises';
 for(const width of [1440,390]) {
   test(`Fit Selection frames a distant L stair above properties at ${width}px`,async({page},testInfo)=>{
@@ -24,9 +25,9 @@ for(const width of [1440,390]) {
     await expect(page.getByRole('button',{name:plan.name,exact:true})).toBeVisible();
     await expect(page.getByRole('button',{name:'Show selection',exact:true})).toHaveCount(0);
     await page.getByRole('button',{name:'Save',exact:true}).press('ControlOrMeta+a');
-    await page.getByRole('button',{name:'Save',exact:true}).press('l');
+    await page.getByRole('button',{name:'Save',exact:true}).press('l'); await unfoldElementList(page);
     await page.getByRole('button',{name:/Stair 1 \(up\)/}).click();
-    await page.getByRole('button',{name:'Save',exact:true}).press('l');
+    await page.getByRole('button',{name:'Save',exact:true}).press('l'); await unfoldElementList(page);
     await page.getByRole('button',{name:'Show selection',exact:true}).click();
     async function fitted(){
       await expect.poll(()=>page.evaluate(()=>{

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { elementRow, roomRow, unfoldElementList } from './helpers/element-list';
 import { readFile } from 'node:fs/promises';
 
 for (const curved of [false, true]) test(`Portuguese ${curved ? 'curved' : 'straight'} wall split preserves openings and undo`, async ({ page }) => {
@@ -26,14 +27,14 @@ for (const curved of [false, true]) test(`Portuguese ${curved ? 'curved' : 'stra
     return project.floors[0];
   }
   const original = await exported();
-  await page.getByRole('button', { name: 'Salvar', exact: true }).press('l');
-  await page.getByRole('button', { name: '🚪 Porta aberta 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).press('l'); await unfoldElementList(page);
+  await elementRow(page, 'doors', 0).click();
   await page.getByRole('button', { name: 'Inverter abertura', exact: true }).click();
   const flipped = await exported();
   expect(flipped.doors[0]).toEqual({ ...original.doors[0], swingDirection: 'right' });
   await page.getByRole('button', { name: 'Desfazer', exact: true }).click();
   expect(await exported()).toEqual(original);
-  await page.getByRole('button', { name: '─ Parede 1', exact: true }).click();
+  await elementRow(page, 'walls', 0).click();
   if (curved) {
     const canvas = page.getByLabel(/^(?:Floor plan editor canvas|Área de edição da planta baixa)$/, { exact: true });
     await canvas.focus(); await canvas.press('Shift+F10');
@@ -59,7 +60,7 @@ for (const curved of [false, true]) test(`Portuguese ${curved ? 'curved' : 'stra
   expect(split.rooms).toEqual(original.rooms.map((room: any) => ({
     ...room, walls: room.walls.flatMap((id: string) => id === first.id ? [id, second.id] : [id]),
   })));
-  await expect(page.getByRole('button', { name: new RegExp(original.rooms[0].name) })).toBeVisible();
+  await expect(roomRow(page, new RegExp(original.rooms[0].name))).toBeVisible();
   await page.getByRole('button', { name: 'Desfazer', exact: true }).click();
   expect(await exported()).toEqual(original);
   await page.getByRole('button', { name: 'Refazer', exact: true }).click();
@@ -91,8 +92,8 @@ for (const kind of ['door', 'window']) test(`midpoint split explains and preserv
     return JSON.parse(await readFile((await (await pending).path())!, 'utf8')).floors[0];
   }
   const before = await exported();
-  await page.getByRole('button', { name: 'Salvar', exact: true }).press('l');
-  await page.getByRole('button', { name: '─ Parede 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).press('l'); await unfoldElementList(page);
+  await elementRow(page, 'walls', 0).click();
   await page.getByRole('button', { name: 'Dividir parede ao meio', exact: true }).click();
   const notice = page.getByRole('status').filter({ hasText: 'Escolha um ponto de divisão fora de portas e janelas.' });
   await expect(notice).toBeVisible();

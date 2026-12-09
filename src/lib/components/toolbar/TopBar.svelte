@@ -608,10 +608,10 @@
       <rect x="2" y="12" width="20" height="8" rx="1"/><path d="M4 12V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5"/><line x1="12" y1="12" x2="12" y2="20"/>
     </svg>
   </button>
-  <!-- Layers panel (L): the list of everything on this floor. Show/hide by kind is beside the zoom control. -->
+  <!-- Element List (L): everything on this floor by kind, with the show/hide checkbox of each kind. -->
   {#if onToggleLayers && mode === '2d'}
     <button
-      onclick={() => onToggleLayers?.()}
+      onclick={() => onToggleLayers?.()} data-element-list-toggle
       class="p-1.5 rounded transition-colors max-xl:hidden {layersOpen ? 'text-white bg-white/20' : 'text-white/80 hover:text-white hover:bg-white/10'}"
       title={$t('editorPanels.layersTitle')}
       aria-label={$t('editorPanels.layers')}

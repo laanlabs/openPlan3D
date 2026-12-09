@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { elementRow, unfoldElementList } from './helpers/element-list';
 import { resolve } from 'node:path';
 
 // Hardware acceleration off, a blocklisted GPU, or a policy or extension blocking WebGL: the
@@ -45,8 +46,8 @@ test('3D view explains missing WebGL, offers no dead controls and leaves 2D edit
     await expect(page.getByRole('application')).toContainText('4 walls');
   }
 
-  await page.getByRole('button', { name: 'Toggle Element List', exact: true }).click();
-  await page.getByRole('button', { name: '─ Wall 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Toggle Element List', exact: true }).click(); await unfoldElementList(page);
+  await elementRow(page, 'walls', 0).click();
   const thickness = page.getByRole('spinbutton', { name: 'Thickness (cm)', exact: true });
   await expect(thickness).toHaveValue('20');
   await thickness.fill('25'); await thickness.press('Tab');

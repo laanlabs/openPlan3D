@@ -4,6 +4,34 @@ The user-facing goal status is maintained in [STATUS.md](STATUS.md). Update it
 when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
+## Elements and layers in one list (#174, point 4) — December 9
+
+On branch `feat/onelist`, not merged.
+
+- **One list.** The Element List (**L**) lists every element by kind, and each kind has the
+  checkbox that shows or hides it (the state the Layers popover changed; exports and print
+  follow it as before). Room Labels, Automatic dimensions and Floor Below are under **Also
+  show** at the bottom of the list. The **Layers** popover at the bottom right is gone; the
+  view switches there are Grid, Rulers, Map.
+- **Names by what and where:** "Door, Kitchen – Hall", "Door, Kitchen – outside", "Window,
+  Bedroom", "Sofa, Living room", "Wall, Kitchen – Hall", "Wall, Kitchen, 3.2 m"; look-alikes
+  are numbered; without a room the old name stays. The announcer says the same name for a
+  selected element in 2D. Rooms come from the canvas's room detection
+  (`stores/roomGeometry.ts`); the naming is `utils/elementPlaces.ts`.
+- **Panel:** groups start folded and stay as the user left them while the editor is open;
+  unfold/fold all; a close button; hidden groups are struck through and marked.
+- **Status bar:** the number of elements first, then the kinds where there is room (a phone
+  shows the total only; on a narrow desktop the kinds drop out instead of pushing the room
+  facts off the edge).
+- **Cost:** 40 browser specs that pick an element from the list now unfold it first
+  (`tests/browser/helpers/element-list.ts`), and the specs that used the popover use the
+  list's checkboxes.
+- **Not done:** elements have no name field, so "a name the user gave wins" applies to
+  rooms, custom models and symbols only. Show/hide is still not saved with the project or
+  across reloads. The Properties panel can already be kept open with its tab on the canvas
+  edge (#164), so no separate "pin" was added. English still calls the Dimension tool's
+  lines "Annotations" in the list.
+
 ## Top bar by task, calmer feedback (#174, points 1 and 2) — December 7
 
 The owner said to merge it on December 8.

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { elementRow, unfoldElementList } from './helpers/element-list';
 import { readFile } from 'node:fs/promises';
 import { savedProjects } from './storage';
 
@@ -10,8 +11,8 @@ async function exportedFurniture(page: Page) {
   return JSON.parse(await readFile((await (await pending).path())!, 'utf8')).floors[0].furniture;
 }
 async function selectTelevision(page: Page) {
-  await page.getByRole('button', { name: 'Save', exact: true }).press('l');
-  await page.getByRole('button', { name: '📺 Television', exact: true }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).press('l'); await unfoldElementList(page);
+  await elementRow(page, 'furniture', 'Television').click();
   await expect(page.getByRole('heading', { name: /Television Properties/ })).toBeVisible();
 }
 

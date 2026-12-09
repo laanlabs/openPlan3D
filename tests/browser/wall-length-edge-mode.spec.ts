@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { elementRow, unfoldElementList } from './helpers/element-list';
 import { readFile } from 'node:fs/promises';
 
 // Issue #121: with Settings > Dimensions > Measure walls > Edge to edge, a wall's dimension line
@@ -58,8 +59,8 @@ test('the Length field shows and sets the clear span in Edge to edge mode', asyn
   await page.getByRole('button', { name: 'Import JSON', exact: true }).click();
   await (await chooser).setFiles({ name: 'room.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(plan)) });
   await expect(page.getByRole('button', { name: plan.name, exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Save', exact: true }).press('l');
-  await page.getByRole('button', { name: '─ Wall 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).press('l'); await unfoldElementList(page);
+  await elementRow(page, 'walls', 0).click();
 
   // Centreline, the default: nothing changes.
   const centre = page.getByRole('textbox', { name: 'Length (cm)', exact: true });
@@ -144,8 +145,8 @@ test('the readout and a typed length while drawing mean the clear span in Edge t
 
   // The wall drawn last shows the typed number on its dimension line and in its Length field.
   await expect.poll(() => drawnTexts(page, 'dimension')).toContain('2.5 m');
-  await page.getByRole('button', { name: 'Save', exact: true }).press('l');
-  await page.getByRole('button', { name: `─ Wall ${start + 3}`, exact: true }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).press('l'); await unfoldElementList(page);
+  await elementRow(page, 'walls', start + 2).click();
   await expect(page.getByRole('textbox', { name: 'Length, edge to edge (cm)', exact: true })).toHaveValue('250');
 });
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { elementRow, unfoldElementList } from './helpers/element-list';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
@@ -46,8 +47,8 @@ test('import, numeric edit, undo/redo, save/reload and export preserve a multi-f
   await page.getByTitle('Click to rename', { exact: true }).click();
   await page.getByRole('textbox', { name: 'Project name' }).fill('Browser regression home');
   await page.getByRole('textbox', { name: 'Project name' }).press('Enter');
-  await page.getByRole('button', { name: 'Toggle Element List', exact: true }).click();
-  await page.getByRole('button', { name: /Wall 1$/ }).click();
+  await page.getByRole('button', { name: 'Toggle Element List', exact: true }).click(); await unfoldElementList(page);
+  await elementRow(page, 'walls', 0).click();
   const thickness = page.getByRole('spinbutton', { name: 'Thickness (cm)', exact: true });
   await expect(thickness).toHaveValue('27.5');
   await thickness.fill('32.5');
@@ -200,8 +201,8 @@ test('sloped walls preserve heights and openings through edits, reversal, elevat
   await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
   await importJSON(page, resolve('tests/fixtures/sloped-walls.openplan.json'));
   await expect(page.getByRole('application')).toContainText('4 walls');
-  await page.getByRole('button', { name: 'Toggle Element List', exact: true }).click();
-  await page.getByRole('button', { name: /Wall 1$/ }).click();
+  await page.getByRole('button', { name: 'Toggle Element List', exact: true }).click(); await unfoldElementList(page);
+  await elementRow(page, 'walls', 0).click();
   const start = page.getByRole('spinbutton', { name: 'Start Height (cm)', exact: true });
   const end = page.getByRole('spinbutton', { name: 'End Height (cm)', exact: true });
   await expect(start).toHaveValue('160');

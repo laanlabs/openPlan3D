@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { setShown } from './helpers/element-list';
 import { mkdir, readFile } from 'node:fs/promises';
 import { savedProjects } from './storage';
 
@@ -205,16 +206,11 @@ test('north is set in Settings, shown on the plan, moved and turned by dragging,
   let svg = await download('Export as SVG');
   expect(svg).toContain('<g id="north-arrow" data-north-angle="105"');
   expect(svg).toMatch(/<text [^>]*>N<\/text>/);
-  const layers = page.getByTitle('Layer Visibility', { exact: true });
-  await layers.press('Enter');
-  await page.getByRole('checkbox', { name: 'Text notes', exact: true }).uncheck();
-  await layers.press('Enter');
+  await setShown(page, 'Text notes', false);
   expect(await page.evaluate(() => new Promise(resolve => { (window as any).__labels = {}; requestAnimationFrame(() => requestAnimationFrame(() => resolve((window as any).__labels.N ?? null))); }))).toBeNull();
   svg = await download('Export as SVG');
   expect(svg).not.toContain('north-arrow');
-  await layers.press('Enter');
-  await page.getByRole('checkbox', { name: 'Text notes', exact: true }).check();
-  await layers.press('Enter');
+  await setShown(page, 'Text notes', true);
   near(await arrow(105), moved.position);
 
   // Return to the automatic place; Delete on the selected arrow hides it and keeps the direction.

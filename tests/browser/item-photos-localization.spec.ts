@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { elementRow, unfoldElementList } from './helpers/element-list';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
@@ -9,8 +10,8 @@ test('Portuguese item photo controls preserve downloads and retained bytes', asy
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Importar JSON', exact: true }).click();
   await (await chooser).setFiles(resolve('tests/fixtures/furniture-fidelity.openplan.json'));
-  await page.getByRole('button', { name: 'Salvar', exact: true }).press('l');
-  await page.getByRole('button', { name: '💺 Poltrona', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).press('l'); await unfoldElementList(page);
+  await elementRow(page, 'furniture', 'Poltrona').first().click();
   const panel = page.getByRole('region', { name: 'Detalhes do item', exact: true });
   const photoChooser = page.waitForEvent('filechooser');
   await panel.getByRole('button', { name: 'Adicionar foto', exact: true }).click();

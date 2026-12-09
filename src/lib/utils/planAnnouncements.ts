@@ -6,6 +6,8 @@ import type { Floor, FurnitureItem, EntourageItem, Project, Room, Wall } from '$
 import { announce, setAnnouncementGap } from '$lib/stores/announce';
 import { currentProject, detectedRoomsStore, placingColumn, placingEntourageId, placingFurnitureId, placingStair, selectedElementId, selectedElementIds, selectedRoomId, selectedTool, type Tool } from '$lib/stores/project';
 import { formatLength, projectSettings, type ProjectSettings } from '$lib/stores/settings';
+import { roomPolygonsStore } from '$lib/stores/roomGeometry';
+import { placeOf, placeText, roomLocator, type PlaceWords, type RoomLocator } from './elementPlaces';
 import { wallStatedLength } from './wallClearSpan';
 
 /**
@@ -25,6 +27,8 @@ export interface AnnounceContext {
   units: ProjectSettings['units'];
   wallMeasureMode: ProjectSettings['wallMeasureMode'];
   project?: Project | null;
+  /** Which room a point is in. With it a selected element is also named by where it is, as in the Element List. */
+  locate?: RoomLocator;
 }
 
 const nouns: Record<ElementKind | 'room' | 'object', TranslationKey> = {
@@ -56,6 +60,16 @@ export function elementName(element: IndexedElement, context: AnnounceContext): 
     return custom ?? translate(language, entourageLabels[defId] ?? nouns.symbol);
   }
   return translate(language, nouns[element.kind]);
+}
+
+/** The Element List's words for a place, in `language`. */
+export function placeWords(language: Locale): PlaceWords {
+  return {
+    where: (item, place) => translate(language, 'layers.where', { item, place }),
+    between: (a, b) => translate(language, 'layers.between', { a, b }),
+    outside: translate(language, 'layers.outside'),
+    numbered: (item, number) => translate(language, 'layers.numbered', { item, number }),
+  };
 }
 
 const wallLength = (wall: Wall, floor: Floor, context: AnnounceContext) =>
@@ -94,7 +108,7 @@ export function selectionKey(selection: SelectionState): string {
   return id ?? (selection.roomId ? `room:${selection.roomId}` : '');
 }
 
-/** "Wall 3.2 m selected", "Sofa selected", "3 elements selected", "Nothing selected". */
+/** "Wall 3.2 m selected", "Door, Kitchen – Hall selected", "Sofa selected", "3 elements selected", "Nothing selected". */
 export function selectionMessage(selection: SelectionState, index: FloorIndex, floor: Floor | null, rooms: readonly Room[], context: AnnounceContext): string {
   const { language } = context;
   if (selection.ids.size > 1) return translate(language, 'announce.selectedMany', { count: selection.ids.size });
@@ -103,6 +117,10 @@ export function selectionMessage(selection: SelectionState, index: FloorIndex, f
     const element = index.get(id);
     let item = element ? elementName(element, context) : translate(language, nouns.object);
     if (element?.kind === 'wall' && floor) item += ' ' + wallLength(element.item as Wall, floor, context);
+    if (element && floor && context.locate) {
+      const words = placeWords(language), place = placeText(placeOf(id, floor, context.locate), words, element.kind === 'door');
+      if (place) item = words.where(item, place);
+    }
     return translate(language, 'announce.selected', { item });
   }
   if (selection.roomId) {
@@ -182,7 +200,10 @@ export function startPlanAnnouncements(): () => void {
     const key = selectionKey(selection);
     if (key === lastSelection) return;
     lastSelection = key;
-    if (started) announce(selectionMessage(selection, index, activeFloorOf(get(currentProject)), get(detectedRoomsStore), context()), 'selection');
+    if (!started) return;
+    // Rooms as the plan canvas last traced them; in 3D there are none and elements keep their plain names.
+    const floor = activeFloorOf(get(currentProject)), rooms = get(detectedRoomsStore), polygons = get(roomPolygonsStore);
+    announce(selectionMessage(selection, index, floor, rooms, { ...context(), locate: polygons.size ? roomLocator(rooms, polygons) : undefined }), 'selection');
   };
   for (const store of [selectedElementId, selectedElementIds, selectedRoomId]) stops.push(store.subscribe(saySelection));
 

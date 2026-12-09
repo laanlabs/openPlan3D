@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { elementRow, unfoldElementList } from './helpers/element-list';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
@@ -17,8 +18,8 @@ test('Portuguese furniture properties preserve finish IDs and reset original app
     return JSON.parse(await readFile((await (await pending).path())!, 'utf8')).floors[0];
   }
   const original = await exported();
-  await page.getByRole('button', { name: 'Salvar', exact: true }).press('l');
-  await page.getByRole('button', { name: '💺 Poltrona', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).press('l'); await unfoldElementList(page);
+  await elementRow(page, 'furniture', 'Poltrona').first().click();
   await expect(page.getByRole('heading', { name: /Propriedades de Poltrona/ })).toBeVisible();
   const material = page.getByRole('combobox', { name: 'Material', exact: true });
   await expect(material.locator('option')).toHaveText(['Materiais originais','Madeira','Metal','Tecido','Couro','Vidro','Plástico','Pedra','Cerâmica']);
