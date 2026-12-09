@@ -24,6 +24,7 @@ import { nudgeFloor, type NudgeOutcome } from '$lib/utils/nudge';
 import { isWallLocked, lockedWallIds, nextWallLock, outerWallLock, unlockedWallUpdates } from '$lib/utils/wallLock';
 import { noticeWallLocked, withdrawUndoNotice } from './planNotice';
 import { announce, quietly } from './announce';
+import { viewOnly, refusedInLook } from './viewOnly';
 import { locale, translate } from '$lib/i18n';
 import { undoMessage } from '$lib/i18n/undoMessages';
 
@@ -50,7 +51,38 @@ export function createDefaultProject(name = defaultProjectName()): Project {
   };
 }
 
-export const currentProject = writable<Project | null>(null);
+const projectStore = writable<Project | null>(null);
+/** The project as Look last accepted it (JSON): what a refused edit is put back to. Null in Edit. */
+let lookBaseline: string | null = null;
+/** Set while the store itself changes what is shown, not the plan: another floor, a project being opened. */
+let viewChange = false;
+function showInLook(change: () => void) {
+  const outer = viewChange;
+  viewChange = true;
+  try { change(); } finally { viewChange = outer; }
+}
+
+/**
+ * Every write of the open project passes here, and this is where Look (stores/viewOnly.ts) is enforced
+ * for the whole store: in Look a write is taken only when it opens a project or shows another floor.
+ * Any other write is an edit that got past its own guard; it is dropped, and because most edits change
+ * the project object in place before they write it, the project is put back to what Look last accepted.
+ */
+function setProject(next: Project | null) {
+  if (!get(viewOnly)) return projectStore.set(next);
+  const current = get(projectStore);
+  if (viewChange || !next || !current || next.id !== current.id) {
+    lookBaseline = next ? JSON.stringify(next) : null;
+    return projectStore.set(next);
+  }
+  refusedInLook();
+  projectStore.set(lookBaseline ? reviveDates(JSON.parse(lookBaseline)) : current);
+}
+export const currentProject: Writable<Project | null> = {
+  subscribe: projectStore.subscribe,
+  set: setProject,
+  update: (change) => setProject(change(get(projectStore))),
+};
 
 export const activeFloor = derived(currentProject, ($p) => {
   if (!$p) return null;
@@ -60,8 +92,14 @@ export const activeFloor = derived(currentProject, ($p) => {
 export type Tool = 'select' | 'wall' | 'door' | 'window' | 'furniture' | 'text' | 'measure' | 'annotate';
 /** Choosing anything to draw, place, measure or pick on the plan switches "move the view" off; see armingStore. */
 function handOff() { panMode.set(false); }
+/** The same for everything that draws, places or changes the plan; in Look it refuses, so no such tool can be armed. */
+function armEdit(): boolean {
+  if (refusedInLook()) return false;
+  handOff();
+  return true;
+}
 const isSet = (value: unknown) => value !== null && value !== false;
-export const selectedTool = armingStore<Tool>('select', (tool) => tool !== 'select', handOff);
+export const selectedTool = armingStore<Tool>('select', (tool) => tool !== 'select', armEdit);
 
 /** The user picked a tool by name (Build panel, command palette): the hand goes off for Select too, as with V. */
 export function chooseTool(tool: Tool) {
@@ -152,6 +190,7 @@ let undoGroupDepth = 0;
 
 /** Begin an undo group. Nested calls are supported; only the outermost pair takes effect. */
 export function beginUndoGroup() {
+  if (get(viewOnly)) return;
   if (undoGroupDepth === 0) {
     const p = get(currentProject);
     undoGroupSnapshot = p ? JSON.stringify(p) : null;
@@ -226,6 +265,8 @@ function runQueuedExternalEdits() {
 
 /** Record the project as it is now, or `state` (its JSON before an in-place edit), as the next Undo step. */
 function snapshot(description?: string, coalesceKey?: string, state?: string) {
+  // Look: nothing changes, so nothing is recorded.
+  if (get(viewOnly)) return;
   // If inside an undo group, skip — the group handles the snapshot
   if (undoGroupDepth > 0) return;
   const p = get(currentProject);
@@ -312,6 +353,7 @@ function sayHistory(message: 'announce.undone' | 'announce.redone', description:
 }
 
 export function undo() {
+  if (refusedInLook()) return;
   withdrawUndoNotice();
   resetCoalescing();
   const prev = undoStack.pop();
@@ -324,6 +366,7 @@ export function undo() {
 }
 
 export function redo() {
+  if (refusedInLook()) return;
   withdrawUndoNotice();
   resetCoalescing();
   const next = redoStack.pop();
@@ -340,6 +383,7 @@ export function jumpToUndoStep(targetIndex: number) {
   const total = undoStack.length; // total past states; current state is at index `total`
   if (!Number.isInteger(targetIndex) || targetIndex < 0 || targetIndex > total) return;
   if (targetIndex === total) return; // already at current state
+  if (refusedInLook()) return;
   withdrawUndoNotice();
   const cur = get(currentProject);
   if (!cur) return;
@@ -384,6 +428,7 @@ function settleProjectStacks(project: Project, before: Project) {
 
 /** Apply `fn` to the active floor as one Undo step. An edit that changes nothing leaves history, Redo and updatedAt alone. */
 function mutate(fn: (floor: Floor) => void, description?: string, coalesceKey?: string) {
+  if (refusedInLook()) return;
   const p = get(currentProject);
   const floor = p?.floors.find((f) => f.id === p.activeFloorId);
   if (!p || !floor) return;
@@ -701,14 +746,14 @@ export function moveColumn(id: string, position: Point) {
 }
 
 /** Tool for placing columns */
-export const placingColumn = armingStore<boolean>(false, isSet, handOff);
+export const placingColumn = armingStore<boolean>(false, isSet, armEdit);
 export const placingColumnShape = writable<'round' | 'square'>('round');
 
 /** Tool for placing stairs */
-export const placingStair = armingStore<boolean>(false, isSet, handOff);
+export const placingStair = armingStore<boolean>(false, isSet, armEdit);
 
 // --- Entourage (2D presentation symbols) ---
-export const placingEntourageId = armingStore<string | null>(null, isSet, handOff);
+export const placingEntourageId = armingStore<string | null>(null, isSet, armEdit);
 
 export function addEntourageItem(defId: string, position: Point, width: number): string {
   const id = uid();
@@ -766,7 +811,7 @@ export function addCustomEntourage(name: string, dataUrl: string, aspect: number
 }
 
 /** Scale calibration mode */
-export const calibrationMode = armingStore<boolean>(false, isSet, handOff);
+export const calibrationMode = armingStore<boolean>(false, isSet, armEdit);
 export const calibrationPoints = writable<Point[]>([]);
 
 /** Delete a room's exclusive boundary and metadata, preserving neighboring rooms. */
@@ -1010,6 +1055,7 @@ export function updateFurniture(id: string, updates: Partial<FurnitureItem>) {
 
 /** Commit prepared metadata/photo edits only to the project that was read. */
 export function commitItemDetails(expected: Project, next: Project, description: string, coalesceKey?: string) {
+  if (refusedInLook()) return;
   if (get(currentProject) !== expected || next.id !== expected.id) throw new Error('The project changed while the photo was being prepared. Select the photo again.');
   const valid = readProject(next);
   if (JSON.stringify(expected) === JSON.stringify(valid)) return;
@@ -1025,6 +1071,7 @@ export function commitItemDetails(expected: Project, next: Project, description:
  */
 export function applyExternalProject(next: Project, description = 'Agent edit'): boolean {
   if (undoGroupDepth > 0) throw new Error('An external edit cannot land inside an undo group; queue it with afterUndoGroup().');
+  if (refusedInLook()) throw new Error('The editor is in Look (view only); nothing was changed. The user can switch it to Edit in the top bar.');
   const current = get(currentProject);
   if (!current) throw new Error('No project is open.');
   if (next.id !== current.id) throw new Error('The edit is for a different project than the one open.');
@@ -1040,6 +1087,7 @@ export function applyExternalProject(next: Project, description = 'Agent edit'):
 }
 
 export function updateItemDetails(target: DetailTarget, patch: ItemDetails) {
+  if (refusedInLook()) return;
   const project = get(currentProject);
   if (!project || project.activeFloorId !== target.floorId) return;
   const next = readProject(project), floor = next.floors.find(f => f.id === target.floorId)!;
@@ -1160,7 +1208,7 @@ export function setActiveFloor(floorId: string) {
   if (p.activeFloorId !== floorId && p.floors.some((f) => f.id === floorId)) {
     clearFloorContext();
     p.activeFloorId = floorId;
-    currentProject.set({ ...p });
+    showInLook(() => currentProject.set({ ...p }));
   }
 }
 
@@ -1260,7 +1308,7 @@ export function loadProject(project: Project) {
   _nextDescription = '';
   resetCoalescing();
   clearFloorContext();
-  currentProject.set(project);
+  showInLook(() => currentProject.set(project));
   syncHistoryStore();
   // Edits queued for the previous project run now and find a different project open.
   runQueuedExternalEdits();
@@ -1272,7 +1320,7 @@ export type RoomPlanMergeResult = { placed: number; added: AddedContent[] };
 /** Commit a pure merge as one history entry. Nothing changes while no project is open. */
 function applyRoomPlanMerge(floors: Floor[], description: string, gapCm?: number, interchange?: InterchangeState): RoomPlanMergeResult {
   const p = get(currentProject);
-  if (!p) return { placed: 0, added: [] };
+  if (!p || refusedInLook()) return { placed: 0, added: [] };
   const { project, placed, added } = mergeRoomPlanFloors(p, floors, gapCm, interchange);
   snapshot(description);
   project.updatedAt = new Date();
@@ -1326,7 +1374,7 @@ export function moveSelectionToFloor(ids: ReadonlySet<string>, targetFloorId: st
 
 function moveSelectionToFloorQuietly(ids: ReadonlySet<string>, targetFloorId: string): string[] {
   const p = get(currentProject);
-  if (!p || !ids.size || targetFloorId === p.activeFloorId) return [];
+  if (!p || !ids.size || targetFloorId === p.activeFloorId || refusedInLook()) return [];
   const source = p.floors.find(f => f.id === p.activeFloorId), target = p.floors.find(f => f.id === targetFloorId);
   if (!source || !target) return [];
   if (lockedWallIds(source.walls, ids).size) { noticeWallLocked('wallLock.blockedSelection'); return []; }
@@ -1342,7 +1390,7 @@ function moveSelectionToFloorQuietly(ids: ReadonlySet<string>, targetFloorId: st
 }
 
 /** Door-to-door scan alignment: the door picked first, until a second door is clicked or the mode is cancelled. */
-export const doorJoinMode = armingStore<{ firstDoorId: string } | null>(null, isSet, handOff);
+export const doorJoinMode = armingStore<{ firstDoorId: string } | null>(null, isSet, armEdit);
 
 /**
  * Carry the wall group holding `movingDoorId` onto the far side of `targetDoorId`'s wall
@@ -1365,7 +1413,7 @@ export const selectedRoomId = writable<string | null>(null);
 /** Detected rooms (synced from canvas room detection) */
 export const detectedRoomsStore = writable<import('$lib/models/types').Room[]>([]);
 /** catalogId currently being placed (null = not placing) */
-export const placingFurnitureId = armingStore<string | null>(null, isSet, handOff);
+export const placingFurnitureId = armingStore<string | null>(null, isSet, armEdit);
 /** Rotation angle for furniture being placed */
 export const placingRotation = writable<number>(0);
 /** Door subtype currently selected for placement */
@@ -1807,3 +1855,23 @@ export const canvasMinimumZoom = writable<number>(0.1);
 // Camera position stores for 2D canvas — used to compute viewport center
 export const canvasCamX = writable<number>(0);
 export const canvasCamY = writable<number>(0);
+
+// Look / Edit. Entering Look puts every drawing and placing tool down and remembers the plan as it is;
+// leaving it puts back anything that was changed in place without being written (nothing should be).
+viewOnly.subscribe((look) => {
+  const project = get(projectStore);
+  if (look) {
+    selectedTool.set('select');
+    placingFurnitureId.set(null);
+    placingEntourageId.set(null);
+    doorJoinMode.set(null);
+    placingStair.set(false);
+    placingColumn.set(false);
+    calibrationMode.set(false);
+    calibrationPoints.set([]);
+    lookBaseline = project ? JSON.stringify(project) : null;
+  } else {
+    if (lookBaseline && project && JSON.stringify(project) !== lookBaseline) projectStore.set(reviveDates(JSON.parse(lookBaseline)));
+    lookBaseline = null;
+  }
+});

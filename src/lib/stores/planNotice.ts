@@ -3,10 +3,11 @@ import type { TranslationKey } from '$lib/i18n';
 
 /**
  * A short message over the plan about what an edit did or why it did nothing (PlanNotice.svelte).
- * `distanceCm` is formatted in the project's units when shown; `undo` offers an Undo button.
+ * `distanceCm` is formatted in the project's units when shown; `undo` offers an Undo button and `edit`
+ * an Enable editing button (the edit was refused because the editor is in Look, stores/viewOnly.ts).
  * Kept free of the project store so the store itself can raise a notice.
  */
-export interface PlanNotice { message: TranslationKey; tone: 'done' | 'blocked'; distanceCm?: number; undo?: boolean }
+export interface PlanNotice { message: TranslationKey; tone: 'done' | 'blocked'; distanceCm?: number; undo?: boolean; edit?: boolean }
 
 export const planNotice = writable<PlanNotice | null>(null);
 

@@ -110,6 +110,31 @@ On branch `feat/onelist`, not merged.
   not cut off by blocked storage; (4) plans of ids a host no longer uses are never cleaned
   up; (5) the five questions to DomusVox at the end of the document. CI needs a third
   server in `playwright.config.ts` for `tests/browser/embed-mode.spec.ts`.
+## Look / Edit: a view-only mode (#174, point 6) — December 9
+
+Reported from a hallway tablet and a phone: looking around a plan moved a wall by accident.
+
+- **One switch** right after **2D/3D** in the top bar, at every width (also on a phone, in the
+  bar itself). An eye on yellow is **Look**, a pencil is **Edit**. It is one round button the
+  size of Undo: on a German phone the bar had 26 px to spare, so two labelled halves do not fit.
+- **Look:** a drag (finger or mouse) moves the view, pinch and wheel zoom, a tap selects and
+  **Properties** shows the details with every field off. The Build sidebar and the tools button
+  are hidden, Undo/Redo are off, the editing keys do nothing, the 3D **Edit Mode** is not
+  offered. File menu, print, versions, settings, floors, layers, 2D/3D and elevation work.
+- **Default:** a phone or tablet (coarse pointer, no hover) opens in Look with a one-time
+  message (**Enable editing** / **Keep looking**); a computer opens in Edit. The last choice is
+  remembered per browser (`o3d_editor_mode`).
+- **Where the guard is:** `stores/viewOnly.ts` is the one flag. The project store enforces it:
+  every write of `currentProject` passes one function that, in Look, takes only "open a
+  project" and "show another floor" and puts anything else back; `mutate`, Undo/Redo and
+  arming a tool refuse first and raise the notice "Look is on, so nothing was changed." with
+  **Enable editing**. The canvas adds a few lines (drag = pan, tap = select).
+- **Left as it is, for the owner:** selection handles are still drawn in Look (they do
+  nothing); Properties → **Elevation** is off with the other fields (the top bar's Elevation
+  works); **Measure** is off in Look because a measurement is saved in the plan; restoring a
+  version and opening or importing a project are allowed in Look; the project name, floor
+  menu and Element List still show their edit controls, which do nothing but raise the notice.
+- **Existing specs changed:** `top-bar-tasks` lists the new control (English and German).
 
 ## Top bar by task, calmer feedback (#174, points 1 and 2) — December 7
 

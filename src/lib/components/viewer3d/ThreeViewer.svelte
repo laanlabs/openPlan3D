@@ -49,6 +49,7 @@
   import { walkthroughStart } from '$lib/utils/viewer3d/walkthroughStart';
   import { DEPTH_ORDER, depthOffset, furnitureDepthOffsets } from '$lib/utils/depthOrder';
   import { setTextureLoadCallback } from '$lib/utils/textureGenerator';
+  import { viewOnly } from '$lib/stores/viewOnly';
   import EditOverlay, { type EditOverlayMode, type EditViewer } from './EditOverlay.svelte';
   import { pickedElement, type PickTag } from '$lib/utils/viewerPicking';
 
@@ -848,7 +849,17 @@
   /** Set once the renderer exists: the overlay needs the canvas when it mounts. */
   let editReady = $state(false);
   let editOverlayMode = $derived<EditOverlayMode>(walkthroughMode ? 'walk' : !editMode ? 'view'
-    : cameraPlacementMode || furniturePlacementMode ? 'busy' : 'edit');
+    : cameraPlacementMode || furniturePlacementMode || $viewOnly ? 'busy' : 'edit');
+  // Look (stores/viewOnly.ts): no 3D Edit Mode. Placing the interior camera changes nothing on the plan and stays.
+  $effect(() => {
+    if (!$viewOnly || !editMode || cameraPlacementMode) return;
+    editMode = false;
+    furniturePlacementMode = false;
+    furniturePickerOpen = false;
+    selectedCatalogId = null;
+    removeGhostPreview();
+    selectedElementId.set(null);
+  });
 
   /** The nearest selectable element along the raycaster's current ray (labels are looked through). */
   function pickAlongRay() {
@@ -1333,7 +1344,8 @@
       </svg>
     </button>
 
-    <!-- Edit Mode Toggle -->
+    <!-- Edit Mode Toggle (not in Look) -->
+    {#if !$viewOnly}
     <button
       onclick={() => { editMode = !editMode; if (editMode && walkthroughMode) { exitWalkthroughMode(); } if (!editMode) { selectedElementId.set(null); } }}
       class="p-2 rounded-lg transition-colors {editMode ? 'bg-blue-600 text-white ring-2 ring-blue-300' : 'bg-black/70 text-white hover:bg-black/80'}"
@@ -1345,6 +1357,7 @@
         <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
       </svg>
     </button>
+    {/if}
 
     <!-- Interior Camera Button -->
     <button
@@ -1646,7 +1659,7 @@
     </div>
   {/if}
 
-  {#if editMode && !walkthroughMode}
+  {#if editMode && !walkthroughMode && !$viewOnly}
     <!-- w-max: centred with left-1/2, the hint would otherwise wrap at half the view's width. On a phone it sits above the export button. -->
     <div class="absolute bottom-4 max-md:bottom-28 left-1/2 transform -translate-x-1/2 z-10 w-max max-w-[calc(100%-2rem)]">
       <div class="bg-blue-600/90 text-white text-sm px-4 py-2 rounded-lg backdrop-blur-sm flex items-center gap-2">
