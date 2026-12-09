@@ -45,7 +45,7 @@
   import { createFurnitureModelWithGLB, createPlacedFurnitureModel } from '$lib/utils/furnitureModelLoader';
   import { placedFurnitureY } from '$lib/utils/furnitureElevation';
   import { addFurniture } from '$lib/stores/project';
-  import { detectRooms, getRoomPolygon, roomCentroid } from '$lib/utils/roomDetection';
+  import { walkthroughStart } from '$lib/utils/viewer3d/walkthroughStart';
   import { DEPTH_ORDER, depthOffset, furnitureDepthOffsets } from '$lib/utils/depthOrder';
   import { setTextureLoadCallback } from '$lib/utils/textureGenerator';
   import EditOverlay, { type EditOverlayMode, type EditViewer } from './EditOverlay.svelte';
@@ -1149,37 +1149,7 @@
 
     // Position camera at eye height in center of floor plan or largest room
     if (currentFloor) {
-      const rooms = detectRooms(currentFloor.walls);
-      let startPos = { x: 0, y: eyeHeight, z: 0 };
-
-      if (rooms.length > 0) {
-        // Find largest room and position camera at its center
-        let largestRoom = rooms[0];
-        let largestArea = 0;
-
-        for (const room of rooms) {
-          if (room.area > largestArea) {
-            largestArea = room.area;
-            largestRoom = room;
-          }
-        }
-
-        const poly = getRoomPolygon(largestRoom, currentFloor.walls);
-        if (poly.length > 0) {
-          const centroid = roomCentroid(poly);
-          startPos = { x: centroid.x, y: eyeHeight, z: centroid.y };
-        }
-      } else if (currentFloor.walls.length > 0) {
-        // No rooms, use center of floor plan
-        let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-        for (const w of currentFloor.walls) {
-          for (const p of [w.start, w.end]) {
-            minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
-            minZ = Math.min(minZ, p.y); maxZ = Math.max(maxZ, p.y);
-          }
-        }
-        startPos = { x: (minX + maxX) / 2, y: eyeHeight, z: (minZ + maxZ) / 2 };
-      }
+      const startPos = walkthroughStart(currentFloor, eyeHeight);
 
       setFloorCameraPose(camera, activeFloorElevation, startPos,
         { ...startPos, z: startPos.z - 100 });
