@@ -82,7 +82,8 @@ them as copies. **Restore a library backup** also takes a project from
 
 - **Top bar**, sorted by task from left to right. *Where you are:* **Projects**
   (back to the library), the project name (click it to rename), the floor
-  selector with **Add Floor** (+), **2D** / **3D** and **Plan** / **Elevation**.
+  selector with **Add Floor** (+), **2D** / **3D**, the **Look / Edit** switch
+  (see [Look and Edit](#look-and-edit)) and **Plan** / **Elevation**.
   *Tools:* **Undo**, the small arrow beside it that opens **Undo History**,
   **Redo**, **Select mode (V)** / **Pan mode (H)**, **Snap to Grid** with the
   snap step beside it, **Toggle Furniture** and **Element List (L)**. *File:*
@@ -126,6 +127,50 @@ them as copies. **Restore a library backup** also takes a project from
 
 Short one-time tips appear the first time you draw a wall, place a door or
 furniture, open 3D or export ("Got it" dismisses them).
+
+### Look and Edit
+
+The round switch right after **2D** / **3D** in the top bar has two states. It
+is in the bar at every window size, phones included.
+
+- **Edit** (a pencil): everything in this guide works. This is how the editor
+  opens on a computer.
+- **Look** (an eye on yellow): you can move around the plan and read it, and
+  nothing on it can be changed. Use it to show a plan on a tablet on the wall
+  or on a phone, where a finger that wants to move the view would otherwise
+  move a wall.
+
+In **Look**:
+
+- **2D:** drag with one finger or the mouse to move the view; pinch or use the
+  wheel to zoom. A tap or click selects a wall, door, window, object or room,
+  and **Properties** shows its details with every field switched off. Nothing
+  can be dragged, drawn, placed, pasted or deleted, double-click opens no
+  editor and right-click opens no menu.
+- The **Build**, **Rooms** and **Objects** sidebar and the blue tools button
+  are hidden. **Undo** and **Redo** are switched off, and **Select mode** /
+  **Pan mode** shows Pan.
+- **3D:** orbit, zoom, top-down view, walkthrough, the interior camera and
+  screenshots work. **Edit Mode** is not offered.
+- The keys that change the plan do nothing: **W**, **D**, **T**, **M**, **N**,
+  **R**, **Delete**, the arrow keys, **Ctrl+V**, **Ctrl+Shift+V**, **Ctrl+L**,
+  **Ctrl+G**, **Ctrl+Z** and **Ctrl+Y**. The keys for the view still work
+  (**Tab**, **F**, **G**, **L**, **+** / **−**, **Esc**, **Ctrl+S**).
+- Still available: **2D** / **3D**, switching floors, zoom, **Layers** show and
+  hide, **Plan** / **Elevation**, the whole **File** menu (open, back up, print
+  and export), **Version History**, **Area Summary** and **Settings**. Opening
+  another project, importing a file as a new project or restoring a version
+  replaces what is shown and is allowed; adding a scan to the open plan is not.
+- If something tries to change the plan anyway (a command from the Command
+  Palette, a button in the Element List), nothing changes and a short message
+  says "Look is on, so nothing was changed." with an **Enable editing** button.
+
+**Which one you start in.** A phone or tablet (a touch screen without a mouse)
+opens in **Look** and shows a short message once, with **Enable editing** and
+**Keep looking**. A computer opens in **Edit**. After you have chosen, the
+editor remembers your choice in this browser and opens that way every time, so
+a tablet you always edit on does not ask again. The choice is kept per browser,
+not per project.
 
 ## 2. Drawing walls
 
@@ -1315,7 +1360,9 @@ send the project package file instead.
 ## 15. Keyboard shortcuts
 
 Press **?** in the editor to see this list on screen (**Copy All** copies it;
-**User guide** opens this page).
+**User guide** opens this page). In **Look** (see [Look and Edit](#look-and-edit))
+the keys that change the plan do nothing; there is no key for the Look / Edit
+switch itself.
 
 | Keys | Action |
 | --- | --- |

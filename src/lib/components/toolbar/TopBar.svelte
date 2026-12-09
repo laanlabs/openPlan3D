@@ -21,6 +21,8 @@
   import { resolve } from '$app/paths';
   import { orderedFloors } from '$lib/utils/floors';
   import type { FloorPosition, FloorSeed } from '$lib/stores/project';
+  import LookEditSwitch from './LookEditSwitch.svelte';
+  import { viewOnly } from '$lib/stores/viewOnly';
   import { currentProject, viewMode, undo, redo, addFloor, removeFloor, renameFloor, setActiveFloor, updateProjectName, createDefaultProject, snapEnabled, panMode, showFurnitureStore, layerVisibility, activeFloor, selectedElementId, elevationWallId, elevationPickMode } from '$lib/stores/project';
   import { get } from 'svelte/store';
   import type { Floor } from '$lib/models/types';
@@ -396,7 +398,7 @@
      below 1600 px and on phones: fonts on Linux and Windows run wider than on a Mac, and the project
      name is what gets squeezed. Labels never wrap: a
      squeezed Japanese, Korean or Chinese label would otherwise break into two lines taller than the bar. -->
-<div data-testid="top-bar" class="h-12 bg-gradient-to-r from-slate-800 to-slate-700 flex items-center px-4 gap-2 xl:max-[1599px]:gap-1.5 max-xl:px-2 max-xl:gap-1 max-sm:px-1.5 shrink-0 shadow-sm whitespace-nowrap">
+<div data-testid="top-bar" class="h-12 bg-gradient-to-r from-slate-800 to-slate-700 flex items-center px-4 gap-2 xl:max-[1599px]:gap-1.5 max-xl:px-2 max-xl:gap-1 max-sm:px-1 max-sm:gap-0.5 shrink-0 shadow-sm whitespace-nowrap">
   <!-- Back to Projects -->
   <a
     href={resolve('/')}
@@ -505,13 +507,14 @@
   <div class="flex bg-white/15 rounded-full p-0.5">
     <button
       onclick={() => setMode('2d')}
-      class="px-3 max-xl:px-2 py-1 text-xs font-semibold rounded-full transition-colors {mode === '2d' ? 'bg-white text-slate-800' : 'text-white/80 hover:text-white'}"
+      class="px-3 max-xl:px-2 max-sm:px-1.5 py-1 text-xs font-semibold rounded-full transition-colors {mode === '2d' ? 'bg-white text-slate-800' : 'text-white/80 hover:text-white'}"
     >2D</button>
     <button
       onclick={() => setMode('3d')}
-      class="px-3 max-xl:px-2 py-1 text-xs font-semibold rounded-full transition-colors {mode === '3d' ? 'bg-white text-slate-800' : 'text-white/80 hover:text-white'}"
+      class="px-3 max-xl:px-2 max-sm:px-1.5 py-1 text-xs font-semibold rounded-full transition-colors {mode === '3d' ? 'bg-white text-slate-800' : 'text-white/80 hover:text-white'}"
     >3D</button>
   </div>
+  <LookEditSwitch />
   <!-- Plan / Elevation (2D only) follows 2D/3D, so 2D/3D never moves when this pair comes and goes.
        Below 1600 px the two show icons only; below 1280 px they are in the overflow menu. -->
   {#if mode === '2d'}
@@ -538,7 +541,7 @@
   {/if}
   <div class="flex-1"></div>
 
-  <button onclick={undo} class="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors" title={$t('projectToolbar.undoHint')} aria-label={$t('projectToolbar.undo')}>
+  <button onclick={undo} disabled={$viewOnly} class="p-1.5 max-sm:px-1 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors disabled:opacity-40 disabled:pointer-events-none" title={$t('projectToolbar.undoHint')} aria-label={$t('projectToolbar.undo')}>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
   </button>
   <!-- Recent steps open under the Undo arrow (from 768 px; on a phone the entry is in the overflow menu). -->
@@ -553,24 +556,25 @@
       <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
     </button>
   {/if}
-  <button onclick={redo} class="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors" title={$t('projectToolbar.redoHint')} aria-label={$t('projectToolbar.redo')}>
+  <button onclick={redo} disabled={$viewOnly} class="p-1.5 max-sm:px-1 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors disabled:opacity-40 disabled:pointer-events-none" title={$t('projectToolbar.redoHint')} aria-label={$t('projectToolbar.redo')}>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.13-9.36L23 10"/></svg>
   </button>
   <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>
-  <!-- Select / Pan toggle (mobile pans with two fingers; toggle lives in overflow menu) -->
+  <!-- Select / Pan toggle (mobile pans with two fingers; toggle lives in overflow menu). In Look a drag
+       always moves the view: the pair stays where it is, so nothing in the bar shifts, and shows Pan. -->
   {#if mode === '2d'}
   <div class="flex bg-white/15 rounded-full p-0.5 max-xl:hidden">
     <button
-      onclick={() => panMode.set(false)}
-      class="px-2 py-1 text-xs font-semibold rounded-full transition-colors {!$panMode ? 'bg-white text-slate-800' : 'text-white/80 hover:text-white'}"
+      onclick={() => panMode.set(false)} disabled={$viewOnly}
+      class="px-2 py-1 text-xs font-semibold rounded-full transition-colors disabled:opacity-50 {!$panMode && !$viewOnly ? 'bg-white text-slate-800' : 'text-white/80 hover:text-white'}"
       title={$t('toolbarView.selectHint')}
       aria-label={$t('toolbarView.selectLabel')}
     >
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="M13 13l6 6"/></svg>
     </button>
     <button
-      onclick={() => panMode.set(true)}
-      class="px-2 py-1 text-xs font-semibold rounded-full transition-colors {$panMode ? 'bg-white text-slate-800' : 'text-white/80 hover:text-white'}"
+      onclick={() => panMode.set(true)} disabled={$viewOnly}
+      class="px-2 py-1 text-xs font-semibold rounded-full transition-colors disabled:opacity-50 {$panMode || $viewOnly ? 'bg-white text-slate-800' : 'text-white/80 hover:text-white'}"
       title={$t('toolbarView.panHint')}
       aria-label={$t('toolbarView.panLabel')}
     >

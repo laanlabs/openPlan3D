@@ -217,6 +217,8 @@ test.describe('touch', () => {
 
   test('one finger on the selected item still orbits; the Move handle moves it', async ({ page }) => {
     test.slow();
+    // A touch-first device opens in Look, where the 3D view has no Edit Mode (#174); this user chose Edit before.
+    await page.addInitScript(() => localStorage.setItem('o3d_editor_mode', 'edit'));
     const canvas = await open3D(page, 'viewer-editing.openplan.json', 'QA 3D Editing');
     const cdp = await page.context().newCDPSession(page);
     const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: [number, number][]) =>

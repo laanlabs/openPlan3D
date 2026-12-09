@@ -32,6 +32,8 @@
   import { drawFurnitureIcon } from '$lib/utils/furnitureIcons';
   import { handleGlobalShortcut, isEditingField, isControlKey } from '$lib/utils/shortcuts';
   import { hasOpenModal } from '$lib/utils/modalDialog';
+  import { viewOnly, beforeLook } from '$lib/stores/viewOnly';
+  import { lookBlocksKey, isLookTap } from '$lib/utils/lookMode';
   import { nudgeDelta, nudgeKeyOf, nudgeStep, nudgeStepLabel, type NudgeKey } from '$lib/utils/nudge';
   import { focusInlineEditor } from '$lib/utils/inlineEditorFocus';
   import { cursorKeyOf, cursorStep, headingPoint, isInView, keepInView, lengthAlongWall, nearestWallSpot, positionText, stepAlongWalls, stepCursor, wallPoint, type CursorStep, type WallSpot } from '$lib/utils/keyboardCursor';
@@ -2070,7 +2072,8 @@
     canvas.addEventListener('touchend', onTouchEnd, { passive: false });
     canvas.addEventListener('touchcancel', onTouchEnd, { passive: false });
 
-    return () => { mounted = false; drawing?.stop(); stopTextures(); resizeObs.disconnect(); unsub1(); unsub2(); unsub3(); unsub4(); unsub5(); unsub6(); unsub7(); unsub8(); unsub9(); unsub10(); unsub11(); unsub12(); unsub13(); unsub_multi(); unsub_elevopen(); unsub_elevpick(); unsub_join(); unsub14(); unsub_col(); unsub_cols(); unsub_layers(); unsub_snapgrid(); unsubEnt1(); unsubEnt2(); document.removeEventListener('paste', handlePaste); canvas.removeEventListener('touchstart', onTouchStart); canvas.removeEventListener('touchmove', onTouchMove); canvas.removeEventListener('touchend', onTouchEnd); canvas.removeEventListener('touchcancel', onTouchEnd); };
+    const stopLook = beforeLook(endCanvasEditing);
+    return () => { mounted = false; stopLook(); drawing?.stop(); stopTextures(); resizeObs.disconnect(); unsub1(); unsub2(); unsub3(); unsub4(); unsub5(); unsub6(); unsub7(); unsub8(); unsub9(); unsub10(); unsub11(); unsub12(); unsub13(); unsub_multi(); unsub_elevopen(); unsub_elevpick(); unsub_join(); unsub14(); unsub_col(); unsub_cols(); unsub_layers(); unsub_snapgrid(); unsubEnt1(); unsubEnt2(); document.removeEventListener('paste', handlePaste); canvas.removeEventListener('touchstart', onTouchStart); canvas.removeEventListener('touchmove', onTouchMove); canvas.removeEventListener('touchend', onTouchEnd); canvas.removeEventListener('touchcancel', onTouchEnd); };
   });
 
   /** Compute world bounding box of all elements */
@@ -2332,6 +2335,31 @@
     if (canvasGestureActive) onMouseUp(new MouseEvent('mouseup'));
   }
 
+  // Look (stores/viewOnly.ts): a drag moves the view and a tap selects, so details can be read and nothing moves.
+  let lookPress = false;
+  function lookSelectAt(e: MouseEvent) {
+    if (!currentFloor) return;
+    const wp = pointerWorld(e);
+    const hit = findColumnAt(wp) || findStairAt(wp) || findFurnitureAt(wp) ||
+      findEntourageAt(wp, currentFloor.entourage, d => entourageAspect(d, customEntourageDefs)) ||
+      findDoorAt(wp) || findWindowAt(wp) || findWallAt(wp);
+    const room = hit ? null : findRoomLabelAt(wp) ?? findRoomAt(wp);
+    clearAuxiliarySelection();
+    northArrowSelected.set(false);
+    selectedElementIds.set(new Set());
+    selectedElementId.set(hit?.id ?? null);
+    selectedRoomId.set(room?.id ?? null);
+  }
+  /** Before Look turns on: finish the drag in progress and close what was being typed or drawn. */
+  function endCanvasEditing() {
+    finishCanvasGesture();
+    editingRoomId = null; editingDimensionId = null; editingTextAnnotationId = null;
+    wallStart = null; wallSequenceFirst = null; typedWallLength = '';
+    measureStart = null; measureEnd = null; annotationStart = null;
+    ctxMenuVisible = false;
+    markDirty();
+  }
+
   function onWindowBlur() {
     finishCanvasGesture();
     spaceDown = false;
@@ -2361,7 +2389,10 @@
     selectionPress = null;
     canvasGestureActive = true;
     canvasPressPosition = { x: e.clientX, y: e.clientY };
-    if (e.button === 0 && e.shiftKey && currentTool === 'select' && currentFloor && !spaceDown && !$panMode) {
+    // Choosing a wall for the elevation view is looking, not editing: that click goes on as usual.
+    const looking = $viewOnly && !pickingElevation;
+    lookPress = looking && e.button === 0;
+    if (e.button === 0 && e.shiftKey && currentTool === 'select' && currentFloor && !spaceDown && !$panMode && !looking) {
       const rect = canvas.getBoundingClientRect();
       const wp = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
       const measurement = hitTestMeasurement(wp, currentFloor);
@@ -2380,7 +2411,7 @@
         return;
       }
     }
-    if (e.button === 1 || (e.button === 0 && (spaceDown || $panMode || (e.shiftKey && currentTool === 'select')))) {
+    if (e.button === 1 || (e.button === 0 && (spaceDown || $panMode || looking || (e.shiftKey && currentTool === 'select')))) {
       isPanning = true;
       panStartX = e.clientX;
       panStartY = e.clientY;
@@ -2854,6 +2885,7 @@
   }
 
   function onDblClick(e: MouseEvent) {
+    if ($viewOnly) return;
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
@@ -3290,6 +3322,11 @@
     markDirty();
     canvasGestureActive = false;
     isPanning = false;
+    if (lookPress) {
+      lookPress = false;
+      // A release made up to end a gesture (finishCanvasGesture) has no target and selects nothing.
+      if (e.target && isLookTap(canvasPressPosition, { x: e.clientX, y: e.clientY })) lookSelectAt(e);
+    }
     draggingGuideId = null;
     if (northDrag) {
       endUndoGroup(northDrag.kind === 'rotate' ? 'Set north direction' : 'Moved north arrow');
@@ -3799,7 +3836,7 @@
       canvas.focus({ preventScroll: true });
       return;
     }
-    if (e.target === canvas && (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) {
+    if (!$viewOnly && e.target === canvas && (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) {
       e.preventDefault();
       openKeyboardContextMenu();
       return;
@@ -3812,6 +3849,8 @@
       return;
     }
     if (isControlKey(e)) return;
+    // Look: the editing keys do nothing, and the browser gets none of them either (Backspace is "Back" in some).
+    if ($viewOnly && lookBlocksKey(e)) { if (!e.key.startsWith('Arrow')) e.preventDefault(); return; }
     if (keyCursorKey(e)) return;
     shiftDown = e.shiftKey;
     if (e.code === 'Space') { spaceDown = true; e.preventDefault(); return; }
@@ -4057,6 +4096,7 @@
   function onDrop(e: DragEvent) {
     e.preventDefault();
     dragPreview = null;
+    if ($viewOnly) return;
     const itemType = e.dataTransfer?.getData('application/o3d-type');
     const itemId = e.dataTransfer?.getData('application/o3d-id');
     if (!itemType || !itemId) return;
@@ -4161,6 +4201,7 @@
 
   function onContextMenu(e: MouseEvent) {
     e.preventDefault();
+    if ($viewOnly) return;
 
     // Keep right-click measurement available alongside clicks and taps.
     if (measuring) {
@@ -4406,7 +4447,7 @@
   }
 
   let cursorStyle = $derived(
-    spaceDown || isPanning || $panMode || (shiftDown && currentTool === 'select') ? 'grab' :
+    spaceDown || isPanning || $panMode || ($viewOnly && !pickingElevation) || (shiftDown && currentTool === 'select') ? 'grab' :
     pickingElevation ? 'crosshair' :
     draggingFurnitureId ? 'move' :
     draggingRoomId ? 'move' :
@@ -4661,7 +4702,7 @@
   {/if}
 
   <!-- Measurements and dimensions have no Properties panel, so their actions live on this toolbar. -->
-  {#if currentTool === 'select' && !elevationOpen && !draggingDimension && !editingDimensionId}
+  {#if currentTool === 'select' && !elevationOpen && !draggingDimension && !editingDimensionId && !$viewOnly}
     {@const selected = selectedDimension()}
     {#if selected}
       {@const anchor = selected.kind === 'annotation' ? dimensionAnchor(selected.item) : lineToolbarAnchor(selected.item)}
@@ -4696,7 +4737,7 @@
   {/if}
 
   <!-- Contextual Toolbar (hidden while the integrated elevation view covers the canvas) -->
-  {#if (currentSelectedId || currentSelectedIds.size > 0) && currentFloor && currentTool === 'select' && !elevationOpen}
+  {#if (currentSelectedId || currentSelectedIds.size > 0) && currentFloor && currentTool === 'select' && !elevationOpen && !$viewOnly}
     {@const el = (() => {
       const f = currentFloor;
       const wall = f.walls.find(w => w.id === currentSelectedId);

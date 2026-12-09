@@ -37,6 +37,7 @@
     import type { Floor, Wall, Door, Window as Win, Room, FurnitureItem, Stair, Column, RoomCategory, TextAnnotation } from '$lib/models/types';
   import { getWallStartHeight, getWallEndHeight } from '$lib/models/types';
   import { propertiesInUse } from '$lib/stores/panelState';
+  import { viewOnly } from '$lib/stores/viewOnly';
   import { northArrowSelected } from '$lib/stores/northArrow';
   import NorthControls from './NorthControls.svelte';
 
@@ -459,6 +460,9 @@
 
 <!-- Right sidebar on md+; slides up as a bottom sheet on phones -->
 <div data-plan-properties class="{is3D ? 'w-80' : 'w-64'} shrink-0 bg-white border-l border-gray-200 flex flex-col overflow-y-auto p-3 fixed md:static right-0 top-12 bottom-9 z-40 shadow-lg max-md:top-auto max-md:bottom-0 max-md:left-0 max-md:w-full max-md:max-h-[45vh] max-md:border-l-0 max-md:border-t max-md:rounded-t-xl max-md:shadow-2xl" class:hidden={!hasSelection}>
+  <!-- Look (stores/viewOnly.ts): the details can be read, not changed. One fieldset turns every control off. -->
+  {#if $viewOnly}<p data-look-note class="mb-2 rounded bg-gray-100 px-2 py-1 text-xs text-gray-600">{$t('lookEdit.readOnly')}</p>{/if}
+  <fieldset disabled={$viewOnly} class="m-0 min-w-0 border-0 p-0">
   {#if selectedWall}
     <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
       <span class="w-6 h-6 bg-gray-200 rounded flex items-center justify-center text-xs">▭</span>
@@ -1276,4 +1280,5 @@
       </div>
     </div>
   {/if}
+  </fieldset>
 </div>
