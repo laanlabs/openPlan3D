@@ -18,6 +18,7 @@
   import * as THREE from 'three';
   import { buildWallBodies } from '$lib/utils/viewer3d/sceneWalls';
   import { buildCameraMarker } from '$lib/utils/viewer3d/interiorCameraMarker';
+  import { AI_MODELS, LIGHTING_OPTIONS, MOOD_OPTIONS, STYLE_OPTIONS, buildAIPrompt, runGeminiRender } from '$lib/utils/viewer3d/aiRender';
   import { buildDoors, buildWindows } from '$lib/utils/viewer3d/sceneOpenings';
   import { buildRoomSurfaces } from '$lib/utils/viewer3d/sceneRooms';
   import { addFloorLabel, buildColumns, buildFloorIntoGroup, buildStairwellBelow } from '$lib/utils/viewer3d/sceneFloors';
@@ -170,15 +171,8 @@
   let aiRenderLighting = $state('natural daylight');
   let aiRenderMood = $state('warm and inviting');
   let aiRenderExtra = $state('');
-  const STYLE_OPTIONS = ['photorealistic', 'architectural visualization', 'interior design magazine', 'minimalist', 'scandinavian', 'industrial', 'mid-century modern', 'luxury'];
-  const LIGHTING_OPTIONS = ['natural daylight', 'warm afternoon', 'golden hour', 'soft ambient', 'dramatic shadows', 'bright and airy', 'moody evening', 'studio lighting'];
-  const MOOD_OPTIONS = ['warm and inviting', 'clean and modern', 'cozy', 'elegant', 'rustic charm', 'sophisticated', 'relaxed', 'vibrant'];
   let aiProvider = $state<'gemini' | 'openai'>('gemini');
   let aiModel = $state('gemini-2.5-flash-image');
-  const AI_MODELS = [
-    { id: 'gemini-2.5-flash-image', name: 'Nano Banana (2.5 Flash)', desc: 'viewerAI.modelFast' as TranslationKey },
-    { id: 'gemini-3-pro-image-preview', name: 'Nano Banana Pro (3 Pro)', desc: 'viewerAI.modelBest' as TranslationKey },
-  ];
   let openaiModel = $state('');
   let renderController: AbortController | null = null;
 
@@ -188,6 +182,8 @@
     aiRenderError = 'Request cancelled. The provider may still finish and charge for work already started.';
   }
 
+  const renderPrompt = () => buildAIPrompt(aiRenderStyle, aiRenderLighting, aiRenderMood, aiRenderExtra);
+
   function saveRenderModel() {
     try { setOpenAIModel(openaiModel); }
     catch { aiRenderError = 'Browser storage is unavailable. This model will be used for this render only.'; }
@@ -196,17 +192,6 @@
   function providerDestination(): string {
     try { return normalizeBaseUrl($openAISettings.baseUrl); }
     catch { return $t('viewerAI.invalidProvider'); }
-  }
-
-  function buildAIPrompt(): string {
-    let prompt = `Transform this interior 3D floor plan render into a ${aiRenderStyle} image. `;
-    prompt += `Lighting: ${aiRenderLighting}. Mood: ${aiRenderMood}. `;
-    prompt += `Keep the exact same room geometry, furniture placement, and camera angle. `;
-    prompt += `Add realistic materials, textures, shadows, and reflections. `;
-    prompt += `Make walls, floors, and furniture look like real materials (wood, fabric, metal, etc). `;
-    if (aiRenderExtra.trim()) prompt += aiRenderExtra.trim() + ' ';
-    prompt += `Do NOT change the room layout, furniture positions, or camera perspective.`;
-    return prompt;
   }
 
   /** Capture scene from interior camera as base64 PNG */
@@ -233,7 +218,7 @@
     renderController = controller; aiRendering = true;
     aiRenderResult = null; aiRenderError = null;
     try {
-      const result = aiProvider === 'gemini' ? await runGeminiRender(controller.signal) : await runOpenAIRender(controller.signal);
+      const result = aiProvider === 'gemini' ? await runGeminiRender(controller.signal, aiModel, captureSceneBase64, renderPrompt) : await runOpenAIRender(controller.signal);
       if (renderController === controller) aiRenderResult = result;
     } catch (error) {
       if (renderController === controller) aiRenderError = error instanceof Error ? error.message : 'Rendering failed.';
@@ -242,58 +227,11 @@
     }
   }
 
-  async function runGeminiRender(signal: AbortSignal): Promise<string> {
-    const geminiKey = localStorage.getItem('o3d_gemini_key');
-    if (!geminiKey) {
-      throw new Error('Please add your Gemini API key in Settings → AI first.');
-    }
-
-    const imageDataUrl = captureSceneBase64(1024, 576);
-    const base64Image = imageDataUrl.split(',')[1];
-    const prompt = buildAIPrompt();
-
-    const requestBody: any = {
-      contents: [{
-        parts: [
-          { inlineData: { mimeType: 'image/png', data: base64Image } },
-          { text: prompt }
-        ]
-      }],
-      generationConfig: {
-        responseModalities: ['TEXT', 'IMAGE'],
-      }
-    };
-    requestBody.generationConfig.imageConfig = { aspectRatio: '16:9' };
-
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${aiModel}:generateContent?key=${geminiKey}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(requestBody),
-      signal: AbortSignal.any([signal, AbortSignal.timeout(180_000)]),
-      credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
-    });
-
-    if (!response.ok) {
-      const err = await response.text();
-      throw new Error(`API error: ${response.status} — ${err}`);
-    }
-
-    const data = await response.json();
-    const parts = data.candidates?.[0]?.content?.parts ?? [];
-    const imagePart = parts.find((p: any) => p.inlineData?.mimeType?.startsWith('image/'));
-    if (imagePart) {
-      return `data:${imagePart.inlineData.mimeType};base64,${imagePart.inlineData.data}`;
-    } else {
-      const textPart = parts.find((p: any) => p.text && !p.thought);
-      throw new Error(textPart?.text || 'No image returned. Try a different model or prompt.');
-    }
-  }
-
   async function runOpenAIRender(signal: AbortSignal): Promise<string> {
     const config = { ...get(openAISettings), model: openaiModel };
     validateOpenAIConfig(config);
     const imageDataUrl = captureSceneBase64(1024, 576);
-    return generateOpenAIRenderImage(config, imageDataUrl.split(',')[1], buildAIPrompt(), fetch, signal);
+    return generateOpenAIRenderImage(config, imageDataUrl.split(',')[1], renderPrompt(), fetch, signal);
   }
 
   function downloadAIRender() {
@@ -1612,7 +1550,7 @@
 
           <details class="text-[10px] text-gray-500">
             <summary class="cursor-pointer hover:text-gray-400">{$t('viewerAI.prompt')}</summary>
-            <p class="mt-1 p-2 bg-gray-800 rounded text-gray-400 leading-relaxed">{buildAIPrompt()}</p>
+            <p class="mt-1 p-2 bg-gray-800 rounded text-gray-400 leading-relaxed">{renderPrompt()}</p>
           </details>
 
           <button
