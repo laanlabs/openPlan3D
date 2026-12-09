@@ -13,18 +13,14 @@
   import { activeFloor, currentProject, selectedElementId } from '$lib/stores/project';
   import { triggerTip } from '$lib/stores/onboarding.svelte';
   import type { Floor, Window as Win, Stair, Point } from '$lib/models/types';
-  import { getWallStartHeight, getWallEndHeight } from '$lib/models/types';
   import { wallColors, type WallColor } from '$lib/utils/materials';
   import { projectSettings } from '$lib/stores/settings';
   import * as THREE from 'three';
-  import { createRoomSlabGeometry } from '$lib/utils/roomSlabGeometry';
-  import { roomHoles } from '$lib/utils/roomNesting';
-  import { createSlopedBoxGeometry } from '$lib/utils/slopedWallGeometry';
-  import { buildWallBodies, WALL_THICKNESS } from '$lib/utils/viewer3d/sceneWalls';
+  import { buildWallBodies } from '$lib/utils/viewer3d/sceneWalls';
   import { buildDoors, buildWindows } from '$lib/utils/viewer3d/sceneOpenings';
   import { buildRoomSurfaces } from '$lib/utils/viewer3d/sceneRooms';
-  import { wallProfileSpans } from '$lib/utils/wallProfiles';
-  import { assembleFloorStack, stackedFloorMaterial, stackedFloorOccludes, type StackedFloorsStyle } from '$lib/utils/floorStack';
+  import { addFloorLabel, buildColumns, buildFloorIntoGroup, buildStairwellBelow } from '$lib/utils/viewer3d/sceneFloors';
+  import { assembleFloorStack, stackedFloorOccludes, type StackedFloorsStyle } from '$lib/utils/floorStack';
   import { setFloorCameraPose } from '$lib/utils/floorCamera';
   import { orbitMouseButtons } from '$lib/utils/orbitMouseButtons';
   import { frameScene } from '$lib/utils/frameScene';
@@ -48,9 +44,8 @@
   import { createFurnitureModelWithGLB, createPlacedFurnitureModel } from '$lib/utils/furnitureModelLoader';
   import { placedFurnitureY } from '$lib/utils/furnitureElevation';
   import { addFurniture } from '$lib/stores/project';
-  import { detectRooms, resolveRoomGeometry, getRoomPolygon, roomCentroid } from '$lib/utils/roomDetection';
+  import { detectRooms, getRoomPolygon, roomCentroid } from '$lib/utils/roomDetection';
   import { DEPTH_ORDER, depthOffset, furnitureDepthOffsets } from '$lib/utils/depthOrder';
-  import { columnGeometry } from '$lib/utils/columnGeometry';
   import { setTextureLoadCallback } from '$lib/utils/textureGenerator';
   import EditOverlay, { type EditOverlayMode, type EditViewer } from './EditOverlay.svelte';
   import { pickedElement, type PickTag } from '$lib/utils/viewerPicking';
@@ -1144,20 +1139,6 @@
     controls.update();
   }
 
-  function buildColumns(floor: Floor) {
-    if (!floor.columns) return;
-    for (const col of floor.columns) {
-      const h = col.height || 280;
-      const mat = new THREE.MeshStandardMaterial({ color: col.color || '#cccccc', roughness: 0.7, ...depthOffset(DEPTH_ORDER.column) });
-      const mesh = new THREE.Mesh(columnGeometry(col), mat);
-      mesh.position.set(col.position.x, h / 2, col.position.y);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      mesh.userData.pick = { kind: 'column', id: col.id } satisfies PickTag;
-      wallGroup.add(mesh);
-    }
-  }
-
   function clearGroup(group: THREE.Object3D) {
     disposeModel(group);
     group.clear();
@@ -1191,7 +1172,7 @@
     buildStairs(get(currentProject)?.floors ?? [floor], floor, wallGroup);
 
     // Columns
-    buildColumns(floor);
+    buildColumns(floor, wallGroup);
 
     applyWallTransparency();
   }
@@ -1211,34 +1192,7 @@
   function buildStairwell(view: ReturnType<typeof stairwellView>) {
     cutGround(view?.openings ?? []);
     if (!view) return;
-    const below = -view.depth;
-    for (const opening of view.openings) {
-      const shape = new THREE.Shape(opening.map(p => new THREE.Vector2(p.x, -p.y)));
-      const bottom = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.9 }));
-      bottom.userData.renderMaterial = 'floor';
-      bottom.rotation.x = -Math.PI / 2;
-      bottom.position.y = below;
-      bottom.receiveShadow = true;
-      wallGroup.add(bottom);
-      // The well's sides, from the floor below up to the ground, seen from inside or out.
-      const sideMat = new THREE.MeshStandardMaterial({ color: 0xe7e3dc, roughness: 0.95, side: THREE.DoubleSide });
-      opening.forEach((a, i) => {
-        const b = opening[(i + 1) % opening.length], length = Math.hypot(b.x - a.x, b.y - a.y);
-        if (length < 1) return;
-        const side = new THREE.Mesh(new THREE.PlaneGeometry(length, view.depth - 1), sideMat);
-        side.position.set((a.x + b.x) / 2, below + (view.depth - 1) / 2, (a.y + b.y) / 2);
-        side.rotation.y = -Math.atan2(b.y - a.y, b.x - a.x);
-        side.receiveShadow = true;
-        wallGroup.add(side);
-      });
-    }
-    const firstBelow = wallGroup.children.length;
-    if (view.stairs.length) {
-      const floor = { ...view.below, stairs: view.stairs };
-      buildStairs(get(currentProject)?.floors ?? [floor], floor, wallGroup, below);
-    }
-    // They belong to the floor below, so nothing here selects them.
-    for (const child of wallGroup.children.slice(firstBelow)) delete child.userData.pick;
+    buildStairwellBelow(view, wallGroup, get(currentProject)?.floors);
   }
 
   /** Build all floors stacked vertically in 3D */
@@ -1251,7 +1205,7 @@
     buildWalls(activeF);
 
     const entries = assembleFloorStack(wallGroup, project.floors, activeF.id, (floor, group, offset) => {
-      buildFloorIntoGroup(floor, group, offset, otherFloorsStyle);
+      buildFloorIntoGroup(floor, group, offset, otherFloorsStyle, project.floors);
       // Picking and placement treat solid floors as covering what lies behind them.
       group.traverse(object => { object.userData.stackedFloor = true; });
     });
@@ -1259,115 +1213,12 @@
     const center = box.getCenter(new THREE.Vector3());
     const labelX = box.isEmpty() ? -200 : box.min.x - 200;
     for (const { floor, yOffset } of entries) {
-      addFloorLabel(floor.name, yOffset, labelX, center.z);
+      addFloorLabel(wallGroup, floor.name, yOffset, labelX, center.z);
     }
     activeFloorElevation = entries.find(entry => entry.floor.id === activeF.id)?.yOffset ?? 0;
     floorPlane.constant = -activeFloorElevation;
     // Keep the presentation ground below basements as well as above-ground floors.
     sceneGround.position.y = Math.min(0, ...entries.map(entry => entry.yOffset)) - 1;
-  }
-
-  function addFloorLabel(name: string, yOffset: number, labelX: number, labelZ: number) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 256; canvas.height = 48;
-    const ctx = canvas.getContext('2d')!;
-    ctx.fillStyle = 'rgba(0,0,0,0.7)';
-    ctx.roundRect(0, 0, 256, 48, 8);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 24px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(name, 128, 32);
-
-    const tex = ownColorCanvasTexture(canvas);
-    const spriteMat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
-    const sprite = new THREE.Sprite(spriteMat);
-
-    sprite.position.set(labelX, yOffset + 130, labelZ);
-    sprite.scale.set(200, 40, 1);
-    wallGroup.add(sprite);
-  }
-
-  /** Build another floor's walls, slabs and columns into a group at a Y offset, translucent or solid. */
-  function buildFloorIntoGroup(floor: Floor, group: THREE.Group, yOffset: number, style: StackedFloorsStyle) {
-    const look = stackedFloorMaterial(style);
-    const stackedMat = (color: number, roughness = 0.9) => new THREE.MeshStandardMaterial({
-      color, roughness, ...look, ...depthOffset(DEPTH_ORDER.interiorWall)
-    });
-
-    const defaultInteriorMat = stackedMat(0xffffff);
-    const defaultExteriorMat = stackedMat(0xd4cfc9, 0.85);
-
-    for (const sourceWall of floor.walls) {
-      for (const span of wallProfileSpans(sourceWall, floor.doors.filter(d => d.wallId === sourceWall.id), floor.windows.filter(w => w.wallId === sourceWall.id))) {
-        const wall = { ...sourceWall, ...span };
-        const dx = wall.end.x - wall.start.x;
-        const dy = wall.end.y - wall.start.y;
-        const len = Math.hypot(dx, dy);
-        if (len < 1) continue;
-
-        const startH = getWallStartHeight(wall);
-        const endH = getWallEndHeight(wall);
-        const t = Math.max(wall.thickness, WALL_THICKNESS);
-        const angle = Math.atan2(dy, dx);
-        const cx = (wall.start.x + wall.end.x) / 2;
-        const cy = (wall.start.y + wall.end.y) / 2;
-
-        const segments = span.segments;
-
-        const materials = [
-          defaultExteriorMat, defaultExteriorMat,
-          defaultInteriorMat, defaultInteriorMat,
-          defaultInteriorMat, defaultExteriorMat,
-        ];
-
-        for (const seg of segments) {
-          const geo = createSlopedBoxGeometry(seg.width, t, seg.bottomY, seg.topYLeft, seg.topYRight);
-          const mesh = new THREE.Mesh(geo, materials);
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
-          const localX = seg.offsetX - len / 2;
-          mesh.position.set(
-            cx + localX * Math.cos(angle),
-            yOffset,
-            cy + localX * Math.sin(angle)
-          );
-          mesh.rotation.y = -angle;
-          mesh.userData.renderMaterial = 'wall';
-          group.add(mesh);
-        }
-    }
-
-    }
-    // Match active-floor footprints instead of bridging recesses and separate rooms.
-    const rooms = resolveRoomGeometry(floor);
-    const holes = roomHoles(rooms.map(r => r.polygon));
-    for (const [index, { room, polygon }] of rooms.entries()) {
-      if (room.floorOpening) continue;
-      const geometry = createRoomSlabGeometry(polygon, floor.slabThickness, holes[index]);
-      if (!geometry) continue;
-      const slab = new THREE.Mesh(geometry, stackedMat(0xcccccc, 0.95));
-      slab.userData.renderMaterial = 'floor';
-      slab.position.y = yOffset;
-      slab.receiveShadow = true;
-      group.add(slab);
-    }
-
-    // Stairs, drawn like the rest of a reference floor (translucent or solid)
-    buildStairs(get(currentProject)?.floors ?? [floor], floor, group, yOffset, look.opacity);
-
-    // Columns
-    if (floor.columns) {
-      for (const col of floor.columns) {
-        const h = col.height || 280;
-        const mat = new THREE.MeshStandardMaterial({ color: col.color || '#cccccc', roughness: 0.7, ...look, ...depthOffset(DEPTH_ORDER.column) });
-        const mesh = new THREE.Mesh(columnGeometry(col), mat);
-        mesh.position.set(col.position.x, h / 2 + yOffset, col.position.y);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        group.add(mesh);
-      }
-    }
   }
 
   function rebuildScene(force = false) {
