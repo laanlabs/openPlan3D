@@ -208,6 +208,86 @@ test('an edit that gets past the interface is refused and says how to start edit
   await expect(notice).toHaveCount(0);
 });
 
+test('in Look a refused edit saves nothing, versions are read-only and the plan settings are off', async ({ page }) => {
+  test.slow();
+  // Count writes of the project and every text the save state shows.
+  await page.addInitScript(() => {
+    (window as any).__projectWrites = 0;
+    for (const method of ['put', 'add'] as const) {
+      const original = IDBObjectStore.prototype[method];
+      IDBObjectStore.prototype[method] = function(...args) {
+        if (this.name === 'projects') (window as any).__projectWrites++;
+        return original.apply(this, args);
+      };
+    }
+  });
+  await openEditor(page);
+  await drawWall(page);
+  const drawn = await walls(page);
+  const saveState = page.getByTestId('save-state');
+  // A manual save keeps a version to look at.
+  await bar(page).getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(saveState).toHaveText(/Saved ✓/);
+  await expect.poll(() => savedWalls(page)).toEqual(drawn);
+  await goLook(page);
+  await frames(page);
+  const writes = await page.evaluate(() => (window as any).__projectWrites as number);
+  await page.evaluate(() => {
+    const state = document.querySelector('[data-testid="save-state"]')!;
+    (window as any).__saveTexts = [];
+    new MutationObserver(() => (window as any).__saveTexts.push(state.textContent)).observe(state, { subtree: true, childList: true, characterData: true });
+  });
+
+  // Edits that get past the interface: Undo and Redo from the palette.
+  const notice = page.locator('[data-plan-notice="blocked"]');
+  await page.keyboard.press('ControlOrMeta+k');
+  const palette = page.getByRole('dialog').last();
+  await palette.getByRole('combobox').or(palette.getByRole('textbox')).first().fill('Undo');
+  await page.keyboard.press('Enter');
+  await expect(notice).toBeVisible();
+  await notice.getByRole('button', { name: 'Dismiss', exact: false }).click().catch(() => {});
+  // A second one, from the keyboard through the palette again.
+  await page.keyboard.press('ControlOrMeta+k');
+  await palette.getByRole('combobox').or(palette.getByRole('textbox')).first().fill('Redo');
+  await page.keyboard.press('Enter');
+  await expect(notice).toBeVisible();
+
+  // Settings: the plan's own fields are off; the settings of the editor are not.
+  await bar(page).getByRole('button', { name: 'Settings', exact: true }).click();
+  const settings = page.getByRole('dialog', { name: 'Settings', exact: true });
+  await expect(settings.locator('[data-look-note]')).toBeVisible();
+  const planFields = settings.locator('fieldset input, fieldset textarea, fieldset button, fieldset select');
+  expect(await planFields.count()).toBeGreaterThan(3);
+  expect(await planFields.evaluateAll(all => all.filter(el => !el.matches(':disabled')).length)).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(settings).toBeHidden();
+
+  // Version History: the list is there; Restore and Delete all are off.
+  await bar(page).getByRole('button', { name: 'Version History', exact: true }).click();
+  const versions = page.getByRole('dialog', { name: 'Version History', exact: true });
+  await expect(versions.getByText('Manual save').first()).toBeVisible();
+  await expect(versions.locator('[data-look-note]')).toHaveText('Look is on: versions can be viewed, not restored or deleted.');
+  const restore = versions.getByRole('button', { name: 'Restore', exact: true });
+  expect(await restore.count()).toBeGreaterThan(0);
+  for (const button of await restore.all()) await expect(button).toBeDisabled();
+  await expect(versions.getByRole('button', { name: /^Clear all versions$/ })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(versions).toBeHidden();
+
+  // Longer than autosave waits: nothing was written and the save state never left "Saved".
+  await page.waitForTimeout(2500);
+  expect(await page.evaluate(() => (window as any).__projectWrites as number)).toBe(writes);
+  expect((await page.evaluate(() => (window as any).__saveTexts as string[])).filter(text => !/Saved ✓/.test(text))).toEqual([]);
+  await expect(saveState).toHaveText(/Saved ✓/);
+  expect(await walls(page)).toEqual(drawn);
+
+  // Edit: the versions can be restored again.
+  await goEdit(page);
+  await bar(page).getByRole('button', { name: 'Version History', exact: true }).click();
+  await expect(versions.getByRole('button', { name: 'Restore', exact: true }).first()).toBeEnabled();
+  await expect(versions.locator('[data-look-note]')).toHaveCount(0);
+});
+
 test('the 3D view has no Edit Mode and no edit handles in Look', async ({ page }) => {
   test.slow();
   await openEditor(page);

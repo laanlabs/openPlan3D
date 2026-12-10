@@ -146,9 +146,10 @@ In **Look**:
 
 - **2D:** drag with one finger or the mouse to move the view; pinch or use the
   wheel to zoom. A tap or click selects a wall, door, window, object or room,
-  and **Properties** shows its details with every field switched off. Nothing
-  can be dragged, drawn, placed, pasted or deleted, double-click opens no
-  editor and right-click opens no menu.
+  and **Properties** shows its details with every field switched off. The
+  selected element is highlighted without its drag handles. Nothing can be
+  dragged, drawn, placed, pasted or deleted, double-click opens no editor and
+  right-click opens no menu.
 - The **Build**, **Rooms** and **Objects** sidebar and the blue tools button
   are hidden. **Undo** and **Redo** are switched off, and **Select mode** /
   **Pan mode** shows Pan.
@@ -158,11 +159,19 @@ In **Look**:
   **R**, **Delete**, the arrow keys, **Ctrl+V**, **Ctrl+Shift+V**, **Ctrl+L**,
   **Ctrl+G**, **Ctrl+Z** and **Ctrl+Y**. The keys for the view still work
   (**Tab**, **F**, **G**, **L**, **+** / **−**, **Esc**, **Ctrl+S**).
-- Still available: **2D** / **3D**, switching floors, zoom, **Layers** show and
-  hide, **Plan** / **Elevation**, the whole **File** menu (open, back up, print
-  and export), **Version History**, **Area Summary** and **Settings**. Opening
-  another project, importing a file as a new project or restoring a version
-  replaces what is shown and is allowed; adding a scan to the open plan is not.
+- Still available: **2D** / **3D**, switching floors, zoom, show and hide by
+  kind, **Plan** / **Elevation**, the whole **File** menu (open, back up, print
+  and export), **Area Summary** and **Settings**.
+- **Version History** lists the versions, but **Restore** and **Clear all
+  versions** are switched off: restoring would replace this plan.
+- In **Settings → Project** the project name, description, floor heights and
+  north direction are switched off; they belong to the plan. The other
+  settings (units, dimensions, appearance, language) work.
+- Opening another project, **New Project** and importing a file as a new
+  project are allowed: they open a different plan and leave this one as it
+  is. Adding a scan to the open plan is not.
+- Nothing is saved while you look: an edit that is refused does not mark the
+  plan as unsaved.
 - If something tries to change the plan anyway (a command from the Command
   Palette, a button in the Element List), nothing changes and a short message
   says "Look is on, so nothing was changed." with an **Enable editing** button.
@@ -172,7 +181,8 @@ opens in **Look** and shows a short message once, with **Enable editing** and
 **Keep looking**. A computer opens in **Edit**. After you have chosen, the
 editor remembers your choice in this browser and opens that way every time, so
 a tablet you always edit on does not ask again. The choice is kept per browser,
-not per project.
+not per project. An editor embedded in another site does not remember it: each
+visit there starts from what suits the device.
 
 ## 2. Drawing walls
 
@@ -920,7 +930,8 @@ has changed since the last snapshot ("Versions are saved automatically every 5
 minutes."), a "Manual save" when you press Ctrl+S, and a "Before restore" copy
 of the version you are replacing whenever you restore one. **Restore** loads a
 snapshot ("Restore this version? The current version is kept in Version
-History."), and **Clear all versions** deletes them. If the history cannot be read, the dialog
+History."), and **Clear all versions** deletes them. Both are switched off in
+**Look** (see [Look and Edit](#look-and-edit)). If the history cannot be read, the dialog
 offers **Download version backup** (`openplan3d-version-history-backup.json`).
 
 Version history is separate from **Undo** / **Redo** (Ctrl+Z / Ctrl+Y), which

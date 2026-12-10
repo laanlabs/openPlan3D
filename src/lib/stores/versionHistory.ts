@@ -1,5 +1,6 @@
 import { writable, get } from 'svelte/store';
 import { currentProject, loadProject } from './project';
+import { refusedInLook } from './viewOnly';
 import { readProject } from '$lib/utils/projectValidation';
 import type { Project } from '$lib/models/types';
 import { readRecord, updateRecord } from '$lib/services/localDatabase';
@@ -75,7 +76,9 @@ export async function saveSnapshot(project: Project, description: string, onlyIf
   catch { return false; }
 }
 
+/** Replace the open plan with a stored version. Refused in Look: there this plan cannot change. */
 export async function restoreSnapshot(projectId: string, index: number, expected?: Snapshot): Promise<boolean> {
+  if (refusedInLook()) return false;
   const before = get(currentProject);
   try {
     const snapshots = await getSnapshots(projectId);
@@ -98,6 +101,15 @@ export async function restoreSnapshot(projectId: string, index: number, expected
   }
 }
 
+/** The user's "Delete all versions" (Version History panel). Refused in Look; returns whether the versions were deleted. */
+export async function clearVersionHistory(projectId: string): Promise<boolean> {
+  if (refusedInLook()) return false;
+  await deleteAllSnapshots(projectId);
+  return true;
+}
+
+/** Delete a project's versions without asking Look: the embed host's `load` replaces the plan and its history
+ *  whatever the mode. The user's own button goes through clearVersionHistory(). */
 export async function deleteAllSnapshots(projectId: string) {
   await updateRecord('history', projectId, () => null);
   writeErrors.delete(projectId);

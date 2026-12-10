@@ -506,6 +506,7 @@ export const ja = {
   "lookEdit.stay": "閲覧を続ける",
   "lookEdit.hint": "閲覧モードです：ドラッグで画面移動、タップで詳細を表示します。誤って変更されることはありません。",
   "lookEdit.readOnly": "閲覧モードです：この詳細は確認のみで、変更できません。",
+  "lookEdit.versions": "閲覧モードです：バージョンは確認のみで、復元や削除はできません。",
   "lookEdit.shortcuts": "閲覧モードです：間取り図を変更するキーは動作しません。",
   "toolbarView.pickHint": "平面図で壁を選ぶと立面図を表示します — もう一度押すかEscでキャンセル",
   "toolbarView.elevationHint": "立面図 — 選択した壁を正面から表示します。平面図で壁を選ぶこともできます",

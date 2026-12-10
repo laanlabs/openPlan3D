@@ -129,11 +129,16 @@ Reported from a hallway tablet and a phone: looking around a plan moved a wall b
   project" and "show another floor" and puts anything else back; `mutate`, Undo/Redo and
   arming a tool refuse first and raise the notice "Look is on, so nothing was changed." with
   **Enable editing**. The canvas adds a few lines (drag = pan, tap = select).
-- **Left as it is, for the owner:** selection handles are still drawn in Look (they do
-  nothing); Properties → **Elevation** is off with the other fields (the top bar's Elevation
-  works); **Measure** is off in Look because a measurement is saved in the plan; restoring a
-  version and opening or importing a project are allowed in Look; the project name, floor
-  menu and Element List still show their edit controls, which do nothing but raise the notice.
+- **After review (December 9):** Version History is read-only in Look (Restore and Clear all
+  are off and refused in the store; an embed host's `load` still replaces the history). A
+  refused edit writes nothing to the store, so nothing is marked unsaved or saved again.
+  Settings → Project is off in Look. Selection handles are not drawn in Look. An embedded
+  editor neither reads nor stores the Look/Edit choice.
+- **Left as it is, for the owner:** Properties → **Elevation** is off with the other fields
+  (the top bar's Elevation works); **Measure** is off in Look because a measurement is saved
+  in the plan; opening or importing another project is allowed in Look; the project name and
+  the floor menu in the top bar still open their fields, which change nothing and raise the
+  notice.
 - **Existing specs changed:** `top-bar-tasks` lists the new control (English and German).
 
 ## Top bar by task, calmer feedback (#174, points 1 and 2) — December 7

@@ -506,6 +506,7 @@ export const de = {
   "lookEdit.stay": "Weiter ansehen",
   "lookEdit.hint": "„Ansehen“ ist aktiv: Ziehen verschiebt die Ansicht, Tippen zeigt Details. Nichts ändert sich versehentlich.",
   "lookEdit.readOnly": "„Ansehen“ ist aktiv: Diese Angaben können gelesen, aber nicht geändert werden.",
+  "lookEdit.versions": "„Ansehen“ ist aktiv: Versionen können angesehen, aber nicht wiederhergestellt oder gelöscht werden.",
   "lookEdit.shortcuts": "„Ansehen“ ist aktiv: Tasten, die den Grundriss ändern, bewirken nichts.",
   "toolbarView.pickHint": "Wählen Sie im Grundriss eine Wand, um ihre Ansicht zu sehen – zum Abbrechen erneut drücken oder Esc",
   "toolbarView.elevationHint": "Wandansicht – zeigt die ausgewählte Wand von vorn; alternativ eine Wand im Grundriss wählen",

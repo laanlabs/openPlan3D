@@ -95,7 +95,8 @@
   // The screen follows the theme; exports build their own CanvasState and stay light.
   let palette = LIGHT_CANVAS;
   onDestroy(resolvedTheme.subscribe((theme) => { palette = canvasPalette(theme); markDirty(); }));
-  function getCS(): CanvasState { return { ctx, width, height, zoom, camX, camY, palette }; }
+  function getCS(): CanvasState { return { ctx, width, height, zoom, camX, camY, palette, handles: !$viewOnly }; }
+  $effect(() => { $viewOnly; markDirty(); });
   // North arrow (utils/northArrow.ts): a project-wide symbol on the Text notes layer, moved by its body and turned by its handle.
   let northSelected = false;
   onDestroy(northArrowSelected.subscribe(v => { northSelected = v; markDirty(); }));

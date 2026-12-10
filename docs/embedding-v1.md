@@ -312,6 +312,10 @@ the waiting editor.
 In a frame narrower than 640 px **Done** is a check mark and **Save** is in the
 **More actions** menu; the bar fits a frame 320 px wide.
 
+The same holds for the Look / Edit switch: the frame neither reads nor stores
+the choice, so each visit opens in Look on a phone or tablet and in Edit on a
+computer. A host's `load` works in Look as in Edit.
+
 Kept: drawing and editing, 3D, Version History, Settings, Print, and the
 exports to the user's own device (PNG, SVG, DXF, PDF, JSON, project package).
 

@@ -506,6 +506,7 @@ export const zh = {
   "lookEdit.stay": "继续查看",
   "lookEdit.hint": "当前为查看模式：拖动可平移，轻点可查看详情。不会误改任何内容。",
   "lookEdit.readOnly": "当前为查看模式：这些详情只能查看，无法更改。",
+  "lookEdit.versions": "当前为查看模式：版本只能查看，无法恢复或删除。",
   "lookEdit.shortcuts": "当前为查看模式：更改平面图的按键不起作用。",
   "toolbarView.pickHint": "在平面图中选取一面墙查看其立面；再按一次或按Esc键取消",
   "toolbarView.elevationHint": "立面视图：正对所选墙体查看，或在平面图上选取一面墙",
