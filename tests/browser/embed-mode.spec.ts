@@ -10,7 +10,7 @@ import { createServer, type Server } from 'node:http';
 // logged). The host pages come from two small servers this file starts: an allowed origin and one that is not.
 // They are real servers because Chromium refuses a page answered by page.route (which it counts as the public
 // internet) a frame on 127.0.0.1.
-const EDITOR = process.env.EMBED_EDITOR_ORIGIN ?? 'http://127.0.0.1:4190';
+const EDITOR = process.env.EMBED_EDITOR_ORIGIN ?? 'http://127.0.0.1:4191';
 const HOST = 'http://127.0.0.1:4199';
 const EVIL = 'http://127.0.0.1:4198';
 const pages = new Map<string, string>();

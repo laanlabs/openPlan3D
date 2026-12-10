@@ -19,7 +19,7 @@ npm run test:browser -- tests/browser/<name>.spec.ts --project=chromium
 ## Traps
 
 - Playwright serves the built `build/` folder, not your sources. Rebuild after every source change
-  or the browser tests run old code. It starts servers on ports 4188, 4189 and 4190 (and the embed spec uses 4198 and 4199); keep them free.
+  or the browser tests run old code. It starts servers on ports 4188, 4189 and 4191 (and the embed spec uses 4198 and 4199); keep them free.
 - SvelteKit's generated types live in `node_modules/$app`. `npm install <package>`, `npm uninstall`
   and `npm prune` delete them. Run `npx svelte-kit sync` afterwards.
 - An environment variable reaches the app only if `src/env.ts` declares it. An undeclared one reads

@@ -119,6 +119,7 @@
   function onNameBlur() {
     editingName = false;
     updateProjectName(projectName);
+    projectName = get(currentProject)?.name ?? projectName; // a refused rename (Look, a host's name) shows the kept name
   }
 
   function onNameKeydown(e: KeyboardEvent) {
@@ -424,7 +425,7 @@
   {:else}
     <button
       class="font-semibold text-white text-sm hover:bg-white/10 px-2 py-0.5 rounded transition-colors max-w-[12rem] truncate max-xl:max-w-[4rem]{$embedUi.active ? ' max-[359px]:max-w-[3rem]!' : ''}"
-      onclick={() => editingName = true}
+      onclick={() => { if (!$viewOnly) editingName = true; }}
       title={$t('projectToolbar.rename')}
     >{projectName}</button>
   {/if}
@@ -450,7 +451,7 @@
         {#each floors as fl}<option value={fl.id}>{fl.name}</option>{/each}
       </select>
       <button
-        onclick={startFloorRename}
+        disabled={$viewOnly} onclick={startFloorRename}
         class="p-1 text-white/60 hover:text-white hover:bg-white/10 rounded transition-colors"
         title={$t('floorControls.rename')}
         aria-label={$t('floorControls.rename')}
@@ -469,28 +470,28 @@
       {#if floorMenuOpen}
         <div data-popup="menu" class="whitespace-normal absolute left-0 top-full mt-1 bg-white rounded-lg shadow-lg border border-gray-200 py-1 w-64 z-50">
           <div class="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">{$t('floorControls.top')}</div>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => onAddFloor('outer')}>
+          <button class="disabled:opacity-40 w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" disabled={$viewOnly} onclick={() => onAddFloor('outer')}>
             {$t('floorControls.exterior')} <span class="text-gray-400">{$t('floorControls.footprint')}</span>
           </button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => onAddFloor('copy')}>
+          <button class="disabled:opacity-40 w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" disabled={$viewOnly} onclick={() => onAddFloor('copy')}>
             {$t('floorControls.all')} <span class="text-gray-400">{$t('floorControls.partitions')}</span>
           </button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => onAddFloor('empty')}>
+          <button class="disabled:opacity-40 w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" disabled={$viewOnly} onclick={() => onAddFloor('empty')}>
             {$t('floorControls.empty')}
           </button>
           <hr class="my-1 border-gray-100" />
           <div class="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">{$t('floorControls.below')}</div>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" aria-label={$t('floorControls.belowChoice', { action: $t('floorControls.below'), choice: $t('floorControls.exterior') })} onclick={() => onAddFloor('outer', 'below')}>
+          <button class="disabled:opacity-40 w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" aria-label={$t('floorControls.belowChoice', { action: $t('floorControls.below'), choice: $t('floorControls.exterior') })} disabled={$viewOnly} onclick={() => onAddFloor('outer', 'below')}>
             {$t('floorControls.exterior')} <span class="text-gray-400">{$t('floorControls.footprint')}</span>
           </button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" aria-label={$t('floorControls.belowChoice', { action: $t('floorControls.below'), choice: $t('floorControls.all') })} onclick={() => onAddFloor('copy', 'below')}>
+          <button class="disabled:opacity-40 w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" aria-label={$t('floorControls.belowChoice', { action: $t('floorControls.below'), choice: $t('floorControls.all') })} disabled={$viewOnly} onclick={() => onAddFloor('copy', 'below')}>
             {$t('floorControls.all')} <span class="text-gray-400">{$t('floorControls.partitions')}</span>
           </button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" aria-label={$t('floorControls.belowChoice', { action: $t('floorControls.below'), choice: $t('floorControls.empty') })} onclick={() => onAddFloor('empty', 'below')}>
+          <button class="disabled:opacity-40 w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" aria-label={$t('floorControls.belowChoice', { action: $t('floorControls.below'), choice: $t('floorControls.empty') })} disabled={$viewOnly} onclick={() => onAddFloor('empty', 'below')}>
             {$t('floorControls.empty')}
           </button>
           <hr class="my-1 border-gray-100" />
-          <button class="w-full px-3 py-2 text-sm text-red-700 hover:bg-gray-100 text-left disabled:opacity-40" disabled={floors.length <= 1}
+          <button class="w-full px-3 py-2 text-sm text-red-700 hover:bg-gray-100 text-left disabled:opacity-40" disabled={floors.length <= 1 || $viewOnly}
             onclick={() => { onRemoveFloor(activeFloorId); floorMenuOpen = false; }}>{$t('floorControls.remove')}</button>
         </div>
       {/if}
@@ -645,11 +646,11 @@
               {fl.name}{fl.id === activeFloorId ? ' ✓' : ''}
             </button>
           {/each}
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { onAddFloor('outer'); }}>+ {$t('floorControls.add')} <span class="text-gray-400">{$t('floorControls.outerHint')}</span></button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { onAddFloor('copy'); }}>+ {$t('floorControls.add')} <span class="text-gray-400">{$t('floorControls.allHint')}</span></button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { onAddFloor('empty'); }}>+ {$t('floorControls.add')} <span class="text-gray-400">{$t('floorControls.emptyHint')}</span></button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { onAddFloor('outer', 'below'); }}>+ {$t('floorControls.below')} <span class="text-gray-400">{$t('floorControls.outerHint')}</span></button>
-          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { onAddFloor('empty', 'below'); }}>+ {$t('floorControls.below')} <span class="text-gray-400">{$t('floorControls.emptyHint')}</span></button>
+          <button class="disabled:opacity-40 w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" disabled={$viewOnly} onclick={() => { onAddFloor('outer'); }}>+ {$t('floorControls.add')} <span class="text-gray-400">{$t('floorControls.outerHint')}</span></button>
+          <button class="disabled:opacity-40 w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" disabled={$viewOnly} onclick={() => { onAddFloor('copy'); }}>+ {$t('floorControls.add')} <span class="text-gray-400">{$t('floorControls.allHint')}</span></button>
+          <button class="disabled:opacity-40 w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" disabled={$viewOnly} onclick={() => { onAddFloor('empty'); }}>+ {$t('floorControls.add')} <span class="text-gray-400">{$t('floorControls.emptyHint')}</span></button>
+          <button class="disabled:opacity-40 w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" disabled={$viewOnly} onclick={() => { onAddFloor('outer', 'below'); }}>+ {$t('floorControls.below')} <span class="text-gray-400">{$t('floorControls.outerHint')}</span></button>
+          <button class="disabled:opacity-40 w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" disabled={$viewOnly} onclick={() => { onAddFloor('empty', 'below'); }}>+ {$t('floorControls.below')} <span class="text-gray-400">{$t('floorControls.emptyHint')}</span></button>
           {#if editingFloorName}
             <input
               use:focusInlineEditor={{ select: true }}
@@ -662,9 +663,9 @@
               class="mx-3 my-1 w-[calc(100%-1.5rem)] rounded border border-gray-300 px-2 py-1 text-sm text-gray-800 outline-none focus:border-blue-400"
             />
           {:else}
-            <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={startFloorRename}>{$t('floorControls.rename')}</button>
+            <button class="disabled:opacity-40 w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" disabled={$viewOnly} onclick={startFloorRename}>{$t('floorControls.rename')}</button>
           {/if}
-          <button class="w-full px-3 py-2 text-sm text-red-700 hover:bg-gray-100 text-left disabled:opacity-40" disabled={floors.length <= 1}
+          <button class="w-full px-3 py-2 text-sm text-red-700 hover:bg-gray-100 text-left disabled:opacity-40" disabled={floors.length <= 1 || $viewOnly}
             onclick={() => { onRemoveFloor(activeFloorId); moreOpen = false; }}>{$t('floorControls.remove')}</button>
           <div class="h-px bg-gray-100 my-1"></div>
         {/if}

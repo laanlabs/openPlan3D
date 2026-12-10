@@ -57,7 +57,7 @@ spec uses the one on port 4188, with analytics and cloud uploads disabled. The o
 on port 4189 has production's settings (sharing on, against a bucket that does not
 exist; analytics not turned off) and is used only by
 `tests/browser/server-environment.spec.ts`, which refuses requests to other hosts.
-The one on port 4190 has embed mode on and is used only by
+The one on port 4191 has embed mode on and is used only by
 `tests/browser/embed-mode.spec.ts`, which also starts two small host pages on
 ports 4198 and 4199.
 Rebuild after code changes before browser tests, and keep these ports free. Engine
