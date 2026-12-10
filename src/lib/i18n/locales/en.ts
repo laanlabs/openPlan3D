@@ -506,6 +506,7 @@ export const en = {
   "lookEdit.stay": "Keep looking",
   "lookEdit.hint": "Look is on: drag to move around, tap for details. Nothing changes by accident.",
   "lookEdit.readOnly": "Look is on: these details can be read, not changed.",
+  "lookEdit.versions": "Look is on: versions can be viewed, not restored or deleted.",
   "lookEdit.shortcuts": "Look is on: the keys that change the plan do nothing.",
   "toolbarView.pickHint": "Pick a wall in the plan to view its elevation — press again or Esc to cancel",
   "toolbarView.elevationHint": "Elevation view — the selected wall face-on, or pick one on the plan",

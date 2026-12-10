@@ -12,6 +12,7 @@
   import { embedUi } from '$lib/embed/session';
   import OpenAISettings from '$lib/components/ai/OpenAISettings.svelte';
   import FloorElevations from './FloorElevations.svelte';
+  import { viewOnly } from '$lib/stores/viewOnly';
 
   let { open = $bindable(false) }: { open: boolean } = $props();
   let projectName = $state('');
@@ -142,6 +143,9 @@
       <!-- Content -->
       <div class="p-5 overflow-y-auto">
         {#if activeTab === 'project'}
+          <!-- Look (stores/viewOnly.ts): the name, description, floor heights and north belong to the plan and are read-only. -->
+          {#if $viewOnly}<p data-look-note class="mb-3 rounded bg-gray-100 px-2 py-1 text-xs text-gray-600">{$t('lookEdit.readOnly')}</p>{/if}
+          <fieldset disabled={$viewOnly} class="m-0 min-w-0 border-0 p-0">
           <div class="space-y-4">
             <label class="block">
               <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{$t('settings.projectName')}</span>
@@ -170,6 +174,7 @@
               <NorthControls idPrefix="settings-north" />
             </section>
           </div>
+          </fieldset>
 
         {:else if activeTab === 'dimensions'}
           <!-- Snapping controls -->

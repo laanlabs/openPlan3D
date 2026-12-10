@@ -15,6 +15,8 @@ export interface CanvasState {
   camY: number;
   /** Colours for an on-screen canvas that follows the theme. Exports leave it out and draw light. */
   palette?: CanvasPalette;
+  /** False in Look (stores/viewOnly.ts): a selected element is highlighted without its drag handles. */
+  handles?: boolean;
 }
 
 export const GRID = 20;

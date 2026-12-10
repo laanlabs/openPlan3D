@@ -506,6 +506,7 @@ export const ko = {
   "lookEdit.stay": "계속 보기",
   "lookEdit.hint": "보기 모드가 켜져 있습니다. 드래그하면 화면이 이동하고, 탭하면 세부 정보가 표시됩니다. 실수로 변경되는 일이 없습니다.",
   "lookEdit.readOnly": "보기 모드가 켜져 있습니다. 이 세부 정보는 읽을 수만 있고 변경할 수 없습니다.",
+  "lookEdit.versions": "보기 모드가 켜져 있습니다. 버전은 볼 수만 있고 복원하거나 삭제할 수 없습니다.",
   "lookEdit.shortcuts": "보기 모드가 켜져 있습니다. 평면도를 변경하는 키는 작동하지 않습니다.",
   "toolbarView.pickHint": "평면도에서 벽을 선택하면 입면도가 표시됩니다 — 다시 누르거나 Esc 키를 누르면 취소됩니다",
   "toolbarView.elevationHint": "입면도 보기 — 선택한 벽을 정면에서 봅니다. 평면도에서 벽을 선택할 수도 있습니다",

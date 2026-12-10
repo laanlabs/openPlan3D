@@ -506,6 +506,7 @@ export const es = {
   "lookEdit.stay": "Seguir viendo",
   "lookEdit.hint": "El modo Ver está activo: arrastra para moverte, toca para ver detalles. Nada cambia por accidente.",
   "lookEdit.readOnly": "El modo Ver está activo: estos detalles se pueden leer, no cambiar.",
+  "lookEdit.versions": "El modo Ver está activo: las versiones se pueden consultar, no restaurar ni eliminar.",
   "lookEdit.shortcuts": "El modo Ver está activo: las teclas que cambian el plano no hacen nada.",
   "toolbarView.pickHint": "Elige una pared en el plano para ver su alzado; vuelve a pulsar o pulsa Esc para cancelar",
   "toolbarView.elevationHint": "Vista de alzado: la pared seleccionada vista de frente, o elige una en el plano",

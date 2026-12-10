@@ -1,6 +1,7 @@
 import { get, writable } from 'svelte/store';
 import { locale, translate } from '$lib/i18n';
 import { EDITOR_MODE_KEY, initialEditorMode, type EditorMode } from '$lib/utils/lookMode';
+import { isEmbedded } from '$lib/embed/session';
 import { announce } from './announce';
 import { dismissPlanNotice, planNotice, showPlanNotice } from './planNotice';
 
@@ -25,7 +26,10 @@ export function beforeLook(finish: () => void): () => void {
   return () => { finishers.delete(finish); };
 }
 
+/** An embedded editor (docs/embedding-v1.md) neither reads nor writes the browser's stored choice: it shares its
+ *  origin's storage with the normal editor, and every visit starts from what suits the device. */
 function remembered(): string | null {
+  if (isEmbedded()) return null;
   try { return typeof localStorage === 'undefined' ? null : localStorage.getItem(EDITOR_MODE_KEY); } catch { return null; }
 }
 
@@ -48,7 +52,7 @@ export function setEditorMode(mode: EditorMode) {
   apply(mode);
   lookHint.set(false);
   if (get(planNotice)?.message === 'lookEdit.blocked') dismissPlanNotice();
-  try { if (typeof localStorage !== 'undefined') localStorage.setItem(EDITOR_MODE_KEY, mode); } catch { /* the choice still holds for this session */ }
+  try { if (typeof localStorage !== 'undefined' && !isEmbedded()) localStorage.setItem(EDITOR_MODE_KEY, mode); } catch { /* the choice still holds for this session */ }
   if (changed) announce(translate(get(locale), mode === 'look' ? 'lookEdit.lookOn' : 'lookEdit.editOn'));
 }
 

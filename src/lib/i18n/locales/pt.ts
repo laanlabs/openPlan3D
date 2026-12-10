@@ -506,6 +506,7 @@ export const pt = {
   "lookEdit.stay": "Continuar vendo",
   "lookEdit.hint": "O modo Ver está ativo: arraste para percorrer a planta, toque para ver detalhes. Nada muda por acidente.",
   "lookEdit.readOnly": "O modo Ver está ativo: estes detalhes podem ser lidos, não alterados.",
+  "lookEdit.versions": "O modo Ver está ativo: as versões podem ser consultadas, não restauradas nem excluídas.",
   "lookEdit.shortcuts": "O modo Ver está ativo: as teclas que alteram a planta não fazem nada.",
   "toolbarView.pickHint": "Escolha uma parede na planta para ver sua elevação — pressione novamente ou Esc para cancelar",
   "toolbarView.elevationHint": "Vista de elevação — parede selecionada de frente, ou escolha uma na planta",

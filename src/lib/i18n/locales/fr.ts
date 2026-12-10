@@ -506,6 +506,7 @@ export const fr = {
   "lookEdit.stay": "Continuer à consulter",
   "lookEdit.hint": "Le mode Consulter est actif : faites glisser pour vous déplacer, touchez pour voir les détails. Rien ne change par accident.",
   "lookEdit.readOnly": "Le mode Consulter est actif : ces détails peuvent être lus, pas modifiés.",
+  "lookEdit.versions": "Le mode Consulter est actif : les versions peuvent être consultées, pas restaurées ni supprimées.",
   "lookEdit.shortcuts": "Le mode Consulter est actif : les touches qui modifient le plan ne font rien.",
   "toolbarView.pickHint": "Choisissez un mur sur le plan pour afficher son élévation. Appuyez à nouveau ou sur Esc pour annuler",
   "toolbarView.elevationHint": "Vue en élévation : le mur sélectionné vu de face, ou choisissez-en un sur le plan",

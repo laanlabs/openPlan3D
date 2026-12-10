@@ -10,6 +10,7 @@ import { columnPlanBounds } from './columnPlanGeometry';
 import { entouragePlanBounds } from './entouragePlanBounds';
 import { planContentBounds } from './planContentBounds';
 import { projectSettings } from '$lib/stores/settings';
+import { refusedInLook } from '$lib/stores/viewOnly';
 import { entourageAspect } from './canvasRenderer';
 import type { Floor, CustomEntourageDef, Point } from '$lib/models/types';
 
@@ -86,7 +87,7 @@ export function alignElements(ids: Set<string>, op: AlignmentOp, context?: Canva
   // Measure at one pixel per world unit so alignment does not change with zoom.
   const measurementContext = context ?? (typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') ?? undefined : undefined);
   const updates = planAlignment(floor,ids,op,p.customEntourage,measurementContext,get(projectSettings).units);
-  if (!updates.size) return;
+  if (!updates.size || refusedInLook()) return;
   beginUndoGroup();
   for (const item of alignmentItems(floor,ids)) {
     const pos = updates.get(item.id);

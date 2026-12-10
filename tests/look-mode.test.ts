@@ -1,3 +1,4 @@
+import { mockStorage } from './fixtures/indexeddb';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { get } from 'svelte/store';
 import * as store from '$lib/stores/project';
@@ -7,6 +8,11 @@ import { planNotice, dismissPlanNotice } from '$lib/stores/planNotice';
 import { announcement, flushAnnouncements } from '$lib/stores/announce';
 import { beforeLook, lookHint, refusedInLook, setEditorMode, startEditorMode, viewOnly } from '$lib/stores/viewOnly';
 import { EDITOR_MODE_KEY, initialEditorMode, isLookTap, lookBlocksKey } from '$lib/utils/lookMode';
+import { clearVersionHistory, deleteAllSnapshots, getSnapshots, restoreSnapshot, saveSnapshot } from '$lib/stores/versionHistory';
+import { startEmbedSession } from '$lib/embed/session';
+import { drawFurnitureItem, drawWall } from '$lib/utils/canvasRenderer';
+import { projectSettings } from '$lib/stores/settings';
+import type { CanvasState } from '$lib/utils/canvasInteraction';
 
 // Issue #174: Look / Edit. In Look the plan can be moved around and read, and nothing on it changes.
 
@@ -349,5 +355,144 @@ describe('the switch', () => {
     expect(refusedInLook()).toBe(false);
     setEditorMode('look');
     expect(order).toEqual(['open']);
+  });
+});
+
+describe('a refused edit leaves the plan exactly as it is', () => {
+  let ids: ReturnType<typeof openPlan>;
+  beforeEach(() => { ids = openPlan(); });
+  afterEach(() => { viewOnly.set(false); dismissPlanNotice(); });
+
+  it('writes nothing to the store, so nothing is marked unsaved or saved again', () => {
+    setEditorMode('look');
+    const held = get(store.currentProject);
+    let writes = -1; // the subscription's own first call
+    const stop = store.currentProject.subscribe(() => { writes++; });
+    store.addFloor('Attic');
+    store.renameFloor(ids.ground, 'Cellar');
+    store.removeFloor(ids.upstairs);
+    store.updateProjectName('Other');
+    store.updateProjectDescription('Text');
+    store.updateFloorElevation(ids.ground, 50);
+    store.updateFloorSlabThickness(ids.ground, 30);
+    store.setNorthAngle(30);
+    store.setNorthArrowShown(true);
+    store.moveNorthArrow({ x: 10, y: 10 });
+    store.clearNorth();
+    store.moveFurniture(ids.sofa, { x: 900, y: 900 });
+    store.transformFurnitureDuringDrag(ids.sofa, { rotation: 45 });
+    store.moveStair(ids.stair, { x: 1, y: 1 });
+    store.moveColumn(ids.column, { x: 1, y: 1 });
+    store.moveWallEndpoint(ids.wall, 'end', { x: 500, y: 50 });
+    store.moveWallGeometryDuringDrag(ids.wall, { start: { x: 5, y: 5 }, end: { x: 405, y: 5 } });
+    store.moveWallParallel(ids.wall, 0, 40);
+    store.splitWall(ids.other, 0.5);
+    store.moveTextAnnotation(ids.note, { x: 90, y: 90 });
+    store.setBackgroundImage({ dataUrl: 'data:image/png;base64,AA==', position: { x: 0, y: 0 }, scale: 1, opacity: 0.5, rotation: 0, locked: false });
+    store.addCustomEntourage('Tree', 'data:image/png;base64,AA==', 1);
+    store.updateWall(ids.wall, { thickness: 30 });
+    store.removeElement(ids.sofa);
+    alignElements(new Set([ids.sofa, ids.chair]), 'align-left');
+    store.moveSelectionToFloor(new Set([ids.sofa]), ids.upstairs);
+    // A write that reaches the store with nothing changed in place is dropped without a new value either.
+    store.currentProject.set({ ...held! });
+    stop();
+    expect(writes).toBe(0);
+    expect(get(store.currentProject)).toBe(held);
+  });
+});
+
+describe('Version History in Look', () => {
+  beforeEach(() => { mockStorage(); openPlan(); });
+  afterEach(() => { viewOnly.set(false); dismissPlanNotice(); });
+
+  it('lists versions but neither restores nor deletes them; the embed host still can clear them', async () => {
+    const project = get(store.currentProject)!;
+    await saveSnapshot(project, 'Earlier');
+    store.updateProjectName('Later name');
+    const before = plan();
+    setEditorMode('look');
+    expect(await restoreSnapshot(project.id, 0)).toBe(false);
+    expect(plan()).toBe(before);
+    expect(get(planNotice)?.message).toBe('lookEdit.blocked');
+    expect(await clearVersionHistory(project.id)).toBe(false);
+    // Nothing was added either: a refused restore keeps no "Before restore" version.
+    expect((await getSnapshots(project.id)).map(item => item.description)).toEqual(['Earlier']);
+    // A host `load` in embed mode replaces the plan and its history whatever the mode.
+    await deleteAllSnapshots(project.id);
+    expect(await getSnapshots(project.id)).toEqual([]);
+
+    setEditorMode('edit');
+    await saveSnapshot(get(store.currentProject)!, 'Again');
+    expect(await restoreSnapshot(project.id, 0)).toBe(true);
+    expect(await clearVersionHistory(project.id)).toBe(true);
+    expect(await getSnapshots(project.id)).toEqual([]);
+  });
+});
+
+describe('the switch in an embedded editor', () => {
+  const memory = new Map<string, string>();
+  beforeEach(() => {
+    memory.clear();
+    (globalThis as any).localStorage = { getItem: (k: string) => memory.get(k) ?? null, setItem: (k: string, v: string) => { memory.set(k, v); } };
+    expect(startEmbedSession('?embed=1', true, ['https://host.example'])).toBe(true);
+  });
+  afterEach(() => {
+    startEmbedSession('', false, []);
+    delete (globalThis as any).localStorage;
+    delete (globalThis as any).matchMedia;
+    viewOnly.set(false);
+    lookHint.set(false);
+  });
+
+  it('never writes the choice to the browser and ignores a stored one', () => {
+    const device = (coarse: boolean) => { (globalThis as any).matchMedia = (query: string) => ({ matches: query === '(pointer: coarse)' ? coarse : !coarse }); };
+    // The normal editor on the same origin stored "edit"; the frame on a phone still starts in Look.
+    memory.set(EDITOR_MODE_KEY, 'edit');
+    device(true);
+    startEditorMode();
+    expect(get(viewOnly)).toBe(true);
+    expect(get(lookHint)).toBe(true);
+    setEditorMode('look');
+    setEditorMode('edit');
+    expect(get(viewOnly)).toBe(false);
+    expect(memory.get(EDITOR_MODE_KEY)).toBe('edit');
+    // And a stored "look" does not put a desktop frame into Look.
+    memory.set(EDITOR_MODE_KEY, 'look');
+    device(false);
+    startEditorMode();
+    expect(get(viewOnly)).toBe(false);
+    setEditorMode('look');
+    memory.delete(EDITOR_MODE_KEY);
+    setEditorMode('edit');
+    expect(memory.size).toBe(0);
+  });
+});
+
+describe('selection handles', () => {
+  /** How many circles and squares a drawing makes: handles are the only ones on a selected straight wall or a sofa. */
+  function shapes(draw: (cs: CanvasState) => void, handles?: boolean) {
+    let count = 0;
+    const ctx = new Proxy({} as Record<string, unknown>, {
+      get: (_, key) => key === 'measureText' ? () => ({ width: 10 }) : key === 'createPattern' ? () => null
+        : key === 'arc' || key === 'strokeRect' ? () => { count++; } : () => {},
+      set: () => true,
+    }) as unknown as CanvasRenderingContext2D;
+    draw({ ctx, width: 800, height: 600, zoom: 1, camX: 0, camY: 0, ...(handles === undefined ? {} : { handles }) });
+    return count;
+  }
+  const settings = get(projectSettings);
+  const wall = { id: 'w', start: { x: 0, y: 0 }, end: { x: 400, y: 0 }, thickness: 15, height: 280, color: '#444444' };
+  const sofa = { id: 's', catalogId: 'sofa', position: { x: 100, y: 100 }, rotation: 0, scale: { x: 1, y: 1, z: 1 } };
+
+  it('are drawn on a selected element in Edit and left out in Look', () => {
+    const wallShapes = (handles?: boolean) => shapes(cs => drawWall(cs, wall as never, true, true, settings, [wall as never]), handles);
+    expect(wallShapes()).toBeGreaterThan(wallShapes(false));
+    expect(wallShapes(true)).toBe(wallShapes());
+    expect(wallShapes(false)).toBe(shapes(cs => drawWall(cs, wall as never, false, true, settings, [wall as never])));
+    const sofaShapes = (handles?: boolean) => shapes(cs => drawFurnitureItem(cs, sofa as never, true), handles);
+    // Eight squares and the turn handle go; the dashed outline of the selection stays.
+    expect(sofaShapes() - sofaShapes(false)).toBeGreaterThanOrEqual(9);
+    expect(sofaShapes(false)).toBeGreaterThan(shapes(cs => drawFurnitureItem(cs, sofa as never, false)));
   });
 });
