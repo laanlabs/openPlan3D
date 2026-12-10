@@ -150,6 +150,9 @@ test('ready, load, loaded: the host hands in a plan and the editor shows it', as
   expect(await page.evaluate(() => (window as any).others)).toEqual([]);
   expect(outside).toEqual([]);
 
+  // Nothing the visit did (a menu, a hint, the palette) was written to the browser's stored preferences.
+  expect(await page.frames().find(f => f.url().startsWith(EDITOR))!.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('o3d_')))).toEqual([]);
+
   // The bar's controls are whole and inside the frame.
   const overflow = await bar.evaluate(el => [...el.querySelectorAll('button, a, select')].filter(c => {
     const box = c.getBoundingClientRect();
@@ -164,12 +167,13 @@ test('the top bar fits with Done in it', async ({ page }) => {
   test.setTimeout(120_000);
   const project = await plan();
   const frame = await openHost(page);
-  for (const language of ['de', 'fr', 'ja']) {
+  for (const language of ['en', 'de', 'fr', 'ja']) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.reload();
     await loadPlan(page, frame, { id: 'fit', name: 'Mehrfamilienhaus Musterstraße 5, Erdgeschoss', project, settings: { language } });
     await expect(frame.locator('html')).toHaveAttribute('lang', language);
-    for (const width of [1600, 1440, 1366, 1280, 1180, 1024, 820, 768, 390]) {
+    // A host's side panel can be narrower than a phone.
+    for (const width of [1600, 1440, 1366, 1280, 1180, 1024, 820, 768, 390, 360, 320]) {
       await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
       const problems = await frame.getByTestId('top-bar').evaluate(bar => {
         const viewport = document.documentElement.clientWidth;
@@ -184,11 +188,20 @@ test('the top bar fits with Done in it', async ({ page }) => {
           if (i > 0 && !controls[i - 1].contains(el) && !el.contains(controls[i - 1]) && box.left < boxes[i - 1].right - 0.5 && box.top < boxes[i - 1].bottom && box.bottom > boxes[i - 1].top) found.push(`${name(el)} overlaps ${name(controls[i - 1])}`);
         });
         if (bar.scrollWidth > bar.clientWidth + 1) found.push('the bar is wider than the frame');
+        // Room to spare, for fonts wider than this machine's (CI runs on Linux): the bar's two flexible gaps.
+        const slack = [...bar.children].filter(el => el.classList.contains('flex-1')).reduce((sum, el) => sum + el.getBoundingClientRect().width, 0);
+        if (viewport <= 400 && slack < 20) found.push(`only ${Math.round(slack)} px to spare`);
         return found;
       });
       expect(problems, `${language} at ${width}px`).toEqual([]);
       await expect(frame.getByTestId('top-bar').locator('button.bg-white.font-semibold.rounded-lg'), `${language} at ${width}px`).toBeVisible();
     }
+    // In the narrow bar Save gives its place to Done and is in the More actions menu.
+    await expect(frame.getByTestId('top-bar').locator('button.border')).toBeHidden();
+    await frame.getByTestId('top-bar').locator('button:has(circle)').first().click();
+    const saveLabel = { en: 'Save', de: 'Speichern', fr: 'Enregistrer', ja: '保存' }[language]!;
+    await expect(frame.locator('[data-popup="menu"]').getByRole('button', { name: saveLabel, exact: true })).toBeVisible();
+    await frame.locator('body').press('Escape');
   }
 });
 
@@ -443,6 +456,28 @@ test('same origin (self): the library does not list embedded plans and an embedd
   await expect(page.getByLabel('Floor plan editor canvas')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Projects' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Done', exact: true })).toHaveCount(0);
+});
+
+test('the library page in a frame with embed=1 shows no library and becomes the waiting editor', async ({ page }) => {
+  const project = await plan();
+  // A library project exists on the editor's origin.
+  await page.goto(`${EDITOR}/editor`);
+  await expect(page.getByLabel('Floor plan editor canvas')).toBeVisible();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByTestId('save-state')).toContainText('Saved');
+  const frame = await openHost(page, { host: EDITOR, path: '/host-page' });
+  await page.evaluate(editor => { (document.getElementById('plan') as HTMLIFrameElement).src = `${editor}/?embed=1`; }, EDITOR);
+  await expect(frame.getByText('Waiting for the plan…')).toBeVisible();
+  await expect.poll(() => page.frames().find(f => f.url().startsWith(`${EDITOR}/editor`))?.url()).toBe(`${EDITOR}/editor?embed=1`);
+  await expect(frame.getByRole('status')).toHaveText('Waiting for the plan…');
+  await expect(frame.getByText('Untitled Project')).toHaveCount(0);
+  await expect(frame.getByRole('button', { name: 'New Project' })).toHaveCount(0);
+  await expect.poll(() => page.frames().find(f => f.url().startsWith(`${EDITOR}/editor`))?.url()).toBe(`${EDITOR}/editor?embed=1`);
+  // It is the embedded editor: it announces itself and takes a plan.
+  await expect(async () => {
+    await send(page, { kind: 'load', name: 'From the library address', project });
+    await expect(frame.getByTestId('top-bar').getByText('From the library address', { exact: true })).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 20_000 });
 });
 
 test('with PUBLIC_EMBED_ALLOWED_ORIGINS unset, embed=1 does nothing and no framing header is sent', async ({ page, request, baseURL }) => {

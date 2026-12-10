@@ -135,6 +135,22 @@ describe('changed and done', () => {
     expect(sent).toHaveLength(2);
   });
 
+  it('pause holds back what is waiting and what is saved; resume sends the latest, reset forgets it', () => {
+    const { outbox, sent, advance } = harness();
+    outbox.reset('a');
+    outbox.saved('b'); advance(100); outbox.saved('c');
+    outbox.pause();
+    advance(5000); outbox.saved('d'); advance(5000);
+    expect(sent.map(m => m.content)).toEqual(['b']);
+    outbox.resume();
+    expect(sent.map(m => [m.content, m.revision])).toEqual([['b', 1], ['d', 2]]);
+    outbox.saved('e'); outbox.pause(); outbox.reset('x'); outbox.resume();
+    advance(5000);
+    expect(sent).toHaveLength(2);
+    outbox.saved('y');
+    expect(sent.at(-1)).toMatchObject({ content: 'y', revision: 1 });
+  });
+
   it('sends nothing after stop', () => {
     const { outbox, sent, advance } = harness();
     outbox.reset('a');

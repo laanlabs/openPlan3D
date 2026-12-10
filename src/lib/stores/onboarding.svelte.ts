@@ -1,3 +1,5 @@
+import { isEmbedded } from '$lib/embed/session';
+
 // Onboarding tooltips — track which tips have been shown
 const STORAGE_KEY = 'o3d_tips_seen';
 
@@ -24,6 +26,7 @@ function getSeenTips(): Set<string> {
 }
 
 function persist(seen: Set<string>) {
+  if (isEmbedded()) return; // an embedded editor writes no preferences (docs/embedding-v1.md)
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...seen])); } catch { /* Dismissal still lasts for this session. */ }
 }
 

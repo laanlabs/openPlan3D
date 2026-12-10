@@ -172,6 +172,31 @@ describe('reading a message from the host', () => {
     expect(performance.now() - started).toBeLessThan(200);
   });
 
+  it('an array that only claims to be huge costs nothing: it is refused at its first hole', () => {
+    // 60 million holes pass a check of the length alone (under 64 MB). Walking them one stack entry each ran Node out of memory.
+    const heapBefore = process.memoryUsage().heapUsed, started = performance.now();
+    expect(code({ ...base, project: { id: 'p', x: new Array(60_000_000) } })).toBe('invalid-message');
+    const sparse = new Array(60_000_000); sparse[59_999_999] = 1;
+    expect(code({ ...base, project: { id: 'p', x: sparse } })).toBe('invalid-message');
+    const holeLate = new Array(60_000_000); holeLate[0] = 'a';
+    expect(measureJson({ x: holeLate }, MAX_LOAD_SIZE)).toMatchObject({ ok: false, code: 'invalid-message' });
+    expect(performance.now() - started).toBeLessThan(500);
+    expect(process.memoryUsage().heapUsed - heapBefore).toBeLessThan(50 * 1024 * 1024);
+  });
+
+  it('a dense array is counted element by element and stops at the limit, without queueing its elements', () => {
+    const dense = new Array(3_000_000).fill(0);
+    const heapBefore = process.memoryUsage().heapUsed;
+    expect(measureJson({ x: dense }, 1_000_000)).toMatchObject({ ok: false, code: 'too-large' });
+    expect(process.memoryUsage().heapUsed - heapBefore).toBeLessThan(20 * 1024 * 1024);
+    expect(measureJson({ x: dense }, 1e9)).toMatchObject({ ok: true });
+  });
+
+  it('names the place of a refusal for the console', () => {
+    const result = measureJson({ project: { floors: [{ walls: [1, { when: new Date() }] }] } }, 1e6);
+    expect(result).toMatchObject({ ok: false, reason: 'message.project.floors[0].walls[1].when is not a plain object; send JSON data' });
+  });
+
   it('checks the size before it looks at the plan fields', () => {
     expect(code({ ...base, id: 'a/b', project: { image: 'x'.repeat(5000) } }, 1000)).toBe('too-large');
   });

@@ -14,7 +14,7 @@ const LANGUAGES = ['en', 'pt', 'de', 'fr', 'es', 'ja', 'ko', 'zh'] as const;
 const THEMES = ['light', 'dark', 'system'] as const;
 const WALL_MEASURES = ['centerline', 'edge'] as const;
 
-export type EmbedErrorCode = 'unsupported-version' | 'unknown-kind' | 'invalid-message' | 'invalid-project' | 'too-large' | 'busy';
+export type EmbedErrorCode = 'unsupported-version' | 'unknown-kind' | 'invalid-message' | 'invalid-project' | 'too-large' | 'busy' | 'internal';
 export interface EmbedSettings {
   language?: typeof LANGUAGES[number];
   theme?: typeof THEMES[number];
@@ -52,49 +52,67 @@ export type Measured = { ok: true; size: number } | { ok: false; code: 'too-larg
 /**
  * One walk that answers two questions: is this plain JSON data, and is it within `limit`? The size is the
  * length the value would have as JSON text, near enough (escapes are not counted), without building the text.
- * Stops at the limit, so a huge message costs no more than the limit. A message arrives as a structured clone,
- * which can hold what JSON cannot: cycles and shared objects, Map, Date, typed arrays, undefined. Those are
- * refused, so the plan validators see exactly what they would see from a file.
+ * Children are visited one at a time and the walk stops at the first refusal or when the count passes the
+ * limit, so the work and the memory are bounded by the limit and the nesting depth, whatever the message
+ * claims to hold: an array that says it has sixty million elements and has none is refused at its first hole.
+ * A message arrives as a structured clone, which can hold what JSON cannot: cycles and shared objects, Map,
+ * Date, typed arrays, undefined, arrays with holes. Those are refused, so the plan validators see exactly what
+ * they would see from a file.
  */
 export function measureJson(value: unknown, limit: number, allowTopLevelUndefined = false): Measured {
   let size = 0;
   const seen = new Set<object>();
-  const stack: { value: unknown; depth: number; path: string }[] = [{ value, depth: 0, path: 'message' }];
-  const bad = (path: string, what: string): Measured => ({ ok: false, code: 'invalid-message', reason: `${path.slice(0, 200)} ${what}` });
-  while (stack.length) {
-    const { value: item, depth, path } = stack.pop()!;
+  // One frame per open container: where the walk is in it. The path is put together only for a refusal.
+  type Frame = { container: unknown[] | Plain; keys: string[] | null; next: number; key: string | number };
+  const frames: Frame[] = [];
+  const path = () => ('message' + frames.map(frame => typeof frame.key === 'number' ? `[${frame.key}]` : `.${frame.key.slice(0, 40)}`).join('')).slice(0, 200);
+  const bad = (what: string): Measured => ({ ok: false, code: 'invalid-message', reason: `${path()} ${what}` });
+  const tooLarge = (): Measured => ({ ok: false, code: 'too-large', reason: `the message is larger than ${limit} characters` });
+  /** Count one value; a container is opened as a frame for the loop below. Returns a refusal, or null. */
+  const enter = (item: unknown): Measured | null => {
     switch (typeof item) {
-      case 'string': size += item.length + 2; break;
-      case 'number': if (!Number.isFinite(item)) return bad(path, 'is not a finite number'); size += 8; break;
-      case 'boolean': size += 5; break;
-      case 'undefined':
-        if (!(allowTopLevelUndefined && depth === 1)) return bad(path, 'is undefined; send JSON data');
-        break;
+      case 'string': size += item.length + 2; return null;
+      case 'number': if (!Number.isFinite(item)) return bad('is not a finite number'); size += 8; return null;
+      case 'boolean': size += 5; return null;
+      case 'undefined': return allowTopLevelUndefined && frames.length === 1 ? null : bad('is undefined; send JSON data');
       case 'object': {
-        if (item === null) { size += 4; break; }
-        if (depth >= MAX_DEPTH) return bad(path, 'is nested too deeply');
-        if (seen.has(item)) return bad(path, 'is used twice or contains itself; send JSON data');
+        if (item === null) { size += 4; return null; }
+        if (frames.length >= MAX_DEPTH) return bad('is nested too deeply');
+        if (seen.has(item)) return bad('is used twice or contains itself; send JSON data');
         seen.add(item);
         size += 2;
-        if (Array.isArray(item)) {
-          size += item.length;
-          if (size > limit) return { ok: false, code: 'too-large', reason: `the message is larger than ${limit} characters` };
-          for (let i = item.length - 1; i >= 0; i--) stack.push({ value: item[i], depth: depth + 1, path: `${path}[${i}]` });
-        } else {
-          if (!isPlain(item)) return bad(path, 'is not a plain object; send JSON data');
-          for (const key of Object.keys(item)) {
-            if (key === '__proto__') return bad(path, 'has a "__proto__" key');
-            size += key.length + 4;
-            stack.push({ value: (item as Plain)[key], depth: depth + 1, path: `${path}.${key.slice(0, 40)}` });
-          }
-        }
-        break;
+        if (Array.isArray(item)) frames.push({ container: item, keys: null, next: 0, key: 0 });
+        else if (!isPlain(item)) return bad('is not a plain object; send JSON data');
+        else frames.push({ container: item, keys: Object.keys(item), next: 0, key: '' });
+        return null;
       }
-      default: return bad(path, `is a ${typeof item}; send JSON data`);
+      default: return bad(`is a ${typeof item}; send JSON data`);
     }
-    if (size > limit) return { ok: false, code: 'too-large', reason: `the message is larger than ${limit} characters` };
+  };
+  const first = enter(value);
+  if (first) return first;
+  while (frames.length) {
+    if (size > limit) return tooLarge();
+    const frame = frames[frames.length - 1];
+    let child: unknown;
+    if (frame.keys === null) {
+      const list = frame.container as unknown[];
+      if (frame.next >= list.length) { frames.pop(); continue; }
+      frame.key = frame.next++;
+      if (!(frame.key in list)) return bad('is a hole in an array; send JSON data');
+      size += 1;
+      child = list[frame.key];
+    } else {
+      if (frame.next >= frame.keys.length) { frames.pop(); continue; }
+      const key = frame.key = frame.keys[frame.next++];
+      if (key === '__proto__') { frames.pop(); return bad('has a "__proto__" key'); }
+      size += key.length + 4;
+      child = (frame.container as Plain)[key];
+    }
+    const refusal = enter(child);
+    if (refusal) return refusal;
   }
-  return { ok: true, size };
+  return size > limit ? tooLarge() : { ok: true, size };
 }
 
 /** Read one message from the host. Never throws, whatever `data` is. */

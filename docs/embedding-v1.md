@@ -162,13 +162,31 @@ only after `ready`.
   settings, and the user can still change language and theme while the frame is
   open.
 - A `load` that is refused applies none of its fields: not the settings, not
-  the name, not `done`.
+  the name, not `done`, and it removes or adds no version. This also holds
+  for `busy` when the user begins a drag while the load is being prepared.
+- **Images travel inside the plan.** A tracing image
+  (`floors[].backgroundImage.dataUrl`) and a custom symbol
+  (`customEntourage[].dataUrl`) must be `data:image/…` URLs. Anything else
+  there, an `https:` address for example, is refused with `invalid-project`:
+  the editor loads no address for a host. (File → Import JSON accepts any text
+  in these two fields, as it always has.) `customModels[].sourceUrl` is a link
+  shown to the user as the model's source; the editor never loads it.
+- **Between a `load` and its `loaded` for the same `id` no `changed` is sent.**
+  What the user had drawn in the plan being replaced is saved in the browser
+  and kept as the version "Before load from host"; it is not sent back, so a
+  host that stores every `changed` cannot overwrite the plan it has just sent.
+  If the load is refused, the waiting `changed` is sent after all.
 - A second `load` replaces the plan on screen. What the user had drawn is saved
   first (see [Two copies of the same plan](#two-copies-of-the-same-plan)). If
   it is for another `id`, a `changed` that was still waiting for its second is
   sent first, so the host has the last state of the plan that leaves.
 - `project.id`, the id inside the host's file, is given back unchanged in
   `changed` and `done`. The editor saves the plan under an id of its own.
+  A plan handed in as `plan` (handoff format) has no such id: `project.id` is
+  then that id of the editor's own, a random text that stays the same for the
+  same host and `id` in the same browser.
+- With `name` given, the name stays the host's also when the user restores an
+  older version from Version History.
 
 ### `loaded` (editor → host)
 
@@ -203,7 +221,9 @@ only after `ready`.
 - "The same plan" ignores the time of the last edit: drawing a wall and undoing
   it sends nothing if the first change had not gone out yet.
 - If the browser cannot save at all (storage blocked for a frame of another
-  site, or full), `changed` is still sent: the host has the only copy then. A
+  site, or full), `changed` is still sent: the host has the only copy then.
+  A plan the editor could not give a place in storage when it was loaded is
+  not saved in the browser for the rest of the visit. A
   save refused because another tab changed the plan sends nothing.
 
 ### `done` (editor → host)
@@ -230,6 +250,7 @@ is the host's job.
 | `invalid-message` | A field has the wrong type, `id` has other characters, or both or neither of `project` and `plan` were given. |
 | `invalid-project` | The plan failed validation. |
 | `too-large` | The message is larger than the editor accepts: 64 MB, counted as the length of the message written as JSON text (see open questions). |
+| `internal` | The editor itself failed while it handled the message. The plan may or may not be on screen; send the `load` again. |
 | `busy` | The user is in the middle of a drag; send the `load` again in a moment. The editor waits a quarter of a second for the drag to end before it answers this. |
 
 The message carries the code only, never a part of the plan or the reason in
@@ -282,8 +303,14 @@ Hidden or switched off:
   `#/import/…` reader of its own).
 
 No message turns any of these on. Each is hidden and also refuses when
-something calls it anyway. Settings changed in the frame, also by the user, are
-not written to the browser's stored settings.
+something calls it anyway. Settings and preferences changed in the frame, also
+by the user (language, theme, which panels are open, favourite and recent
+objects, hints already seen), are not written to the browser's storage. The
+library address in a frame (`<editor>/?embed=1`) shows no library; it becomes
+the waiting editor.
+
+In a frame narrower than 640 px **Done** is a check mark and **Save** is in the
+**More actions** menu; the bar fits a frame 320 px wide.
 
 Kept: drawing and editing, 3D, Version History, Settings, Print, and the
 exports to the user's own device (PNG, SVG, DXF, PDF, JSON, project package).

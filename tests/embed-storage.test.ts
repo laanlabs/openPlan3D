@@ -13,6 +13,8 @@ import { saveSnapshot } from '$lib/stores/versionHistory';
 import { claimEmbedSlot, embedSlotKey } from '$lib/embed/storage';
 import { EmbeddedActionError, isEmbedded, startEmbedSession, updateEmbedUi } from '$lib/embed/session';
 import { get } from 'svelte/store';
+import { rememberedFlag } from '$lib/stores/panelState';
+import { favoriteFurnitureIds, noteRecentFurniture, toggleFavoriteFurniture } from '$lib/stores/objectShelf';
 
 const host = 'https://home.example';
 const embed = (on: boolean) => startEmbedSession(on ? '?embed=1' : '', on, on ? [host] : []);
@@ -98,7 +100,10 @@ describe('the library and embedded plans stay apart', () => {
     const store = createLocalStore();
     expect((await store.load(id))?.name).toBe('Host plan');
     expect(await store.load(mine.id)).toBeNull();
-    await expect(store.save({ ...mine, name: 'Changed from a frame' })).rejects.toMatchObject({ name: 'ProjectConflictError' });
+    // An embedded editor writes only under ids registered as embedded plans.
+    await expect(store.save({ ...mine, name: 'Changed from a frame' })).rejects.toMatchObject({ name: 'SecurityError' });
+    await expect(store.save(createDefaultProject('Never in the library'))).rejects.toMatchObject({ name: 'SecurityError' });
+    expect(Object.keys(await rawRecords())).toHaveLength(2);
     expect(JSON.parse((await rawRecords())[mine.id]).name).toBe('Library plan');
   });
 
@@ -184,6 +189,21 @@ describe('what is switched off while embedded refuses when called anyway', () =>
     embed(false);
     projectSettings.update(s => ({ ...s, wallMeasureMode: 'centerline' }));
     expect(local.has('o3d_settings')).toBe(true);
+  });
+});
+
+describe('preferences are not written to browser storage while embedded', () => {
+  it('panel choices, favourites and recent objects last for the visit', () => {
+    embed(true);
+    const flag = rememberedFlag('o3d_properties_open');
+    flag.set(true);
+    expect(get(flag)).toBe(true);
+    toggleFavoriteFurniture('sofa'); noteRecentFurniture('chair');
+    expect(get(favoriteFurnitureIds)).toContain('sofa');
+    expect([...local.keys()]).toEqual([]);
+    embed(false);
+    toggleFavoriteFurniture('bed_queen'); rememberedFlag('o3d_other').set(true);
+    expect([...local.keys()].sort()).toEqual(['o3d_favorite_furniture', 'o3d_other']);
   });
 });
 

@@ -5,9 +5,11 @@ import { startEmbedController, BUSY_WAIT_MS } from '$lib/embed/controller';
 import { embedUi, requestEmbedDone, startEmbedSession } from '$lib/embed/session';
 import { addWall, beginUndoGroup, createDefaultProject, currentProject, endUndoGroup } from '$lib/stores/project';
 import { autoSave, saveConflict, saveError, saveState } from '$lib/stores/saveStatus';
-import { getSnapshots } from '$lib/stores/versionHistory';
+import { getSnapshots, restoreSnapshot } from '$lib/stores/versionHistory';
+import { readProject } from '$lib/utils/projectValidation';
 import { createLocalStore } from '$lib/services/datastore';
 import { projectSettings } from '$lib/stores/settings';
+import { themePreference } from '$lib/stores/theme';
 import { locale } from '$lib/i18n';
 import { rectangleWalls } from './fixtures/project';
 
@@ -192,6 +194,122 @@ describe('load', () => {
   });
 });
 
+/** Start a load, and let the user begin a drag when the load first reads storage: after its first check, before its last. */
+async function loadIntoADrag(message: Record<string, unknown>) {
+  const errors = of('error').length;
+  const open = indexedDB.open.bind(indexedDB);
+  let begun = false;
+  const spy = vi.spyOn(indexedDB, 'open').mockImplementation((...args: Parameters<IDBFactory['open']>) => {
+    if (!begun) { begun = true; beginUndoGroup(); }
+    return open(...args);
+  });
+  try {
+    void deliver({ ...envelope, kind: 'load', ...message });
+    await until(() => of('error').length > errors || of('loaded').length > 9);
+  } finally { spy.mockRestore(); endUndoGroup(); }
+  expect(begun).toBe(true);
+  expect(posted.at(-1)!.message).toMatchObject({ kind: 'error', code: 'busy' });
+}
+
+describe('a refused load applies none of its fields', () => {
+  it('busy at the last step: no language, no theme setting, no name, no Done change, history kept', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await load({ project: plan('First') });                 // the slot without an id
+    await edit();
+    await load({ project: plan('Second') });                // same visit: the edit becomes a version
+    const id = get(currentProject)!.id;
+    expect(await getSnapshots(id)).toHaveLength(1);
+    stop();
+    stop = startEmbedController(() => {});                  // a new visit: a load without id would clear history
+    const before = get(currentProject), ui = get(embedUi);
+    await loadIntoADrag({ requestId: 'late-drag', name: 'Renamed', project: plan('Third'), settings: { language: 'de', wallMeasure: 'edge' }, done: false });
+    expect(get(currentProject)).toBe(before);
+    expect(get(locale)).toBe('en');
+    expect(get(projectSettings).wallMeasureMode).toBe('centerline');
+    expect(get(embedUi)).toEqual(ui);
+    expect(await getSnapshots(id)).toHaveLength(1);
+  });
+
+  it('answers internal, not invalid-project, when the editor itself fails', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(themePreference, 'set').mockImplementation(() => { throw new Error('boom'); });
+    await load({ requestId: 'x', id: 'house', project: plan(), settings: { theme: 'dark' } });
+    expect(posted.at(-1)!.message).toEqual({ ...envelope, kind: 'error', code: 'internal', requestId: 'x' });
+    expect(error).toHaveBeenCalled();
+  });
+
+  it('refuses a tracing image or symbol given as an address, in the embed path only', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const pixel = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+    const withImage = (dataUrl: string) => { const p = plan(); p.floors[0].backgroundImage = { dataUrl, position: { x: 0, y: 0 }, scale: 1, rotation: 0, opacity: 0.4, locked: false }; return p; };
+    const withSymbol = (dataUrl: string) => ({ ...plan(), customEntourage: [{ id: 'sym', name: 'Symbol', dataUrl, aspect: 1 }] });
+    for (const address of ['https://tracker.example/pixel.png', '//tracker.example/x', '/api/handoffs', 'javascript:alert(1)', 'data:text/html,<script>1</script>', 'blob:https://home.example/1']) {
+      await load({ requestId: 'image', id: 'house', project: withImage(address) });
+      expect(posted.at(-1)!.message).toEqual({ ...envelope, kind: 'error', code: 'invalid-project', requestId: 'image' });
+      await load({ requestId: 'symbol', id: 'house', project: withSymbol(address) });
+      expect(posted.at(-1)!.message).toMatchObject({ kind: 'error', code: 'invalid-project' });
+    }
+    expect(get(currentProject)).toBeNull();
+    await load({ requestId: 'ok', id: 'house', project: { ...withImage(pixel), customEntourage: withSymbol(pixel).customEntourage } });
+    expect(posted.at(-1)!.message).toMatchObject({ kind: 'loaded', requestId: 'ok' });
+    // File → Import JSON is unchanged: the same file still reads.
+    expect(readProject(withImage('https://tracker.example/pixel.png')).floors[0].backgroundImage?.dataUrl).toContain('tracker');
+  });
+});
+
+describe('replacing the plan on screen', () => {
+  it('sends no changed for the outgoing plan between load and loaded, and keeps the edits as a version', async () => {
+    const hostCopy = plan();
+    await load({ id: 'house', project: hostCopy });
+    const id = get(currentProject)!.id;
+    addWall({ x: 0, y: 700 }, { x: 100, y: 700 });           // drawn, not saved yet
+    saveState.set('unsaved');
+    await load({ requestId: 'again', id: 'house', project: hostCopy });
+    expect(posted.at(-1)!.message).toMatchObject({ kind: 'loaded', requestId: 'again' });
+    await new Promise(resolve => setTimeout(resolve, 1200));
+    expect(of('changed')).toEqual([]);
+    expect(get(currentProject)!.floors[0].walls).toHaveLength(4);
+    expect((await getSnapshots(id)).map(v => JSON.parse(v.data).floors[0].walls.length)).toEqual([5]);
+  });
+
+  it('does not send a change that was waiting for its second either', async () => {
+    const hostCopy = plan();
+    await load({ id: 'house', project: hostCopy });
+    await edit();                                            // sent at once
+    await edit();                                            // waits
+    await load({ id: 'house', project: hostCopy });
+    await new Promise(resolve => setTimeout(resolve, 1200));
+    expect(of('changed')).toHaveLength(1);
+  });
+
+  it('reports the edit after all when the load is refused', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const hostCopy = plan();
+    await load({ id: 'house', project: hostCopy });
+    addWall({ x: 0, y: 700 }, { x: 100, y: 700 });
+    saveState.set('unsaved');
+    await loadIntoADrag({ id: 'house', project: hostCopy });
+    await until(() => of('changed').length === 1);
+    expect(of('changed')[0].message.project.floors[0].walls).toHaveLength(5);
+    expect(of('changed')[0].message.revision).toBe(1);
+  });
+
+  it('a restored version cannot bring back a name the host has replaced', async () => {
+    const hostCopy = plan();
+    await load({ id: 'house', name: 'A', project: hostCopy });
+    const id = get(currentProject)!.id;
+    await edit();
+    await load({ id: 'house', name: 'B', project: hostCopy });
+    expect(JSON.parse((await getSnapshots(id))[0].data).name).toBe('A');
+    expect(await restoreSnapshot(id, 0)).toBe(true);
+    expect(get(currentProject)!.floors[0].walls).toHaveLength(5);
+    expect(get(currentProject)!.name).toBe('B');
+    await autoSave();
+    await until(() => of('changed').length === 2);
+    expect(of('changed')[1].message.project.name).toBe('B');
+  });
+});
+
 describe('changed and done', () => {
   it('reports a saved change with the host file id, text dates and a growing revision', async () => {
     await load({ id: 'house', project: plan() });
@@ -287,7 +405,7 @@ describe('two copies of the same plan', () => {
     await load({ id: 'house', project: hostCopy });
     expect(get(saveConflict)).toBe(false);
     const versions = (await getSnapshots(id)).map(v => JSON.parse(v.data));
-    expect(versions.map(v => [v.name, v.floors[0].walls.length])).toEqual([['Host plan', 5], ['Other tab', 4]]);
+    expect(versions.map(v => [v.name, v.floors[0].walls.length])).toEqual([['Other tab', 4], ['Host plan', 5]]);
     expect(get(currentProject)!.floors[0].walls).toHaveLength(4);
   });
 
@@ -336,6 +454,20 @@ describe('two copies of the same plan', () => {
     await edit();
     await load({ project: plan('Third') });
     expect((await getSnapshots(id)).map(v => v.description)).toEqual(['Before load from host']);
+  });
+
+  it('a plan that could not get a slot is never saved, so it cannot turn up in the library', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    // Storage fails once, while the slot is claimed, and works again afterwards.
+    vi.spyOn(indexedDB, 'open').mockImplementationOnce(() => { throw new DOMException('blocked', 'SecurityError'); });
+    await load({ requestId: 'once', id: 'house', project: plan() });
+    expect(posted.at(-1)!.message).toMatchObject({ kind: 'loaded', requestId: 'once' });
+    await edit();
+    await until(() => of('changed').length === 1);
+    expect(await rawRecords()).toEqual({});
+    startEmbedSession('', false, []);
+    expect(await createLocalStore().list()).toEqual([]);
+    startEmbedSession('?embed=1', true, [HOST, OTHER]);
   });
 
   it('opens the plan for the visit when browser storage is not available', async () => {

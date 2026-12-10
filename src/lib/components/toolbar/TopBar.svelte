@@ -398,7 +398,7 @@
      below 1600 px and on phones: fonts on Linux and Windows run wider than on a Mac, and the project
      name is what gets squeezed. Labels never wrap: a
      squeezed Japanese, Korean or Chinese label would otherwise break into two lines taller than the bar. -->
-<div data-testid="top-bar" class="h-12 bg-gradient-to-r from-slate-800 to-slate-700 flex items-center px-4 gap-2 xl:max-[1599px]:gap-1.5 max-xl:px-2 max-xl:gap-1 max-sm:px-1 max-sm:gap-0.5 shrink-0 shadow-sm whitespace-nowrap">
+<div data-testid="top-bar" class="h-12 bg-gradient-to-r from-slate-800 to-slate-700 flex items-center px-4 gap-1.5 xl:max-[1599px]:gap-1 max-xl:px-2 max-xl:gap-1 max-sm:px-1 max-sm:gap-0.5 shrink-0 shadow-sm whitespace-nowrap">
   <!-- Back to Projects (an embedded editor has no library: docs/embedding-v1.md) -->
   {#if !$embedUi.active}<a
     href={resolve('/')}
@@ -411,7 +411,7 @@
 
   <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>{/if}
 
-  {#if $embedUi.nameLocked}<span class="font-semibold text-white text-sm px-2 py-0.5 max-w-[12rem] truncate max-xl:max-w-[4rem]" title={projectName}>{projectName}</span>{:else if editingName}
+  {#if $embedUi.nameLocked}<span class="font-semibold text-white text-sm px-2 py-0.5 max-w-[12rem] truncate max-xl:max-w-[4rem] max-[359px]:max-w-[3rem]!" title={projectName}>{projectName}</span>{:else if editingName}
     <input
       use:focusInlineEditor={{ select: true }}
       type="text"
@@ -423,7 +423,7 @@
     />
   {:else}
     <button
-      class="font-semibold text-white text-sm hover:bg-white/10 px-2 py-0.5 rounded transition-colors max-w-[12rem] truncate max-xl:max-w-[4rem]"
+      class="font-semibold text-white text-sm hover:bg-white/10 px-2 py-0.5 rounded transition-colors max-w-[12rem] truncate max-xl:max-w-[4rem]{$embedUi.active ? ' max-[359px]:max-w-[3rem]!' : ''}"
       onclick={() => editingName = true}
       title={$t('projectToolbar.rename')}
     >{projectName}</button>
@@ -683,6 +683,7 @@
         {#if onToggleHistory}
           <button class="md:hidden w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" aria-expanded={historyOpen} aria-label={$t('editorPanels.history')} onclick={() => { onToggleHistory?.(moreButton); moreOpen = false; }}>{$t('undoHistory.title')}</button>
         {/if}
+        {#if $embedUi.showDone}<button class="sm:hidden w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { void save(); moreOpen = false; }}>{$t('saveControls.save')}</button>{/if}
         <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { versionHistoryOpen = true; moreOpen = false; }}>{$t('versions.title')}</button>
         <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { areaOpen = true; moreOpen = false; }}>{$t('areaSummary.title')}</button>
         <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { settingsOpen = true; moreOpen = false; }}>{$t('settings.title')}</button>
@@ -774,7 +775,7 @@
   </div>
   <!-- Autosave does the saving; this button saves at once and keeps a version (Ctrl+S). It is quiet
        while autosave works and takes the warning colour when a save failed. -->
-  <button onclick={save} title={$t('saveControls.saveHint')} class="shrink-0 whitespace-nowrap px-3 py-1 max-xl:px-2.5 max-sm:px-1.5 text-sm rounded-lg transition-colors {$saveError ? 'bg-amber-300 text-slate-900 font-semibold hover:bg-amber-200 shadow-sm' : 'border border-white/30 text-white/90 hover:text-white hover:bg-white/10'}">
+  <button onclick={save} title={$t('saveControls.saveHint')} class="{$embedUi.showDone ? 'max-sm:hidden ' : ''}shrink-0 whitespace-nowrap px-3 py-1 max-xl:px-2.5 max-sm:px-1.5 text-sm rounded-lg transition-colors {$saveError ? 'bg-amber-300 text-slate-900 font-semibold hover:bg-amber-200 shadow-sm' : 'border border-white/30 text-white/90 hover:text-white hover:bg-white/10'}">
     {$t('saveControls.save')}
   </button><!-- Embedded only: Done hands the plan back to the host page, which closes the frame; the editor stays as it is. -->{#if $embedUi.showDone}<button onclick={requestEmbedDone} title={$t('embed.doneHint')} class="shrink-0 whitespace-nowrap px-3 py-1 max-xl:px-2.5 max-sm:px-1.5 text-sm font-semibold rounded-lg bg-white text-slate-800 hover:bg-slate-100 transition-colors"><svg aria-hidden="true" class="sm:hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><span class="max-sm:sr-only">{$t('embed.done')}</span></button>{/if}
   <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>

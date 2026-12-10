@@ -1,6 +1,6 @@
 import { get } from 'svelte/store';
 import type { Project } from '$lib/models/types';
-import { locale, translate } from '$lib/i18n';
+import { loadLocale, locale, translate } from '$lib/i18n';
 import { afterUndoGroup, currentProject, GestureInProgressError, loadProject } from '$lib/stores/project';
 import { autoSave, saveConflict, saveError, saveState } from '$lib/stores/saveStatus';
 import { projectSettings } from '$lib/stores/settings';
@@ -14,6 +14,7 @@ import { createProjectFromRoomPlan, isRoomPlanJson, validateRoomPlan } from '$li
 import { randomUUID } from '$lib/utils/contentHash';
 import { acceptsSender, errorMessage, loadedMessage, planMessage, readHostMessage, readyMessage, type EditorMessage, type EmbedErrorCode, type LoadRequest } from './messages';
 import { createOutbox, planContent } from './outbox';
+import { addressedImage } from './planImages';
 import { embedOrigins, isEmbedded, onEmbedDone, updateEmbedUi } from './session';
 import { claimEmbedSlot } from './storage';
 
@@ -60,10 +61,12 @@ export function startEmbedController(onFirstPlan: () => void): () => void {
       post(planMessage(kind, hostId, revision, project), pinned);
     },
   });
+  let replacing = false;                  // a load for the plan on screen is in progress: nothing is reported for it
+  let lockedName: string | null = null;   // the name the host gave; the user cannot change it
   let finishing = false;                  // Done is saving: its `done` carries the plan, no `changed` beside it
   const report = (kind: 'saved' | 'done') => {
     const project = get(currentProject);
-    if (!project || project.id !== storageId || (finishing && kind === 'saved')) return;
+    if (!project || project.id !== storageId || ((finishing || replacing) && kind === 'saved')) return;
     updatedAt = JSON.parse(JSON.stringify(project.updatedAt ?? null));
     outbox[kind](planContent(project));
   };
@@ -78,6 +81,14 @@ export function startEmbedController(onFirstPlan: () => void): () => void {
     else if (state === 'unsaved' && before === 'saving') queueMicrotask(() => {
       if (get(saveError) && !get(saveConflict) && get(saveState) === 'unsaved') report('saved');
     });
+  });
+
+  // A version restored from Version History carries the name it was saved with. While the host's name is
+  // locked, the host's name stays.
+  const stopNameWatch = currentProject.subscribe((project) => {
+    if (lockedName !== null && project && project.id === storageId && project.name !== lockedName) {
+      currentProject.set({ ...project, name: lockedName });
+    }
   });
 
   onEmbedDone(async () => {
@@ -105,7 +116,10 @@ export function startEmbedController(onFirstPlan: () => void): () => void {
         validateRoomPlan(request.plan);
         return createProjectFromRoomPlan(request.plan, request.name ?? interchangeProjectName(request.plan, roomPlanImportName()));
       }
-      return readProject(request.project);
+      const project = readProject(request.project);
+      const address = addressedImage(project);
+      if (address) throw new Error(`${address} must be an image as a data: URL; the editor loads no address for a host`);
+      return project;
     } catch (error) {
       throw new Refused('invalid-project', error instanceof Error ? error.message : 'the plan could not be read');
     }
@@ -118,74 +132,100 @@ export function startEmbedController(onFirstPlan: () => void): () => void {
     const fileId = request.project !== undefined ? candidate.id : null;
     if (request.name !== undefined) candidate.name = request.name;
 
-    if (request.settings.language) {
-      // The version saved below is named in the visit's language; a slow fetch must not hold the plan back.
-      await Promise.race([locale.set(request.settings.language), new Promise(resolve => setTimeout(resolve, 3000))]);
-    }
-    if (request.settings.theme) themePreference.set(request.settings.theme);
-    if (request.settings.wallMeasure) {
-      const wallMeasureMode = request.settings.wallMeasure;
-      projectSettings.update(settings => ({ ...settings, wallMeasureMode }));
-    }
+    // Everything from here to the swap only reads, or saves the user's own work: a load that is refused in the
+    // end (the user began a drag meanwhile) has applied none of its fields. The language is fetched, not shown.
+    const language = request.settings.language;
+    if (language) await Promise.race([loadLocale(language).catch(() => {}), new Promise(resolve => setTimeout(resolve, 3000))]);
 
-    // What the user drew in the plan this one replaces is saved first.
-    const before = get(currentProject);
-    if (before && get(saveState) !== 'saved' && !(await autoSave() && get(saveState) === 'saved') && before.id === storageId) {
-      // It could not be saved over the browser's copy (another tab changed it): keep it as a version instead.
-      await saveSnapshot(before, translate(get(locale), 'embed.beforeLoad'), true);
-    }
-
-    // The slot decides the project id. Without browser storage the plan still opens, under an id for this visit.
+    // The slot decides the project id. Without browser storage the plan still opens, under an id for this visit
+    // that the store refuses to save (an embedded editor writes registered ids only).
     const slot = `${origin}#${request.id ?? ''}`;
-    let id: string, stored: Project | null = null, storage = true;
-    try {
-      id = await claimEmbedSlot(origin, request.id);
-      try { stored = await localStore.load(id); }
-      catch (error) {
-        console.warn('[embed] the copy of this plan in the browser could not be read and was set aside:', error);
-        id = await claimEmbedSlot(origin, request.id, true);
-        await localStore.load(id);
-      }
-    } catch (error) {
+    let id: string, storage = true;
+    try { id = await claimEmbedSlot(origin, request.id); }
+    catch (error) {
       console.warn('[embed] browser storage is not available; the plan is kept by the host only:', error);
       id = randomUUID(); storage = false;
     }
-    candidate.id = id;
-    const content = planContent(candidate);
+    const before = get(currentProject);
+    const sameSlot = !!before && before.id === storageId && id === storageId;
+    // The host is replacing this very plan: it must not get the outgoing one back as a `changed` between its
+    // `load` and our `loaded`, and store it over what it just sent. The edits are kept as a version below.
+    if (sameSlot) { replacing = true; outbox.pause(); }
+    try {
+      // What the user drew in the plan this one replaces is saved first.
+      let unsaved: Project | null = null;
+      if (before && get(saveState) !== 'saved' && !(await autoSave() && get(saveState) === 'saved') && before.id === storageId) unsaved = before;
 
-    if (storage) {
-      const firstOfVisit = !loadedSlots.has(slot);
-      if (request.id === undefined && firstOfVisit) {
-        // One slot per origin for plans without an id: the next plan replaces it, history included.
-        await deleteAllSnapshots(id).catch(() => {});
-      } else if (stored && planContent(stored) !== content) {
-        // The host's plan wins; what the browser held is kept as a version, so nothing the user drew is lost.
-        await saveSnapshot(stored, translate(get(locale), 'embed.beforeLoad'), true);
+      let stored: Project | null = null;
+      if (storage) {
+        try {
+          try { stored = await localStore.load(id); }
+          catch (error) {
+            console.warn('[embed] the copy of this plan in the browser could not be read and was set aside:', error);
+            id = await claimEmbedSlot(origin, request.id, true);
+            await localStore.load(id);
+          }
+        } catch (error) {
+          console.warn('[embed] browser storage is not available; the plan is kept by the host only:', error);
+          id = randomUUID(); storage = false;
+        }
+      }
+      candidate.id = id;
+      const content = planContent(candidate);
+
+      // A different plan is taking over: the host still gets the last state of the one that leaves.
+      if (before && before.id === storageId && id !== storageId) outbox.flush();
+
+      try {
+        await afterUndoGroup(() => {
+          pinned ??= origin;
+          storageId = id;
+          hostId = request.id;
+          hostProjectId = fileId ?? id;
+          lockedName = request.name ?? null;
+          replacing = false;
+          outbox.reset(content);
+          loadProject(candidate);
+        }, BUSY_WAIT_MS);
+      } catch (error) {
+        if (error instanceof GestureInProgressError) throw new Refused('busy', 'the user is in the middle of a drag');
+        throw error;
+      }
+
+      // Accepted. Only now do the other fields of the message apply.
+      updateEmbedUi({ waiting: false, nameLocked: request.name !== undefined, showDone: request.done });
+      if (language) void locale.set(language); // shown at once when the fetch above finished
+      if (request.settings.theme) themePreference.set(request.settings.theme);
+      if (request.settings.wallMeasure) {
+        const wallMeasureMode = request.settings.wallMeasure;
+        projectSettings.update(settings => ({ ...settings, wallMeasureMode }));
+      }
+      if (storage) {
+        const label = translate(get(locale), 'embed.beforeLoad');
+        const firstOfVisit = !loadedSlots.has(slot);
+        if (request.id === undefined && firstOfVisit) {
+          // One slot per origin for plans without an id: the next plan replaces it, history included.
+          await deleteAllSnapshots(id).catch(() => {});
+        } else {
+          // The host's plan wins; what the browser held is kept as a version, so nothing the user drew is lost.
+          if (stored && planContent(stored) !== content) await saveSnapshot(stored, label, true);
+          // What could not be saved over the browser's copy (another tab changed it) is kept the same way.
+          if (unsaved && planContent({ ...unsaved, id }) !== content) await saveSnapshot(unsaved, label, true);
+        }
+      }
+      loadedSlots.add(slot);
+      // The load counted as opening the plan (localStore.load above), so this save raises no conflict.
+      await autoSave();
+      if (!shown) { shown = true; onFirstPlan(); }
+      post(loadedMessage(request.requestId, request.id), origin);
+    } finally {
+      if (replacing) {
+        // Refused after all: the plan on screen stays, and the host hears about it as before.
+        replacing = false;
+        outbox.resume();
+        if (get(saveState) === 'saved') report('saved');
       }
     }
-
-    // A different plan is taking over: the host still gets the last state of the one that leaves.
-    if (before && before.id === storageId && id !== storageId) outbox.flush();
-
-    try {
-      await afterUndoGroup(() => {
-        pinned ??= origin;
-        storageId = id;
-        hostId = request.id;
-        hostProjectId = fileId ?? id;
-        loadedSlots.add(slot);
-        outbox.reset(content);
-        loadProject(candidate);
-      }, BUSY_WAIT_MS);
-    } catch (error) {
-      if (error instanceof GestureInProgressError) throw new Refused('busy', 'the user is in the middle of a drag');
-      throw error;
-    }
-    updateEmbedUi({ waiting: false, nameLocked: request.name !== undefined, showDone: request.done });
-    // The load counted as opening the plan (localStore.load above), so this save raises no conflict.
-    await autoSave();
-    if (!shown) { shown = true; onFirstPlan(); }
-    post(loadedMessage(request.requestId, request.id), origin);
   }
 
   const onMessage = (event: MessageEvent) => {
@@ -200,7 +240,7 @@ export function startEmbedController(onFirstPlan: () => void): () => void {
       if (error instanceof Refused) refuse(origin, error.code, error.message, request.requestId);
       else {
         console.error('[embed] could not load the plan from the host:', error);
-        post(errorMessage('invalid-project', request.requestId), origin);
+        post(errorMessage('internal', request.requestId), origin);
       }
     });
   };
@@ -211,6 +251,7 @@ export function startEmbedController(onFirstPlan: () => void): () => void {
   return () => {
     window.removeEventListener('message', onMessage);
     stopSaveWatch();
+    stopNameWatch();
     onEmbedDone(null);
     outbox.stop();
   };

@@ -81,10 +81,13 @@ export function createLocalStore(): DataStore {
     async assertCurrent(id) { check(id, await readRecord('projects', id)); },
 
     async save(project) {
-      const id = project.id, raw = JSON.stringify(project), generation = generations.get(id);
+      const id = project.id, raw = JSON.stringify(project), generation = generations.get(id), embedded = isEmbedded();
       await mutateLibrary(async () => {
-        await withDatabase(db => transaction(db, ['projects'], 'readwrite', async tx => {
+        await withDatabase(db => transaction(db, embedded ? ['projects', 'meta'] : ['projects'], 'readwrite', async tx => {
           const projects = tx.objectStore('projects');
+          // An embedded editor writes only under ids registered as embedded plans (docs/embedding-v1.md), so
+          // nothing it saves can turn up in the library, whatever went wrong before.
+          if (embedded && !(await embeddedProjectIds(tx)).has(id)) throw new DOMException('Browser storage is unavailable for this embedded plan.', 'SecurityError');
           const stored = (await request(projects.get(id))) ?? null;
           if (generation !== generations.get(id)) throw new ProjectConflictError();
           check(id, stored);

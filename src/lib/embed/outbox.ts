@@ -24,6 +24,9 @@ export interface Outbox {
   done(content: string): void;
   /** Send what is waiting now: the plan is about to be replaced by another one. */
   flush(): void;
+  /** Hold back what is waiting (a load for the same plan is in progress) until resume() or reset(). */
+  pause(): void;
+  resume(): void;
   /** Stop: nothing more is sent, also not what was waiting. */
   stop(): void;
   readonly revision: number;
@@ -41,11 +44,17 @@ export function createOutbox(options: OutboxOptions): Outbox {
   let lastChangedAt = -Infinity;           // when the last `changed` went out
   let waiting: string | null = null;       // the latest saved plan not yet sent
   let timer: unknown = null;
+  let paused = false;
 
   const cancel = () => { if (timer !== null) clearTimer(timer); timer = null; };
+  const schedule = () => {
+    if (paused || timer !== null || waiting === null) return;
+    const wait = lastChangedAt + interval - now();
+    if (wait <= 0) flush(); else timer = setTimer(flush, wait);
+  };
   const flush = () => {
     timer = null;
-    if (stopped || waiting === null) return;
+    if (stopped || paused || waiting === null) return;
     const content = waiting;
     waiting = null;
     lastSent = content;
@@ -57,15 +66,13 @@ export function createOutbox(options: OutboxOptions): Outbox {
     get revision() { return revision; },
     reset(content) {
       cancel();
-      loaded = true; revision = 0; waiting = null; lastSent = content; lastChangedAt = -Infinity;
+      paused = false; loaded = true; revision = 0; waiting = null; lastSent = content; lastChangedAt = -Infinity;
     },
     saved(content) {
       if (stopped || !loaded) return;
       if (content === lastSent) { waiting = null; cancel(); return; } // back to what the host has
       waiting = content;
-      if (timer !== null) return; // the pending send will carry this newer plan
-      const wait = lastChangedAt + interval - now();
-      if (wait <= 0) flush(); else timer = setTimer(flush, wait);
+      schedule(); // a pending send will carry this newer plan
     },
     done(content) {
       if (stopped || !loaded) return;
@@ -75,6 +82,8 @@ export function createOutbox(options: OutboxOptions): Outbox {
       options.send('done', ++revision, content);
     },
     flush() { cancel(); flush(); },
+    pause() { paused = true; cancel(); },
+    resume() { if (!paused) return; paused = false; schedule(); },
     stop() { stopped = true; cancel(); waiting = null; },
   };
 }
