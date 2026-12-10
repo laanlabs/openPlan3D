@@ -27,6 +27,9 @@ agent ──MCP/HTTP──▶ dev server /agent-bridge/mcp ──SSE──▶ ed
   Undo step) waits until you let go, then applies to the result as its own Undo step (`afterUndoGroup`). If the
   gesture is still going after 10 seconds, the edit is refused unchanged with a "retry in a moment" error. Changes
   that come from the mirror folder wait the same way, without the time limit.
+- While the editor is in **Look** (the view-only switch in the top bar), an edit is refused unchanged with the error
+  "The editor is in Look (view only); nothing was changed." Reading still works. A change from the mirror folder that
+  arrives in Look is dropped with a console warning, not kept for later.
 - With `OPENPLAN3D_MIRROR_DIR=<dir>`, every completed save is also written to `<dir>/<project id>.json` (atomic
   rename), so tools can watch a file instead of polling.
 

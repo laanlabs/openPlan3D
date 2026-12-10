@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
+import { closeElementList, openElementList } from './helpers/element-list';
 import { createHash } from 'node:crypto';
 import { benchmarkProject } from '../fixtures/render-benchmark';
 import { savedProjects } from './storage';
@@ -62,11 +63,12 @@ test('2D sleeps between display, camera, tool, geometry and history changes', as
     await changed(page, () => page.getByTitle(title, { exact: true }).press('Enter'));
   }
   await changed(page, () => page.getByTitle('Show whole plan (F)', { exact: true }).first().press('Enter'));
-  await page.getByTitle('Layer Visibility', { exact: true }).press('Enter');
+  // The switches are in the Element List (L); opening and closing it resizes the canvas, so wait for it to settle.
+  await openElementList(page); await idle(page);
   for (const label of ['Room Labels', 'Automatic dimensions']) {
     await changed(page, () => page.getByRole('checkbox', { name: label, exact: true }).press('Space'));
   }
-  await page.getByTitle('Layer Visibility', { exact: true }).press('Enter');
+  await closeElementList(page); await idle(page);
   const minimap = page.getByRole('application').locator('canvas').last();
   await changed(page, () => minimap.click({ position: { x: 40, y: 30 } }));
   await page.getByTitle('Toggle Mini-map', { exact: true }).press('Enter'); await idle(page);

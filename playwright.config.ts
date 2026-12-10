@@ -59,5 +59,19 @@ export default defineConfig({
         ASSISTANT_SHARES_ENABLED: 'true', BODY_SIZE_LIMIT: '68M',
       },
     },
+    // A self-hosted copy with embed mode on (docs/embedding-v1.md). tests/browser/embed-mode.spec.ts starts
+    // its own host pages on 4199 (allowed) and 4198 (not allowed). The wildcard entry is refused at start.
+    // Not 4190: Firefox and WebKit refuse that port.
+    {
+      command: 'node build/index.js',
+      url: 'http://127.0.0.1:4191',
+      reuseExistingServer: false,
+      timeout: 30_000,
+      env: {
+        NODE_ENV: 'production', HOST: '127.0.0.1', PORT: '4191',
+        PUBLIC_ENABLE_ANALYTICS: 'false', HANDOFF_UPLOADS_ENABLED: 'false', HANDOFF_BUCKET: '',
+        PUBLIC_EMBED_ALLOWED_ORIGINS: 'self,http://127.0.0.1:4199,https://*.refused.test',
+      },
+    },
   ],
 });

@@ -6,8 +6,9 @@ import { duplicatePlanSelection, pasteClipboardSelection, shiftedOpeningPosition
 import { applyCopiedProperties, type PropertyPaste } from '$lib/utils/pasteProperties';
 import { settleStacks } from '$lib/utils/furnitureStacking';
 import { writable, derived, get, type Writable } from 'svelte/store';
+import { embedUi } from '$lib/embed/session';
 import { armingStore } from '$lib/utils/armingStore';
-import type { Project, Floor, Wall, Door, Window as Win, FurnitureItem, Point, Stair, Column, BackgroundImage, GuideLine, ElementGroup, EntourageItem, InterchangeState, NorthSetting } from '$lib/models/types';
+import type { Project, Floor, Wall, Door, Window as Win, FurnitureItem, Point, Stair, Column, BackgroundImage, ElementGroup, EntourageItem, InterchangeState, NorthSetting } from '$lib/models/types';
 import { normalizeNorthAngle } from '$lib/utils/northArrow';
 import { planWallResize, finitePoint, validPositiveDimension, validOpeningPosition, type WallEndpoint } from '$lib/utils/wallEditing';
 import { getOuterWalls } from '$lib/utils/outerWalls';
@@ -24,6 +25,7 @@ import { nudgeFloor, type NudgeOutcome } from '$lib/utils/nudge';
 import { isWallLocked, lockedWallIds, nextWallLock, outerWallLock, unlockedWallUpdates } from '$lib/utils/wallLock';
 import { noticeWallLocked, withdrawUndoNotice } from './planNotice';
 import { announce, quietly } from './announce';
+import { viewOnly, refusedInLook } from './viewOnly';
 import { locale, translate } from '$lib/i18n';
 import { undoMessage } from '$lib/i18n/undoMessages';
 
@@ -50,7 +52,39 @@ export function createDefaultProject(name = defaultProjectName()): Project {
   };
 }
 
-export const currentProject = writable<Project | null>(null);
+const projectStore = writable<Project | null>(null);
+/** The project as Look last accepted it (JSON): what a refused edit is put back to. Null in Edit. */
+let lookBaseline: string | null = null;
+/** Set while the store itself changes what is shown, not the plan: another floor, a project being opened. */
+let viewChange = false;
+function showInLook(change: () => void) {
+  const outer = viewChange;
+  viewChange = true;
+  try { change(); } finally { viewChange = outer; }
+}
+
+/**
+ * Every write of the open project passes here, and this is where Look (stores/viewOnly.ts) is enforced
+ * for the whole store: in Look a write is taken only when it opens a project or shows another floor.
+ * Any other write is an edit that got past its own guard; it is dropped, and because most edits change
+ * the project object in place before they write it, the project is put back to what Look last accepted.
+ */
+function setProject(next: Project | null) {
+  if (!get(viewOnly)) return projectStore.set(next);
+  const current = get(projectStore);
+  if (viewChange || !next || !current || next.id !== current.id) {
+    lookBaseline = next ? JSON.stringify(next) : null;
+    return projectStore.set(next);
+  }
+  refusedInLook();
+  // Untouched (the usual case): the store keeps the very same object, so nothing is marked unsaved or saved again.
+  if (lookBaseline && JSON.stringify(current) !== lookBaseline) projectStore.set(reviveDates(JSON.parse(lookBaseline)));
+}
+export const currentProject: Writable<Project | null> = {
+  subscribe: projectStore.subscribe,
+  set: setProject,
+  update: (change) => setProject(change(get(projectStore))),
+};
 
 export const activeFloor = derived(currentProject, ($p) => {
   if (!$p) return null;
@@ -60,8 +94,14 @@ export const activeFloor = derived(currentProject, ($p) => {
 export type Tool = 'select' | 'wall' | 'door' | 'window' | 'furniture' | 'text' | 'measure' | 'annotate';
 /** Choosing anything to draw, place, measure or pick on the plan switches "move the view" off; see armingStore. */
 function handOff() { panMode.set(false); }
+/** The same for everything that draws, places or changes the plan; in Look it refuses, so no such tool can be armed. */
+function armEdit(): boolean {
+  if (refusedInLook()) return false;
+  handOff();
+  return true;
+}
 const isSet = (value: unknown) => value !== null && value !== false;
-export const selectedTool = armingStore<Tool>('select', (tool) => tool !== 'select', handOff);
+export const selectedTool = armingStore<Tool>('select', (tool) => tool !== 'select', armEdit);
 
 /** The user picked a tool by name (Build panel, command palette): the hand goes off for Select too, as with V. */
 export function chooseTool(tool: Tool) {
@@ -152,6 +192,7 @@ let undoGroupDepth = 0;
 
 /** Begin an undo group. Nested calls are supported; only the outermost pair takes effect. */
 export function beginUndoGroup() {
+  if (get(viewOnly)) return;
   if (undoGroupDepth === 0) {
     const p = get(currentProject);
     undoGroupSnapshot = p ? JSON.stringify(p) : null;
@@ -226,6 +267,8 @@ function runQueuedExternalEdits() {
 
 /** Record the project as it is now, or `state` (its JSON before an in-place edit), as the next Undo step. */
 function snapshot(description?: string, coalesceKey?: string, state?: string) {
+  // Look: nothing changes, so nothing is recorded.
+  if (get(viewOnly)) return;
   // If inside an undo group, skip — the group handles the snapshot
   if (undoGroupDepth > 0) return;
   const p = get(currentProject);
@@ -312,6 +355,7 @@ function sayHistory(message: 'announce.undone' | 'announce.redone', description:
 }
 
 export function undo() {
+  if (refusedInLook()) return;
   withdrawUndoNotice();
   resetCoalescing();
   const prev = undoStack.pop();
@@ -324,6 +368,7 @@ export function undo() {
 }
 
 export function redo() {
+  if (refusedInLook()) return;
   withdrawUndoNotice();
   resetCoalescing();
   const next = redoStack.pop();
@@ -340,6 +385,7 @@ export function jumpToUndoStep(targetIndex: number) {
   const total = undoStack.length; // total past states; current state is at index `total`
   if (!Number.isInteger(targetIndex) || targetIndex < 0 || targetIndex > total) return;
   if (targetIndex === total) return; // already at current state
+  if (refusedInLook()) return;
   withdrawUndoNotice();
   const cur = get(currentProject);
   if (!cur) return;
@@ -384,6 +430,7 @@ function settleProjectStacks(project: Project, before: Project) {
 
 /** Apply `fn` to the active floor as one Undo step. An edit that changes nothing leaves history, Redo and updatedAt alone. */
 function mutate(fn: (floor: Floor) => void, description?: string, coalesceKey?: string) {
+  if (refusedInLook()) return;
   const p = get(currentProject);
   const floor = p?.floors.find((f) => f.id === p.activeFloorId);
   if (!p || !floor) return;
@@ -491,6 +538,7 @@ export function beginDrag(description = 'Moved element') {
 /** Move furniture without creating an undo snapshot on every call (used during drag).
  *  Call `beginDrag()` when the drag starts to snapshot the pre-drag state. */
 export function moveFurniture(id: string, position: Point) {
+  if (refusedInLook()) return;
   const p = get(currentProject);
   if (!p) return;
   const floor = p.floors.find((f) => f.id === p.activeFloorId);
@@ -505,6 +553,7 @@ export function moveFurniture(id: string, position: Point) {
 
 /** Apply one drag frame atomically. The canvas owns the enclosing undo group. */
 export function transformFurnitureDuringDrag(id: string, updates: Partial<Pick<FurnitureItem, 'position' | 'rotation' | 'scale'>>) {
+  if (refusedInLook()) return;
   const p = get(currentProject);
   const floor = p?.floors.find(f => f.id === p.activeFloorId);
   const item = floor?.furniture.find(fi => fi.id === id);
@@ -627,6 +676,7 @@ export function removeStair(id: string) {
 }
 
 export function moveStair(id: string, position: Point) {
+  if (refusedInLook()) return;
   const p = get(currentProject);
   if (!p) return;
   const floor = p.floors.find((f) => f.id === p.activeFloorId);
@@ -654,6 +704,7 @@ export function updateBackgroundImage(updates: Partial<BackgroundImage>) {
 
 /** One frame of dragging the image. The caller's undo group makes the whole drag one step. */
 export function moveBackgroundImage(position: Point) {
+  if (refusedInLook()) return;
   const p = get(currentProject);
   const bg = p?.floors.find((f) => f.id === p.activeFloorId)?.backgroundImage;
   if (!p || !bg || samePoint(bg.position, position)) return;
@@ -688,6 +739,7 @@ export function removeColumn(id: string) {
 }
 
 export function moveColumn(id: string, position: Point) {
+  if (refusedInLook()) return;
   const p = get(currentProject);
   if (!p) return;
   const floor = p.floors.find((f) => f.id === p.activeFloorId);
@@ -701,14 +753,14 @@ export function moveColumn(id: string, position: Point) {
 }
 
 /** Tool for placing columns */
-export const placingColumn = armingStore<boolean>(false, isSet, handOff);
+export const placingColumn = armingStore<boolean>(false, isSet, armEdit);
 export const placingColumnShape = writable<'round' | 'square'>('round');
 
 /** Tool for placing stairs */
-export const placingStair = armingStore<boolean>(false, isSet, handOff);
+export const placingStair = armingStore<boolean>(false, isSet, armEdit);
 
 // --- Entourage (2D presentation symbols) ---
-export const placingEntourageId = armingStore<string | null>(null, isSet, handOff);
+export const placingEntourageId = armingStore<string | null>(null, isSet, armEdit);
 
 export function addEntourageItem(defId: string, position: Point, width: number): string {
   const id = uid();
@@ -721,6 +773,7 @@ export function addEntourageItem(defId: string, position: Point, width: number):
 
 /** Move an entourage item without snapshotting (used during drag). */
 export function moveEntourage(id: string, position: Point) {
+  if (refusedInLook()) return;
   const p = get(currentProject);
   if (!p) return;
   const floor = p.floors.find((f) => f.id === p.activeFloorId);
@@ -734,6 +787,7 @@ export function moveEntourage(id: string, position: Point) {
 
 /** Resize an entourage item without snapshotting (used during handle drag). */
 export function resizeEntourage(id: string, width: number) {
+  if (refusedInLook()) return;
   const p = get(currentProject);
   if (!p) return;
   const floor = p.floors.find((f) => f.id === p.activeFloorId);
@@ -754,6 +808,7 @@ export function updateEntourageItem(id: string, updates: Partial<EntourageItem>)
 
 /** Register an uploaded PNG as a reusable project-level entourage symbol. */
 export function addCustomEntourage(name: string, dataUrl: string, aspect: number): string {
+  if (refusedInLook()) return '';
   const p = get(currentProject);
   if (!p) return '';
   snapshot('Added custom entourage');
@@ -766,7 +821,7 @@ export function addCustomEntourage(name: string, dataUrl: string, aspect: number
 }
 
 /** Scale calibration mode */
-export const calibrationMode = armingStore<boolean>(false, isSet, handOff);
+export const calibrationMode = armingStore<boolean>(false, isSet, armEdit);
 export const calibrationPoints = writable<Point[]>([]);
 
 /** Delete a room's exclusive boundary and metadata, preserving neighboring rooms. */
@@ -821,6 +876,7 @@ export function removeElement(id: string) {
 
 /** Move a wall endpoint without creating an undo snapshot (for dragging) */
 export function moveWallEndpoint(id: string, endpoint: 'start' | 'end', position: Point) {
+  if (refusedInLook()) return;
   if (!finitePoint(position)) return;
   const p = get(currentProject);
   if (!p) return;
@@ -838,6 +894,7 @@ export function moveWallEndpoint(id: string, endpoint: 'start' | 'end', position
 
 /** Translate wall geometry during a drag; the canvas owns the Undo group. */
 export function moveWallGeometryDuringDrag(id: string, geometry: Pick<Wall, 'start' | 'end' | 'curvePoint'>) {
+  if (refusedInLook()) return;
   if (!finitePoint(geometry.start) || !finitePoint(geometry.end) ||
     (geometry.curvePoint !== undefined && !finitePoint(geometry.curvePoint))) return;
   const project = get(currentProject);
@@ -1010,6 +1067,7 @@ export function updateFurniture(id: string, updates: Partial<FurnitureItem>) {
 
 /** Commit prepared metadata/photo edits only to the project that was read. */
 export function commitItemDetails(expected: Project, next: Project, description: string, coalesceKey?: string) {
+  if (refusedInLook()) return;
   if (get(currentProject) !== expected || next.id !== expected.id) throw new Error('The project changed while the photo was being prepared. Select the photo again.');
   const valid = readProject(next);
   if (JSON.stringify(expected) === JSON.stringify(valid)) return;
@@ -1025,6 +1083,7 @@ export function commitItemDetails(expected: Project, next: Project, description:
  */
 export function applyExternalProject(next: Project, description = 'Agent edit'): boolean {
   if (undoGroupDepth > 0) throw new Error('An external edit cannot land inside an undo group; queue it with afterUndoGroup().');
+  if (refusedInLook()) throw new Error('The editor is in Look (view only); nothing was changed. The user can switch it to Edit in the top bar.');
   const current = get(currentProject);
   if (!current) throw new Error('No project is open.');
   if (next.id !== current.id) throw new Error('The edit is for a different project than the one open.');
@@ -1040,6 +1099,7 @@ export function applyExternalProject(next: Project, description = 'Agent edit'):
 }
 
 export function updateItemDetails(target: DetailTarget, patch: ItemDetails) {
+  if (refusedInLook()) return;
   const project = get(currentProject);
   if (!project || project.activeFloorId !== target.floorId) return;
   const next = readProject(project), floor = next.floors.find(f => f.id === target.floorId)!;
@@ -1094,6 +1154,7 @@ export type FloorSeed = 'empty' | 'outer' | 'copy';
 export type FloorPosition = 'top' | 'below';
 
 export function addFloor(name?: string, seed: FloorSeed = 'outer', position: FloorPosition = 'top') {
+  if (refusedInLook()) return;
   const p = get(currentProject);
   if (!p) return;
   snapshot('Added floor');
@@ -1131,6 +1192,7 @@ export function addFloor(name?: string, seed: FloorSeed = 'outer', position: Flo
 
 /** Rename a floor. Blank names are ignored; names are trimmed and capped, and rapid edits share one step. */
 export function renameFloor(floorId: string, name: string) {
+  if (refusedInLook()) return;
   const p = get(currentProject);
   const floor = p?.floors.find(f => f.id === floorId);
   const trimmed = name.trim().slice(0, MAX_FLOOR_NAME_LENGTH);
@@ -1142,6 +1204,7 @@ export function renameFloor(floorId: string, name: string) {
 }
 
 export function removeFloor(id: string) {
+  if (refusedInLook()) return;
   const p = get(currentProject);
   if (!p || p.floors.length <= 1 || !p.floors.some(f => f.id === id)) return;
   snapshot('Removed floor');
@@ -1160,12 +1223,13 @@ export function setActiveFloor(floorId: string) {
   if (p.activeFloorId !== floorId && p.floors.some((f) => f.id === floorId)) {
     clearFloorContext();
     p.activeFloorId = floorId;
-    currentProject.set({ ...p });
+    showInLook(() => currentProject.set({ ...p }));
   }
 }
 
 /** An omitted elevation restores the legacy level-based default. */
 export function updateFloorElevation(floorId: string, elevation?: number) {
+  if (refusedInLook()) return;
   const p = get(currentProject);
   if (!p || (elevation !== undefined && !validFloorElevation(elevation))) return;
   const entry = floorElevations(p.floors).find(entry => entry.floor.id === floorId);
@@ -1179,6 +1243,7 @@ export function updateFloorElevation(floorId: string, elevation?: number) {
 
 /** Omission restores the legacy 5 cm slab. */
 export function updateFloorSlabThickness(floorId: string, thickness?: number) {
+  if (refusedInLook()) return;
   const p = get(currentProject);
   if (!p || (thickness !== undefined && (typeof thickness !== 'number' || !Number.isFinite(thickness) || thickness <= 0))) return;
   const floor = p.floors.find(f => f.id === floorId);
@@ -1192,8 +1257,9 @@ export function updateFloorSlabThickness(floorId: string, thickness?: number) {
 
 /** Every history entry restores the whole project, so a rename must be a step of its own. */
 export function updateProjectName(name: string) {
+  if (refusedInLook()) return;
   const p = get(currentProject);
-  if (!p || p.name === name) return;
+  if (!p || p.name === name || get(embedUi).nameLocked) return; // a host that named the plan keeps the name
   snapshot('Renamed project', 'project-name');
   p.name = name;
   p.updatedAt = new Date();
@@ -1202,6 +1268,7 @@ export function updateProjectName(name: string) {
 
 /** The Settings dialog edits per keystroke; rapid edits share one step. */
 export function updateProjectDescription(description: string) {
+  if (refusedInLook()) return;
   const p = get(currentProject);
   if (!p || (p.description ?? '') === description) return;
   snapshot('Changed project description', 'project-description');
@@ -1212,6 +1279,7 @@ export function updateProjectDescription(description: string) {
 
 /** Apply one change to `project.north`; identical values record nothing. Inside an undo group this is one frame of a drag. */
 function changeNorth(change: (north: NorthSetting) => void, record: () => void) {
+  if (refusedInLook()) return;
   const p = get(currentProject);
   if (!p) return;
   const next: NorthSetting = { ...(p.north ?? { angle: 0 }) };
@@ -1243,6 +1311,7 @@ export function moveNorthArrow(position: Point | null) {
 
 /** Forget the north direction: the project is as it was before north was set. */
 export function clearNorth() {
+  if (refusedInLook()) return;
   const p = get(currentProject);
   if (!p || p.north === undefined) return;
   snapshot('Removed north direction');
@@ -1260,7 +1329,7 @@ export function loadProject(project: Project) {
   _nextDescription = '';
   resetCoalescing();
   clearFloorContext();
-  currentProject.set(project);
+  showInLook(() => currentProject.set(project));
   syncHistoryStore();
   // Edits queued for the previous project run now and find a different project open.
   runQueuedExternalEdits();
@@ -1272,7 +1341,7 @@ export type RoomPlanMergeResult = { placed: number; added: AddedContent[] };
 /** Commit a pure merge as one history entry. Nothing changes while no project is open. */
 function applyRoomPlanMerge(floors: Floor[], description: string, gapCm?: number, interchange?: InterchangeState): RoomPlanMergeResult {
   const p = get(currentProject);
-  if (!p) return { placed: 0, added: [] };
+  if (!p || refusedInLook()) return { placed: 0, added: [] };
   const { project, placed, added } = mergeRoomPlanFloors(p, floors, gapCm, interchange);
   snapshot(description);
   project.updatedAt = new Date();
@@ -1326,7 +1395,7 @@ export function moveSelectionToFloor(ids: ReadonlySet<string>, targetFloorId: st
 
 function moveSelectionToFloorQuietly(ids: ReadonlySet<string>, targetFloorId: string): string[] {
   const p = get(currentProject);
-  if (!p || !ids.size || targetFloorId === p.activeFloorId) return [];
+  if (!p || !ids.size || targetFloorId === p.activeFloorId || refusedInLook()) return [];
   const source = p.floors.find(f => f.id === p.activeFloorId), target = p.floors.find(f => f.id === targetFloorId);
   if (!source || !target) return [];
   if (lockedWallIds(source.walls, ids).size) { noticeWallLocked('wallLock.blockedSelection'); return []; }
@@ -1342,7 +1411,7 @@ function moveSelectionToFloorQuietly(ids: ReadonlySet<string>, targetFloorId: st
 }
 
 /** Door-to-door scan alignment: the door picked first, until a second door is clicked or the mode is cancelled. */
-export const doorJoinMode = armingStore<{ firstDoorId: string } | null>(null, isSet, handOff);
+export const doorJoinMode = armingStore<{ firstDoorId: string } | null>(null, isSet, armEdit);
 
 /**
  * Carry the wall group holding `movingDoorId` onto the far side of `targetDoorId`'s wall
@@ -1365,7 +1434,7 @@ export const selectedRoomId = writable<string | null>(null);
 /** Detected rooms (synced from canvas room detection) */
 export const detectedRoomsStore = writable<import('$lib/models/types').Room[]>([]);
 /** catalogId currently being placed (null = not placing) */
-export const placingFurnitureId = armingStore<string | null>(null, isSet, handOff);
+export const placingFurnitureId = armingStore<string | null>(null, isSet, armEdit);
 /** Rotation angle for furniture being placed */
 export const placingRotation = writable<number>(0);
 /** Door subtype currently selected for placement */
@@ -1467,6 +1536,7 @@ export function duplicateFurniture(id: string): string | null {
 
 /** Move a wall parallel to itself (both endpoints shift by the same perpendicular offset) without undo snapshot (for dragging) */
 export function moveWallParallel(id: string, dx: number, dy: number) {
+  if (refusedInLook()) return;
   if (dx === 0 && dy === 0) return;
   const p = get(currentProject);
   if (!p) return;
@@ -1504,6 +1574,7 @@ export function wallSplitIntersectsOpening(id: string, t: number): boolean {
 
 /** Split a wall into two segments at a given parameter t (0-1) */
 export function splitWall(id: string, t: number): string | null {
+  if (refusedInLook()) return null;
   const p = get(currentProject);
   if (!p) return null;
   const floor = p.floors.find((f) => f.id === p.activeFloorId);
@@ -1689,6 +1760,7 @@ export function updateTextAnnotation(id: string, updates: Partial<{ x: number; y
 }
 
 export function moveTextAnnotation(id: string, position: { x: number; y: number }) {
+  if (refusedInLook()) return;
   const p = get(currentProject);
   if (!p) return;
   const floor = p.floors.find(f => f.id === p.activeFloorId);
@@ -1701,7 +1773,7 @@ export function moveTextAnnotation(id: string, position: { x: number; y: number 
   currentProject.set({ ...p });
 }
 
-// Layer visibility store (used by LayersPanel, FloorPlanCanvas and the plan exports)
+// Layer visibility store (used by ElementListPanel, FloorPlanCanvas and the plan exports)
 /** `floorBelow` is the dimmed reference underlay of the storey beneath the active one; `roomLabels` shows room names and areas. */
 export const layerVisibility = writable<{ walls: boolean; doors: boolean; windows: boolean; furniture: boolean; stairs: boolean; columns: boolean; guides: boolean; measurements: boolean; annotations: boolean; textAnnotations: boolean; entourage: boolean; floorBelow: boolean; roomLabels: boolean }>({
   walls: true, doors: true, windows: true, furniture: true, stairs: true, columns: true, guides: true, measurements: true, annotations: true, textAnnotations: true, entourage: true, floorBelow: true, roomLabels: true,
@@ -1807,3 +1879,23 @@ export const canvasMinimumZoom = writable<number>(0.1);
 // Camera position stores for 2D canvas — used to compute viewport center
 export const canvasCamX = writable<number>(0);
 export const canvasCamY = writable<number>(0);
+
+// Look / Edit. Entering Look puts every drawing and placing tool down and remembers the plan as it is;
+// leaving it puts back anything that was changed in place without being written (nothing should be).
+viewOnly.subscribe((look) => {
+  const project = get(projectStore);
+  if (look) {
+    selectedTool.set('select');
+    placingFurnitureId.set(null);
+    placingEntourageId.set(null);
+    doorJoinMode.set(null);
+    placingStair.set(false);
+    placingColumn.set(false);
+    calibrationMode.set(false);
+    calibrationPoints.set([]);
+    lookBaseline = project ? JSON.stringify(project) : null;
+  } else {
+    if (lookBaseline && project && JSON.stringify(project) !== lookBaseline) projectStore.set(reviveDates(JSON.parse(lookBaseline)));
+    lookBaseline = null;
+  }
+});

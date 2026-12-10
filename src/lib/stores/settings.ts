@@ -1,5 +1,6 @@
 import { get, writable } from 'svelte/store';
 import { decimalPoint } from '$lib/utils/decimalComma';
+import { isEmbedded } from '$lib/embed/session';
 
 export interface ProjectSettings {
   units: 'metric' | 'imperial';         // m,cm vs ft,inch
@@ -46,7 +47,8 @@ function loadSettings(): ProjectSettings {
 
 // Called once the store holds the change, so blocked or full storage cannot cancel it; it then lasts until reload.
 function persist(value: ProjectSettings) {
-  if (typeof window === 'undefined') return;
+  // Settings changed in an embedded editor last for the visit (docs/embedding-v1.md).
+  if (typeof window === 'undefined' || isEmbedded()) return;
   try { localStorage.setItem('o3d_settings', JSON.stringify(value)); } catch { /* Storage can be disabled or full. */ }
 }
 

@@ -36,7 +36,7 @@ test('the bar reads by task and Tab follows it', async ({ page }) => {
   const { names, leftToRight } = await controlsInOrder(page);
   expect(leftToRight).toBe(true);
   expect(names).toEqual([
-    'Projects', 'Untitled Project', 'Current floor', 'Rename floor', 'Add Floor', '2D', '3D', 'Plan', 'Elevation',
+    'Projects', 'Untitled Project', 'Current floor', 'Rename floor', 'Add Floor', '2D', '3D', 'Look: view only', 'Plan', 'Elevation',
     'Undo', 'Toggle Undo History', 'Redo', 'Select mode', 'Pan mode', 'Snap to Grid', 'Snap 25 cm', 'Toggle Furniture', 'Toggle Element List',
     'File', 'Save', 'Version History', 'Area Summary', 'Settings', 'Keyboard Shortcuts',
   ]);
@@ -131,7 +131,8 @@ test('zoom, snapping and plan facts each have one place', async ({ page }) => {
   const facts = page.getByTestId('plan-facts'), switches = page.getByTestId('view-switches');
   await expect(facts.getByRole('button')).toHaveCount(0);
   await expect(facts).toHaveText(/0 walls/);
-  await expect(switches.getByRole('button')).toHaveText([/Grid/, /Layers/, /Rulers/, /Map/]);
+  await expect(switches.getByRole('button')).toHaveText([/Grid/, /Rulers/, /Map/]);
+  await expect(facts.getByTestId('element-count')).toHaveText('0 elements');
   await expect(page.getByText(/^Zoom: /)).toHaveCount(0);
   // Zoom: one control, with words.
   const whole = page.getByRole('button', { name: 'Show whole plan', exact: true });
@@ -220,7 +221,7 @@ for (const width of [1024, 768, 390]) {
     const { names, leftToRight } = await controlsInOrder(page);
     expect(leftToRight).toBe(true);
     expect(names).toEqual([
-      de['projectToolbar.projects'], de['library.untitled'], '2D', '3D',
+      de['projectToolbar.projects'], de['library.untitled'], '2D', '3D', de['lookEdit.switch'],
       de['projectToolbar.undo'], ...(width >= 768 ? [de['editorPanels.history']] : []), de['projectToolbar.redo'],
       de['toolbarView.moreActions'], de['fileMenu.title'], de['saveControls.save'],
     ]);

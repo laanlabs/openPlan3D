@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { roomRow, unfoldElementList } from './helpers/element-list';
 import { readFile } from 'node:fs/promises';
 import { benchmarkProject } from '../fixtures/render-benchmark';
 
@@ -22,8 +23,8 @@ for (const width of [1440, 390]) test(`deleting one room preserves its neighbors
   const retained = new Set(neighbors.flatMap((room: any) => room.walls));
   const removed = new Set(target.walls.filter((id: string) => !retained.has(id)));
   expect(removed.size).toBe(2);
-  await page.getByRole('button', { name: 'Save', exact: true }).press('l');
-  await page.getByRole('button', { name: /Room 1,1/ }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).press('l'); await unfoldElementList(page);
+  await roomRow(page, /Room 1,1/).click();
   const canvas = page.getByLabel('Floor plan editor canvas', { exact: true });
   await canvas.focus(); await canvas.press('Shift+F10'); await page.keyboard.press('End');
   const action = page.getByRole('menuitem', { name: 'Delete Room' });

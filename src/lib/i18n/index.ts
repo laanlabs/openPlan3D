@@ -1,6 +1,7 @@
 import { derived, writable } from 'svelte/store';
 import { en } from './locales/en';
 import { isLocale, languageTag, matchLocale, type Locale } from './languages';
+import { isEmbedded } from '$lib/embed/session';
 
 export { languages, languageTag, locales, matchLocale, sentenceGap, type Locale } from './languages';
 export type TranslationKey = keyof typeof en;
@@ -50,7 +51,8 @@ let request = 0;
 function show(language: Locale, remember: boolean) {
   preference.set(language);
   if (typeof document !== 'undefined') document.documentElement.lang = languageTag(language);
-  if (remember) try { localStorage.setItem('o3d_locale', language); } catch { /* In-memory choice still works. */ }
+  // An embedded editor's language lasts for the visit (docs/embedding-v1.md).
+  if (remember && !isEmbedded()) try { localStorage.setItem('o3d_locale', language); } catch { /* In-memory choice still works. */ }
 }
 /** The store changes only once the text is in, so `$locale` and `$t` never name a language that reads as English. */
 function change(language: Locale, remember: boolean): Promise<boolean> {

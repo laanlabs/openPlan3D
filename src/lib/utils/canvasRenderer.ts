@@ -213,7 +213,7 @@ export function drawWall(
       ctx.fillText(formatLength(wlen, dimSettings.units), midS.x - midTan.y * offsetDist, midS.y + midTan.x * offsetDist);
     }
 
-    if (selected) {
+    if (selected && cs.handles !== false) {
       const handleSize = 5;
       for (const pt of [s, e]) {
         ctx.fillStyle = '#ffffff';
@@ -382,7 +382,7 @@ export function drawWall(
   ctx.fillStyle = dimSettings.dimensionLineColor;
   ctx.fillText(dimLabel, dimMx, dimMy);
 
-  if (selected) {
+  if (selected && cs.handles !== false) {
     const handleSize = 5;
     for (const pt of [s, e]) {
       ctx.fillStyle = '#ffffff';
@@ -920,6 +920,8 @@ export function drawFurnitureItem(cs: CanvasState, item: FurnitureItem, selected
     ctx.setLineDash([4, 3]);
     ctx.strokeRect(-w / 2 - 2, -d / 2 - 2, w + 4, d + 4);
     ctx.setLineDash([]);
+    // Look: the selection is outlined, with nothing to grab.
+    if (cs.handles === false) { ctx.restore(); return; }
 
     const hs = 5;
     ctx.fillStyle = '#ffffff';
@@ -1226,7 +1228,7 @@ export function drawPersistedMeasurements(cs: CanvasState, floor: Floor, selecte
     ctx.setLineDash([]);
 
     for (const p of [s, e]) {
-      if (selected) { drawLineEndHandle(ctx, p); continue; }
+      if (selected && cs.handles !== false) { drawLineEndHandle(ctx, p); continue; }
       ctx.fillStyle = '#ef4444';
       ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
     }
@@ -1339,7 +1341,7 @@ export function drawAnnotation(cs: CanvasState, a: Annotation, selected: boolean
   ctx.fillStyle = color;
   ctx.fillText(label, dimMx, dimMy);
 
-  if (selected) for (const p of [s1, s2]) drawLineEndHandle(ctx, p);
+  if (selected && cs.handles !== false) for (const p of [s1, s2]) drawLineEndHandle(ctx, p);
 }
 
 export function drawAnnotations(cs: CanvasState, floor: Floor, selectedAnnotationId: string | null, dimSettings: ProjectSettings): void {
@@ -1749,7 +1751,7 @@ export function drawEntourageItem(
     // SE resize handle
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.rect(wPx / 2 - 1, hPx / 2 - 1, 8, 8);
+    if (cs.handles !== false) ctx.rect(wPx / 2 - 1, hPx / 2 - 1, 8, 8);
     ctx.fill();
     ctx.stroke();
     if (item.locked) {

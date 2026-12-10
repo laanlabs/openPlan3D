@@ -3,9 +3,10 @@
   import { projectServiceMessage } from '$lib/i18n/projectServiceMessages';
   import { modalDialog } from '$lib/utils/modalDialog';
   import { onDestroy } from 'svelte';
-  import { snapshotError, downloadSnapshotBackup, snapshotsStore, refreshSnapshots, restoreSnapshot, deleteAllSnapshots, type Snapshot } from '$lib/stores/versionHistory';
+  import { snapshotError, downloadSnapshotBackup, snapshotsStore, refreshSnapshots, restoreSnapshot, clearVersionHistory, type Snapshot } from '$lib/stores/versionHistory';
   import { currentProject } from '$lib/stores/project';
   import { get } from 'svelte/store';
+  import { viewOnly } from '$lib/stores/viewOnly';
 
   let { open = $bindable(false) } = $props();
 
@@ -37,7 +38,7 @@
     const p = get(currentProject);
     if (!p) return;
     if (!confirm($t('versions.clearConfirm'))) return;
-    try { await deleteAllSnapshots(p.id); }
+    try { await clearVersionHistory(p.id); }
     catch { snapshotError.set($t('versions.clearFailed')); }
   }
   async function backupHistory() {
@@ -67,6 +68,8 @@
         <button class="mt-2 underline font-semibold" onclick={backupHistory}>{$t('versions.backup')}</button>
       </div>
     {/if}
+    <!-- Look (stores/viewOnly.ts): the versions can be read; restoring or deleting them would change this plan. -->
+    {#if $viewOnly}<p data-look-note class="mx-4 mt-2 rounded bg-gray-100 px-2 py-1 text-xs text-gray-600">{$t('lookEdit.versions')}</p>{/if}
     <div class="flex-1 overflow-y-auto px-4 py-2">
       {#if snapshots.length === 0 && !$snapshotError}
         <p class="text-sm text-gray-400 text-center py-8">{$t('versions.empty')}<br>{$t('versions.interval')}</p>
@@ -80,8 +83,8 @@
                 <div class="text-xs text-gray-400">{formatTime(snap.timestamp, $locale)}</div>
               </div>
               <button
-                onclick={() => onRestore(realIndex, snap)}
-                class="text-xs px-2.5 py-1 bg-blue-50 text-blue-600 rounded-md hover:bg-blue-100 transition-colors opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 font-medium shrink-0 ml-2"
+                onclick={() => onRestore(realIndex, snap)} disabled={$viewOnly}
+                class="text-xs px-2.5 py-1 bg-blue-50 text-blue-600 rounded-md hover:bg-blue-100 transition-colors opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 font-medium shrink-0 ml-2 disabled:opacity-40 disabled:pointer-events-none"
               >
                 {$t('versions.restore')}
               </button>
@@ -93,7 +96,7 @@
 
     {#if snapshots.length > 0 || $snapshotError}
       <div class="px-4 py-2 border-t border-gray-100">
-        <button onclick={onClearAll} class="text-xs text-red-400 hover:text-red-600 transition-colors">
+        <button onclick={onClearAll} disabled={$viewOnly} class="text-xs text-red-400 hover:text-red-600 transition-colors disabled:opacity-40 disabled:pointer-events-none">
           {$t('versions.clear')}
         </button>
       </div>

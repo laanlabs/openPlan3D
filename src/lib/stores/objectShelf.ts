@@ -1,3 +1,4 @@
+import { isEmbedded } from '$lib/embed/session';
 import { get, writable } from 'svelte/store';
 
 // The keys and their JSON arrays of furniture catalog ids predate this module; lists saved by earlier builds load as they are.
@@ -30,6 +31,7 @@ function load(key: string): string[] {
 }
 
 function save(key: string, ids: string[]) {
+  if (isEmbedded()) return; // an embedded editor's lists last for the visit (docs/embedding-v1.md)
   try { localStorage.setItem(key, JSON.stringify(ids)); } catch { /* Blocked or full storage: the list lasts for this session. */ }
 }
 

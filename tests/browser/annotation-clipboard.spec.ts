@@ -1,4 +1,5 @@
 import {expect,test} from '@playwright/test';
+import { unfoldElementList } from './helpers/element-list';
 import {readFile} from 'node:fs/promises';
 for(const [key,label] of [['textAnnotations','Copy note'],['measurements','Measurement 1'],['annotations','Annotation 1']]) {
   test(`${key} clipboard survives deletion and supports independent repeat pastes`,async({page})=>{
@@ -29,7 +30,7 @@ for(const [key,label] of [['textAnnotations','Copy note'],['measurements','Measu
       await page.getByTitle('Show whole plan (F)',{exact:true}).first().press('Enter');
       await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
       const point=await page.evaluate(()=>(window as any).__note);await page.mouse.click(point.x,point.y);
-    } else {await save.press('l');await page.getByRole('button',{name:new RegExp(label)}).click();await save.press('l');}
+    } else {await save.press('l'); await unfoldElementList(page);await page.getByRole('button',{name:new RegExp(label)}).click();await save.press('l'); await unfoldElementList(page);}
     await save.press('ControlOrMeta+c');await save.press('Delete');expect((await exported())[key]).toEqual([]);
     await save.press('ControlOrMeta+v');const pasted=await exported();expect(pasted[key]).toHaveLength(1);
     const original=before[key][0],expected={...original,id:pasted[key][0].id};

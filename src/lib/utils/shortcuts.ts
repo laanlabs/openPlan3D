@@ -2,6 +2,8 @@ import { selectedTool, activateMeasurementTool, undo, redo, viewMode, selectedEl
 import { get } from 'svelte/store';
 import { manualSave } from '$lib/stores/saveStatus';
 import { hasOpenModal } from './modalDialog';
+import { viewOnly } from '$lib/stores/viewOnly';
+import { lookBlocksKey } from './lookMode';
 
 export interface ShortcutContext {
   rotateFurniture?: () => void;
@@ -33,6 +35,8 @@ export function handleGlobalShortcut(e: KeyboardEvent, ctx: ShortcutContext = {}
     return true;
   }
   if (isEditingField(e.target) || isControlKey(e)) return false;
+  // Look: the keys that edit do nothing (and the browser keeps none of them for itself).
+  if (get(viewOnly) && lookBlocksKey(e)) return false;
 
   // Ctrl+Z undo
   if (mod && e.key === 'z' && !e.shiftKey) {

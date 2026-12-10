@@ -1,7 +1,8 @@
 import { readProject } from '$lib/utils/projectValidation';
 import type { Project } from '$lib/models/types';
 import { copyName, type CopyKind } from '$lib/utils/defaultNames';
-import { withDatabase, transaction, request, records, readRecord, libraryBackup, notifyLibraryChange } from './localDatabase';
+import { withDatabase, transaction, request, records, readRecord, libraryBackup, notifyLibraryChange, embeddedProjectIds } from './localDatabase';
+import { isEmbedded } from '$lib/embed/session';
 import { requestPersistentStorage } from './storagePersistence';
 export { PROJECTS_STORAGE_KEY, LIBRARY_CHANGE_KEY } from './localDatabase';
 
@@ -80,10 +81,13 @@ export function createLocalStore(): DataStore {
     async assertCurrent(id) { check(id, await readRecord('projects', id)); },
 
     async save(project) {
-      const id = project.id, raw = JSON.stringify(project), generation = generations.get(id);
+      const id = project.id, raw = JSON.stringify(project), generation = generations.get(id), embedded = isEmbedded();
       await mutateLibrary(async () => {
-        await withDatabase(db => transaction(db, ['projects'], 'readwrite', async tx => {
+        await withDatabase(db => transaction(db, embedded ? ['projects', 'meta'] : ['projects'], 'readwrite', async tx => {
           const projects = tx.objectStore('projects');
+          // An embedded editor writes only under ids registered as embedded plans (docs/embedding-v1.md), so
+          // nothing it saves can turn up in the library, whatever went wrong before.
+          if (embedded && !(await embeddedProjectIds(tx)).has(id)) throw new DOMException('Browser storage is unavailable for this embedded plan.', 'SecurityError');
           const stored = (await request(projects.get(id))) ?? null;
           if (generation !== generations.get(id)) throw new ProjectConflictError();
           check(id, stored);
@@ -121,7 +125,13 @@ export function createLocalStore(): DataStore {
     async load(id) {
       // Invalidate queued saves immediately, including while this read is waiting.
       generations.set(id, (generations.get(id) ?? 0) + 1);
-      const raw = await readRecord('projects', id);
+      const { raw, embedded } = await withDatabase(db => transaction(db, ['projects', 'meta'], 'readonly', async tx => ({
+        raw: ((await request(tx.objectStore('projects').get(id))) ?? null) as string | null,
+        embedded: (await embeddedProjectIds(tx)).has(id),
+      })));
+      // The library and embedded plans are kept apart in both directions (docs/embedding-v1.md): a normal editor
+      // does not open a plan kept for a host page, and an embedded editor does not open a library project.
+      if (embedded !== isEmbedded()) return null;
       if (raw === null) { opened.set(id, null); return null; }
       const project = readProject(JSON.parse(raw));
       if (project.id !== id) throw new Error('The saved project ID does not match its library entry. Download a library backup before recovery.');
@@ -130,7 +140,12 @@ export function createLocalStore(): DataStore {
     },
 
     async list() {
-      const all = await withDatabase(db => transaction(db, ['projects'], 'readonly', tx => records(tx, 'projects')));
+      const all = await withDatabase(db => transaction(db, ['projects', 'meta'], 'readonly', async tx => {
+        const stored = await records(tx, 'projects');
+        // Plans kept for a host page are not part of the library.
+        for (const id of await embeddedProjectIds(tx)) delete stored[id];
+        return stored;
+      }));
       const projects = Object.entries(all).map(([id, raw]) => {
         try {
           const p = JSON.parse(raw);

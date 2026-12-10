@@ -82,7 +82,8 @@ them as copies. **Restore a library backup** also takes a project from
 
 - **Top bar**, sorted by task from left to right. *Where you are:* **Projects**
   (back to the library), the project name (click it to rename), the floor
-  selector with **Add Floor** (+), **2D** / **3D** and **Plan** / **Elevation**.
+  selector with **Add Floor** (+), **2D** / **3D**, the **Look / Edit** switch
+  (see [Look and Edit](#look-and-edit)) and **Plan** / **Elevation**.
   *Tools:* **Undo**, the small arrow beside it that opens **Undo History**,
   **Redo**, **Select mode (V)** / **Pan mode (H)**, **Snap to Grid** with the
   snap step beside it, **Toggle Furniture** and **Element List (L)**. *File:*
@@ -99,10 +100,12 @@ them as copies. **Restore a library backup** also takes a project from
   entourage symbols).
 - **Canvas** in the middle. An empty project shows "Start building your floor
   plan — Draw walls with W or drag items from the sidebar". At the bottom
-  right, one box states what the plan contains (rooms and their area, walls,
-  doors, windows, objects, and how many items are selected) and a second box
-  has the switches for what the canvas shows: **Grid**, **Layers** (show or
-  hide by kind), **Rulers** and **Map**. Zoom is at the bottom left only:
+  right, one box states what the plan contains (rooms and their area, the
+  number of elements on the floor, how many are selected, then walls, doors,
+  windows and objects where there is room; a phone shows the total only) and
+  a second box has the switches for what the canvas shows: **Grid**,
+  **Rulers** and **Map**. Showing and hiding by kind is in the **Element
+  List** (**L**). Zoom is at the bottom left only:
   **Zoom out**, **Zoom to 100%** (it shows the current zoom), **Zoom in**,
   **Show whole plan** and, while something is selected, **Show selection**.
 - **Properties** panel on the right. It appears when something is selected and
@@ -126,6 +129,60 @@ them as copies. **Restore a library backup** also takes a project from
 
 Short one-time tips appear the first time you draw a wall, place a door or
 furniture, open 3D or export ("Got it" dismisses them).
+
+### Look and Edit
+
+The round switch right after **2D** / **3D** in the top bar has two states. It
+is in the bar at every window size, phones included.
+
+- **Edit** (a pencil): everything in this guide works. This is how the editor
+  opens on a computer.
+- **Look** (an eye on yellow): you can move around the plan and read it, and
+  nothing on it can be changed. Use it to show a plan on a tablet on the wall
+  or on a phone, where a finger that wants to move the view would otherwise
+  move a wall.
+
+In **Look**:
+
+- **2D:** drag with one finger or the mouse to move the view; pinch or use the
+  wheel to zoom. A tap or click selects a wall, door, window, object or room,
+  and **Properties** shows its details with every field switched off. The
+  selected element is highlighted without its drag handles. Nothing can be
+  dragged, drawn, placed, pasted or deleted, double-click opens no editor and
+  right-click opens no menu.
+- The **Build**, **Rooms** and **Objects** sidebar and the blue tools button
+  are hidden. **Undo** and **Redo** are switched off, and **Select mode** /
+  **Pan mode** shows Pan.
+- **3D:** orbit, zoom, top-down view, walkthrough, the interior camera and
+  screenshots work. **Edit Mode** is not offered.
+- The keys that change the plan do nothing: **W**, **D**, **T**, **M**, **N**,
+  **R**, **Delete**, the arrow keys, **Ctrl+V**, **Ctrl+Shift+V**, **Ctrl+L**,
+  **Ctrl+G**, **Ctrl+Z** and **Ctrl+Y**. The keys for the view still work
+  (**Tab**, **F**, **G**, **L**, **+** / **−**, **Esc**, **Ctrl+S**).
+- Still available: **2D** / **3D**, switching floors, zoom, show and hide by
+  kind, **Plan** / **Elevation**, the whole **File** menu (open, back up, print
+  and export), **Area Summary** and **Settings**.
+- **Version History** lists the versions, but **Restore** and **Clear all
+  versions** are switched off: restoring would replace this plan.
+- In **Settings → Project** the project name, description, floor heights and
+  north direction are switched off; they belong to the plan. The other
+  settings (units, dimensions, appearance, language) work.
+- Opening another project, **New Project** and importing a file as a new
+  project are allowed: they open a different plan and leave this one as it
+  is. Adding a scan to the open plan is not.
+- Nothing is saved while you look: an edit that is refused does not mark the
+  plan as unsaved.
+- If something tries to change the plan anyway (a command from the Command
+  Palette, a button in the Element List), nothing changes and a short message
+  says "Look is on, so nothing was changed." with an **Enable editing** button.
+
+**Which one you start in.** A phone or tablet (a touch screen without a mouse)
+opens in **Look** and shows a short message once, with **Enable editing** and
+**Keep looking**. A computer opens in **Edit**. After you have chosen, the
+editor remembers your choice in this browser and opens that way every time, so
+a tablet you always edit on does not ask again. The choice is kept per browser,
+not per project. An editor embedded in another site does not remember it: each
+visit there starts from what suits the device.
 
 ## 2. Drawing walls
 
@@ -403,8 +460,8 @@ Bay 200×150cm).
   for basements. Wall heights and other floors stay unchanged. Defaults are 300
   cm apart.") and "slab thickness (cm)" ("Extends below the floor surface in
   enclosed rooms.").
-- The **Layers** popover (bottom right) can show **Floor Below** as a ghost
-  while you draw the floor above.
+- **Floor Below** under **Also show** in the **Element List** (**L**) shows the
+  floor below as a ghost while you draw the floor above.
 - In 3D, **Show All Floors Stacked** / **Active Floor Only** switches between
   the whole building and one floor.
 - Every 2D export (PNG, SVG, DXF, PDF, print) covers the **active floor only**.
@@ -458,8 +515,8 @@ picks one (in the box, the first result) and **Esc** clears the search.
   Fabric, Leather, Glass, Plastic, Stone, Ceramic, or "Original materials").
   "Color tints the 3D model; materials adjust its finish. Reset to defaults
   restores the original appearance."
-- **Toggle Furniture** in the top bar (the same switch as **Furniture** in the
-  **Layers** popover) hides all furniture so you can work on walls.
+- **Toggle Furniture** in the top bar (the same switch as the **Furniture**
+  checkbox in the **Element List**) hides all furniture so you can work on walls.
 
 ### Selecting several things
 
@@ -593,7 +650,7 @@ line. A wall that ends against the middle of another wall (a T-junction) is
 still measured to that wall's centre line, and the **Wall Length** total in
 the area summary stays a centreline total. Walls are always drawn centred on
 the line you click.
-In the **Layers** popover (bottom right), **Automatic dimensions** is the same
+Under **Also show** in the **Element List** (**L**), **Automatic dimensions** is the same
 switch as **Settings → Dimensions → Dimensions**, and **Room Labels** hides room
 names and areas until you turn it back on. The exports follow these switches:
 with automatic dimensions or **External Dimensions** off, the PNG, SVG, DXF
@@ -665,17 +722,41 @@ nothing is drawn and nothing changes.
 
 ### Element List
 
-**L** (or **Element List** in the top bar) opens the **Element List**: every
-element on the floor grouped as Walls, Doors, Windows, Furniture, Entourage, Stairs, Columns, Guides,
-Measurements, Annotations, Text notes and Rooms. Each group can be hidden or
-shown, and clicking an entry selects it on the canvas — useful for small or
-overlapping items. A hidden group is also left out of Print Layout and the 2D
-exports (see [section 11](#what-the-2d-exports-show)).
+**L** (or **Element List** in the top bar, or in the **More** menu on a narrow
+window) opens the **Element List**, the one list of what is on the floor. It
+replaces the separate **Layers** popover that used to be at the bottom right.
 
-The Element List is not the status bar's **Layers** popover: that one only
-shows or hides whole groups (and Floor Below, Room Labels and Automatic
-dimensions) and lists no single elements. Hiding a group in either place
-hides it in both.
+- **Groups.** Walls, Doors, Windows, Furniture, Stairs, Columns, Guides,
+  Measurements, Annotations (the Dimension tool's lines) and Text notes, each
+  with its number of elements; Entourage when the floor has symbols; and
+  Rooms. The list opens with every group folded. Click a group's name to
+  unfold it; the button with two arrows at the top unfolds or folds them all.
+  What you unfolded stays unfolded while the editor is open, also after you
+  close the list with **✕** or **L**.
+- **Show and hide.** The checkbox in front of a group shows or hides that
+  kind of element on the plan. A hidden group is struck through and marked
+  "hidden", and it is also left out of Print Layout and the 2D exports (see
+  [section 11](#what-the-2d-exports-show)). **Toggle Furniture** in the top
+  bar and **Show Furniture** in the More menu are the same switch as the
+  Furniture checkbox.
+- **Also show**, at the bottom of the list, has what is not a group of
+  elements: **Room Labels** (room names and areas), **Automatic dimensions**
+  (the same switch as **Settings → Dimensions → Dimensions**) and **Floor
+  Below**.
+- **Names say what and where.** With rooms on the plan, a door reads "Door,
+  Kitchen – Hall" (the rooms on its two sides) or "Door, Kitchen – outside", a
+  window "Window, Bedroom", furniture "Sofa, Living room", a wall between two
+  rooms "Wall, Kitchen – Hall" and a wall of one room "Wall, Kitchen, 3.2 m".
+  Elements that would read the same are numbered ("Armchair 1, Kitchen").
+  An element that is in no room keeps its plain name ("Wall 3", "Sofa").
+  Rename a room and the names follow. Screen readers hear the same name when
+  an element is selected in 2D.
+- **Selecting.** Clicking an entry selects it on the canvas — useful for
+  small or overlapping items. Selecting an entry of a hidden group shows the
+  group again. The group that holds the selected element is underlined.
+
+Show and hide is a setting of the view, not of the plan: it is not saved with
+the project, and reopening the editor shows everything again.
 
 ## 8. 3D view and walkthrough
 
@@ -849,7 +930,8 @@ has changed since the last snapshot ("Versions are saved automatically every 5
 minutes."), a "Manual save" when you press Ctrl+S, and a "Before restore" copy
 of the version you are replacing whenever you restore one. **Restore** loads a
 snapshot ("Restore this version? The current version is kept in Version
-History."), and **Clear all versions** deletes them. If the history cannot be read, the dialog
+History."), and **Clear all versions** deletes them. Both are switched off in
+**Look** (see [Look and Edit](#look-and-edit)). If the history cannot be read, the dialog
 offers **Download version backup** (`openplan3d-version-history-backup.json`).
 
 Version history is separate from **Undo** / **Redo** (Ctrl+Z / Ctrl+Y), which
@@ -886,6 +968,29 @@ storage messages.
 When a new release is deployed you may see "An app update is ready. Reload to
 use the latest version. Your project will be saved first." — choose **Save and
 reload**.
+
+### The editor inside another site
+
+Someone who runs their own copy of OpenPlan3D can show the editor inside
+another site of theirs (app.openplan3d.com cannot be used this way). The plan
+then comes from that site and goes back to it:
+
+- The editor opens with "Waiting for the plan…" until the site hands one in.
+- Your changes are saved in the browser and sent to the site after each save.
+  **Done** hands the plan back; the site decides what happens next.
+- There is no project library, no **Projects** link, and nothing that opens
+  another project or sends the plan elsewhere (New Project, Import JSON, Import
+  project package, Share with Assistant, AI images, Open in another planner).
+  Drawing, 3D, Version History, Settings, Print and the downloads work as
+  usual.
+- If the site named the plan, the name cannot be changed in the editor.
+- When the site sends a plan that differs from what this browser last saved,
+  the site's plan is shown and yours is kept in **Version History** as "Before
+  load from host".
+- Language, theme and other settings you change there last until the page is
+  closed.
+
+For people who run such a copy: [embed mode](embedding-v1.md).
 
 ## 11. Exporting and downloads
 
@@ -979,11 +1084,11 @@ lengths. Everything that shows by default is exported by default.
 
 | On screen | Left out of the exports while it is off |
 | --- | --- |
-| **Settings → Dimensions → Dimensions**, or **Automatic dimensions** in the **Layers** popover (bottom right) (the same switch) | Automatic wall lengths, and the room width × depth that Print Layout prints with **Internal Dimensions** on |
+| **Settings → Dimensions → Dimensions**, or **Automatic dimensions** under **Also show** in the **Element List** (**L**) (the same switch) | Automatic wall lengths, and the room width × depth that Print Layout prints with **Internal Dimensions** on |
 | **Settings → Dimensions → External Dimensions** | Automatic wall lengths |
 | **Settings → Dimensions → Internal Dimensions** (off by default) | Room width × depth, which only Print Layout prints |
-| A group in the **Element List** (**L**), or its checkbox in the **Layers** popover (bottom right): Walls, Doors, Windows, Furniture, Entourage, Stairs, Columns, Measurements, Annotations (**Dimensions** in the popover: the Dimension tool's lines), Text notes | That group; the north arrow goes with Text notes. Hidden walls take their lengths with them, but rooms stay filled because they are traced from the walls |
-| **Room Labels** in the **Layers** popover (bottom right) | Room names and areas |
+| The checkbox of a group in the **Element List** (**L**): Walls, Doors, Windows, Furniture, Entourage, Stairs, Columns, Measurements, Annotations (the Dimension tool's lines), Text notes | That group; the north arrow goes with Text notes. Hidden walls take their lengths with them, but rooms stay filled because they are traced from the walls |
+| **Room Labels** under **Also show** in the **Element List** (**L**) | Room names and areas |
 | **Toggle Furniture** in the top bar or **Show Furniture** in the **More** menu | Furniture (the same switch as the Furniture group) |
 
 The grid, guides, rulers, mini-map, selection handles, the distances shown
@@ -992,9 +1097,9 @@ are never exported; **Extension Lines**, **Object Distance** and **Line Color**
 only change the screen. The PDF's Room Schedule and summary always cover the
 whole floor. If every item on the active floor is hidden, the export says
 "Everything on the active floor is on a hidden layer. Exports show only what
-the 2D plan shows: turn the layers back on under Layers and export again."
+the 2D plan shows: turn the layers back on in the Element List and export again."
 instead of saving an empty file, and Print Preview says "Everything on this
-floor is on a hidden layer. Turn its layers back on under Layers to print it."
+floor is on a hidden layer. Turn its layers back on in the Element List to print it."
 **Export 3D as PNG** shows the 3D view, which has no labels, notes or
 dimensions. JSON files, project packages and interchange files always contain
 everything.
@@ -1315,7 +1420,9 @@ send the project package file instead.
 ## 15. Keyboard shortcuts
 
 Press **?** in the editor to see this list on screen (**Copy All** copies it;
-**User guide** opens this page).
+**User guide** opens this page). In **Look** (see [Look and Edit](#look-and-edit))
+the keys that change the plan do nothing; there is no key for the Look / Edit
+switch itself.
 
 | Keys | Action |
 | --- | --- |
@@ -1447,7 +1554,7 @@ Messages are quoted as the editor shows them.
 **Exporting**
 
 - "Everything on the active floor is on a hidden layer." — The exports draw
-  what the 2D plan shows; show the hidden groups again under **Layers**.
+  what the 2D plan shows; show the hidden groups again in the **Element List** (**L**).
   Dimensions, notes or furniture missing from an export are hidden the same
   way (see "What the 2D exports show" in section 11).
 - "Couldn't export PDF" / "Couldn't export 2D PNG" with "Add walls, furniture,

@@ -4,6 +4,7 @@ import { localStore, storageErrorMessage, ProjectConflictError, PROJECTS_STORAGE
 import { saveSnapshot } from '$lib/stores/versionHistory';
 import type { Project } from '$lib/models/types';
 import { withLightFrame } from '$lib/utils/canvasPalette';
+import { isEmbedded } from '$lib/embed/session';
 
 export type SaveState = 'saved' | 'unsaved' | 'saving';
 
@@ -162,7 +163,8 @@ export function manualSave() { return persist(true); }
 
 /** Preserve this tab's version under a fresh ID before changing editor state. */
 export async function saveCurrentAsCopy(): Promise<boolean> {
-  if (get(savingCopy)) return false;
+  // A copy would be a library project; an embedded editor keeps to the host's plan (docs/embedding-v1.md).
+  if (get(savingCopy) || isEmbedded()) return false;
   const project = get(currentProject);
   if (!project) return false;
   clearSaveTimer();

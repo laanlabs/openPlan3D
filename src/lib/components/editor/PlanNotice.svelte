@@ -3,6 +3,7 @@
   import { planNotice, dismissPlanNotice } from '$lib/stores/planNotice';
   import { projectSettings, formatLengthPrecise } from '$lib/stores/settings';
   import { undo } from '$lib/stores/project';
+  import { setEditorMode } from '$lib/stores/viewOnly';
 
   let text = $derived($planNotice ? $t($planNotice.message, $planNotice.distanceCm === undefined ? {}
     : { distance: formatLengthPrecise($planNotice.distanceCm, $projectSettings.units) }) : '');
@@ -15,6 +16,9 @@
     <span>{text}</span>
     {#if $planNotice.undo}
       <button class="shrink-0 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-white rounded" data-plan-notice-undo aria-label={`${$t('commandPalette.undo')}: ${text}`} onclick={() => { dismissPlanNotice(); undo(); }}>{$t('commandPalette.undo')}</button>
+    {/if}
+    {#if $planNotice.edit}
+      <button class="shrink-0 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-white rounded" data-plan-notice-edit onclick={() => setEditorMode('edit')}>{$t('lookEdit.enable')}</button>
     {/if}
     <button class="shrink-0 opacity-80 hover:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white rounded px-1" aria-label={$t('clipboard.dismiss')} title={$t('clipboard.dismiss')} onclick={dismissPlanNotice}>✕</button>
   </div>

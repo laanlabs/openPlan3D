@@ -4,6 +4,143 @@ The user-facing goal status is maintained in [STATUS.md](STATUS.md). Update it
 when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
+## Smaller files and a linter (#177) — December 9
+
+An outside project that follows `main` asked for smaller files and a linter, because every
+sync conflicts in the two largest files. This is the first step; no behaviour changed.
+
+- **Linter.** `npm run lint` runs Oxlint 1.97.0 with correctness rules only (`.oxlintrc.json`,
+  written here; no style rules, no formatting). CI fails on an error and only lists warnings.
+  Today: 0 errors, 90 warnings (unused names, needless escapes; listed, not cleaned up, so open
+  branches still merge). In `.svelte` files Oxlint reads the script blocks only: not the markup,
+  and no unused-variable reports there. Type-aware linting works (about 1 s) but is off: it needs
+  a second package and its roughly 210 extra findings are almost all in tests.
+- **`ThreeViewer.svelte`: 2,941 → 1,782 lines.** The parts that build the scene moved to plain
+  modules in `src/lib/utils/viewer3d/`, with the function bodies unchanged and component state
+  passed in as parameters:
+
+  | Moved | Now in |
+  |---|---|
+  | Wall bodies, baseboards, wall textures | `sceneWalls.ts` |
+  | Doors (all types and leaf styles), windows, frame boxes | `sceneOpenings.ts` |
+  | Room slabs, floor finishes, name labels, ceilings | `sceneRooms.ts` |
+  | Stairs (straight, L, U, spiral) | `sceneStairs.ts` |
+  | Columns, the stairwell under an open room, other floors of a stacked view, floor labels | `sceneFloors.ts` |
+  | Sky, ground and site floor textures, lights, time-of-day presets | `sceneEnvironment.ts` |
+  | Interior camera marker | `interiorCameraMarker.ts` |
+  | Walkthrough start position | `walkthroughStart.ts` |
+  | AI render choices, prompt and the Gemini request | `aiRender.ts` |
+
+  Each has unit tests (`tests/viewer3d-*.test.ts`). The 3D picture and the exported Blender
+  scene of eleven plans were compared before and after in six views each: identical, byte for byte.
+- **What stays in `ThreeViewer.svelte` for now, and the proposed order for it.** One part per
+  pull request, announced here first:
+  1. The panels in the markup (interior camera preview with AI render, furniture picker,
+     lighting, toolbar; about 500 lines) become child components.
+  2. Interior camera: its state, preview renderer and captures.
+  3. Pointer handling set up in `init` (placing the camera and furniture, double-click orbit,
+     hover cursor).
+  4. Walkthrough keys, entering and leaving.
+  5. The core stays: `rebuildScene`, the frame loop, mounting and disposal.
+- **`FloorPlanCanvas.svelte` (4,916 lines) is not touched yet**: features are being built in it.
+  Proposed order once they have landed, smallest risk first:
+  1. Drawing: `draw` (785 lines), rulers, grid and the placement previews (about 1,300 lines
+     together) move to drawing modules that only read state.
+  2. `handleContextMenuAction` (661 lines) becomes a table of actions in its own module.
+  3. Keyboard: `onKeyDown` and the keyboard cursor.
+  4. Zoom, wheel and touch.
+  5. Pointer handling (`onMouseDown`, `onMouseMove`, `onMouseUp`, double-click; about 1,000
+     lines), split by tool. Last, because these share the most state.
+- **For projects that follow `main`:** moved code keeps its text, so `git diff --color-moved`
+  and `git log -S` find it. If your change touches a block that moved, apply it to the new module.
+- Noticed, not changed: the moved code has three variables that are never read (`t` in the
+  window builder, `startH` and `endH` for stacked walls), and the 3D television model ignores
+  the item's colour (`createTelevision` makes a material from it and never uses it).
+## Elements and layers in one list (#174, point 4) — December 9
+
+On branch `feat/onelist`, not merged.
+
+- **One list.** The Element List (**L**) lists every element by kind, and each kind has the
+  checkbox that shows or hides it (the state the Layers popover changed; exports and print
+  follow it as before). Room Labels, Automatic dimensions and Floor Below are under **Also
+  show** at the bottom of the list. The **Layers** popover at the bottom right is gone; the
+  view switches there are Grid, Rulers, Map.
+- **Names by what and where:** "Door, Kitchen – Hall", "Door, Kitchen – outside", "Window,
+  Bedroom", "Sofa, Living room", "Wall, Kitchen – Hall", "Wall, Kitchen, 3.2 m"; look-alikes
+  are numbered; without a room the old name stays. The announcer says the same name for a
+  selected element in 2D. Rooms come from the canvas's room detection
+  (`stores/roomGeometry.ts`); the naming is `utils/elementPlaces.ts`.
+- **Panel:** groups start folded and stay as the user left them while the editor is open;
+  unfold/fold all; a close button; hidden groups are struck through and marked.
+- **Status bar:** the number of elements first, then the kinds where there is room (a phone
+  shows the total only; on a narrow desktop the kinds drop out instead of pushing the room
+  facts off the edge).
+- **Cost:** 40 browser specs that pick an element from the list now unfold it first
+  (`tests/browser/helpers/element-list.ts`), and the specs that used the popover use the
+  list's checkboxes.
+- **Not done:** elements have no name field, so "a name the user gave wins" applies to
+  rooms, custom models and symbols only. Show/hide is still not saved with the project or
+  across reloads. The Properties panel can already be kept open with its tab on the canvas
+  edge (#164), so no separate "pin" was added. English still calls the Dimension tool's
+  lines "Annotations" in the list.
+
+## Embed mode, version 1: built, not released (#175) — December 9
+
+- **What a host can do.** A self-hosted editor started with `PUBLIC_EMBED_ALLOWED_ORIGINS`
+  can be shown in a frame by the listed pages (`/editor?embed=1`). It waits for a plan
+  ("Waiting for the plan…"), takes it in a `load` message, and answers `loaded`, `changed`
+  after each save (at most one per second, always the latest plan), `done` when the user
+  chooses **Done**, and `error` with a code. `docs/embedding-v1.md` is the format and now
+  has a self-hosting section.
+- **Kept apart.** Embedded plans are saved in the browser by host origin and `id`, under
+  project ids the library never lists, opens or backs up. The host's plan wins; a differing
+  browser copy becomes the version "Before load from host".
+- **Off while embedded:** the library and the **Projects** link, New/Import, Share with
+  Assistant, AI images, analytics, Open in another planner. Each is hidden and also refuses
+  when called. Settings from the host or the user last for the visit.
+- **Sub path.** `OPENPLAN3D_BASE_PATH=/plan` at build time; checked by hand with a browser
+  (library, editor, 3D with a catalogue model, a language, the embedded editor: no request
+  outside `/plan`, none failed). There is no CI job for it.
+- **The public site is unchanged.** With the variable unset `embed=1` does nothing, messages
+  are ignored and no framing header is sent.
+- Open, for the owner: (1) `frame-ancestors 'self'` on the public site, as the spec says:
+  one line, `FRAME_ANCESTORS_WHEN_UNSET` in `src/lib/embed/origins.ts`; (2) while embedded a
+  save conflict offers the JSON backup but not **Save as copy** (the copy would be a library
+  project); (3) `changed` is still sent when the browser cannot save at all, so a host is
+  not cut off by blocked storage; (4) plans of ids a host no longer uses are never cleaned
+  up; (5) the five questions to DomusVox at the end of the document. CI needs a third
+  server in `playwright.config.ts` for `tests/browser/embed-mode.spec.ts`.
+## Look / Edit: a view-only mode (#174, point 6) — December 9
+
+Reported from a hallway tablet and a phone: looking around a plan moved a wall by accident.
+
+- **One switch** right after **2D/3D** in the top bar, at every width (also on a phone, in the
+  bar itself). An eye on yellow is **Look**, a pencil is **Edit**. It is one round button the
+  size of Undo: on a German phone the bar had 26 px to spare, so two labelled halves do not fit.
+- **Look:** a drag (finger or mouse) moves the view, pinch and wheel zoom, a tap selects and
+  **Properties** shows the details with every field off. The Build sidebar and the tools button
+  are hidden, Undo/Redo are off, the editing keys do nothing, the 3D **Edit Mode** is not
+  offered. File menu, print, versions, settings, floors, layers, 2D/3D and elevation work.
+- **Default:** a phone or tablet (coarse pointer, no hover) opens in Look with a one-time
+  message (**Enable editing** / **Keep looking**); a computer opens in Edit. The last choice is
+  remembered per browser (`o3d_editor_mode`).
+- **Where the guard is:** `stores/viewOnly.ts` is the one flag. The project store enforces it:
+  every write of `currentProject` passes one function that, in Look, takes only "open a
+  project" and "show another floor" and puts anything else back; `mutate`, Undo/Redo and
+  arming a tool refuse first and raise the notice "Look is on, so nothing was changed." with
+  **Enable editing**. The canvas adds a few lines (drag = pan, tap = select).
+- **After review (December 9):** Version History is read-only in Look (Restore and Clear all
+  are off and refused in the store; an embed host's `load` still replaces the history). A
+  refused edit writes nothing to the store, so nothing is marked unsaved or saved again.
+  Settings → Project is off in Look. Selection handles are not drawn in Look. An embedded
+  editor neither reads nor stores the Look/Edit choice.
+- **Left as it is, for the owner:** Properties → **Elevation** is off with the other fields
+  (the top bar's Elevation works); **Measure** is off in Look because a measurement is saved
+  in the plan; opening or importing another project is allowed in Look; the project name and
+  the floor menu in the top bar still open their fields, which change nothing and raise the
+  notice.
+- **Existing specs changed:** `top-bar-tasks` lists the new control (English and German).
+
 ## Top bar by task, calmer feedback (#174, points 1 and 2) — December 7
 
 The owner said to merge it on December 8.

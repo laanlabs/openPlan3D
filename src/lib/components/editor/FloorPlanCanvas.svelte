@@ -25,6 +25,7 @@
   import { statedRoomAreas } from '$lib/utils/statedRoomArea';
   import { roomHoles } from '$lib/utils/roomNesting';
   import { getFloorBelow } from '$lib/utils/floors';
+  import { floorElementCount } from '$lib/utils/elementPlaces'; import { roomPolygonsStore } from '$lib/stores/roomGeometry';
   import { detectOuterWalls } from '$lib/utils/outerWalls';
   import { getMaterial } from '$lib/utils/materials';
   import { snapFurnitureToWalls } from '$lib/utils/furnitureGeometry';
@@ -32,6 +33,8 @@
   import { drawFurnitureIcon } from '$lib/utils/furnitureIcons';
   import { handleGlobalShortcut, isEditingField, isControlKey } from '$lib/utils/shortcuts';
   import { hasOpenModal } from '$lib/utils/modalDialog';
+  import { viewOnly, beforeLook } from '$lib/stores/viewOnly';
+  import { lookBlocksKey, isLookTap } from '$lib/utils/lookMode';
   import { nudgeDelta, nudgeKeyOf, nudgeStep, nudgeStepLabel, type NudgeKey } from '$lib/utils/nudge';
   import { focusInlineEditor } from '$lib/utils/inlineEditorFocus';
   import { cursorKeyOf, cursorStep, headingPoint, isInView, keepInView, lengthAlongWall, nearestWallSpot, positionText, stepAlongWalls, stepCursor, wallPoint, type CursorStep, type WallSpot } from '$lib/utils/keyboardCursor';
@@ -92,7 +95,8 @@
   // The screen follows the theme; exports build their own CanvasState and stay light.
   let palette = LIGHT_CANVAS;
   onDestroy(resolvedTheme.subscribe((theme) => { palette = canvasPalette(theme); markDirty(); }));
-  function getCS(): CanvasState { return { ctx, width, height, zoom, camX, camY, palette }; }
+  function getCS(): CanvasState { return { ctx, width, height, zoom, camX, camY, palette, handles: !$viewOnly }; }
+  $effect(() => { $viewOnly; markDirty(); });
   // North arrow (utils/northArrow.ts): a project-wide symbol on the Text notes layer, moved by its body and turned by its handle.
   let northSelected = false;
   onDestroy(northArrowSelected.subscribe(v => { northSelected = v; markDirty(); }));
@@ -278,7 +282,6 @@
     showDimensions = s.showDimensions;
   }));
   let showStairs = $derived(layerVis.stairs);
-  let showLayerPanel = $state(false);
   let showMinimap = $state(true);
   let minimapCanvas = $state<HTMLCanvasElement>();
   const RULER_SIZE = 24;
@@ -1026,7 +1029,7 @@
   function updateDetectedRooms() {
     if (!currentFloor) {
       detectedRooms = [];
-      roomPolygons = new Map();
+      roomPolygons = new Map(); roomPolygonsStore.set(roomPolygons);
       roomHolePolygons = new Map();
       lastWallHash = '';
       lastRoomFloorId = '';
@@ -1040,7 +1043,7 @@
     const previous = lastRoomFloorId === currentFloor.id ? detectedRooms : [];
     const geometry = resolveRoomGeometry(currentFloor, previous);
     const newRooms = geometry.map(item => item.room);
-    roomPolygons = new Map(geometry.map(({ room, polygon }) => [room.id, polygon]));
+    roomPolygons = new Map(geometry.map(({ room, polygon }) => [room.id, polygon])); roomPolygonsStore.set(roomPolygons);
     const holes = roomHoles(geometry.map(g => g.polygon));
     roomHolePolygons = new Map(geometry.map((g,i) => [g.room.id,holes[i]]));
     lastRoomFloorId = currentFloor.id;
@@ -2070,7 +2073,8 @@
     canvas.addEventListener('touchend', onTouchEnd, { passive: false });
     canvas.addEventListener('touchcancel', onTouchEnd, { passive: false });
 
-    return () => { mounted = false; drawing?.stop(); stopTextures(); resizeObs.disconnect(); unsub1(); unsub2(); unsub3(); unsub4(); unsub5(); unsub6(); unsub7(); unsub8(); unsub9(); unsub10(); unsub11(); unsub12(); unsub13(); unsub_multi(); unsub_elevopen(); unsub_elevpick(); unsub_join(); unsub14(); unsub_col(); unsub_cols(); unsub_layers(); unsub_snapgrid(); unsubEnt1(); unsubEnt2(); document.removeEventListener('paste', handlePaste); canvas.removeEventListener('touchstart', onTouchStart); canvas.removeEventListener('touchmove', onTouchMove); canvas.removeEventListener('touchend', onTouchEnd); canvas.removeEventListener('touchcancel', onTouchEnd); };
+    const stopLook = beforeLook(endCanvasEditing);
+    return () => { mounted = false; stopLook(); roomPolygonsStore.set(new Map()); drawing?.stop(); stopTextures(); resizeObs.disconnect(); unsub1(); unsub2(); unsub3(); unsub4(); unsub5(); unsub6(); unsub7(); unsub8(); unsub9(); unsub10(); unsub11(); unsub12(); unsub13(); unsub_multi(); unsub_elevopen(); unsub_elevpick(); unsub_join(); unsub14(); unsub_col(); unsub_cols(); unsub_layers(); unsub_snapgrid(); unsubEnt1(); unsubEnt2(); document.removeEventListener('paste', handlePaste); canvas.removeEventListener('touchstart', onTouchStart); canvas.removeEventListener('touchmove', onTouchMove); canvas.removeEventListener('touchend', onTouchEnd); canvas.removeEventListener('touchcancel', onTouchEnd); };
   });
 
   /** Compute world bounding box of all elements */
@@ -2332,6 +2336,31 @@
     if (canvasGestureActive) onMouseUp(new MouseEvent('mouseup'));
   }
 
+  // Look (stores/viewOnly.ts): a drag moves the view and a tap selects, so details can be read and nothing moves.
+  let lookPress = false;
+  function lookSelectAt(e: MouseEvent) {
+    if (!currentFloor) return;
+    const wp = pointerWorld(e);
+    const hit = findColumnAt(wp) || findStairAt(wp) || findFurnitureAt(wp) ||
+      findEntourageAt(wp, currentFloor.entourage, d => entourageAspect(d, customEntourageDefs)) ||
+      findDoorAt(wp) || findWindowAt(wp) || findWallAt(wp);
+    const room = hit ? null : findRoomLabelAt(wp) ?? findRoomAt(wp);
+    clearAuxiliarySelection();
+    northArrowSelected.set(false);
+    selectedElementIds.set(new Set());
+    selectedElementId.set(hit?.id ?? null);
+    selectedRoomId.set(room?.id ?? null);
+  }
+  /** Before Look turns on: finish the drag in progress and close what was being typed or drawn. */
+  function endCanvasEditing() {
+    finishCanvasGesture();
+    editingRoomId = null; editingDimensionId = null; editingTextAnnotationId = null;
+    wallStart = null; wallSequenceFirst = null; typedWallLength = '';
+    measureStart = null; measureEnd = null; annotationStart = null;
+    ctxMenuVisible = false;
+    markDirty();
+  }
+
   function onWindowBlur() {
     finishCanvasGesture();
     spaceDown = false;
@@ -2361,7 +2390,10 @@
     selectionPress = null;
     canvasGestureActive = true;
     canvasPressPosition = { x: e.clientX, y: e.clientY };
-    if (e.button === 0 && e.shiftKey && currentTool === 'select' && currentFloor && !spaceDown && !$panMode) {
+    // Choosing a wall for the elevation view is looking, not editing: that click goes on as usual.
+    const looking = $viewOnly && !pickingElevation;
+    lookPress = looking && e.button === 0;
+    if (e.button === 0 && e.shiftKey && currentTool === 'select' && currentFloor && !spaceDown && !$panMode && !looking) {
       const rect = canvas.getBoundingClientRect();
       const wp = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
       const measurement = hitTestMeasurement(wp, currentFloor);
@@ -2380,7 +2412,7 @@
         return;
       }
     }
-    if (e.button === 1 || (e.button === 0 && (spaceDown || $panMode || (e.shiftKey && currentTool === 'select')))) {
+    if (e.button === 1 || (e.button === 0 && (spaceDown || $panMode || looking || (e.shiftKey && currentTool === 'select')))) {
       isPanning = true;
       panStartX = e.clientX;
       panStartY = e.clientY;
@@ -2854,6 +2886,7 @@
   }
 
   function onDblClick(e: MouseEvent) {
+    if ($viewOnly) return;
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
@@ -3290,6 +3323,11 @@
     markDirty();
     canvasGestureActive = false;
     isPanning = false;
+    if (lookPress) {
+      lookPress = false;
+      // A release made up to end a gesture (finishCanvasGesture) has no target and selects nothing.
+      if (e.target && isLookTap(canvasPressPosition, { x: e.clientX, y: e.clientY })) lookSelectAt(e);
+    }
     draggingGuideId = null;
     if (northDrag) {
       endUndoGroup(northDrag.kind === 'rotate' ? 'Set north direction' : 'Moved north arrow');
@@ -3799,7 +3837,7 @@
       canvas.focus({ preventScroll: true });
       return;
     }
-    if (e.target === canvas && (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) {
+    if (!$viewOnly && e.target === canvas && (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) {
       e.preventDefault();
       openKeyboardContextMenu();
       return;
@@ -3812,6 +3850,8 @@
       return;
     }
     if (isControlKey(e)) return;
+    // Look: the editing keys do nothing, and the browser gets none of them either (Backspace is "Back" in some).
+    if ($viewOnly && lookBlocksKey(e)) { if (!e.key.startsWith('Arrow')) e.preventDefault(); return; }
     if (keyCursorKey(e)) return;
     shiftDown = e.shiftKey;
     if (e.code === 'Space') { spaceDown = true; e.preventDefault(); return; }
@@ -4057,6 +4097,7 @@
   function onDrop(e: DragEvent) {
     e.preventDefault();
     dragPreview = null;
+    if ($viewOnly) return;
     const itemType = e.dataTransfer?.getData('application/o3d-type');
     const itemId = e.dataTransfer?.getData('application/o3d-id');
     if (!itemType || !itemId) return;
@@ -4161,6 +4202,7 @@
 
   function onContextMenu(e: MouseEvent) {
     e.preventDefault();
+    if ($viewOnly) return;
 
     // Keep right-click measurement available alongside clicks and taps.
     if (measuring) {
@@ -4406,7 +4448,7 @@
   }
 
   let cursorStyle = $derived(
-    spaceDown || isPanning || $panMode || (shiftDown && currentTool === 'select') ? 'grab' :
+    spaceDown || isPanning || $panMode || ($viewOnly && !pickingElevation) || (shiftDown && currentTool === 'select') ? 'grab' :
     pickingElevation ? 'crosshair' :
     draggingFurnitureId ? 'move' :
     draggingRoomId ? 'move' :
@@ -4594,15 +4636,23 @@
   {/if}
   <!-- Keep controls above classic horizontal scrollbars, which consume height on Linux. -->
   <!-- Two boxes: what the plan contains, and what the canvas shows. Zoom is in the zoom control only,
-       snapping in the top bar only, and furniture is one of the layers (and has its top bar button). -->
+       snapping in the top bar only, and showing or hiding kinds of elements in the Element List (L) only. -->
   <div style:--visible-bottom={`${zoomControlsBottom}px`} class="absolute bottom-2 right-2 max-md:bottom-[calc(var(--visible-bottom)+3rem)] max-md:left-2 max-md:overflow-x-auto max-md:min-h-12 max-md:items-center whitespace-nowrap [&>*]:shrink-0 md:max-w-[calc(100%-14.5rem)] xl:max-w-[calc(100%-26rem)] md:justify-end md:overflow-hidden text-xs text-gray-500 flex gap-2">
-   <div data-testid="plan-facts" class="flex gap-3 bg-white/80 rounded px-2 py-1">
+   <div data-testid="plan-facts" class="flex gap-x-3 gap-y-2 bg-white/80 rounded px-2 py-1 md:flex-wrap md:max-h-6 md:overflow-hidden md:shrink! md:min-w-0">
     {#if detectedRooms.length > 0}
       <span>{$t(detectedRooms.length === 1 ? 'canvasStatus.roomsOne' : 'canvasStatus.roomsMany', { count: detectedRooms.length })}</span>
       <span>{formatArea(statedRoomAreas(detectedRooms.map(room => ({ room, polygon: roomPolygons.get(room.id) ?? [] })), currentFloor?.walls ?? [], $projectSettings.wallMeasureMode).reduce((s, r) => s + r.area, 0), $projectSettings.units)}</span>
       <span class="text-gray-300">|</span>
     {/if}
     {#if currentFloor}
+      {@const elements = floorElementCount(currentFloor)}
+      <span data-testid="element-count" class="font-medium">{$t(elements === 1 ? 'canvasStatus.elementsOne' : 'canvasStatus.elementsMany', { count: elements })}</span>
+      {#if currentSelectedIds.size > 1}
+        <span class="text-gray-300">|</span>
+        <span class="text-blue-600 font-medium">{$t('canvasStatus.selected', { count: currentSelectedIds.size })}</span>
+      {/if}
+     <!-- The kinds follow where there is room (what does not fit wraps out of sight); a phone shows the total only. -->
+     <span class="contents max-md:hidden">
       <span>{$t(currentFloor.walls.length === 1 ? 'canvasStatus.wallsOne' : 'canvasStatus.wallsMany', { count: currentFloor.walls.length })}</span>
       {#if currentFloor.doors.length > 0}
         <span>{$t(currentFloor.doors.length === 1 ? 'canvasStatus.doorsOne' : 'canvasStatus.doorsMany', { count: currentFloor.doors.length })}</span>
@@ -4613,18 +4663,12 @@
       {#if currentFloor.furniture.length > 0}
         <span>{$t(currentFloor.furniture.length === 1 ? 'canvasStatus.objectsOne' : 'canvasStatus.objectsMany', { count: currentFloor.furniture.length })}</span>
       {/if}
-    {/if}
-    {#if currentSelectedIds.size > 1}
-      <span class="text-gray-300">|</span>
-      <span class="text-blue-600 font-medium">{$t('canvasStatus.selected', { count: currentSelectedIds.size })}</span>
+     </span>
     {/if}
    </div>
    <div data-testid="view-switches" class="flex gap-3 bg-white/80 rounded px-2 py-1">
     <button class="hover:text-gray-700" onclick={() => showGrid = !showGrid} title={$t('canvasDisplay.gridHint')} aria-pressed={showGrid}>
       {showGrid ? '▦' : '▢'} {$t('canvasDisplay.grid')}
-    </button>
-    <button class="hover:text-gray-700" onclick={() => showLayerPanel = !showLayerPanel} title={$t('layerVisibility.title')}>
-      🗂 {$t('layers.title')}
     </button>
     <button class="hover:text-gray-700" onclick={() => showRulers = !showRulers} title={$t('canvasDisplay.rulersHint')} aria-pressed={showRulers}>
       {showRulers ? '📏' : '📐'} {$t('canvasDisplay.rulers')}
@@ -4634,34 +4678,8 @@
     </button>
    </div>
   </div>
-  <!-- Layer Visibility Panel -->
-  {#if showLayerPanel}
-    <div style:--visible-bottom={`${zoomControlsBottom}px`} class="absolute bottom-12 right-2 max-md:bottom-[calc(var(--visible-bottom)+6rem)] z-20 bg-white rounded-lg shadow-lg border border-gray-200 p-3 text-xs min-w-[160px]">
-      <div class="font-semibold text-gray-700 mb-2">{$t('layers.title')}</div>
-      {#each [['walls',$t('layers.walls')],['doors',$t('layers.doors')],['windows',$t('layers.windows')],['furniture',$t('layers.furniture')],['stairs',$t('layers.stairs')],['columns',$t('layers.columns')],['guides',$t('layers.guides')],['measurements',$t('layers.measurements')],['annotations',$t('layerVisibility.dimensions')],['textAnnotations',$t('layers.textAnnotations')]] as [key, label]}
-        <label class="flex items-center gap-2 py-0.5 cursor-pointer hover:bg-gray-50 rounded px-1">
-          <input type="checkbox" checked={(layerVis as Record<string, boolean>)[key]} onchange={() => layerVisibility.update(v => ({ ...v, [key]: !(v as Record<string, boolean>)[key] }))} class="accent-blue-500" />
-          <span>{label}</span>
-        </label>
-      {/each}
-      <hr class="my-1 border-gray-100" />
-      <label class="flex items-center gap-2 py-0.5 cursor-pointer hover:bg-gray-50 rounded px-1" class:opacity-40={!floorBelow}>
-        <input type="checkbox" checked={layerVis.floorBelow} disabled={!floorBelow} onchange={() => layerVisibility.update(v => ({ ...v, floorBelow: !v.floorBelow }))} class="accent-blue-500" />
-        <span>{floorBelow ? $t('layerVisibility.belowNamed', { name: floorBelow.name }) : $t('layerVisibility.below')}</span>
-      </label>
-      <label class="flex items-center gap-2 py-0.5 cursor-pointer hover:bg-gray-50 rounded px-1">
-        <input type="checkbox" checked={showRoomLabels} onchange={() => layerVisibility.update(v => ({ ...v, roomLabels: !v.roomLabels }))} class="accent-blue-500" />
-        <span>{$t('layerVisibility.roomLabels')}</span>
-      </label>
-      <label class="flex items-center gap-2 py-0.5 cursor-pointer hover:bg-gray-50 rounded px-1">
-        <input type="checkbox" checked={showDimensions} onchange={() => projectSettings.update(s => ({ ...s, showDimensions: !s.showDimensions }))} class="accent-blue-500" />
-        <span>{$t('layerVisibility.automaticDimensions')}</span>
-      </label>
-    </div>
-  {/if}
-
   <!-- Measurements and dimensions have no Properties panel, so their actions live on this toolbar. -->
-  {#if currentTool === 'select' && !elevationOpen && !draggingDimension && !editingDimensionId}
+  {#if currentTool === 'select' && !elevationOpen && !draggingDimension && !editingDimensionId && !$viewOnly}
     {@const selected = selectedDimension()}
     {#if selected}
       {@const anchor = selected.kind === 'annotation' ? dimensionAnchor(selected.item) : lineToolbarAnchor(selected.item)}
@@ -4696,7 +4714,7 @@
   {/if}
 
   <!-- Contextual Toolbar (hidden while the integrated elevation view covers the canvas) -->
-  {#if (currentSelectedId || currentSelectedIds.size > 0) && currentFloor && currentTool === 'select' && !elevationOpen}
+  {#if (currentSelectedId || currentSelectedIds.size > 0) && currentFloor && currentTool === 'select' && !elevationOpen && !$viewOnly}
     {@const el = (() => {
       const f = currentFloor;
       const wall = f.walls.find(w => w.id === currentSelectedId);

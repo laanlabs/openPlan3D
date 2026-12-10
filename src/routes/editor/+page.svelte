@@ -16,11 +16,12 @@
   import { localStore, storageErrorMessage, downloadLibraryBackup } from '$lib/services/datastore';
   import { autoSave, markClean, saveState } from '$lib/stores/saveStatus';
   import { startAgentBridge } from '$lib/services/agentBridge';
+  import { isEmbedded } from '$lib/embed/session';
   import { createProjectFromRoomPlan, isRoomPlanJson } from '$lib/utils/roomplanImport';
   import TopBar from '$lib/components/toolbar/TopBar.svelte';
   import BuildPanel from '$lib/components/sidebar/BuildPanel.svelte';
   import PropertiesPanel from '$lib/components/sidebar/PropertiesPanel.svelte';
-  import LayersPanel from '$lib/components/sidebar/LayersPanel.svelte';
+  import ElementListPanel from '$lib/components/sidebar/ElementListPanel.svelte';
   import PropertiesTab from '$lib/components/sidebar/PropertiesTab.svelte';
   import PropertiesEmpty from '$lib/components/sidebar/PropertiesEmpty.svelte';
 
@@ -35,6 +36,8 @@
   import ElevationView from '$lib/components/editor/ElevationView.svelte';
   import PrintLayout from '$lib/components/editor/PrintLayout.svelte';
   import OnboardingTooltip from '$lib/components/OnboardingTooltip.svelte';
+  import LookHint from '$lib/components/editor/LookHint.svelte';
+  import { viewOnly, startEditorMode } from '$lib/stores/viewOnly';
   import { closeTip } from '$lib/stores/onboarding.svelte';
 
   let commandPaletteOpen = $state(false);
@@ -187,14 +190,29 @@
     }
   }
 
+  // Embed mode (docs/embedding-v1.md): nothing is opened from the library or the address; the plan comes from
+  // the host page in a message. The message code is fetched only here.
+  let embedWaiting = $state(false);
+  function startEmbedded(): () => void {
+    embedWaiting = true;
+    let stop = () => {}, left = false;
+    void Promise.all([import('$lib/embed/controller'), whenLocaleReady()]).then(([embed]) => {
+      if (!left) stop = embed.startEmbedController(() => { ready = true; embedWaiting = false; });
+    }).catch(() => reportLoadingFailure());
+    return () => { left = true; stop(); };
+  }
+
   onMount(() => {
-    void initializeEditor();
+    // Look or Edit: the user's last choice, or Look on a phone or tablet (stores/viewOnly.ts).
+    startEditorMode();
+    const embedded = isEmbedded();
+    const stopEmbedded = embedded ? startEmbedded() : (void initializeEditor(), () => {});
     // Local agent bridge (dev server only): agents read and edit this project; see docs/agent-bridge.md.
     const stopAgentBridge = startAgentBridge();
     // Imports can replace the active project from either sidebar or toolbar.
     // Keep reloads pointed at that project once initial route loading is complete.
     const stopSyncProjectUrl = currentProject.subscribe((project) => {
-      if (!ready || !project) return;
+      if (!ready || !project || embedded) return;
       const url = new URL(window.location.href);
       if (url.searchParams.get('id') === project.id) return;
       url.searchParams.delete('import');
@@ -224,6 +242,7 @@
     window.addEventListener('beforeunload', onBeforeUnload);
     document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
+      stopEmbedded();
       stopAgentBridge();
       stopSyncProjectUrl();
       stopHintWatch.forEach(stop => stop());
@@ -234,7 +253,8 @@
   function onEditorKeydown(e: KeyboardEvent) {
     if (hasOpenModal()) return;
     const target = e.target as HTMLElement | null;
-    const typing = !!target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable);
+    // A checkbox takes no text: L closes the Element List also right after one of its boxes was ticked.
+    const typing = !!target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable) && (target as HTMLInputElement).type !== 'checkbox';
     const mod = e.ctrlKey || e.metaKey;
     if (e.key === 'p' && mod) { e.preventDefault(); printOpen = true; }
     if ((e.key === 'k' && mod) || (e.key === '/' && !mod && !e.altKey && !typing)) {
@@ -254,8 +274,8 @@
     <TopBar onToggleLayers={() => showLayers = !showLayers} layersOpen={showLayers} onToggleHistory={toggleHistory} historyOpen={showUndoHistory} onHelp={() => showHelp = !showHelp} />
     <!-- Keep canvas/viewer controls beneath toolbar menus and project dialogs. -->
     <div class="flex flex-1 overflow-hidden isolate">
-      {#if mode === '2d'}
-        <!-- Build panel: inline sidebar on md+, off-canvas drawer on phones -->
+      {#if mode === '2d' && !$viewOnly}
+        <!-- Build panel: inline sidebar on md+, off-canvas drawer on phones. Look has nothing to build with. -->
         {#if buildPanelOpen}
           <div
             class="md:hidden fixed inset-x-0 top-12 bottom-0 bg-black/40 z-40"
@@ -270,7 +290,7 @@
       <div class="flex-1 min-w-0 relative">
         {#if mode === '2d'}
           <FloorPlanCanvas />
-          <AlignmentToolbar />
+          {#if !$viewOnly}<AlignmentToolbar />{/if}
           {#if $elevationWallId}
             <!-- Integrated elevation view replaces the plan canvas area (sidebars stay) -->
             <ElevationView />
@@ -283,9 +303,10 @@
           {/if}
         {/if}
         <PropertiesTab />
+        <LookHint />
       </div>
       {#if showLayers && mode === '2d'}
-        <LayersPanel />
+        <ElementListPanel onClose={() => { showLayers = false; document.querySelector<HTMLElement>('[data-element-list-toggle]')?.focus(); }} />
       {/if}
       <PropertiesPanel is3D={mode === '3d'} />
       <PropertiesEmpty is3D={mode === '3d'} />
@@ -293,7 +314,7 @@
   </div>
 
   <!-- Tools drawer FAB (mobile only) -->
-  {#if mode === '2d'}
+  {#if mode === '2d' && !$viewOnly}
     <button
       class="md:hidden fixed bottom-4 left-4 w-12 h-12 rounded-full bg-blue-600 text-white shadow-lg active:bg-blue-700 transition-colors z-40 flex items-center justify-center"
       onclick={() => buildPanelOpen = !buildPanelOpen}
@@ -404,6 +425,7 @@
 
         <!-- Body -->
         <div class="overflow-y-auto px-6 py-4">
+          {#if $viewOnly}<p class="mb-3 rounded bg-gray-100 px-2 py-1 text-xs text-gray-600">{$t('lookEdit.shortcuts')}</p>{/if}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 sm:gap-y-0 text-sm [&_kbd]:shrink-0 [&_kbd]:self-start [&_kbd]:whitespace-nowrap [&_.justify-between]:gap-3">
             <!-- Left column -->
             <div>
@@ -534,6 +556,8 @@
     {:else if importingCapture}
       <div class="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" aria-hidden="true"></div>
       <p class="text-gray-400">{$t('editorRecovery.importing')}</p>
+    {:else if embedWaiting}
+      <p role="status" class="text-gray-400">{$t('embed.waiting')}</p>
     {:else}
       <p class="text-gray-400">{$t('editorRecovery.loading')}</p>
     {/if}

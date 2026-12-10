@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Issue #173: two panels were both called "Layers". The list of everything on the floor (L) is now
-// the "Element List"; the status bar's show/hide popover keeps the name "Layers".
+// Issue #173: two panels were both called "Layers". The list of everything on the floor (L) is the
+// "Element List". Since issue #174 it also shows and hides each kind of element, and the status
+// bar's separate "Layers" popover is gone: nothing is called Layers any more.
 
 const names = {
-  en: { list: 'Element List', toggle: 'Toggle Element List', tip: 'Element List (L)', layers: 'Layers', visibility: 'Layer Visibility', shortcuts: 'Keyboard Shortcuts', walls: 'Walls', more: 'More actions' },
-  de: { list: 'Elementliste', toggle: 'Elementliste ein-/ausblenden', tip: 'Elementliste (L)', layers: 'Ebenen', visibility: 'Sichtbarkeit der Ebenen', shortcuts: 'Tastenkürzel', walls: 'Wände', more: 'Weitere Aktionen' },
+  en: { list: 'Element List', toggle: 'Toggle Element List', tip: 'Element List (L)', layers: 'Layers', shortcuts: 'Keyboard Shortcuts', walls: 'Walls', more: 'More actions' },
+  de: { list: 'Elementliste', toggle: 'Elementliste ein-/ausblenden', tip: 'Elementliste (L)', layers: 'Ebenen', shortcuts: 'Tastenkürzel', walls: 'Wände', more: 'Weitere Aktionen' },
 } as const;
 
 async function openEditor(page: Page, locale: keyof typeof names, width = 1440) {
@@ -22,7 +23,7 @@ async function openEditor(page: Page, locale: keyof typeof names, width = 1440) 
 for (const locale of ['en', 'de'] as const) {
   const name = names[locale];
 
-  test(`the list of elements and the Layers popover have different names (${locale})`, async ({ page }) => {
+  test(`the list of elements has one name and nothing else is called Layers (${locale})`, async ({ page }) => {
     await openEditor(page, locale);
 
     // The round button and the L key open the list, under its own name.
@@ -36,14 +37,10 @@ for (const locale of ['en', 'de'] as const) {
     await page.keyboard.press('l');
     await expect(heading).toBeVisible();
 
-    // The status bar's popover is the only thing called Layers.
-    const layers = page.getByRole('button', { name: `🗂 ${name.layers}`, exact: true });
-    await expect(layers).toHaveAttribute('title', name.visibility);
-    await layers.click();
-    await expect(page.getByRole('checkbox', { name: name.walls, exact: true })).toBeVisible();
-    await expect(page.getByText(name.layers, { exact: true })).toHaveCount(1);
-    await expect(page.getByText(`🗂 ${name.layers}`, { exact: true })).toHaveCount(1);
-    await layers.click();
+    // Showing and hiding by kind is in the list itself; the status bar has no Layers popover.
+    await expect(page.locator('[data-element-list]').getByRole('checkbox', { name: name.walls, exact: true })).toBeChecked();
+    await expect(page.getByText(name.layers, { exact: false })).toHaveCount(0);
+    await expect(page.getByTestId('view-switches').getByRole('button')).toHaveCount(3);
 
     // The shortcut help names what L opens.
     await page.keyboard.press('?');

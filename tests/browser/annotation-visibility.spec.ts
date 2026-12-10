@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import { unfoldElementList } from './helpers/element-list';
 import {readFile} from 'node:fs/promises';
 for(const [key,category,label] of [['textAnnotations','Text notes','Note 1 (Hidden note)'],['measurements','Measurements','Measurement 1 (200 cm)'],['annotations','Annotations','Annotation 1 (Hidden dimension)']]) {
  test(`${category} visibility preserves data and excludes hidden selections`,async({page})=>{
@@ -28,8 +29,8 @@ for(const [key,category,label] of [['textAnnotations','Text notes','Note 1 (Hidd
   const before=await exported();await save.press('f');
   await page.evaluate(()=>new Promise<void>(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
   const point=await page.evaluate(()=>(window as any).__annotationPoint);
-  await save.press('l');await page.getByRole('button',{name:new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))}).click();
-  await page.getByTitle(`Hide ${category}`,{exact:true}).click();await save.press('l');
+  await save.press('l'); await unfoldElementList(page);await page.getByRole('button',{name:new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))}).click();
+  await page.getByTitle(`Hide ${category}`,{exact:true}).click();await save.press('l'); await unfoldElementList(page);
   await save.press('Delete');expect(await exported()).toEqual(before);
   await page.mouse.click(point.x,point.y);await save.press('Delete');expect(await exported()).toEqual(before);
   await page.evaluate(()=>{(window as any).__annotationDraws=0;});await save.press('f');
@@ -39,8 +40,8 @@ for(const [key,category,label] of [['textAnnotations','Text notes','Note 1 (Hidd
   await save.press('ControlOrMeta+a');await save.press('Delete');
   const deleted=await exported();expect(deleted[key]).toEqual(before[key]);expect(deleted.furniture).toEqual([]);
   await page.getByRole('button',{name:'Undo',exact:true}).click();expect(await exported()).toEqual(before);
-  await save.press('l');await page.getByRole('button',{name:new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))}).click();
-  await expect(page.getByTitle(`Hide ${category}`,{exact:true})).toBeVisible();await save.press('l');await save.press('f');
+  await save.press('l'); await unfoldElementList(page);await page.getByRole('button',{name:new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))}).click();
+  await expect(page.getByTitle(`Hide ${category}`,{exact:true})).toBeVisible();await save.press('l'); await unfoldElementList(page);await save.press('f');
   await expect.poll(()=>page.evaluate(()=>(window as any).__annotationDraws)).toBeGreaterThan(0);
   expect(await exported()).toEqual(before);
  });
