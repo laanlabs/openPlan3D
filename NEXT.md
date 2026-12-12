@@ -20,6 +20,12 @@ An outside project asked for five stair improvements. Built here from the descri
   still state the uncut area (owner's decision). Existing tests changed: `tests/stairwell.test.ts`
   and `tests/browser/stair-ghost.spec.ts` (their fixture stairs now carry `closedAbove`, because a
   stair that reaches the next floor now opens it and shows in the void).
+- **Quarter-turn stair with winders.** `stairType: "winder"` and optional `winders` (2 to 6,
+  unset = 3), the names proposed. Geometry in `stairWinder.ts` (runs, winder treads round a
+  corner post, walking line), plan symbol in `stairWinderDraw.ts` (path, rectangle and arc calls
+  only, so the SVG and DXF adapters record it), 3D in `viewer3d/sceneWinders.ts`. Depth is both
+  runs and the corner; a stair with few risers gets fewer winders so each run keeps a step.
+  `printBounds` takes a winder's outline (it is not centred on its position).
 
 ## Smaller files and a linter (#177) — December 9
 

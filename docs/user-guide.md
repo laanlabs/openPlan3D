@@ -566,8 +566,8 @@ picks one (in the box, the first result) and **Esc** clears the search.
 ### Stairs and columns
 
 **Build → Add Stairs** ("Click to place stairs"), then set **Stair Properties**:
-Straight, L-Shaped, U-Shaped or Spiral, Width, Depth, **Risers**, **Height**
-and **Direction** (Up ↑ / Down ↓). **Round Column** / **Square Column** place
+Straight, L-Shaped, U-Shaped, Spiral or Quarter turn with winders, Width,
+Depth, **Risers**, **Height** and **Direction** (Up ↑ / Down ↓). **Round Column** / **Square Column** place
 columns; **Column Properties** has Shape, Diameter or Side Length, and colours.
 
 - **Height** is the stair's total rise. With **Automatic** ticked (the default)
@@ -579,9 +579,18 @@ columns; **Column Properties** has Shape, Diameter or Side Length, and colours.
   the head of a Down stair), so in 3D it can stop short of the next floor or
   pass it.
 - **Flip stair**, in Stair Properties and on the small toolbar over a selected
-  stair, mirrors an L-Shaped stair so it turns the other way. It also moves a
+  stair, mirrors an L-Shaped or quarter-turn stair so it turns the other way. It also moves a
   U-Shaped stair's return flight to the other side and makes a Spiral wind the
   other way. Straight stairs have nothing to flip.
+- **Quarter turn with winders** is a straight run, steps that turn 90° in the
+  corner without a landing, and a second straight run at a right angle.
+  **Winders** sets how many steps turn the corner (2 to 6, normally 3); the
+  other risers are shared between the two runs. Width is the width of the
+  flight; Depth is the two runs and the corner together, so each run is half
+  of Depth less Width. The winders narrow towards a post in the inner corner
+  and keep a short tread there. The plan draws the treads, the winder lines
+  and a walking line with an arrow; 3D, PNG, SVG, PDF, DXF and print show the
+  same stair. **Flip stair** turns it the other way.
 - **Opening in the floor** (ticked by default). A stair that reaches another
   floor opens that floor over itself: in 3D the slab of the floor it reaches
   and the ceiling below are cut to the stair's outline, and the stair shows in

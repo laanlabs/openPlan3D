@@ -1,3 +1,4 @@
+import { stairOutline } from './stairOpenings';
 import { openingOutlinesOn } from './projectStairOpenings';
 import type { CustomEntourageDef, Floor, FurnitureItem, Point, Project } from '$lib/models/types';
 import { furnitureCaptionBounds } from './furnitureCaption';
@@ -31,7 +32,11 @@ export function printBounds(floor: Floor, customEntourage?: CustomEntourageDef[]
     const size = getFurnitureSize(item);
     box(item.position, size.width, size.depth, item.rotation);
   }
-  for (const item of floor.stairs ?? []) box(item.position, item.width, item.depth, item.rotation);
+  for (const item of floor.stairs ?? []) {
+    // A quarter-turn stair is not centred on its position: take its outline.
+    if (item.stairType === 'winder') points.push(...stairOutline(item));
+    else box(item.position, item.width, item.depth, item.rotation);
+  }
   for (const item of floor.columns ?? []) box(item.position, item.diameter, item.diameter, item.rotation);
   for (const item of floor.entourage ?? []) box(item.position, item.width, item.width * entourageAspect(item.defId, customEntourage), item.rotation);
   for (const item of floor.measurements ?? []) points.push({ x: item.x1, y: item.y1 }, { x: item.x2, y: item.y2 });

@@ -2,6 +2,7 @@ import type { Floor, Point, Stair } from '$lib/models/types';
 import { floorElevations } from './floors';
 import { stairIsFlipped } from './stairPlanGeometry';
 import { stairRises, stairSpan } from './stairLevels';
+import { winderLayout } from './stairWinder';
 
 /** How far short of a floor a stair may stop and still count as reaching it, in cm. */
 const REACH_TOLERANCE = 0.5;
@@ -19,6 +20,7 @@ function localOutline(stair: Stair): Point[] {
       const r = Math.min(w, d) / 2;
       return Array.from({ length: 24 }, (_, i) => ({ x: r * Math.cos(i * Math.PI / 12), y: r * Math.sin(i * Math.PI / 12) }));
     }
+    case 'winder': return winderLayout(stair).outline;
     default: return rect(-w / 2, -d / 2, w / 2, d / 2);
   }
 }
