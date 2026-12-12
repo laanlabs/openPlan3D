@@ -2,9 +2,10 @@
 
 **Status: built, not yet released.** The editor does what this document says,
 with the differences listed under [What is built](#what-is-built). The message
-format was agreed in issue #175; the points a host (DomusVox is the first) has
-not answered yet are under [Open questions](#open-questions), each with what
-the editor does today.
+format was agreed in issue #175. The first host (DomusVox) has answered the
+questions that were open; see [Answered questions](#answered-questions). Hosts
+and forks add their own fields and kinds under the `x-` prefix; see
+[Extensions](#extensions).
 
 Embed mode lets a host page show the editor in an `iframe`, hand it one plan,
 and receive that plan back as it changes. The user never downloads a file from
@@ -88,7 +89,8 @@ Rules for both directions:
 - **Data only.** Messages carry JSON values. Nothing in a message is run as
   code, inserted as HTML or used as an address to load a script from.
 - **Unknown fields are ignored**, so either side can add fields later without a
-  new version.
+  new version. A host's own fields and kinds start with `x-`, a prefix this
+  editor never uses; see [Extensions](#extensions).
 - **JSON data only.** `postMessage` can carry more than JSON (dates, maps,
   typed arrays, the same object twice). The editor refuses those with
   `invalid-message`; send what `JSON.parse` would give. A field set to
@@ -246,16 +248,68 @@ is the host's job.
 | `code` | Meaning |
 | --- | --- |
 | `unsupported-version` | `version` is not in `versions`. |
-| `unknown-kind` | `kind` is not one the editor accepts from a host. |
+| `unknown-kind` | `kind` is not one the editor accepts from a host. (A kind that starts with `x-` gets no answer at all; see [Extensions](#extensions).) |
 | `invalid-message` | A field has the wrong type, `id` has other characters, or both or neither of `project` and `plan` were given. |
 | `invalid-project` | The plan failed validation. |
-| `too-large` | The message is larger than the editor accepts: 64 MB, counted as the length of the message written as JSON text (see open questions). |
+| `too-large` | The message is larger than the editor accepts: 64 MB, counted as the length of the message written as JSON text. |
 | `internal` | The editor itself failed while it handled the message. The plan may or may not be on screen; send the `load` again. |
 | `busy` | The user is in the middle of a drag; send the `load` again in a moment. The editor waits a quarter of a second for the drag to end before it answers this. |
 
 The message carries the code only, never a part of the plan or the reason in
 words. The reason is written to the browser console of the frame, where the
 host's developer can read it.
+
+## Extensions
+
+Names that start with `x-` (lower case, as written) belong to hosts and forks.
+
+- **This editor never defines one.** No field and no `kind` of this format, in
+  this or a later version, starts with `x-`, and the editor never sends one. A
+  host or a fork can use `x-yourname-…` without colliding with a name added
+  here later. Names without the prefix are also ignored today when the editor
+  does not know them, but nothing promises that they stay free.
+- **An `x-` field on a message from the host is ignored.** A `load` with
+  `x-` fields is read exactly as if they were absent. They are not applied,
+  not stored and not sent back.
+- **The same holds inside `settings`.** `settings` are choices of this format
+  only; an `x-` entry there is ignored and not kept.
+- **Inside `project` an `x-` field is the host's data.** The web project keeps
+  fields the editor does not know
+  ([project package, version 1](project-package-v1.md)), so an `x-` field on
+  the project, a floor or an element stays with the plan through editing, undo
+  and saving and comes back in `changed` and `done`. The editor never reads
+  it, and no field of the web project format will start with `x-`.
+  Inside `plan` (handoff format) it is not carried over: that format is
+  converted into a new project.
+- **A `kind` that starts with `x-` is dropped without an answer**: no `error`,
+  nothing in the console. The editor stops reading at the `kind`, so such a
+  message cannot change the plan, the settings or anything stored, whatever
+  else it carries, and it costs the editor the same whether it is ten bytes or
+  larger than a `load` may be. Any other kind the editor does not accept is
+  still answered with `unknown-kind`.
+
+What does not change for `x-` names:
+
+- The message still needs `"type": "openplan3d"` and a `version` the editor
+  understands; a wrong version is answered with `unsupported-version` before
+  the kind is looked at.
+- It is heard only from the parent window on an allowed origin, and after the
+  first accepted `load` only from that origin. An `x-` message does not count
+  as that first `load`.
+- An `x-` field on a `load` is part of the message: it must be JSON data and
+  it counts toward the 64 MB. A `load` is refused with `invalid-message` or
+  `too-large` because of an `x-` field as it would be for any other.
+- The editor gives an `x-` name no meaning. A fork that acts on one has left
+  this document; what that field or kind may do is the fork's to decide and to
+  secure.
+
+```json
+{ "type": "openplan3d", "version": 1, "kind": "load", "project": { "…": "…", "x-acme-house": 42 }, "x-acme-start": "templates" }
+{ "type": "openplan3d", "version": 1, "kind": "x-acme-highlight", "rooms": ["kitchen"] }
+```
+
+This editor loads the first as a plain `load` (and returns `x-acme-house`
+inside the project) and does not react to the second.
 
 ## Storage and identity
 
@@ -416,7 +470,8 @@ Where the code is: `src/lib/embed/` (`origins.ts` the variable and the header,
 `messages.ts` reading and writing messages, `outbox.ts` when `changed` is sent,
 `storage.ts` where plans are kept, `controller.ts` the editor's side,
 `session.ts` the switch the rest of the app asks), `src/hooks.server.ts` the
-header, and `tests/browser/embed-mode.spec.ts` a host written as a test.
+header, and `tests/browser/embed-mode.spec.ts` a host written as a test. The
+`x-` rule is `EXTENSION_PREFIX` in `messages.ts`.
 
 ## Not in version 1
 
@@ -424,24 +479,23 @@ Left for later, as agreed in #175: models loaded by digest, live state (doors,
 lights, sun), a view-only 3D mode, taps reported to the host, and objects the
 host offers beside the catalogue.
 
-## Open questions
+## Answered questions
 
-Each question has the editor's present answer in italics; each is one place in
-the code.
+These were open when version 1 was built. The first host answered them in #175
+and the editor's behaviour stayed as it was in every case.
 
-1. **Size of `changed`.** A project with a tracing image or imported models can
-   be several megabytes, once per second. Is the whole project each time
-   acceptable, or should `load` be able to ask for `changed` without the
-   images? *Today: the whole project (`send` in `controller.ts`).*
-2. **Format on the way back.** `changed` and `done` always carry the web
-   project format. Does a host that loads with `plan` (handoff format) need
-   that format back as well? *Today: the web format only.*
-3. **Largest `load`.** We would refuse a message over 64 MB with `too-large`.
-   Is that enough? *Today: 64 MB (`MAX_LOAD_SIZE` in `messages.ts`).*
-4. **`name` and renaming.** With `name` given, the project cannot be renamed
-   in the editor. Should a host be able to allow renaming and read the new name
-   from `project.name`? *Today: `name` blocks renaming; without `name` the user
-   can rename and the new name is in `project.name`.*
+1. **Size of `changed`.** The whole project in every `changed`, images
+   included (`send` in `controller.ts`). The message stays inside one browser
+   tab, and the host acts only when the plan differs from the last one.
+2. **Format on the way back.** `changed` and `done` carry the web project
+   format only, also for a host that loads with `plan` (handoff format).
+3. **Largest `load`.** 64 MB (`MAX_LOAD_SIZE` in `messages.ts`).
+4. **`name` and renaming.** `name` blocks renaming: the name is the host's.
+   Without `name` the user can rename and the new name is in `project.name`.
 5. **Settings the user changes.** Language and theme changed inside the frame
-   last for the visit only. Should the editor report them to the host? *Today:
-   not reported.*
+   last for the visit and are not reported to the host.
+
+## Asked for, not in version 1
+
+- **`images: false` on `load`**, so that `changed` leaves out the images
+  stored in the project. The host that asked does not need it yet.

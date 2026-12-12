@@ -2,6 +2,9 @@ import type { PackageMapping, Project } from '$lib/models/types';
 import { resolveRoomGeometry } from '$lib/utils/roomDetection';
 import { roomHoles } from '$lib/utils/roomNesting';
 import { interiorRoomArea } from '$lib/utils/interiorArea';
+import { openingOutlines } from '$lib/utils/stairOpenings';
+import { stairFloors } from '$lib/utils/stairFloors';
+import { overlapping } from '$lib/utils/polygonCut';
 import { defaultFloorName } from '$lib/utils/floors';
 
 type ObjectMap = Record<string, any>;
@@ -33,7 +36,8 @@ const key = (id: string) => String(id).toLowerCase();
  * use the web's interior-face measurement, which excludes wall footprints
  * like the native raster fill. Rooms that are no longer enclosed have no
  * area and are counted in `roomsWithoutArea`; floor openings contribute
- * zero. The block is recomputed on every export and never read back.
+ * zero, and the opening a stair cuts in a floor is taken off the room it
+ * lies in, as in the editor. The block is recomputed on every export and never read back.
  */
 export function planStatistics(project: Project, plan: ObjectMap, mapping: PackageMapping): PlanStatisticsBlock {
   const defaults = plan.defaults ?? {};
@@ -42,10 +46,12 @@ export function planStatistics(project: Project, plan: ObjectMap, mapping: Packa
   for (const floor of project.floors) {
     const geometry = resolveRoomGeometry(floor);
     const holes = roomHoles(geometry.map(item => item.polygon));
+    // What the editor states: the holes stairs of this building cut in the floor are not floor.
+    const openings = openingOutlines(stairFloors(project, floor.id), floor.id);
     geometry.forEach((entry, i) => {
       const nativeId = mapping.find(m => m.kind === 'rooms' && m.floorId === floor.id && m.webId === entry.room.id)?.id;
       if (!nativeId) return;
-      areas.set(key(nativeId), entry.room.floorOpening ? 0 : interiorRoomArea(entry.polygon, holes[i], floor.walls));
+      areas.set(key(nativeId), entry.room.floorOpening ? 0 : interiorRoomArea(entry.polygon, holes[i], floor.walls, overlapping(entry.polygon, openings)));
     });
   }
   const walls: ObjectMap[] = plan.walls ?? [], openings: ObjectMap[] = plan.openings ?? [], furniture: ObjectMap[] = plan.furniture ?? [], rooms: ObjectMap[] = plan.rooms ?? [];

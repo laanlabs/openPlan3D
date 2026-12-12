@@ -1,7 +1,9 @@
-import { mkdir, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { benchmarkProject, benchmarkSizes } from '../tests/fixtures/render-benchmark.ts';
-const directory = resolve(process.argv[2] || '/tmp/openplan3d-render-fixtures');
+// Without an output directory: a new private one each run, never a fixed name in a shared temp folder.
+const directory = process.argv[2] ? resolve(process.argv[2]) : await mkdtemp(join(tmpdir(), 'openplan3d-render-fixtures-'));
 await mkdir(directory, { recursive: true });
 for (const size of Object.keys(benchmarkSizes)) {
   const path = resolve(directory, `${size}.openplan.json`);

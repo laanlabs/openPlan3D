@@ -1,10 +1,11 @@
 <script lang="ts">
+  import { stairFloors } from '$lib/utils/stairFloors';
   import { byElevation } from '$lib/utils/furnitureStacking';
   import { t, locale, translate } from '$lib/i18n';
   import { isDefaultNoteText } from '$lib/i18n/defaultTexts';
   import { decimalPoint } from '$lib/utils/decimalComma';
   import { connectedWallGroup } from '$lib/utils/scanAlignment';
-  import { openingDistances } from '$lib/utils/openingClearDistance';
+  import { openingDistances } from '$lib/utils/openingClearDistance'; import { wallRoomFace } from '$lib/utils/openingDistanceLines';
   import { dimensionAnchor, dimensionOffsetAt, lineEndAt, lineToolbarAnchor, moveLineEnd, translateLine, type LineEnd } from '$lib/utils/dimensionEditing';
   import { furnitureCaption } from '$lib/i18n/furnitureNames';
   import { multiSelectionBounds } from '$lib/utils/multiSelectionBounds';
@@ -16,15 +17,20 @@
   import { connectedWallEndpoints } from '$lib/utils/wallEditing';
   import { createDrawScheduler } from '$lib/utils/drawScheduler';
   import { setNorthAngle, moveNorthArrow, setNorthArrowShown } from '$lib/stores/project';
-  import { activeFloor, selectedTool, selectedElementId, selectedElementIds, selectedRoomId, addWall, addDoor, addWindow, updateWall, moveWallEndpoint, moveWallGeometryDuringDrag, updateDoor, updateWindow, addFurniture, moveFurniture, transformFurnitureDuringDrag, rotateFurniture, rotateSelection, setFurnitureRotation, scaleFurniture, removeElement, placingFurnitureId, placingRotation, placingDoorType, placingWindowType, detectedRoomsStore, duplicateDoor, duplicateWindow, duplicateFurniture, duplicateSelection, pasteSelection, moveWallParallel, splitWall, wallSplitIntersectsOpening, snapEnabled, placingStair, addStair, moveStair, updateStair, placingColumn, placingColumnShape, addColumn, moveColumn, updateColumn, calibrationMode, calibrationPoints, updateBackgroundImage, moveBackgroundImage, setBackgroundImage, canvasZoom, canvasMinimumZoom, canvasCamX, canvasCamY, panMode, showFurnitureStore, addGuide, moveGuide, removeGuide, beginUndoGroup, endUndoGroup, layerVisibility, updateRoom, addMeasurement, updateMeasurement, removeMeasurement, addAnnotation, removeAnnotation, updateAnnotation, addTextAnnotation, removeTextAnnotation, updateTextAnnotation, moveTextAnnotation, toggleFurnitureLock, toggleSelectionLock, createGroup, ungroupElements, findGroupForElement, placingEntourageId, addEntourageItem, moveEntourage, resizeEntourage, currentProject, elevationWallId, elevationPickMode, doorJoinMode, joinScanDoors, nudgeSelection, setOuterWallsLocked, type Tool } from '$lib/stores/project';
+  import { activeFloor, selectedTool, selectedElementId, selectedElementIds, selectedRoomId, addWall, addDoor, addWindow, updateWall, moveWallEndpoint, moveWallGeometryDuringDrag, updateDoor, updateWindow, addFurniture, moveFurniture, transformFurnitureDuringDrag, rotateFurniture, rotateSelection, setFurnitureRotation, scaleFurniture, removeElement, placingFurnitureId, placingRotation, placingDoorType, placingWindowType, detectedRoomsStore, duplicateDoor, duplicateWindow, duplicateFurniture, duplicateSelection, pasteSelection, moveWallParallel, splitWall, wallSplitIntersectsOpening, snapEnabled, placingStair, addStair, moveStair, transformStairDuringDrag, updateStair, placingColumn, placingColumnShape, addColumn, moveColumn, updateColumn, calibrationMode, calibrationPoints, updateBackgroundImage, moveBackgroundImage, setBackgroundImage, canvasZoom, canvasMinimumZoom, canvasCamX, canvasCamY, panMode, showFurnitureStore, addGuide, moveGuide, removeGuide, beginUndoGroup, endUndoGroup, layerVisibility, updateRoom, addMeasurement, updateMeasurement, removeMeasurement, addAnnotation, removeAnnotation, updateAnnotation, addTextAnnotation, removeTextAnnotation, updateTextAnnotation, moveTextAnnotation, toggleFurnitureLock, toggleSelectionLock, createGroup, ungroupElements, findGroupForElement, placingEntourageId, addEntourageItem, moveEntourage, resizeEntourage, currentProject, elevationWallId, elevationPickMode, doorJoinMode, joinScanDoors, nudgeSelection, setOuterWallsLocked, type Tool } from '$lib/stores/project';
   import { northArrowSelected } from '$lib/stores/northArrow';
   import { drawNorthArrow, hitTestNorthArrow, northAngleToward, northArrowBounds, northArrowPlacement } from '$lib/utils/northArrow';
   import type { Point, Wall, Door, Window as Win, FurnitureItem, Stair, Column, GuideLine, Measurement, Annotation, TextAnnotation, CustomEntourageDef } from '$lib/models/types';
   import type { Floor, Room } from '$lib/models/types';
   import { resolveRoomGeometry, roomLabelPosition, roomCentroid } from '$lib/utils/roomDetection';
   import { statedRoomAreas } from '$lib/utils/statedRoomArea';
+  import { openingOutlines, planVoids, stairsArrivingFromAbove } from '$lib/utils/stairOpenings';
+  import { drawArrivingStairs, drawStairVoids } from '$lib/utils/stairOpeningDraw';
+  import { drawStairHandles, stairGripAt, stairGripDrag, type StairGrip } from '$lib/utils/stairHandles';
+  import { drawSnapFaces, stairDragTarget, type SnapFace } from '$lib/utils/stairSnap';
   import { roomHoles } from '$lib/utils/roomNesting';
   import { getFloorBelow } from '$lib/utils/floors';
+  import { otherBuildingsUnderlay, fitWithOtherBuildings, type OtherBuildingsUnderlay } from '$lib/utils/otherBuildingsPlan';
   import { floorElementCount } from '$lib/utils/elementPlaces'; import { roomPolygonsStore } from '$lib/stores/roomGeometry';
   import { detectOuterWalls } from '$lib/utils/outerWalls';
   import { getMaterial } from '$lib/utils/materials';
@@ -307,6 +313,8 @@
   // far too costly for the per-frame redraws that dragging triggers.
   let floorBelowOuterIds = new Set<string>();
   let lastFloorBelowHash = '';
+  // Other buildings on this level (utils/buildings.ts): a grey underlay that cannot be selected or edited.
+  let otherBuildings: OtherBuildingsUnderlay = $state.raw(otherBuildingsUnderlay(null));
 
   const GRID = 20;
   const MAGNETIC_SNAP = 15;
@@ -324,6 +332,8 @@
   let currentGridSize: number = $state(25);
   let isPlacingStair: boolean = $state(false);
   let draggingStairId: string | null = $state(null);
+  let stairGrip = $state<StairGrip | null>(null); // a handle of the selected stair being dragged
+  let stairSnapFaces: SnapFace[] = []; // what the dragged stair sits flush against
   let stairDragOffset: Point = { x: 0, y: 0 };
   let isPlacingColumn: boolean = $state(false);
   let placingColShape: 'round' | 'square' = $state('round');
@@ -650,7 +660,7 @@
   // ── Delegating wrappers to extracted modules ──────────────────────────
 
   // In Edge to edge mode the two distances are clear distances, as in Properties (openingClearDistance.ts).
-  const openingSpans = (wall: Wall, opening: Door | Win) => openingDistances(wall, opening, currentFloor?.walls ?? [], dimSettings.wallMeasureMode);
+  const openingSpans = (wall: Wall, opening: Door | Win) => ({ ...openingDistances(wall, opening, currentFloor?.walls ?? [], dimSettings.wallMeasureMode), face: wallRoomFace(wall, opening.position, roomPolygons.values()) });
 
   function drawDoorDistanceDimensions(wall: Wall, door: Door) {
     _drawDoorDistanceDimensions(getCS(), wall, door, dimSettings, openingSpans(wall, door));
@@ -1052,14 +1062,30 @@
   }
 
   // Rooms as labelled: the area between wall faces when walls are measured edge to edge (issue #166).
-  let shownRoomsFor: { rooms: Room[]; mode: string; shown: Room[] } | null = null;
+  // A stair opening in this floor is not floor either (issue #183).
+  let shownRoomsFor: { rooms: Room[]; mode: string; open: string; shown: Room[] } | null = null;
   function shownRooms(): Room[] {
     const mode = dimSettings.wallMeasureMode;
-    if (mode !== 'edge' || !currentFloor) return detectedRooms;
-    if (shownRoomsFor?.rooms !== detectedRooms || shownRoomsFor.mode !== mode) {
-      shownRoomsFor = { rooms: detectedRooms, mode, shown: statedRoomAreas(detectedRooms.map(room => ({ room, polygon: roomPolygons.get(room.id) ?? [] })), currentFloor.walls, mode) };
+    if (!currentFloor) return detectedRooms;
+    const openings = openingOutlines(stairFloors(get(currentProject), currentFloor.id), currentFloor.id);
+    if (mode !== 'edge' && !openings.length) return detectedRooms;
+    const open = JSON.stringify(openings);
+    if (shownRoomsFor?.rooms !== detectedRooms || shownRoomsFor.mode !== mode || shownRoomsFor.open !== open) {
+      shownRoomsFor = { rooms: detectedRooms, mode, open, shown: statedRoomAreas(detectedRooms.map(room => ({ room, polygon: roomPolygons.get(room.id) ?? [] })), currentFloor.walls, mode, openings) };
     }
     return shownRoomsFor.shown;
+  }
+  /** The status line's total: the rooms as labelled, from the one computation the plan's labels use. The
+   *  arguments are what it depends on, so the line follows them. */
+  function statedTotal(..._dependsOn: unknown[]): number {
+    return shownRooms().reduce((sum, room) => sum + room.area, 0);
+  }
+  /** What stairs of other floors show on this one: openings they cut here, and Down stairs landing here. */
+  function stairsOfOtherFloors() {
+    const id = currentFloor?.id ?? '', floors = stairFloors(get(currentProject), id);
+    // A void is drawn where there is floor to open: over a room that has one (see openingsOverFloor).
+    const rooms = detectedRooms.filter(room => !room.floorOpening).map(room => ({ polygon: roomPolygons.get(room.id) ?? [], holes: roomHolePolygons.get(room.id) ?? [] })).filter(room => room.polygon.length >= 3);
+    return { voids: planVoids(floors, id, rooms), arriving: stairsArrivingFromAbove(floors, id).map(entry => entry.stair) };
   }
 
   function drawGuides() {
@@ -1069,6 +1095,7 @@
 
   function drawStair(stair: Stair, selected: boolean) {
     _drawStair(getCS(), stair, selected);
+    if (selected && stair.id === currentSelectedId) drawStairHandles(getCS(), stair, stairGrip?.handle === 'rotate' && geometryGestureStarted);
   }
 
   function drawColumn(col: Column, selected: boolean) {
@@ -1314,9 +1341,15 @@
     // are opaque, so an underlay drawn before them vanishes the moment the
     // storey encloses a room — which is immediately, now that a new floor
     // starts from the envelope below.
+    const otherFloorStairs = showStairs ? stairsOfOtherFloors() : null;
     if (layerVis.floorBelow && floorBelow) {
-      _drawFloorBelowGhost(getCS(), floorBelow, getFloorBelowOuterIds(floorBelow));
+      // A stair that shows in its void is drawn there, not a second time with the underlay.
+      const inVoids = new Set(otherFloorStairs?.voids.map(opening => opening.stair.id));
+      const below = inVoids.size ? { ...floorBelow, stairs: floorBelow.stairs?.filter(stair => !inVoids.has(stair.id)) } : floorBelow;
+      _drawFloorBelowGhost(getCS(), below, getFloorBelowOuterIds(floorBelow));
     }
+    for (const other of otherBuildings.floors) _drawFloorBelowGhost(getCS(), other, otherBuildings.wallIds);
+    if (otherFloorStairs) drawStairVoids(getCS(), otherFloorStairs);
     drawSnapPoints();
 
     if (layerVis.walls) {
@@ -1555,7 +1588,10 @@
       }
     }
 
+    drawSnapFaces(getCS(), stairSnapFaces);
+
     // Stairs
+    if (otherFloorStairs) drawArrivingStairs(getCS(), otherFloorStairs);
     if (showStairs && floor.stairs) {
       for (const stair of floor.stairs) {
         drawStair(stair, isSelected(stair.id));
@@ -1986,6 +2022,7 @@
     const unsubEnt2 = currentProject.subscribe((pr) => {
       customEntourageDefs = pr?.customEntourage;
       floorBelow = getFloorBelow(pr);
+      otherBuildings = otherBuildingsUnderlay(pr);
       queueInitialFit();
       markDirty();
     });
@@ -2137,7 +2174,7 @@
       return ids ? selectionContentBounds(floor,ids,options,detectedRooms) : planContentBounds(floor,options);
   }
 
-  function getFitBounds(fittedZoom = 1) {
+  function getOwnFitBounds(fittedZoom = 1) {
     const content = currentFloor && boundsForFloor(currentFloor, fittedZoom), north = content && northPlacement();
     if (content && north) {
       // Fit shows the north arrow with the plan.
@@ -2149,6 +2186,11 @@
         ...floorBelow, furniture: [], doors: [], windows: [], columns: [], entourage: [],
         measurements: [], annotations: [], textAnnotations: [], backgroundImage: undefined,
       }, fittedZoom));
+  }
+
+  /** The plan with the other buildings on its level: what "Show whole plan" and the first view fit. */
+  function getFitBounds(fittedZoom = 1) {
+    return fitWithOtherBuildings(getOwnFitBounds(fittedZoom), otherBuildings, floor => boundsForFloor(floor, fittedZoom));
   }
 
   function visibleCanvasHeight() {
@@ -2726,6 +2768,8 @@
           return;
         }
       }
+      stairGrip = e.ctrlKey || e.metaKey ? null : stairGripAt(wp, currentFloor?.stairs, currentSelectedId, zoom);
+      if (stairGrip) return;
       // Entourage resize handle (SE corner of the selected item)
       const selEnt = currentFloor?.entourage?.find(en => en.id === currentSelectedId);
       if (!e.ctrlKey && !e.metaKey && selEnt && !selEnt.locked) {
@@ -3018,7 +3062,7 @@
     }
 
     if ((draggingWallEndpoint || draggingWallParallel || draggingCurveHandle || draggingRoomId
-      || draggingStairId || draggingColumnId || draggingTextAnnotationId || draggingDimension || draggingMultiSelect
+      || draggingStairId || stairGrip || draggingColumnId || draggingTextAnnotationId || draggingDimension || draggingMultiSelect
       || draggingDoorId || draggingWindowId || draggingGuideId || draggingEntourageId || resizingEntourageId || draggingBackground) && !geometryGestureStarted) {
       // A press inside a room selects it; the room moves only once the pointer has clearly travelled.
       // The tracing image likewise: a press meant for a selection rectangle must not shift it.
@@ -3226,9 +3270,15 @@
       const basePos = { x: mousePos.x - columnDragOffset.x, y: mousePos.y - columnDragOffset.y };
       moveColumn(draggingColumnId, { x: snap(basePos.x), y: snap(basePos.y) });
     }
+    if (stairGrip) transformStairDuringDrag(stairGrip.original.id, stairGripDrag(stairGrip, mousePos, shiftDown, zoom));
     if (draggingStairId && currentFloor?.stairs) {
       const basePos = { x: mousePos.x - stairDragOffset.x, y: mousePos.y - stairDragOffset.y };
-      moveStair(draggingStairId, { x: snap(basePos.x), y: snap(basePos.y) });
+      // Flush to wall faces, columns and furniture (Settings > Snap to Walls); Alt moves it freely.
+      // Only what is shown is an obstacle: a hidden layer's walls, columns or furniture do not catch the stair.
+      const shownFloor = { stairs: currentFloor.stairs, walls: layerVis.walls ? currentFloor.walls : [], columns: layerVis.columns ? currentFloor.columns : [], furniture: showFurniture ? currentFloor.furniture : [] };
+      const target = stairDragTarget(shownFloor, draggingStairId, basePos, snap, currentSnapToWalls, e.altKey);
+      stairSnapFaces = target.faces;
+      moveStair(draggingStairId, target.position);
     }
     if (draggingEntourageId) {
       const basePos = { x: mousePos.x - dragOffset.x, y: mousePos.y - dragOffset.y };
@@ -3397,7 +3447,7 @@
     draggingFurnitureId = null;
     draggingEntourageId = null;
     resizingEntourageId = null;
-    draggingStairId = null;
+    draggingStairId = null; stairGrip = null; stairSnapFaces = [];
     draggingColumnId = null;
     draggingBackground = null;
     draggingDoorId = null;
@@ -4465,7 +4515,7 @@
     draggingWallParallel ? 'move' :
     draggingCurveHandle ? 'crosshair' :
     draggingWallEndpoint ? 'crosshair' :
-    draggingHandle === 'rotate' ? 'grabbing' :
+    draggingHandle === 'rotate' || stairGrip?.handle === 'rotate' ? 'grabbing' :
     (draggingHandle === 'resize-t' || draggingHandle === 'resize-b') ? 'ns-resize' :
     (draggingHandle === 'resize-l' || draggingHandle === 'resize-r') ? 'ew-resize' :
     draggingHandle?.startsWith('resize') ? 'nwse-resize' :
@@ -4612,7 +4662,7 @@
     />
   {/if}
   <!-- Empty state hint -->
-  {#if currentFloor && !hasPlanContent(currentFloor) && !(layerVis.floorBelow && floorBelow && hasPlanContent(floorBelow))}
+  {#if currentFloor && !hasPlanContent(currentFloor) && !(layerVis.floorBelow && floorBelow && hasPlanContent(floorBelow)) && !otherBuildings.floors.length}
     {@const [beforeKey, afterKey = ''] = $t('canvasHints.draw').split('{key}')}
     <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
       <div class="text-center opacity-60">
@@ -4641,7 +4691,7 @@
    <div data-testid="plan-facts" class="flex gap-x-3 gap-y-2 bg-white/80 rounded px-2 py-1 md:flex-wrap md:max-h-6 md:overflow-hidden md:shrink! md:min-w-0">
     {#if detectedRooms.length > 0}
       <span>{$t(detectedRooms.length === 1 ? 'canvasStatus.roomsOne' : 'canvasStatus.roomsMany', { count: detectedRooms.length })}</span>
-      <span>{formatArea(statedRoomAreas(detectedRooms.map(room => ({ room, polygon: roomPolygons.get(room.id) ?? [] })), currentFloor?.walls ?? [], $projectSettings.wallMeasureMode).reduce((s, r) => s + r.area, 0), $projectSettings.units)}</span>
+      <span>{formatArea(statedTotal(detectedRooms, $currentProject, $projectSettings.wallMeasureMode), $projectSettings.units)}</span>
       <span class="text-gray-300">|</span>
     {/if}
     {#if currentFloor}

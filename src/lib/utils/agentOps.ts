@@ -1,3 +1,6 @@
+import { openingOutlines } from './stairOpenings';
+import { stairFloors } from './stairFloors';
+import { statedRooms } from './statedRoomArea';
 import type { Project } from '$lib/models/types';
 import { readProject } from '$lib/utils/projectValidation';
 
@@ -95,11 +98,16 @@ export function leanProject(project: Project): Record<string, unknown> {
 export function summarizeProject(project: Project) {
   return {
     id: project.id, name: project.name, activeFloorId: project.activeFloorId, updatedAt: project.updatedAt,
-    floors: (project.floors as any[]).map(f => ({
-      id: f.id, name: f.name, level: f.level, elevation: f.elevation,
-      counts: Object.fromEntries(ELEMENT_COLLECTIONS.map(c => [c, Array.isArray(f[c]) ? f[c].length : 0]).filter(([, n]) => n)),
-      rooms: (f.rooms ?? []).map((r: any) => ({ id: r.id, name: r.name, area: r.area })),
-    })),
+    floors: (project.floors as any[]).map(f => {
+      // The area the editor states: less the opening a stair cuts in this floor. The stored value otherwise.
+      const openings = openingOutlines(stairFloors(project, f.id), f.id);
+      const stated = openings.length ? new Map(statedRooms(f, 'centerline', [], openings).map(room => [room.id, room.area])) : null;
+      return {
+        id: f.id, name: f.name, level: f.level, elevation: f.elevation,
+        counts: Object.fromEntries(ELEMENT_COLLECTIONS.map(c => [c, Array.isArray(f[c]) ? f[c].length : 0]).filter(([, n]) => n)),
+        rooms: (f.rooms ?? []).map((r: any) => ({ id: r.id, name: r.name, area: stated?.get(r.id) ?? r.area })),
+      };
+    }),
   };
 }
 

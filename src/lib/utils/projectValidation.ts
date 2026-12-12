@@ -5,6 +5,11 @@ import { validateCustomModelDefinitions } from './customModelDefinitions';
 import { MAX_FURNITURE_ELEVATION } from './furnitureElevation';
 import { isDoorFrameColor } from './doorStyle';
 import { MAX_STAIR_HEIGHT, MIN_STAIR_HEIGHT } from './stairLevels';
+import { MAX_SAVED_VIEWS, MAX_VIEW_COORDINATE, MAX_VIEW_FOV, MIN_VIEW_FOV, cleanViewName, pruneSavedViews } from './savedViews';
+
+/** More buildings than any plot holds; a longer list is a damaged file. */
+export const MAX_BUILDINGS = 500;
+import { MAX_WINDERS, MIN_WINDERS } from './stairWinder';
 
 /** Read untrusted native files without mutating their input or the active editor. */
 export function readProject(value: unknown): Project {
@@ -152,10 +157,11 @@ export function readProject(value: unknown): Project {
       positioned(item, path); positive(item.width, `${path}.width`); positive(item.depth, `${path}.depth`);
       if (!Number.isSafeInteger(item.riserCount) || item.riserCount < 1) fail(`${path}.riserCount`, 'must be a positive integer');
       defaults(item, { stairType: 'straight', direction: 'up' });
-      choice(item.stairType, ['straight', 'l-shaped', 'u-shaped', 'spiral'], `${path}.stairType`); choice(item.direction, ['up', 'down'], `${path}.direction`);
+      choice(item.stairType, ['straight', 'l-shaped', 'u-shaped', 'spiral', 'winder'], `${path}.stairType`); choice(item.direction, ['up', 'down'], `${path}.direction`);
       // Unset is the automatic rise; a saved null is not a height.
       if (item.height !== undefined) number(item.height, `${path}.height`, MIN_STAIR_HEIGHT, MAX_STAIR_HEIGHT);
-      booleans(item, ['flipped'], path);
+      booleans(item, ['flipped', 'closedAbove'], path);
+      if (item.winders !== undefined && (!Number.isSafeInteger(item.winders) || item.winders < MIN_WINDERS || item.winders > MAX_WINDERS)) fail(`${path}.winders`, `must be a whole number from ${MIN_WINDERS} to ${MAX_WINDERS}`);
     });
     elements('columns', (item, path) => {
       positioned(item, path); positive(item.diameter, `${path}.diameter`); number(item.height, `${path}.height`, 0);
@@ -191,6 +197,43 @@ export function readProject(value: unknown): Project {
       const bg = record(floor.backgroundImage, `${path}.backgroundImage`), bgPath = `${path}.backgroundImage`;
       text(bg.dataUrl, `${bgPath}.dataUrl`, true); positioned(bg, bgPath); positive(bg.scale, `${bgPath}.scale`);
       defaults(bg, { opacity: 0.4, locked: false }); number(bg.opacity, `${bgPath}.opacity`, 0, 1); booleans(bg, ['locked'], bgPath);
+    }
+  }
+  if (project!.savedViews === null) delete project!.savedViews; // null is read as absent
+  if (project!.savedViews !== undefined) {
+    // Web-only saved 3D views (docs/project-package-v1.md). Plan centimetres; z is the height above the view's floor.
+    const seen = new Set<string>();
+    for (const [i, view] of list(project!, 'savedViews', 'document').entries()) {
+      const path = `savedViews[${i}]`; record(view, path); text(view.id, `${path}.id`, true);
+      if (seen.has(view.id)) fail(`${path}.id`, 'duplicates another saved view');
+      seen.add(view.id); text(view.name, `${path}.name`, true); view.name = cleanViewName(view.name); text(view.floorId, `${path}.floorId`, true);
+      choice(view.mode, ['walk', 'orbit'], `${path}.mode`);
+      for (const key of ['position', 'target']) {
+        record(view[key], `${path}.${key}`);
+        for (const axis of ['x', 'y', 'z']) number(view[key][axis], `${path}.${key}.${axis}`, -MAX_VIEW_COORDINATE, MAX_VIEW_COORDINATE);
+      }
+      if (['x', 'y', 'z'].every(axis => view.position[axis] === view.target[axis])) fail(`${path}.target`, 'must differ from the position');
+      number(view.fov, `${path}.fov`, MIN_VIEW_FOV, MAX_VIEW_FOV);
+      booleans(view, ['allFloors', 'seeThroughWalls'], path);
+      if (view.otherFloors !== undefined) choice(view.otherFloors, ['translucent', 'solid'], `${path}.otherFloors`);
+    }
+    // A view does not outlive its floor (one deleted on iPhone, say), and an empty list is no list.
+    pruneSavedViews(project! as Project);
+    // Too many or too long is not a reason to refuse a plan: names are cut to the editor's one line, the list to its limit.
+    if (project!.savedViews?.length > MAX_SAVED_VIEWS) project!.savedViews.length = MAX_SAVED_VIEWS;
+  }
+  // `buildings`, `activeBuildingId` and `floors[].buildingId` were a host's own fields before the editor read them
+  // (utils/buildings.ts), so a file that opened then must open now: a value of the wrong shape (null, not a list, an
+  // entry without a text id, a name that is not text) is passed over and kept as written. Refused is only what
+  // would mislead the editor: two usable entries with one id, or an absurd list.
+  if (Array.isArray(project!.buildings)) {
+    if (project!.buildings.length > MAX_BUILDINGS) fail('buildings', 'has too many entries');
+    const seen = new Set<string>();
+    for (const [i, building] of project!.buildings.entries()) {
+      const id = building && typeof building === 'object' && !Array.isArray(building) ? building.id : undefined;
+      if (typeof id !== 'string' || id === '') continue;
+      if (seen.has(id)) fail(`buildings[${i}].id`, 'duplicates another building');
+      seen.add(id);
     }
   }
   if (project!.activeFloorId !== undefined) text(project!.activeFloorId, 'activeFloorId');

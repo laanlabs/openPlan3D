@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { escapeRegExp } from '../fixtures/escape-regexp';
 import { elementRow, unfoldElementList } from './helpers/element-list';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -68,7 +69,7 @@ for (const width of [1440, 390]) test(`modal focus and keys preserve the selecte
     for (const key of ['Delete', 'Backspace', 'w', 'r', 'l', 'ControlOrMeta+z']) {
       await page.keyboard.press(key);
       await focusInside(page, name); // Catch navigation at its triggering key.
-      await expect(page).toHaveURL(new RegExp(`/editor\\?id=${id}$`));
+      await expect(page).toHaveURL(new RegExp(`/editor\\?id=${escapeRegExp(id)}$`));
     }
     for (const key of ['Tab', 'Tab', 'Shift+Tab']) {
       await page.keyboard.press(key); await focusInside(page, name);
@@ -84,7 +85,7 @@ for (const width of [1440, 390]) test(`modal focus and keys preserve the selecte
   }
   // Editor deletion and undo resume after the dialog has gone away.
   await page.getByRole('button', { name: 'Save', exact: true }).press('Backspace');
-  await expect(page).toHaveURL(new RegExp(`/editor\\?id=${id}$`));
+  await expect(page).toHaveURL(new RegExp(`/editor\\?id=${escapeRegExp(id)}$`));
   await expect(page.getByRole('application')).toContainText('3 walls');
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(page.getByRole('application')).toContainText('4 walls');

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { escapeRegExp } from '../fixtures/escape-regexp';
 import { readFile } from 'node:fs/promises';
 
 // The five house templates open as homes with the rooms their descriptions promise (issue #172).
@@ -41,7 +42,7 @@ const settled = (page: Page) => page.evaluate(() => new Promise<void>(resolve =>
 async function openTemplate(page: Page, name: string) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Templates', exact: true }).click();
-  await page.getByRole('button', { name: new RegExp(name) }).click();
+  await page.getByRole('button', { name: new RegExp(escapeRegExp(name)) }).click();
   await expect(page.getByTitle('Click to rename', { exact: true })).toHaveText(name);
   await expect(page.locator('canvas[aria-label="Floor plan editor canvas"]')).toBeVisible();
 }

@@ -1,0 +1,182 @@
+{
+ "id": "stairs-two-floors",
+ "name": "Stairs on two floors",
+ "floors": [
+  {
+   "id": "f0",
+   "name": "Ground Floor",
+   "level": 0,
+   "walls": [
+    {
+     "id": "n",
+     "start": {
+      "x": 0,
+      "y": 0
+     },
+     "end": {
+      "x": 500,
+      "y": 0
+     },
+     "thickness": 20,
+     "height": 250,
+     "color": "#94a3b8"
+    },
+    {
+     "id": "e",
+     "start": {
+      "x": 500,
+      "y": 0
+     },
+     "end": {
+      "x": 500,
+      "y": 400
+     },
+     "thickness": 20,
+     "height": 250,
+     "color": "#94a3b8"
+    },
+    {
+     "id": "s",
+     "start": {
+      "x": 500,
+      "y": 400
+     },
+     "end": {
+      "x": 0,
+      "y": 400
+     },
+     "thickness": 20,
+     "height": 250,
+     "color": "#94a3b8"
+    },
+    {
+     "id": "w",
+     "start": {
+      "x": 0,
+      "y": 400
+     },
+     "end": {
+      "x": 0,
+      "y": 0
+     },
+     "thickness": 20,
+     "height": 250,
+     "color": "#94a3b8"
+    }
+   ],
+   "rooms": [],
+   "doors": [
+    {
+     "id": "entrance",
+     "wallId": "s",
+     "position": 0.5,
+     "width": 92,
+     "height": 210,
+     "type": "single",
+     "swingDirection": "left",
+     "opensInward": true
+    }
+   ],
+   "windows": [],
+   "furniture": [],
+   "stairs": [
+    {
+     "id": "stair",
+     "position": {
+      "x": 70,
+      "y": 200
+     },
+     "rotation": 0,
+     "width": 100,
+     "depth": 300,
+     "riserCount": 16,
+     "direction": "up",
+     "stairType": "straight"
+    }
+   ],
+   "columns": [],
+   "guides": [],
+   "measurements": [],
+   "annotations": [],
+   "textAnnotations": [],
+   "groups": []
+  },
+  {
+   "id": "f1",
+   "name": "First Floor",
+   "level": 1,
+   "walls": [
+    {
+     "id": "u-n",
+     "start": {
+      "x": 0,
+      "y": 0
+     },
+     "end": {
+      "x": 500,
+      "y": 0
+     },
+     "thickness": 20,
+     "height": 250,
+     "color": "#94a3b8"
+    },
+    {
+     "id": "u-e",
+     "start": {
+      "x": 500,
+      "y": 0
+     },
+     "end": {
+      "x": 500,
+      "y": 400
+     },
+     "thickness": 20,
+     "height": 250,
+     "color": "#94a3b8"
+    },
+    {
+     "id": "u-s",
+     "start": {
+      "x": 500,
+      "y": 400
+     },
+     "end": {
+      "x": 0,
+      "y": 400
+     },
+     "thickness": 20,
+     "height": 250,
+     "color": "#94a3b8"
+    },
+    {
+     "id": "u-w",
+     "start": {
+      "x": 0,
+      "y": 400
+     },
+     "end": {
+      "x": 0,
+      "y": 0
+     },
+     "thickness": 20,
+     "height": 250,
+     "color": "#94a3b8"
+    }
+   ],
+   "rooms": [],
+   "doors": [],
+   "windows": [],
+   "furniture": [],
+   "stairs": [],
+   "columns": [],
+   "guides": [],
+   "measurements": [],
+   "annotations": [],
+   "textAnnotations": [],
+   "groups": []
+  }
+ ],
+ "activeFloorId": "f0",
+ "createdAt": "2026-12-04T12:00:00.000Z",
+ "updatedAt": "2026-12-04T12:00:00.000Z"
+}

@@ -19,7 +19,16 @@ A flat, versioned package has these entries:
 
 Both producers also write a derived `statistics` object inside `plan.json`
 (`version` 1, `units` "metres", `totals`, per-level `levels`, per-room `rooms`
-with `floorArea` omitted when unmeasured, and `costs`). It is computed from the
+with `floorArea` omitted when unmeasured, and `costs`). In a web export a
+room's `floorArea` (and `livingArea`) leaves out the opening a building stair
+cuts in that floor, as the editor's own figures do; the native app does not
+know building stairs and states the whole room. The stored room `area` in
+`web.json` is the centre-line area and is never reduced. One known difference
+remains: the assistant handoff states a room's ceiling area as its floor area,
+so a room with a stair opening in its floor is given a ceiling smaller by the
+opening, and the room below, whose ceiling has the hole, a whole one. Telling
+them apart needs a second per-room figure in `statistics`, which is a format
+change and was not made. It is computed from the
 plan on every export and replaces any carried copy; importers ignore it, the
 web `baseline.json` never includes it, and native editor saves drop it. Room
 areas use each app's interior-face measurement (wall footprints excluded), so
@@ -57,7 +66,7 @@ Shared edits include wall endpoints, thickness and uniform height; door/window g
 
 New web exports mark `baseline.json` with `openplanItemDetailsVersion: 1`. For legacy exports without that marker, the current native metadata overrides stale detail fields retained by older web clients. Unknown marker versions are rejected before persistence.
 
-Web returns compare the current native projection with its saved baseline and apply only changed shared properties to `web.json`. Unchanged web fields therefore survive, including floor elevations, curves, sloped wall heights, textures, stairs (with a custom height or flip), columns, dimensions, groups, custom imagery, mirrored/scaled furniture and unknown extensions. A changed native wall height sets both endpoint heights on return. Furniture dimension changes account for existing web scale/mirroring on all three axes. Unknown native materials/styles and other fields remain in the native source. Unchanged native defaults and pin-vs-styled-label choices remain unchanged on web return exports.
+Web returns compare the current native projection with its saved baseline and apply only changed shared properties to `web.json`. Unchanged web fields therefore survive, including floor elevations, curves, sloped wall heights, textures, stairs (with a custom height, a flip, a closed opening `closedAbove`, or the type `winder` and its `winders` count), columns, dimensions, groups, custom imagery, mirrored/scaled furniture and unknown extensions. A changed native wall height sets both endpoint heights on return. Furniture dimension changes account for existing web scale/mirroring on all three axes. Unknown native materials/styles and other fields remain in the native source. Unchanged native defaults and pin-vs-styled-label choices remain unchanged on web return exports.
 
 The catalogs and feature sets are not yet identical. iPhone displays straight, uniform-height walls and simplified furniture; it does not edit web floor elevations, wall curves/slopes, arbitrary web opening styles or web-only annotations. Unsupported furniture uses a basic web preview while retaining its original native category. Room labels without a detected enclosure remain preserved, though the web cannot draw an enclosed room fill for them. Photos, per-item notes, furniture/opening prices, room ceiling overrides/classification and wall construction materials are editable in the web Item details panel and on iPhone. Rooms can be selected from Layers, including retained native labels without a detected enclosure. Construction material and room ceiling metadata travel to iPhone; web wall colors, textures and endpoint heights remain separately editable. The import previews disclose these limits. Use the current web release to edit these fields; older releases retain them but do not provide their editing controls.
 
@@ -89,20 +98,53 @@ A host app or a fork may add its own fields to the web project (the JSON export 
 the project itself, on a floor, or on a wall, door, window or other element. The editor does not
 read them and does not show them, but it keeps them: they survive opening the file, editing,
 undo and redo, saving, the JSON export and the package's `web.json`. For example, a file with
-`buildings`, `site`, `floors[].buildingId` or `floors[].roof` comes back with those fields unchanged.
+`site` or `floors[].roof` comes back with those fields unchanged, and so does a field the editor
+does not read inside something it does read (`ifcClass` or `links` in a building).
 
 What to expect:
 
 - Unknown fields are not validated. A later editor version may start using a name; pick names
-  that are unlikely to collide, or tell us in an issue which ones you use.
+  that are unlikely to collide, or tell us in an issue which ones you use. A name that starts
+  with `x-` is safe: the editor will never define a web project field with that prefix
+  ([embed mode, Extensions](embedding-v1.md#extensions)).
 - A copy carries them along: a duplicated element or a floor added as a copy has the same unknown
   fields as its source, including any ID stored inside them.
 - Deleting an element deletes its unknown fields with it.
 - They stay in the web project only. They are not written to the native `plan.json`, the handoff
   file or the interchange format.
-- A known field with an invalid value is still rejected when the file is opened.
+- A known field with an invalid value is still rejected when the file is opened. The fields of
+  [several buildings](#several-buildings-on-one-plot) are the exception: they are read forgivingly.
 
 `tests/project-unknown-fields.test.ts` holds this rule.
+
+## Several buildings on one plot
+
+Optional fields of the web project (JSON export and `web.json`), first written by an outside host
+(issue #176). The editor reads and shows them; it does not yet create or change buildings.
+`tests/fixtures/plot-two-buildings.openplan.json` is the reference example.
+
+| Field | Meaning | The editor |
+|---|---|---|
+| `buildings: [{ id, name, … }]` | The buildings on the plot, in order. Absent or empty: the project is one building, as before. | Reads `id` and `name`. An entry is used when it is an object with a nonempty text `id`; any other entry is passed over. A `name` that is not text counts as no name ("Building 2"). Other fields in an entry (`ifcClass`, `links`, …) are kept, not read. Never adds, removes or reorders entries. |
+| `floors[].buildingId` | The building the floor stands in. | Reads it. Absent, empty, `null` or not text: the first building. The site's `id`: the plot's own floor. Anything else: listed under "Other floors", and kept. Writes it on a floor it adds in a building whose floors name it; a floor added where the active floor has no `buildingId` gets none. |
+| `activeBuildingId` | The building last shown. | Not read: any value opens. Written (as text) whenever the active floor changes, in a project that has `buildings`: the active floor's `buildingId`, or the first building's `id` for a floor without one. When the file's `activeBuildingId` and `activeFloorId` disagree, `activeFloorId` decides what is shown. A change of view, like `activeFloorId`: no undo step, saved with the next save. |
+| `site` | The plot: `id`, `name`, `boundary`, … | Kept as a whole and not validated. Only `site.id` and `site.name` are looked at, to list the plot's floor under its name. |
+| `floors[].roof` | A roof over the floor's walls. | Kept, not read. A floor the editor adds has no `roof`. |
+
+Reading these fields is forgiving, because they were a host's own before the editor read them: a
+file that opened then opens now. A value of the wrong shape is passed over as if it were absent and
+is kept as written, `null` included: `buildings` that is `null` or not a list (the project is then
+one building), an entry that is not an object or has no text `id`, a `name` or `buildingId` that is
+not text. The editor does not tidy such values away; `activeBuildingId` alone is replaced, the next
+time the active floor changes. Only two things are refused when the file is opened, since the editor
+could not show them truthfully: two usable entries with the same `id`, and more than 500 entries.
+
+All floors of all buildings share one coordinate system. `floors[].level` and `elevation` count
+within a building: a floor added to a building gets the next level of that building.
+
+These fields stay in the web project. The native `plan.json`, the handoff file and the interchange
+format have no buildings: every floor is written as a storey, and floors that share a level get
+the next free story index, in file order (in the example: plot 0, house 1, garage 2, walkway 3).
 
 ## Contract fixtures and release verification
 
@@ -175,6 +217,48 @@ clockwise from the plan's up direction, 0 ≤ angle < 360, whether its arrow is 
 (absent = shown) and where the arrow is in plan centimetres (absent = automatic)) has no
 native slot. It stays in `web.json` and survives package returns; `plan.json` does not
 carry it and the iPhone app draws no north arrow.
+
+Web project `savedViews` (saved 3D views, issue #182) has no native slot. It stays in
+`web.json` and survives package returns; `plan.json` does not carry it and the iPhone app
+ignores it. Absent or empty = no saved views. Each entry:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | nonempty text, unique in the list | Given when the view is created (`view-` and eight characters from `0-9a-z`) and never changed afterwards: renaming and updating keep it. Hosts may refer to a view by it. |
+| `name` | nonempty text | Shown in the list. The editor writes one line of at most 60 characters. |
+| `floorId` | text | The `id` of the floor the view belongs to. |
+| `mode` | `"walk"` or `"orbit"` | `walk`: standing at eye height in Walkthrough Mode. `orbit`: the outside view. |
+| `position` | `{ x, y, z }` | Where the camera is. `x` and `y` are plan centimetres as on the 2D plan; `z` is the height in centimetres above the surface of the view's floor. Each within ±1,000,000. |
+| `target` | `{ x, y, z }` | The point the camera looks at, same units. In `orbit` it is also the point the view turns around; in `walk` the editor writes a point 100 cm ahead. Must differ from `position`. |
+| `fov` | number, 10–120 | Vertical field of view in degrees. The editor writes 50. |
+| `allFloors` | boolean, optional | `true` = every floor is shown stacked. Absent = the view's floor alone. |
+| `otherFloors` | `"translucent"` or `"solid"`, optional | How the other floors are drawn while stacked. Absent = translucent. Written only with `allFloors`. |
+| `seeThroughWalls` | boolean, optional | `true` = walls are drawn see-through. Absent = solid. |
+
+Reading is lenient where a file is merely unusual, and the editor then writes the file back
+as it read it:
+
+- `"savedViews": null` is read as absent.
+- A `name` is brought to the editor's form: line breaks and runs of spaces become one space,
+  the ends are trimmed, and anything after 60 characters is cut. A name that is blank after
+  that is refused.
+- More than 100 entries: the first 100 in file order (after the entries of missing floors
+  are dropped, see below) are kept and the rest are dropped. Every entry is still checked.
+- A `walk` view whose `position.z` is outside 80–220 cm (the Eye Height slider) is kept in
+  the file as written and shown at the nearest height in that range, looking in the same
+  direction.
+- A view's eye height and `fov` apply while the view is shown. The user's own eye height and
+  field of view return when they leave it: on leaving or entering Walkthrough Mode, Top-Down
+  View, a change of floor, opening another view, or leaving 3D. Turning the outside view by
+  hand keeps the view's `fov`.
+
+A file with an entry that breaks the table's rules is refused, like any other invalid element. One
+exception: an entry whose `floorId` names no floor of the project is dropped when the file is
+read, because a floor can be deleted on iPhone while `web.json` still lists its views. The
+editor removes a floor's views when the floor is removed. Fields it does not know are kept on
+the entry. Heights are measured from the floor's surface, so a view stays right when floor
+elevations change. In a walking view the eye height is `position.z`; a view that looks
+straight up or down comes back without its compass direction.
 
 Native focused tests and web package/category tests pass. Actual cross-platform
 UI/package height qualification and broader regression results remain tracked in

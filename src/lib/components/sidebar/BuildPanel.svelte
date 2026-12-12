@@ -16,6 +16,7 @@
   import { createProjectFromRoomPlan, extractRoomJsonFromZip, importRoomPlanFloors, interchangeStateFromRoomPlan, roomPlanImportOptions, roomPlanStoryIndices, validateRoomPlan, ORTHO_VERSION } from '$lib/utils/roomplanImport';
   import { addRoomPlanFloorToFloor, addRoomPlanFloorsToProject, currentProject, selectImportedElements } from '$lib/stores/project';
   import { orderedFloors } from '$lib/utils/floors';
+  import { floorsOfBuilding } from '$lib/utils/buildings';
   import { selectableContentIds, type AddedContent } from '$lib/utils/roomplanMerge';
   import { interchangeProjectName } from '$lib/utils/interchange';
   import { roomPlanImportName } from '$lib/utils/defaultNames';
@@ -44,7 +45,7 @@
   let importStoreyCount = $state(1);
   let importFloorId = $state('');
   /** The open plan's floors, lowest first, as the floor switcher lists them. */
-  const importFloors = $derived($currentProject ? orderedFloors($currentProject.floors).map(entry => entry.floor) : []);
+  const importFloors = $derived($currentProject ? orderedFloors(floorsOfBuilding($currentProject, $currentProject.activeFloorId)).map(entry => entry.floor) : []);
 
   function setTool(tool: Tool) {
     if (tool === 'measure' || tool === 'annotate') activateMeasurementTool(tool);

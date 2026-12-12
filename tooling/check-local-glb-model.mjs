@@ -1,6 +1,8 @@
 import { build } from 'esbuild';
 import { chromium, firefox, webkit } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 
 const bundle = await build({ stdin: { contents: `
@@ -11,6 +13,8 @@ const bundle = await build({ stdin: { contents: `
   format: 'iife', globalName: 'modelQA', platform: 'browser', external: ['*?url'] });
 const bytes = [...await readFile('tests/fixtures/local-model-textured-box.glb')];
 const engines = { chromium, firefox, webkit };
+// Screenshots go to a new private directory each run, not to fixed names in a shared temp folder.
+const screenshots = await mkdtemp(join(tmpdir(), 'openplan-custom-model-'));
 const selected = process.argv.slice(2);
 for (const name of selected.length ? selected : Object.keys(engines)) {
   assert.ok(engines[name], `Unknown browser ${name}`);
@@ -55,7 +59,9 @@ for (const name of selected.length ? selected : Object.keys(engines)) {
     assert.ok(rendered.foregroundPixels > 500 && rendered.foregroundPixels < 60_000, 'Expected visible model pixels');
     assert.equal(rendered.glError, 0);
     assert.ok(rendered.memory.textures >= 1 && rendered.memory.geometries >= 1);
-    await page.screenshot({ path: `/tmp/openplan-custom-model-${name}.png` });
+    const screenshot = join(screenshots, `${name}.png`);
+    await page.screenshot({ path: screenshot });
+    console.log(`Screenshot: ${screenshot}`);
     const released = await page.evaluate(async () => {
       const { owner, renderer, scene, camera, tracked, originalListener, bytes } = globalThis.loadedModelQA;
       function release(model) {

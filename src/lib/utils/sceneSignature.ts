@@ -1,7 +1,9 @@
+import { stairFloors } from './stairFloors';
 import type { Floor, Project } from '$lib/models/types';
 import type { ProjectSettings } from '$lib/stores/settings';
 import { floorBelow, stairRises } from './stairLevels';
 import type { StackedFloorsStyle } from './floorStack';
+import { stairCuts, stairsArrivingFromAbove } from './stairOpenings';
 
 function renderedFloor(floor: Floor) {
   // These fields belong to the 2D canvas. In particular, never walk embedded
@@ -17,6 +19,16 @@ function renderedFloor(floor: Floor) {
   };
 }
 
+/** What stairs do to the active floor shown alone: holes in its slab and ceiling, the stairs seen through
+ *  them, and Down stairs arriving from above. Nothing when no stair joins this floor to another. */
+function stairsOfOtherFloors(project: Project, floor: Floor) {
+  const floors = stairFloors(project, floor.id);
+  const cuts = stairCuts(floors, floor.id), arriving = stairsArrivingFromAbove(floors, floor.id);
+  if (!cuts.floor.length && !cuts.ceiling.length && !arriving.length) return {};
+  return { stairOpenings: { cuts, arriving, rises: stairRises(floors, floor.id),
+    below: cuts.floor.length ? floorBelow(floors, floor.id)?.stairs ?? [] : [] } };
+}
+
 /** A value snapshot also detects in-place edits and history's cloned objects.
  * Keep all other floor/item fields conservatively: geometry, finish overrides,
  * room labels, elevations and future render fields must still invalidate. */
@@ -28,8 +40,9 @@ export function sceneSignature(project: Project, floor: Floor, stacked: boolean,
     customModels: project.customModels,
     floors: (stacked ? project.floors : [floor]).map(renderedFloor),
     // Stairs reach the neighbouring floors, so their elevations matter even on the active floor alone.
-    ...(!stacked && floor.stairs?.length ? { stairRises: stairRises(project.floors, floor.id) } : {}),
+    ...(!stacked && floor.stairs?.length ? { stairRises: stairRises(stairFloors(project, floor.id), floor.id) } : {}),
     // An opening on the active floor alone shows the stairs below it, down to that floor.
     ...(!stacked && floor.rooms.some(room => room.floorOpening)
-      ? { stairwell: { rises: stairRises(project.floors, floor.id), stairs: floorBelow(project.floors, floor.id)?.stairs ?? [] } } : {}) });
+      ? { stairwell: { rises: stairRises(stairFloors(project, floor.id), floor.id), stairs: floorBelow(stairFloors(project, floor.id), floor.id)?.stairs ?? [] } } : {}),
+    ...(!stacked ? stairsOfOtherFloors(project, floor) : {}) });
 }

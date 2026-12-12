@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
 import { findRoomAt } from '$lib/utils/hitTesting';
-import { writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { Floor } from '$lib/models/types';
 import { resolveRooms, resolveRoomGeometry, getRoomPolygon } from '$lib/utils/roomDetection';
 import { benchmarkProject } from './fixtures/render-benchmark';
@@ -31,7 +33,11 @@ it('reuses one floor graph without changing curved, crossing, overlapping or fur
     report.push({ size, mode, medianMs: [...samples].sort((a,b) => a-b)[3], samples });
    }
   }
-  writeFileSync('/tmp/openplan3d-room-geometry-benchmark.json', JSON.stringify(report, null, 2));
+  // A fresh private directory each run, not a fixed name in a shared temp folder.
+  const file = join(mkdtempSync(join(tmpdir(), 'openplan3d-room-geometry-')), 'benchmark.json');
+  writeFileSync(file, JSON.stringify(report, null, 2), { flag: 'wx' });
+  // Not console.log: Vitest does not show it for a passing test.
+  process.stderr.write(`Room geometry benchmark written to ${file}\n`);
  }
 });
 

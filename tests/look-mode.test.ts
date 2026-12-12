@@ -117,6 +117,7 @@ describe('the project store in Look', () => {
       ['lock furniture', () => store.toggleFurnitureLock(ids.sofa)],
       ['add a stair', () => store.addStair({ x: 0, y: 0 })],
       ['move a stair', () => store.moveStair(ids.stair, { x: 1, y: 1 })],
+      ['turn a stair by its handle', () => store.transformStairDuringDrag(ids.stair, { rotation: 45, width: 120 })],
       ['change a stair', () => store.updateStair(ids.stair, { width: 150 })],
       ['add a column', () => store.addColumn({ x: 0, y: 0 })],
       ['move a column', () => store.moveColumn(ids.column, { x: 1, y: 1 })],
@@ -382,6 +383,7 @@ describe('a refused edit leaves the plan exactly as it is', () => {
     store.moveFurniture(ids.sofa, { x: 900, y: 900 });
     store.transformFurnitureDuringDrag(ids.sofa, { rotation: 45 });
     store.moveStair(ids.stair, { x: 1, y: 1 });
+    store.transformStairDuringDrag(ids.stair, { rotation: 45 });
     store.moveColumn(ids.column, { x: 1, y: 1 });
     store.moveWallEndpoint(ids.wall, 'end', { x: 500, y: 50 });
     store.moveWallGeometryDuringDrag(ids.wall, { start: { x: 5, y: 5 }, end: { x: 405, y: 5 } });
