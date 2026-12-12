@@ -252,7 +252,7 @@ export interface Floor {
   textAnnotations: TextAnnotation[];
   groups: ElementGroup[];
   entourage?: EntourageItem[];
-  /** The building this floor stands in (see Building); absent = the first building. A site's id marks the plot's own floor. */
+  /** The building this floor stands in (see Building); absent (or, in a host's file, anything but nonempty text) = the first building. A site's id marks the plot's own floor. */
   buildingId?: string;
 }
 

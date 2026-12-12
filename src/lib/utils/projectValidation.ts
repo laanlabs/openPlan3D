@@ -100,8 +100,6 @@ export function readProject(value: unknown): Project {
     if (!Number.isSafeInteger(floor.level)) fail(`${path}.level`, 'must be an integer');
     if (floor.elevation !== undefined) number(floor.elevation, `${path}.elevation`);
     if (floor.slabThickness !== undefined) positive(floor.slabThickness, `${path}.slabThickness`);
-    // Names a building, the site (the plot's own floor) or, in a damaged file, nothing: all are shown. See utils/buildings.ts.
-    if (floor.buildingId !== undefined) text(floor.buildingId, `${path}.buildingId`);
     const seen = new Set<string>();
     const elements = (key: string, validate: (item: Record<string, any>, path: string) => void, optional = true) => {
       for (const [i, item] of list(floor, key, path, optional).entries()) {
@@ -221,18 +219,20 @@ export function readProject(value: unknown): Project {
     // A view does not outlive its floor (one deleted on iPhone, say), and an empty list is no list.
     pruneSavedViews(project! as Project);
   }
-  if (project!.buildings !== undefined) {
-    // Read: id and name. Everything else in a building (ifcClass, links, …) is a host's own and is kept as it is.
-    const buildings = list(project!, 'buildings', 'document');
-    if (buildings.length > MAX_BUILDINGS) fail('buildings', 'has too many entries');
+  // `buildings`, `activeBuildingId` and `floors[].buildingId` were a host's own fields before the editor read them
+  // (utils/buildings.ts), so a file that opened then must open now: a value of the wrong shape (null, not a list, an
+  // entry without a text id, a name that is not text) is passed over and kept as written. Refused is only what
+  // would mislead the editor: two usable entries with one id, or an absurd list.
+  if (Array.isArray(project!.buildings)) {
+    if (project!.buildings.length > MAX_BUILDINGS) fail('buildings', 'has too many entries');
     const seen = new Set<string>();
-    for (const [i, building] of buildings.entries()) {
-      const path = `buildings[${i}]`; record(building, path); text(building.id, `${path}.id`, true);
-      if (seen.has(building.id)) fail(`${path}.id`, 'duplicates another building');
-      seen.add(building.id); strings(building, ['name'], path);
+    for (const [i, building] of project!.buildings.entries()) {
+      const id = building && typeof building === 'object' && !Array.isArray(building) ? building.id : undefined;
+      if (typeof id !== 'string' || id === '') continue;
+      if (seen.has(id)) fail(`buildings[${i}].id`, 'duplicates another building');
+      seen.add(id);
     }
   }
-  if (project!.activeBuildingId !== undefined) text(project!.activeBuildingId, 'activeBuildingId');
   if (project!.activeFloorId !== undefined) text(project!.activeFloorId, 'activeFloorId');
   if (!floorIds.has(project!.activeFloorId)) project!.activeFloorId = floors[0].id;
   if (project!.customEntourage !== undefined) {

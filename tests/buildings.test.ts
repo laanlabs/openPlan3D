@@ -3,7 +3,7 @@ import { get } from 'svelte/store';
 import { readFileSync } from 'node:fs';
 import type { Floor, Project } from '$lib/models/types';
 import { readProject, MAX_BUILDINGS } from '$lib/utils/projectValidation';
-import { activeBuilding, buildingGroupName, buildingGroups, buildingOfFloor, floorNameWithBuilding, floorToShow, floorsOfBuilding,
+import { activeBuilding, buildingGroupName, buildingGroups, buildingOfFloor, floorLabeller, floorNameWithBuilding, floorToShow, floorsOfBuilding,
   hasBuildings, otherBuildingFloors, switchableBuildings, syncActiveBuilding } from '$lib/utils/buildings';
 import { fitWithOtherBuildings, otherBuildingsUnderlay } from '$lib/utils/otherBuildingsPlan';
 import { getFloorBelow } from '$lib/utils/floors';
@@ -123,18 +123,66 @@ describe('reading the file', () => {
     expect('buildingId' in read.floors[0]).toBe(false);
   });
 
-  it('refuses wrong types, repeated ids and an absurd list; tolerates what it only keeps', () => {
+  it('refuses only what would mislead the editor: a repeated id and an absurd list', () => {
     const bad = (change: (p: any) => void) => { const p = fixture(); change(p); return () => readProject(p); };
-    expect(bad(p => { p.buildings = {}; })).toThrow('document.buildings must be an array');
-    expect(bad(p => { p.buildings[1] = 'garage'; })).toThrow('buildings[1] must be an object');
-    expect(bad(p => { delete p.buildings[0].id; })).toThrow('buildings[0].id must be nonempty text');
-    expect(bad(p => { p.buildings[0].name = 5; })).toThrow('buildings[0].name must be text');
     expect(bad(p => { p.buildings[2].id = 'house'; })).toThrow('buildings[2].id duplicates another building');
     expect(bad(p => { p.buildings = Array.from({ length: MAX_BUILDINGS + 1 }, (_, i) => ({ id: `b${i}` })); })).toThrow('buildings has too many entries');
-    expect(bad(p => { p.activeBuildingId = 3; })).toThrow('activeBuildingId must be text');
-    expect(bad(p => { p.floors[1].buildingId = ['house']; })).toThrow('floors[1].buildingId must be text');
     // Not read in this step, so not judged: site, roof, and a host's own fields in a building.
     expect(bad(p => { p.site = 'none'; p.floors[1].roof = 7; p.buildings[0].links = 'x'; delete p.buildings[1].name; p.activeBuildingId = 'nowhere'; p.floors[2].buildingId = 'nowhere'; })).not.toThrow();
+  });
+
+  // These fields were kept without being read until the editor learned them: a file that opened then opens now.
+  it.each([
+    ['buildings: null', (p: any) => { p.buildings = null; }, false],
+    ['buildings: an object', (p: any) => { p.buildings = { house: {} }; }, false],
+    ['buildings: text', (p: any) => { p.buildings = 'house'; }, false],
+    ['activeBuildingId: null', (p: any) => { p.activeBuildingId = null; }, true],
+    ['activeBuildingId: a number', (p: any) => { p.activeBuildingId = 3; }, true],
+    ['a floor with buildingId: null', (p: any) => { p.floors[1].buildingId = null; }, true],
+    ['a floor with buildingId: a list', (p: any) => { p.floors[2].buildingId = ['garage']; }, true],
+    ['entries that are null, text or a list', (p: any) => { p.buildings.push(null, 'shed', ['x']); }, true],
+    ['entries without a text id, also twice', (p: any) => { p.buildings.push({ name: 'A' }, { id: 7, name: 'B' }, { id: 7 }, { id: '' }, { id: '' }, { id: null }); }, true],
+    ['a name that is not text', (p: any) => { p.buildings[1].name = 5; p.buildings[2].name = null; }, true],
+  ])('opens a file with %s and keeps it as written', (_what, change, switchable) => {
+    const raw = fixture(); change(raw);
+    const kept = (p: any) => [p.buildings, p.activeBuildingId, p.floors.map((f: any) => f.buildingId)];
+    const read: any = readProject(JSON.parse(JSON.stringify(raw)));
+    expect(kept(read)).toEqual(kept(raw));
+    expect(JSON.parse(JSON.stringify(read)).buildings).toEqual(raw.buildings);
+    // Whatever was passed over, every floor is still in exactly one place.
+    const groups = buildingGroups(read);
+    expect(groups.length > 1).toBe(switchable);
+    if (switchable) expect(groups.flatMap(group => group.floors.map(f => f.id)).sort()).toEqual(raw.floors.map((f: any) => f.id).sort());
+    else expect(floorsOfBuilding(read, 'garage-eg')).toBe(read.floors);
+    // The store works on it: a floor change and a new floor do not throw.
+    loadProject(read);
+    setActiveFloor('garage-eg'); addFloor(undefined, 'empty'); undo();
+    expect(get(currentProject)!.floors).toHaveLength(4);
+  });
+
+  it('passes over unusable values: such a floor stands in the first building, such an entry is not listed', () => {
+    const p: any = fixture();
+    p.floors[2].buildingId = null; p.floors[3].buildingId = 12;
+    p.buildings.splice(1, 0, null, { name: 'No id' }, { id: 9 });
+    p.buildings[0].name = 42;
+    const read = readProject(p);
+    expect(names(read)).toEqual([['Plot', ['plot']], ['Building 1', ['house-eg', 'garage-eg', 'walk-eg']], ['Garage', []], ['Covered walkway', []]]);
+    loadProject(read);
+    setActiveFloor('garage-eg');
+    expect((get(currentProject) as any).activeBuildingId).toBe('house');
+    addFloor(undefined, 'empty');
+    expect('buildingId' in get(currentProject)!.floors.at(-1)!).toBe(false);
+    expect((get(currentProject) as any).floors[2].buildingId).toBeNull(); // kept as written
+  });
+
+  it('groups a large file in one pass', () => {
+    const floors = Array.from({ length: 30_000 }, (_, i) => floor(`f${i}`, i, i % 2 ? 'a' : 'b'));
+    const p = project(floors, { buildings: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }] });
+    const started = performance.now();
+    const groups = buildingGroups(p), label = floorLabeller(p, words);
+    expect(floors.map(label).at(-1)).toBe('A · f29999');
+    expect(groups.map(group => group.floors.length)).toEqual([15_000, 15_000]);
+    expect(performance.now() - started).toBeLessThan(1000); // copying each group per floor took several seconds
   });
 });
 

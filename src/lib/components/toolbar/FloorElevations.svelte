@@ -2,9 +2,11 @@
   import { t } from '$lib/i18n';
   import { currentProject, updateFloorElevation, updateFloorSlabThickness } from '$lib/stores/project';
   import { floorElevations, DEFAULT_FLOOR_SPACING } from '$lib/utils/floors';
-  import { floorNameWithBuilding } from '$lib/utils/buildings';
+  import { floorLabeller } from '$lib/utils/buildings';
 
   const entries = $derived(floorElevations($currentProject?.floors ?? []));
+
+  const label = $derived(floorLabeller($currentProject, $t));
 
   function editElevation(event: Event, floorId: string) {
     const input = event.currentTarget as HTMLInputElement;
@@ -31,7 +33,7 @@
   </p>
   {#each entries as { floor, level, elevation } (floor.id)}
     <!-- With several buildings every floor is listed with its building: "Garage · Ground Floor". -->
-    {@const name = floorNameWithBuilding($currentProject, floor, $t)}
+    {@const name = label(floor)}
     <div class="space-y-1">
       <label class="block text-sm text-gray-700 dark:text-gray-300">
         {$t('floors.elevation', { name })}
