@@ -582,6 +582,15 @@ columns; **Column Properties** has Shape, Diameter or Side Length, and colours.
   stair, mirrors an L-Shaped or quarter-turn stair so it turns the other way. It also moves a
   U-Shaped stair's return flight to the other side and makes a Spiral wind the
   other way. Straight stairs have nothing to flip.
+- **Flush to walls.** A stair dragged to within 12 cm of a wall face, on
+  either side of the wall, stands flush against it; so it does against the
+  side of a column or a piece of furniture, and near a corner it slides into
+  it, flush with both walls. The stair keeps its rotation: an edge of its
+  outline is brought onto the surface, which must run parallel to it. The
+  surface is marked with a dashed blue line while you drag. Hold **Alt** to
+  move the stair freely, off the snap grid as well. It follows the same
+  setting as furniture (**Settings → Dimensions → Wall snapping**); curved
+  walls are left out.
 - **Handles.** A selected stair has the round rotation handle furniture has,
   above its top edge: drag it to turn the stair round its position (hold
   **Shift** for 15° steps; the angle shows while you drag). A Straight stair

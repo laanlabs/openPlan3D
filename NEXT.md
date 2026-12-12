@@ -32,6 +32,11 @@ An outside project asked for five stair improvements. Built here from the descri
   existing geometry undo group. On a stair whose outline is off centre (L, winder) the
   rotation handle sits over the outline's middle and turning is measured from the handle's own
   bearing, so a press does not make the stair jump.
+- **Flush to walls.** `stairSnap.ts`. Furniture snapping (`snapFurnitureToWalls`) turns the item's
+  back to the wall, which a stair must not do, so the stair reuses its reach (`WALL_SNAP_DIST`),
+  its setting and its rule for the grid (flush across the surface, on the grid along it), and
+  moves only: an outline edge that faces a parallel surface is brought onto it, and a second
+  surface at an angle is reached by sliding along the first.
 
 ## Smaller files and a linter (#177) — December 9
 

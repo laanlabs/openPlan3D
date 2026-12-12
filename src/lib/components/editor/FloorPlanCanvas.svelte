@@ -26,6 +26,7 @@
   import { openingOutlines, planVoids, stairsArrivingFromAbove } from '$lib/utils/stairOpenings';
   import { drawArrivingStairs, drawStairVoids } from '$lib/utils/stairOpeningDraw';
   import { drawStairHandles, stairGripAt, stairGripDrag, type StairGrip } from '$lib/utils/stairHandles';
+  import { drawSnapFaces, stairDragTarget, type SnapFace } from '$lib/utils/stairSnap';
   import { roomHoles } from '$lib/utils/roomNesting';
   import { getFloorBelow } from '$lib/utils/floors';
   import { floorElementCount } from '$lib/utils/elementPlaces'; import { roomPolygonsStore } from '$lib/stores/roomGeometry';
@@ -328,6 +329,7 @@
   let isPlacingStair: boolean = $state(false);
   let draggingStairId: string | null = $state(null);
   let stairGrip = $state<StairGrip | null>(null); // a handle of the selected stair being dragged
+  let stairSnapFaces: SnapFace[] = []; // what the dragged stair sits flush against
   let stairDragOffset: Point = { x: 0, y: 0 };
   let isPlacingColumn: boolean = $state(false);
   let placingColShape: 'round' | 'square' = $state('round');
@@ -1571,6 +1573,8 @@
         ctx.setLineDash([]);
       }
     }
+
+    drawSnapFaces(getCS(), stairSnapFaces);
 
     // Stairs
     if (otherFloorStairs) drawArrivingStairs(getCS(), otherFloorStairs);
@@ -3249,7 +3253,10 @@
     if (stairGrip) transformStairDuringDrag(stairGrip.original.id, stairGripDrag(stairGrip, mousePos, shiftDown, zoom));
     if (draggingStairId && currentFloor?.stairs) {
       const basePos = { x: mousePos.x - stairDragOffset.x, y: mousePos.y - stairDragOffset.y };
-      moveStair(draggingStairId, { x: snap(basePos.x), y: snap(basePos.y) });
+      // Flush to wall faces, columns and furniture (Settings > Snap to Walls); Alt moves it freely.
+      const target = stairDragTarget(currentFloor, draggingStairId, basePos, snap, currentSnapToWalls, e.altKey);
+      stairSnapFaces = target.faces;
+      moveStair(draggingStairId, target.position);
     }
     if (draggingEntourageId) {
       const basePos = { x: mousePos.x - dragOffset.x, y: mousePos.y - dragOffset.y };
@@ -3418,7 +3425,7 @@
     draggingFurnitureId = null;
     draggingEntourageId = null;
     resizingEntourageId = null;
-    draggingStairId = null; stairGrip = null;
+    draggingStairId = null; stairGrip = null; stairSnapFaces = [];
     draggingColumnId = null;
     draggingBackground = null;
     draggingDoorId = null;
