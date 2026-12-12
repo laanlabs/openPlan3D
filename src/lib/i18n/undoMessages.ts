@@ -61,6 +61,7 @@ const keys: Extract<TranslationKey, `undoAction.${string}`>[] = [
   'undoAction.northArrow',
   'undoAction.northMove',
   'undoAction.northRemove',
+  'undoAction.viewSave', 'undoAction.viewRename', 'undoAction.viewUpdate', 'undoAction.viewDelete',
 ];
 const messages = new Map(keys.map(key => [translate('en', key), key]));
 

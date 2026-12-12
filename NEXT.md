@@ -70,6 +70,37 @@ On branch `feat/edge`, not merged.
   contains them. The marks use the same blue as the lines in both themes.
 - **Known.** A label inside the room can lie over the wall's own dimension line when zoomed in.
 - Tests: `tests/opening-distance-lines.test.ts`, `tests/browser/opening-distance-lines.spec.ts`.
+## Saved views in 3D (#182) — December 12
+
+A user asked for a list of saved camera positions to jump between; a developer who embeds the
+editor asked that each one have a stable id.
+
+- **What it does.** The 3D toolbar has a **Saved views** button. Its list saves where the camera
+  is under a name, shows a saved view again, renames it, updates it to the current camera and
+  deletes it. A view records its floor, walkthrough or outside view, camera position and the point
+  it looks at, field of view, and three viewer settings (all floors stacked, how the other floors
+  are drawn, see-through walls). Showing a view is immediate.
+- **In the file.** `project.savedViews[]` (see [docs/project-package-v1.md](docs/project-package-v1.md)).
+  Web-only: project JSON and the package's `web.json` carry it; the interchange file and the
+  native `plan.json` do not. Each view has an `id` (`view-` and eight characters) that is given
+  once and never changes. A view whose floor is missing when a file is read is dropped, so a floor
+  deleted on iPhone does not make the package unreadable.
+- **Rules.** Each edit is one Undo step and refused in Look; showing a view works in Look.
+  Removing a floor removes its views in the same Undo step.
+- **For a later embed message.** `openSavedView(id)` in `src/lib/stores/savedViews.ts` switches to
+  3D and the view's floor and shows it; it returns false for an unknown id. No embed message was
+  added.
+- **Not done.** Views are not drawn on the 2D plan (the existing camera marker is a 3D object of
+  the Interior Camera, so this needs new drawing, hit-testing and export rules on the plan canvas).
+  Lighting is not part of a view. The Interior Camera (the photo camera with its own FOV and
+  height) cannot be saved as a view. The list cannot be reordered. The viewer has no control for
+  the field of view, so every view saved in the editor has 50°; a value written into the file by
+  hand or by a host is applied.
+- **Also changed in Walkthrough Mode.** **V** (and **Save this view (V)** in the Walkthrough
+  Controls) opens the list with the name field ready; a captured mouse is given back without
+  leaving the walkthrough, which Escape cannot do. Without mouse capture, a click in the 3D picture
+  now asks for it. A walking view opened from the list does not capture the mouse, so the list
+  stays usable.
 
 ## Smaller files and a linter (#177) — December 9
 
