@@ -1,5 +1,5 @@
 import { openingOutlinesOn } from './projectStairOpenings';
-import { drawStairsOfOtherFloors } from './stairOpeningDraw';
+import { otherFloorStairLayers } from './stairOpeningDraw';
 import { prepareEntourageImage } from './entourageImages';
 import { languageTag, locale, translate, type Locale, type TranslationKey } from '$lib/i18n';
 import { furnitureCaption } from '$lib/i18n/furnitureNames';
@@ -284,6 +284,9 @@ export async function exportAsPNG(canvas: HTMLCanvasElement | null, project?: Pr
         ctx.font = '10px sans-serif';
         ctx.fillText(formatArea(room.area, get(projectSettings).units), c.x - minX + pad, c.y - minY + pad + 14);
       }
+      // Stair openings lie on the room fills and under everything else, as in the editor.
+      const otherStairs = visibility.stairs ? otherFloorStairLayers(floor) : null;
+      otherStairs?.voids({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY });
 
       // Draw walls
       ctx.strokeStyle = '#333';
@@ -319,7 +322,7 @@ export async function exportAsPNG(canvas: HTMLCanvasElement | null, project?: Pr
       }, item, false, furnitureCaption(item, snapshot, get(locale)));
 
       ctx.save();
-      if (visibility.stairs) drawStairsOfOtherFloors({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, floor);
+      otherStairs?.stairs({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY });
       for (const stair of floor.stairs ?? []) drawStair({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, stair, false);
       for (const column of floor.columns ?? []) drawColumn({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, column, false);
       drawPersistedMeasurements({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, floor, null, get(projectSettings));
@@ -417,6 +420,9 @@ export function exportAsSVG(project: Project, language: Locale = 'en', visibilit
     paths += `  <text x="${cx}" y="${cy}" text-anchor="middle" font-size="12" fill="#444" font-family="sans-serif" font-weight="bold">${escapeXml(room.name)}</text>\n`;
     paths += `  <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10" fill="#888" font-family="sans-serif">${formatArea(room.area, get(projectSettings).units)}</text>\n`;
   }
+  // Stair openings lie on the room fills and under everything else, as in the editor.
+  const otherStairs = visibility.stairs ? otherFloorStairLayers(floor) : null;
+  if (otherStairs) paths+=`<g data-stair-openings="">${canvasSymbolSvg(ctx=>otherStairs.voids({ctx,width:pad*2,height:pad*2,zoom:1,camX:minX,camY:minY}))}</g>\n`;
 
   for (const w of visibility.walls ? floor.walls : []) {
     const x1 = w.start.x - minX + pad;
@@ -547,7 +553,7 @@ export function exportAsSVG(project: Project, language: Locale = 'en', visibilit
     paths+='  </g>\n';
   }
 
-  if (visibility.stairs) paths+=`<g data-stair-openings="">${canvasSymbolSvg(ctx=>drawStairsOfOtherFloors({ctx,width:pad*2,height:pad*2,zoom:1,camX:minX,camY:minY},floor))}</g>\n`;
+  if (otherStairs) paths+=`<g data-stairs-arriving="">${canvasSymbolSvg(ctx=>otherStairs.stairs({ctx,width:pad*2,height:pad*2,zoom:1,camX:minX,camY:minY}))}</g>\n`;
   for (const stair of floor.stairs ?? []) {
     paths+=`<g data-stair="${escapeXml(stair.id)}">${canvasSymbolSvg(ctx=>drawStair({ctx,width:pad*2,height:pad*2,zoom:1,camX:minX,camY:minY},stair,false))}</g>\n`;
   }
@@ -794,6 +800,9 @@ function renderPDF(project: Project, preparedImages: ReadonlyMap<string,HTMLImag
     ctx.font = '11px sans-serif';
     ctx.fillText(formatArea(room.area, settings.units), c.x - minX + pad, c.y - minY + pad + 15);
   }
+  // Stair openings lie on the room fills and under everything else, as in the editor.
+  const otherStairs = visibility.stairs ? otherFloorStairLayers(floor) : null;
+  otherStairs?.voids({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY });
 
   // Walls
   ctx.strokeStyle = '#333';
@@ -828,7 +837,7 @@ function renderPDF(project: Project, preparedImages: ReadonlyMap<string,HTMLImag
   }, item, false, furnitureCaption(item, project, language));
 
   ctx.save();
-  if (visibility.stairs) drawStairsOfOtherFloors({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, floor);
+  otherStairs?.stairs({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY });
       for (const stair of floor.stairs ?? []) drawStair({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, stair, false);
   for (const column of floor.columns ?? []) drawColumn({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, column, false);
   drawPersistedMeasurements({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, floor, null, get(projectSettings));

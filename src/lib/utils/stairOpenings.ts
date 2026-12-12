@@ -3,6 +3,9 @@ import { floorElevations } from './floors';
 import { stairIsFlipped } from './stairPlanGeometry';
 import { stairRises, stairSpan } from './stairLevels';
 import { winderLayout } from './stairWinder';
+import { cutArea, cutRegion, overlapping, stripsArea } from './polygonCut';
+import { resolveRoomGeometry } from './roomDetection';
+import { roomHoles } from './roomNesting';
 
 /** How far short of a floor a stair may stop and still count as reaching it, in cm. */
 const REACH_TOLERANCE = 0.5;
@@ -53,41 +56,83 @@ export function floorsJoinedBy(floors: Floor[], floorId: string, stair: Stair): 
 /** Whether the stair cuts an opening where it passes through a floor. */
 export const stairCutsOpening = (stair: Pick<Stair, 'closedAbove'>) => stair.closedAbove !== true;
 
-function inside(point: Point, polygon: Point[]): boolean {
-  let odd = false;
-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-    const a = polygon[i], b = polygon[j];
-    if ((a.y > point.y) !== (b.y > point.y) && point.x < a.x + (b.x - a.x) * (point.y - a.y) / (b.y - a.y)) odd = !odd;
-  }
-  return odd;
+/** No step is this tall. A stair whose risers would be taller is a short run (a porch, a split level) whose
+ *  automatic height happens to span the storey: it is not the way up, and opens no floor. In cm. */
+export const MAX_REAL_RISER = 30;
+
+/** The stair's riser height, in cm: its rise over its riser count. */
+export function stairRiserHeight(floors: Floor[], floorId: string, stair: Stair): number {
+  return stairSpan(stair, stairRises(floors, floorId)).rise / Math.max(1, stair.riserCount);
 }
-const centre = (polygon: Point[]) => ({ x: polygon.reduce((s, p) => s + p.x, 0) / polygon.length, y: polygon.reduce((s, p) => s + p.y, 0) / polygon.length });
-const sameOutline = (a: Point[], b: Point[]) => a.length === b.length
-  && a.every(p => b.some(q => Math.abs(p.x - q.x) < 1 && Math.abs(p.y - q.y) < 1));
+
+/** What the stair does to the floors it passes, and when nothing, why:
+ *  - `cut`: it opens every floor it joins but the lowest;
+ *  - `closed`: its opening is switched off;
+ *  - `unreached`: it joins no other floor (none there, or its own height stops short);
+ *  - `steep`: it would reach, but with risers no real stair has. */
+export type StairOpeningState = 'cut' | 'closed' | 'unreached' | 'steep';
+export function stairOpeningState(floors: Floor[], floorId: string, stair: Stair): StairOpeningState {
+  if (!stairCutsOpening(stair)) return 'closed';
+  if (!floorsJoinedBy(floors, floorId, stair).length) return 'unreached';
+  return stairRiserHeight(floors, floorId, stair) > MAX_REAL_RISER + 1e-6 ? 'steep' : 'cut';
+}
+/** The floors the stair really connects: those it joins, unless its steps would be impossibly tall. */
+function floorsConnectedBy(floors: Floor[], floorId: string, stair: Stair): Floor[] {
+  const joined = floorsJoinedBy(floors, floorId, stair);
+  return joined.length && stairRiserHeight(floors, floorId, stair) > MAX_REAL_RISER + 1e-6 ? [] : joined;
+}
+
+const outlineArea = (polygon: Point[]) => stripsArea(cutRegion(polygon, [], []));
+/** Whether two footprints are plainly one stair: more than half of the smaller lies under the other. An Up
+ *  stair and the Down stair drawn for it on the floor above seldom line up to the centimetre. */
+export function sameFootprint(a: Point[], b: Point[]): boolean {
+  if (!overlapping(a, [b]).length) return false;
+  const shared = cutArea(a, [], [b]);
+  return shared > 0.5 * Math.min(outlineArea(a), outlineArea(b));
+}
 
 /** The openings stairs cut in one floor's slab: an Up stair from a floor below that reaches this floor or
  *  passes it, and a Down stair that starts on this floor or above and reaches a floor below. Stairs on top
- *  of each other share one opening. `openRooms` are this floor's rooms that are already open to the floor
- *  below: a stair under one of them adds nothing. */
-export function slabOpenings(floors: Floor[], floorId: string, openRooms: Point[][] = []): StairOpening[] {
+ *  of each other share one opening: where two footprints are one stair (see `sameFootprint`), the stair
+ *  that stands on this floor gives the outline, since that is the one drawn here. This is geometry only:
+ *  an opening over a room that has no floor (**Open to floor below**), or over no room at all, cuts
+ *  nothing, because there is nothing there to cut (see `openingsOverFloor`). */
+export function slabOpenings(floors: Floor[], floorId: string): StairOpening[] {
   const openings: StairOpening[] = [];
   for (const { floor } of floorElevations(floors)) {
     for (const stair of floor.stairs ?? []) {
       if (!stairCutsOpening(stair)) continue;
-      const joined = floorsJoinedBy(floors, floor.id, stair);
+      const joined = floorsConnectedBy(floors, floor.id, stair);
       if (joined.findIndex(f => f.id === floorId) < 1) continue; // not reached, or the floor it stands on
-      const polygon = stairOutline(stair);
-      if (openRooms.some(room => inside(centre(polygon), room))) continue;
-      if (openings.some(other => sameOutline(other.polygon, polygon))) continue;
-      openings.push({ stair, floorId: floor.id, polygon });
+      const opening = { stair, floorId: floor.id, polygon: stairOutline(stair) };
+      const twin = openings.findIndex(other => sameFootprint(other.polygon, opening.polygon));
+      if (twin < 0) openings.push(opening);
+      else if (floor.id === floorId && openings[twin].floorId !== floorId) openings[twin] = opening;
     }
   }
   return openings;
 }
 
-/** Outlines of the openings in one floor, for the room areas: what lies under one is not floor. */
+/** Outlines of the openings in one floor, for the room areas and the 3D slabs: what lies under one is not floor. */
 export function openingOutlines(floors: Floor[] | undefined, floorId: string | undefined): Point[][] {
   return floors && floorId ? slabOpenings(floors, floorId).map(opening => opening.polygon) : [];
+}
+
+/** A room that has a floor: its outline, and the rooms that stand inside it. */
+export interface SlabRoom { polygon: Point[]; holes: Point[][] }
+/** A floor's rooms that have a floor: every room but those open to the floor below. */
+export function slabRooms(floor: Pick<Floor, 'walls' | 'rooms'>): SlabRoom[] {
+  const geometry = resolveRoomGeometry(floor), holes = roomHoles(geometry.map(item => item.polygon));
+  return geometry.map(({ room, polygon }, i) => ({ room, polygon, holes: holes[i] }))
+    .filter(({ room, polygon }) => !room.floorOpening && polygon.length >= 3).map(({ polygon, holes }) => ({ polygon, holes }));
+}
+
+/** The openings that lie over floor: at least partly over one of `slabRooms`. The one rule for what is
+ *  shown as an opening (the plan's void in the editor and every export, the well of the 3D view): a stair
+ *  under an open room, or under no room, has no floor over it to open. Areas and 3D slabs need no such
+ *  filter: they cut rooms that have a floor, and nothing else. */
+export function openingsOverFloor<T extends { polygon: Point[] }>(openings: T[], rooms: SlabRoom[]): T[] {
+  return openings.filter(opening => rooms.some(room => cutArea(room.polygon, room.holes, [opening.polygon]) > 1));
 }
 
 /** The floor directly above, by elevation. */
@@ -109,12 +154,13 @@ export function ceilingOpenings(floors: Floor[], floorId: string): StairOpening[
   return above ? slabOpenings(floors, above.id) : [];
 }
 
-/** Openings to draw as a void on a floor's plan: those of stairs that stand on another floor. A Down stair
- *  on this floor is its own drawing of the opening. */
-export function planVoids(floors: Floor[], floorId: string, openRooms: Point[][] = []): StairOpening[] {
+/** Openings to draw as a void on a floor's plan: those of stairs that stand on another floor, where they
+ *  lie over one of `rooms` (the floor's rooms that have a floor, see `slabRooms`). A stair of this floor in the same
+ *  place is its own drawing of the opening. */
+export function planVoids(floors: Floor[], floorId: string, rooms: SlabRoom[]): StairOpening[] {
   const own = (floors.find(f => f.id === floorId)?.stairs ?? []).map(stairOutline);
-  return slabOpenings(floors, floorId, openRooms)
-    .filter(opening => opening.floorId !== floorId && !own.some(outline => sameOutline(outline, opening.polygon)));
+  return openingsOverFloor(slabOpenings(floors, floorId), rooms)
+    .filter(opening => opening.floorId !== floorId && !own.some(outline => sameFootprint(outline, opening.polygon)));
 }
 
 /** Down stairs from floors above that land on this floor, as the Up stairs they are when seen from here.
@@ -127,9 +173,9 @@ export function stairsArrivingFromAbove(floors: Floor[], floorId: string): { sta
   const arriving: { stair: Stair; source: Stair; floorId: string }[] = [];
   for (const { floor } of entries.slice(index + 1)) {
     for (const stair of floor.stairs ?? []) {
-      if (stair.direction !== 'down' || floorsJoinedBy(floors, floor.id, stair)[0]?.id !== floorId) continue;
+      if (stair.direction !== 'down' || floorsConnectedBy(floors, floor.id, stair)[0]?.id !== floorId) continue;
       const outline = stairOutline(stair);
-      if (own.some(other => sameOutline(other, outline))) continue;
+      if (own.some(other => sameFootprint(other, outline))) continue;
       arriving.push({ stair: { ...stair, direction: 'up' }, source: stair, floorId: floor.id });
     }
   }

@@ -64,10 +64,20 @@ export function stripsArea(strips: Trapezoid[]): number {
   return strips.reduce((sum, s) => sum + (s.x1 - s.x0) * ((s.high0 - s.low0) + (s.high1 - s.low1)) / 2, 0);
 }
 
+/** The polygons whose bounding box touches the outline's: the only ones that can cut it. */
+export function overlapping(outer: Point[], cuts: Point[][]): Point[][] {
+  if (!cuts.length || outer.length < 3) return [];
+  const box = (points: Point[]) => points.reduce((b, p) => ({ minX: Math.min(b.minX, p.x), maxX: Math.max(b.maxX, p.x), minY: Math.min(b.minY, p.y), maxY: Math.max(b.maxY, p.y) }),
+    { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity });
+  const room = box(outer);
+  return cuts.filter(cut => { const c = box(cut); return c.minX < room.maxX && c.maxX > room.minX && c.minY < room.maxY && c.maxY > room.minY; });
+}
+
 /** The part of `outer` less `holes` that lies under any of `cuts`, in the polygons' own square units. */
 export function cutArea(outer: Point[], holes: Point[][], cuts: Point[][]): number {
-  if (!cuts.length || outer.length < 3) return 0;
-  return Math.max(0, stripsArea(cutRegion(outer, holes, [])) - stripsArea(cutRegion(outer, holes, cuts)));
+  const near = overlapping(outer, cuts);
+  if (!near.length) return 0;
+  return Math.max(0, stripsArea(cutRegion(outer, holes, [])) - stripsArea(cutRegion(outer, holes, near)));
 }
 
 /** The vertical edges of the region: where a strip has no neighbour across one of its sides. `facing` is +1

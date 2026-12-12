@@ -1029,6 +1029,7 @@ export const fr = {
   "stairProperties.opening": "Trémie dans la dalle",
   "stairProperties.openingCut": "La dalle du niveau que l’escalier atteint est ouverte au-dessus de lui.",
   "stairProperties.openingNone": "Cet escalier n’atteint aucun autre niveau : rien n’est ouvert.",
+  "stairProperties.openingSteep": "Rien n’est ouvert : avec {count} contremarches de {length}, ce n’est pas un escalier vers le niveau suivant. Ajoutez des contremarches ou fixez sa hauteur.",
   "stairProperties.openingClosed": "La dalle reste fermée, comme au-dessus d’une échelle de grenier sous une trappe.",
   "columnProperties.heading": "Propriétés du poteau",
   "columnProperties.shape": "Forme",

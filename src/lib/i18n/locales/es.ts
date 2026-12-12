@@ -1029,6 +1029,7 @@ export const es = {
   "stairProperties.opening": "Hueco en el suelo",
   "stairProperties.openingCut": "El suelo de la planta a la que llega la escalera queda abierto sobre ella.",
   "stairProperties.openingNone": "Esta escalera no llega a otra planta, así que no se abre nada.",
+  "stairProperties.openingSteep": "No se abre nada: con {count} peldaños de {length}, esta no es una escalera a la planta siguiente. Añada peldaños o fije su altura.",
   "stairProperties.openingClosed": "El suelo queda cerrado, como sobre una escalera de desván bajo una trampilla.",
   "columnProperties.heading": "Propiedades de la columna",
   "columnProperties.shape": "Forma",

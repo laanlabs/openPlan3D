@@ -17,9 +17,9 @@ describe('surfaces a stair can stand against', () => {
   it('gives a straight wall its two faces and two ends, and a curved wall none', () => {
     const faces = stairSnapFaces({ walls: [room[0], wall('curve', 0, 100, 500, 100, { curvePoint: { x: 250, y: 150 } })], columns: [], furniture: [] });
     expect(faces).toHaveLength(4);
-    expect(faces.map(f => [Math.round(f.nx), Math.round(f.ny)])).toEqual([[0, -1], [1, 0], [0, 1], [-1, 0]]);
-    expect(round(faces[2].a)).toEqual({ x: 500, y: 10 });
-    expect(round(faces[2].b)).toEqual({ x: 0, y: 10 });
+    expect(faces.map(f => [Math.round(f.nx), Math.round(f.ny)])).toEqual([[0, -1], [0, 1], [1, 0], [-1, 0]]);
+    expect(round(faces[1].a)).toEqual({ x: 500, y: 10 });
+    expect(round(faces[1].b)).toEqual({ x: 0, y: 10 });
   });
 
   it('adds the sides of columns (the square around a round one) and of furniture', () => {

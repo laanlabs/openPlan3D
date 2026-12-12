@@ -19,7 +19,16 @@ A flat, versioned package has these entries:
 
 Both producers also write a derived `statistics` object inside `plan.json`
 (`version` 1, `units` "metres", `totals`, per-level `levels`, per-room `rooms`
-with `floorArea` omitted when unmeasured, and `costs`). It is computed from the
+with `floorArea` omitted when unmeasured, and `costs`). In a web export a
+room's `floorArea` (and `livingArea`) leaves out the opening a building stair
+cuts in that floor, as the editor's own figures do; the native app does not
+know building stairs and states the whole room. The stored room `area` in
+`web.json` is the centre-line area and is never reduced. One known difference
+remains: the assistant handoff states a room's ceiling area as its floor area,
+so a room with a stair opening in its floor is given a ceiling smaller by the
+opening, and the room below, whose ceiling has the hole, a whole one. Telling
+them apart needs a second per-room figure in `statistics`, which is a format
+change and was not made. It is computed from the
 plan on every export and replaces any carried copy; importers ignore it, the
 web `baseline.json` never includes it, and native editor saves drop it. Room
 areas use each app's interior-face measurement (wall footprints excluded), so

@@ -4,7 +4,7 @@ import { floorElevations } from './floors';
 import { resolveRoomGeometry } from './roomDetection';
 import { stairPlanBounds } from './stairPlanGeometry';
 import { stairRises } from './stairLevels';
-import { slabOpenings } from './stairOpenings';
+import { openingsOverFloor, slabOpenings, slabRooms } from './stairOpenings';
 import { cutSurfaceGeometry } from './viewer3d/cutSlab';
 
 /** What the active floor alone shows through its "Open to floor below" rooms: the well down to the floor
@@ -30,11 +30,14 @@ export function stairwellView(floors: Floor[], floorId: string): StairwellView |
   const index = entries.findIndex(entry => entry.floor.id === floorId);
   if (index < 1) return null;
   const floor = entries[index].floor, below = entries[index - 1].floor;
+  const stairOpenings = slabOpenings(floors, floorId);
+  if (!stairOpenings.length && !floor.rooms.some(room => room.floorOpening)) return null;
   const openRooms = !floor.rooms.some(room => room.floorOpening) ? [] : resolveRoomGeometry(floor)
     .filter(({ room, polygon }) => room.floorOpening && polygon.length >= 3)
     .map(({ polygon }) => polygon);
-  // A stair that reaches this floor cuts its own opening, unless it stands under an open room already.
-  const openings = [...openRooms, ...slabOpenings(floors, floorId, openRooms).map(opening => opening.polygon)];
+  // A stair that reaches this floor cuts its own opening where there is floor over it: not under an open
+  // room, which is a well already, and not where the floor has no room.
+  const openings = [...openRooms, ...openingsOverFloor(stairOpenings, stairOpenings.length ? slabRooms(floor) : []).map(opening => opening.polygon)];
   if (!openings.length) return null;
   const boxes = openings.map(bounds);
   const stairs = (below.stairs ?? []).filter(stair => {

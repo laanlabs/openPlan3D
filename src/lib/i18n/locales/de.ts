@@ -1029,6 +1029,7 @@ export const de = {
   "stairProperties.opening": "Öffnung in der Decke",
   "stairProperties.openingCut": "Die Decke des Geschosses, das die Treppe erreicht, wird über ihr geöffnet.",
   "stairProperties.openingNone": "Die Treppe erreicht kein anderes Geschoss, daher wird nichts geöffnet.",
+  "stairProperties.openingSteep": "Nichts wird geöffnet: Mit {count} Steigungen von {length} ist dies keine Treppe ins nächste Geschoss. Steigungen hinzufügen oder die Höhe festlegen.",
   "stairProperties.openingClosed": "Die Decke bleibt geschlossen, wie über einer Bodentreppe unter einer Luke.",
   "columnProperties.heading": "Stützeneigenschaften",
   "columnProperties.shape": "Form",

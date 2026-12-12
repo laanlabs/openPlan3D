@@ -63,9 +63,10 @@ export function drawArrivingStairs(cs: CanvasState, layer: Layer) {
   }
 }
 
-/** Both, for an export or print of one floor of the open project. */
-export function drawStairsOfOtherFloors(cs: CanvasState, floor: Pick<Floor, 'id'>) {
+/** For an export or print of one floor of the open project, in the editor's order: the voids go on the room
+ *  fills and under walls, furniture and everything else (they are filled, and would cover them); the arriving
+ *  stairs go with the floor's own stairs. Call `voids` after the rooms and `stairs` where stairs are drawn. */
+export function otherFloorStairLayers(floor: Pick<Floor, 'id' | 'walls' | 'rooms'>) {
   const layer = stairLayerFromOtherFloors(floor);
-  drawStairVoids(cs, layer);
-  drawArrivingStairs(cs, layer);
+  return { voids: (cs: CanvasState) => drawStairVoids(cs, layer), stairs: (cs: CanvasState) => drawArrivingStairs(cs, layer) };
 }

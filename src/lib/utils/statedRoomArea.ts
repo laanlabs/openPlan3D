@@ -2,7 +2,7 @@ import type { Floor, Point, Room, Wall } from '$lib/models/types';
 import { resolveRoomGeometry } from './roomDetection';
 import { roomHoles } from './roomNesting';
 import { interiorRoomArea } from './interiorArea';
-import { cutArea } from './polygonCut';
+import { cutArea, overlapping } from './polygonCut';
 
 export type WallMeasureMode = 'centerline' | 'edge';
 
@@ -20,11 +20,13 @@ export function statedRoomAreas(faces: readonly { room: Room; polygon: Point[] }
   const holes = roomHoles(faces.map(face => face.polygon));
   return faces.map(({ room, polygon }, i) => {
     if (room.floorOpening || polygon.length < 3) return room;
-    const interior = mode === 'edge' ? interiorRoomArea(polygon, holes[i], walls) : null;
-    // A stair opening is not floor: its share of the room comes off the stated area.
-    const open = openings.length ? cutArea(polygon, holes[i], openings) / 10_000 : 0;
-    if (interior === null && open <= 0) return room;
-    return { ...room, area: Math.max(0, Math.round(((interior ?? room.area) - open) * 100) / 100) };
+    // A stair opening is not floor: its share comes off the area, measured on the same outline as the area
+    // itself (between the wall faces edge to edge, to the centre lines otherwise).
+    const near = overlapping(polygon, openings);
+    const interior = mode === 'edge' ? interiorRoomArea(polygon, holes[i], walls, near) : null;
+    if (interior !== null) return { ...room, area: Math.round(interior * 100) / 100 };
+    const open = near.length ? cutArea(polygon, holes[i], near) / 10_000 : 0;
+    return open <= 0 ? room : { ...room, area: Math.max(0, Math.round((room.area - open) * 100) / 100) };
   });
 }
 

@@ -1029,6 +1029,7 @@ export const en = {
   "stairProperties.opening": "Opening in the floor",
   "stairProperties.openingCut": "The floor this stair reaches is cut open over it.",
   "stairProperties.openingNone": "This stair does not reach another floor, so nothing is cut.",
+  "stairProperties.openingSteep": "Nothing is cut: with {count} risers of {length} this is not a stair to the next floor. Add risers, or set its height.",
   "stairProperties.openingClosed": "The floor stays closed, as over a loft ladder under a hatch.",
   "columnProperties.heading": "Column Properties",
   "columnProperties.shape": "Shape",

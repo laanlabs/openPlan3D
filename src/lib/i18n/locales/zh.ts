@@ -1029,6 +1029,7 @@ export const zh = {
   "stairProperties.opening": "楼板开洞",
   "stairProperties.openingCut": "楼梯到达的楼层会在楼梯上方开洞。",
   "stairProperties.openingNone": "此楼梯未到达其他楼层，因此不会开洞。",
+  "stairProperties.openingSteep": "不会开洞：{count}级、每级{length}，不是通往上一层的楼梯。请增加踏步数或设定高度。",
   "stairProperties.openingClosed": "楼板保持封闭，例如检修口下方的阁楼梯。",
   "columnProperties.heading": "柱子属性",
   "columnProperties.shape": "形状",

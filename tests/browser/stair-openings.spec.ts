@@ -151,9 +151,9 @@ test('the upper floor\'s plan shows the void, takes it off the room area, and ke
   await expect(facts).toContainText('17.0 m²');
   const upper = await drawn(page);
   expect(upper.dashes).toContain('6,4');
-  // Twice a frame: in the dim underlay of the floor below, and in the void.
+  // Once a frame: in the void. The dim underlay of the floor below leaves out a stair that shows in its void.
   const perFrame = (labels: string[], text: string) => labels.filter(label => label === text).length / labels.filter(label => label.startsWith('Room 1 (')).length;
-  expect(perFrame(upper.labels, 'UP')).toBe(2);
+  expect(perFrame(upper.labels, 'UP')).toBe(1);
   expect(upper.labels.some(label => label.endsWith('(17.0 m²)'))).toBe(true);
   await page.getByRole('button', { name: 'Area Summary', exact: true }).click();
   const summary = page.getByRole('dialog', { name: 'Area Summary', exact: true });
@@ -172,7 +172,7 @@ test('the upper floor\'s plan shows the void, takes it off the room area, and ke
   await expect(facts).toContainText('20.0 m²');
   const closed = await drawn(page);
   expect(closed.dashes).not.toContain('6,4');
-  expect(perFrame(closed.labels, 'UP')).toBe(1);
+  expect(perFrame(closed.labels, 'UP')).toBe(1); // in the underlay only
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.waitForTimeout(1500);
   await page.reload();
@@ -193,5 +193,32 @@ test('the upper floor\'s plan shows the void, takes it off the room area, and ke
   const both = await drawn(page);
   expect(both.labels).toContain('DN');
   expect(both.labels).toContain('UP');
+  expect(errors).toEqual([]);
+});
+
+test('a short run with automatic height opens nothing, and the panel says why', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const plan = await example();
+  plan.floors[0].stairs[0].riserCount = 3; // three steps: a metre each to the floor above
+  await importPlan(page, plan);
+  const facts = page.getByTestId('plan-facts');
+  await showFloor(page, 'First Floor');
+  await expect(facts).toContainText('20.0 m²');
+  expect((await drawn(page)).dashes).not.toContain('6,4');
+
+  await showFloor(page, 'Ground Floor');
+  await page.getByRole('button', { name: 'Save', exact: true }).press('l'); await unfoldElementList(page);
+  await elementRow(page, 'stairs', 'Stair 1 (up)').click();
+  const panel = page.locator('[data-plan-properties]:not(.hidden)');
+  await expect(panel.getByLabel('Opening in the floor', { exact: true })).toBeChecked();
+  await expect(panel.locator('#stair-opening-help')).toHaveText('Nothing is cut: with 3 risers of 100 cm this is not a stair to the next floor. Add risers, or set its height.');
+  // With the risers of a real stair it opens the floor.
+  const risers = panel.getByLabel('Risers', { exact: true });
+  await risers.fill('16'); await risers.press('Tab');
+  await expect(panel.locator('#stair-opening-help')).toHaveText('The floor this stair reaches is cut open over it.');
+  await showFloor(page, 'First Floor');
+  await expect(facts).toContainText('17.0 m²');
+  expect((await drawn(page)).dashes).toContain('6,4');
   expect(errors).toEqual([]);
 });

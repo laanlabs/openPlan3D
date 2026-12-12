@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import type { Floor, Project, Stair } from '$lib/models/types';
 import { readProject } from '$lib/utils/projectValidation';
 import { stairFloors } from '$lib/utils/stairFloors';
-import { floorsJoinedBy, openingOutlines, planVoids, slabOpenings, stairCuts, stairsArrivingFromAbove } from '$lib/utils/stairOpenings';
+import { floorsJoinedBy, openingOutlines, planVoids, slabOpenings, slabRooms, stairCuts, stairsArrivingFromAbove } from '$lib/utils/stairOpenings';
 import { stairReachesFloor, stairRises } from '$lib/utils/stairLevels';
 import { stairwellView } from '$lib/utils/stairwell';
 import { sceneSignature } from '$lib/utils/sceneSignature';
@@ -49,10 +49,10 @@ describe('a garage stair on a plot', () => {
   it('opens the garage\'s upper floor and leaves the house\'s floor on the same level whole', () => {
     const project = plot(), garage = stairFloors(project, 'garage-og'), house = stairFloors(project, 'house-og');
     expect(openingOutlines(garage, 'garage-og')).toEqual([footprint]);
-    expect(planVoids(garage, 'garage-og').map(v => v.stair.id)).toEqual(['garage-stair']);
+    expect(planVoids(garage, 'garage-og', slabRooms(project.floors.find(f => f.id === 'garage-og')!)).map(v => v.stair.id)).toEqual(['garage-stair']);
     expect(stairCuts(stairFloors(project, 'garage-eg'), 'garage-eg')).toEqual({ floor: [], ceiling: [footprint] });
     expect(openingOutlines(house, 'house-og')).toEqual([]);
-    expect(planVoids(house, 'house-og')).toEqual([]);
+    expect(planVoids(house, 'house-og', slabRooms(project.floors.find(f => f.id === 'house-og')!))).toEqual([]);
     expect(stairCuts(house, 'house-eg')).toEqual({ floor: [], ceiling: [] });
     expect(stairwellView(house, 'house-og')).toBeNull();
     expect(stairwellView(garage, 'garage-og')!.stairs.map(s => s.id)).toEqual(['garage-stair']);

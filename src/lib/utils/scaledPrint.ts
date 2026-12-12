@@ -1,5 +1,5 @@
 import { openingOutlinesOn } from './projectStairOpenings';
-import { drawStairsOfOtherFloors } from './stairOpeningDraw';
+import { otherFloorStairLayers } from './stairOpeningDraw';
 import jsPDF from 'jspdf';
 import { pdfText, splitPdfText } from './pdfText';
 import { languageTag, translate, type Locale } from '$lib/i18n';
@@ -62,6 +62,9 @@ export function renderPrintPage(canvas: HTMLCanvasElement, project: Project, opt
   const cs: CanvasState = { ctx, width: area.width * PIXELS_PER_MM, height: area.height * PIXELS_PER_MM, zoom: mmPerCm * PIXELS_PER_MM, camX: center.x, camY: center.y };
   const settings = get(projectSettings);
   drawRooms(cs, floor, statedRooms(floor, get(projectSettings).wallMeasureMode, [], openingOutlinesOn(floor)), null, visibility.roomLabels, visibility.roomDimensions, settings);
+  // Stair openings lie on the room fills and under everything else, as in the editor.
+  const otherStairs = visibility.stairs ? otherFloorStairLayers(floor) : null;
+  otherStairs?.voids(cs);
   ctx.strokeStyle = '#334155';
   ctx.lineCap = 'round';
   for (const wall of visibility.walls ? floor.walls : []) {
@@ -79,7 +82,7 @@ export function renderPrintPage(canvas: HTMLCanvasElement, project: Project, opt
   // Under furniture, stairs and notes, as in the editor and the other exports, so an uploaded symbol cannot cover a label.
   drawEntourageItems(cs, floor, null, project.customEntourage);
   for (const item of floor.furniture) drawFurnitureItem(cs, item, false, furnitureCaption(item, project, language));
-  if (visibility.stairs) drawStairsOfOtherFloors(cs, floor);
+  otherStairs?.stairs(cs);
   for (const item of floor.stairs ?? []) drawStair(cs, item, false);
   for (const item of floor.columns ?? []) drawColumn(cs, item, false);
   drawAnnotations(cs, floor, null, settings);

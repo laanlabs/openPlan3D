@@ -1029,6 +1029,7 @@ export const ja = {
   "stairProperties.opening": "床に開口をあける",
   "stairProperties.openingCut": "この階段が届く階の床に、階段の形の開口があきます。",
   "stairProperties.openingNone": "この階段は別の階に届かないため、開口はあきません。",
+  "stairProperties.openingSteep": "開口はあきません。{count}段で1段{length}では、次の階への階段になりません。段数を増やすか、高さを指定してください。",
   "stairProperties.openingClosed": "床は閉じたままです（ハッチの下の屋根裏はしごなど）。",
   "columnProperties.heading": "柱のプロパティ",
   "columnProperties.shape": "形状",

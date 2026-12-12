@@ -645,7 +645,10 @@ columns; **Column Properties** has Shape, Diameter or Side Length, and colours.
   surface is marked with a dashed blue line while you drag. Hold **Alt** to
   move the stair freely, off the snap grid as well. It follows the same
   setting as furniture (**Settings → Dimensions → Wall snapping**); curved
-  walls are left out.
+  walls are left out, and so are rugs, things on a wall or the ceiling, and
+  anything on a hidden layer. On a touch screen there is no Alt key: to place
+  a stair near a wall with a small gap, switch **Wall snapping** off in
+  Settings.
 - **Several buildings.** In a project with more than one building, a stair
   belongs to the building its floor is in: "the floor above" is that
   building's, and the stair opens only that building's floors, never a floor
@@ -673,12 +676,21 @@ columns; **Column Properties** has Shape, Diameter or Side Length, and colours.
   the opening. On the plan of the floor above, the opening is a dashed outline
   with a cross and the stair below showing through; the part of a room it takes
   is not counted in the room's area, in the label, the status line, Area
-  Summary and the exports. Untick it for a loft ladder under a hatch: the floor
-  stays closed. Nothing is cut for a stair whose own height stops short of the
-  next floor, or under a room that is already **Open to floor below**. Stairs
-  on top of each other share one opening per floor. A Down stair opens the
-  floor it starts on, and the floor it lands on shows it as an Up stair, drawn
-  lighter; select and change it on the floor it belongs to.
+  Summary, the exports and the numbers an assistant reads. Untick it for a
+  loft ladder under a hatch: the floor stays closed. Under the tick box the
+  panel says what the stair does. Nothing is cut for a stair whose own height
+  stops short of the next floor. Nothing is cut either for a short run whose
+  risers would be taller than 30 cm (three steps to a porch, with Automatic
+  height, are not a stair to the next floor): add risers, or give it its own
+  height. An opening is shown only where there is floor over the stair: not
+  under a room that is already **Open to floor below**, and not where the
+  floor above has no room. Stairs on top of each other share one opening per
+  floor. An Up stair and the Down stair drawn for it on the floor above count
+  as one stair when more than half of one lies over the other, however
+  roughly they line up: the opening then follows the upper floor's own stair.
+  A Down stair opens the floor it starts on, and the floor it lands on shows
+  it as an Up stair, drawn lighter, unless that floor has its own stair
+  there; select and change it on the floor it belongs to.
 - A stair that came from an iPhone scan is a furniture item ("Imported
   stairs"), not a building stair: set its size with Width, Depth and Height in
   its properties.

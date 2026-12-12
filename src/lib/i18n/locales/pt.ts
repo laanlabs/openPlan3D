@@ -1029,6 +1029,7 @@ export const pt = {
   "stairProperties.opening": "Abertura no piso",
   "stairProperties.openingCut": "O piso a que esta escada chega fica aberto por cima dela.",
   "stairProperties.openingNone": "Esta escada não chega a outro piso, por isso nada é aberto.",
+  "stairProperties.openingSteep": "Nada é aberto: com {count} espelhos de {length}, esta não é uma escada até o piso seguinte. Adicione espelhos ou defina a altura.",
   "stairProperties.openingClosed": "O piso fica fechado, como sobre uma escada de sótão sob um alçapão.",
   "columnProperties.heading": "Propriedades da coluna",
   "columnProperties.shape": "Formato",

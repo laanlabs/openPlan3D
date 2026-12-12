@@ -1,4 +1,5 @@
-import type { Floor, Point, Stair } from '$lib/models/types';
+import type { Floor, FurnitureItem, Point, Stair, Wall } from '$lib/models/types';
+import { furnitureElevation } from './furnitureElevation';
 import { WALL_SNAP_DIST, worldToScreen, type CanvasState } from './canvasInteraction';
 import { getFurnitureSize } from './furnitureCatalog';
 import { stairOutline } from './stairOpenings';
@@ -19,17 +20,40 @@ function rectFaces(centre: Point, width: number, depth: number, rotation: number
   return corners.map((a, i) => ({ a, b: corners[(i + 1) % 4], nx: normals[i][0] * c - normals[i][1] * s, ny: normals[i][0] * s + normals[i][1] * c }));
 }
 
+/** Whether a point lies in a wall's body (its centre line widened to its thickness, with square ends). */
+function inWall(p: Point, wall: Wall): boolean {
+  const dx = wall.end.x - wall.start.x, dy = wall.end.y - wall.start.y, length = Math.hypot(dx, dy);
+  if (length < 1) return false;
+  const along = ((p.x - wall.start.x) * dx + (p.y - wall.start.y) * dy) / length, across = Math.abs((p.x - wall.start.x) * dy - (p.y - wall.start.y) * dx) / length;
+  const half = wall.thickness / 2 + 0.5;
+  return along >= -half && along <= length + half && across <= half;
+}
+
+/** Furniture a stair can stand against: what stands on the floor. Not a rug or anything else flat, and not
+ *  what hangs on a wall or from the ceiling. */
+export function standsOnFloor(item: FurnitureItem): boolean {
+  return furnitureElevation(item) < FLOOR_OBSTACLE && getFurnitureSize(item).height >= FLOOR_OBSTACLE;
+}
+/** Lower than this, an item is on the floor; flatter than this, it is no obstacle. In cm. */
+const FLOOR_OBSTACLE = 5;
+
 /** Every surface on the floor a stair can snap to. Curved walls have none; a round column offers the square
- *  around it. */
+ *  around it. A wall's end that lies inside another wall (a corner, a T junction) is not a surface: nothing
+ *  can stand against it. Pass only what is shown: a hidden layer's elements are not obstacles. */
 export function stairSnapFaces(floor: Pick<Floor, 'walls' | 'columns' | 'furniture'>): SnapFace[] {
   const faces: SnapFace[] = [];
   for (const wall of floor.walls) {
     const dx = wall.end.x - wall.start.x, dy = wall.end.y - wall.start.y, length = Math.hypot(dx, dy);
     if (length < 1 || wall.curvePoint) continue;
-    faces.push(...rectFaces({ x: (wall.start.x + wall.end.x) / 2, y: (wall.start.y + wall.end.y) / 2 }, length, wall.thickness, Math.atan2(dy, dx) * 180 / Math.PI));
+    const [sideA, endCap, sideB, startCap] = rectFaces({ x: (wall.start.x + wall.end.x) / 2, y: (wall.start.y + wall.end.y) / 2 }, length, wall.thickness, Math.atan2(dy, dx) * 180 / Math.PI);
+    faces.push(sideA, sideB);
+    for (const [cap, end] of [[endCap, wall.end], [startCap, wall.start]] as const) {
+      if (!floor.walls.some(other => other !== wall && inWall(end, other))) faces.push(cap);
+    }
   }
   for (const column of floor.columns ?? []) faces.push(...rectFaces(column.position, column.diameter, column.diameter, column.shape === 'square' ? column.rotation : 0));
   for (const item of floor.furniture) {
+    if (!standsOnFloor(item)) continue;
     const size = getFurnitureSize(item);
     faces.push(...rectFaces(item.position, size.width, size.depth, item.rotation));
   }

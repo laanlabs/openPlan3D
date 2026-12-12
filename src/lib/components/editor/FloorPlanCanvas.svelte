@@ -1075,11 +1075,17 @@
     }
     return shownRoomsFor.shown;
   }
+  /** The status line's total: the rooms as labelled, from the one computation the plan's labels use. The
+   *  arguments are what it depends on, so the line follows them. */
+  function statedTotal(..._dependsOn: unknown[]): number {
+    return shownRooms().reduce((sum, room) => sum + room.area, 0);
+  }
   /** What stairs of other floors show on this one: openings they cut here, and Down stairs landing here. */
   function stairsOfOtherFloors() {
     const id = currentFloor?.id ?? '', floors = stairFloors(get(currentProject), id);
-    const openRooms = detectedRooms.filter(room => room.floorOpening).map(room => roomPolygons.get(room.id) ?? []).filter(polygon => polygon.length >= 3);
-    return { voids: planVoids(floors, id, openRooms), arriving: stairsArrivingFromAbove(floors, id).map(entry => entry.stair) };
+    // A void is drawn where there is floor to open: over a room that has one (see openingsOverFloor).
+    const rooms = detectedRooms.filter(room => !room.floorOpening).map(room => ({ polygon: roomPolygons.get(room.id) ?? [], holes: roomHolePolygons.get(room.id) ?? [] })).filter(room => room.polygon.length >= 3);
+    return { voids: planVoids(floors, id, rooms), arriving: stairsArrivingFromAbove(floors, id).map(entry => entry.stair) };
   }
 
   function drawGuides() {
@@ -1335,11 +1341,14 @@
     // are opaque, so an underlay drawn before them vanishes the moment the
     // storey encloses a room — which is immediately, now that a new floor
     // starts from the envelope below.
+    const otherFloorStairs = showStairs ? stairsOfOtherFloors() : null;
     if (layerVis.floorBelow && floorBelow) {
-      _drawFloorBelowGhost(getCS(), floorBelow, getFloorBelowOuterIds(floorBelow));
+      // A stair that shows in its void is drawn there, not a second time with the underlay.
+      const inVoids = new Set(otherFloorStairs?.voids.map(opening => opening.stair.id));
+      const below = inVoids.size ? { ...floorBelow, stairs: floorBelow.stairs?.filter(stair => !inVoids.has(stair.id)) } : floorBelow;
+      _drawFloorBelowGhost(getCS(), below, getFloorBelowOuterIds(floorBelow));
     }
     for (const other of otherBuildings.floors) _drawFloorBelowGhost(getCS(), other, otherBuildings.wallIds);
-    const otherFloorStairs = showStairs ? stairsOfOtherFloors() : null;
     if (otherFloorStairs) drawStairVoids(getCS(), otherFloorStairs);
     drawSnapPoints();
 
@@ -3265,7 +3274,9 @@
     if (draggingStairId && currentFloor?.stairs) {
       const basePos = { x: mousePos.x - stairDragOffset.x, y: mousePos.y - stairDragOffset.y };
       // Flush to wall faces, columns and furniture (Settings > Snap to Walls); Alt moves it freely.
-      const target = stairDragTarget(currentFloor, draggingStairId, basePos, snap, currentSnapToWalls, e.altKey);
+      // Only what is shown is an obstacle: a hidden layer's walls, columns or furniture do not catch the stair.
+      const shownFloor = { stairs: currentFloor.stairs, walls: layerVis.walls ? currentFloor.walls : [], columns: layerVis.columns ? currentFloor.columns : [], furniture: showFurniture ? currentFloor.furniture : [] };
+      const target = stairDragTarget(shownFloor, draggingStairId, basePos, snap, currentSnapToWalls, e.altKey);
       stairSnapFaces = target.faces;
       moveStair(draggingStairId, target.position);
     }
@@ -4680,7 +4691,7 @@
    <div data-testid="plan-facts" class="flex gap-x-3 gap-y-2 bg-white/80 rounded px-2 py-1 md:flex-wrap md:max-h-6 md:overflow-hidden md:shrink! md:min-w-0">
     {#if detectedRooms.length > 0}
       <span>{$t(detectedRooms.length === 1 ? 'canvasStatus.roomsOne' : 'canvasStatus.roomsMany', { count: detectedRooms.length })}</span>
-      <span>{formatArea(statedRoomAreas(detectedRooms.map(room => ({ room, polygon: roomPolygons.get(room.id) ?? [] })), currentFloor?.walls ?? [], $projectSettings.wallMeasureMode, openingOutlines(stairFloors($currentProject, currentFloor?.id), currentFloor?.id)).reduce((s, r) => s + r.area, 0), $projectSettings.units)}</span>
+      <span>{formatArea(statedTotal(detectedRooms, $currentProject, $projectSettings.wallMeasureMode), $projectSettings.units)}</span>
       <span class="text-gray-300">|</span>
     {/if}
     {#if currentFloor}

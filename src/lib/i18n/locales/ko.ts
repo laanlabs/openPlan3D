@@ -1029,6 +1029,7 @@ export const ko = {
   "stairProperties.opening": "바닥 개구부",
   "stairProperties.openingCut": "이 계단이 닿는 층의 바닥이 계단 위로 뚫립니다.",
   "stairProperties.openingNone": "이 계단은 다른 층에 닿지 않으므로 아무것도 뚫리지 않습니다.",
+  "stairProperties.openingSteep": "아무것도 뚫리지 않습니다. {count}단에 단 높이 {length}로는 다음 층까지 가는 계단이 아닙니다. 단 수를 늘리거나 높이를 지정하세요.",
   "stairProperties.openingClosed": "바닥이 막힌 채로 남습니다(해치 아래의 다락 사다리처럼).",
   "columnProperties.heading": "기둥 속성",
   "columnProperties.shape": "모양",

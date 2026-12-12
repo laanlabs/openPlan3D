@@ -178,9 +178,29 @@ An outside project asked for five stair improvements. Built here from the descri
   exports. A project without `buildings` gets all its floors, as before. The stair modules
   themselves still take a plain `Floor[]`.
 
-Open for the owner: whether the package `statistics` block and the handoff should also take the
-openings off room areas; whether voids should count for **Show whole plan**; the wording of
-**Settings → Wall snapping** ("Furniture automatically aligns…"), which now also governs stairs.
+- **After review (December 12).**
+  - Exports draw voids in the editor's order: on the room fills, under walls and furniture
+    (`otherFloorStairLayers`; `tests/stair-void-export-order.test.ts` has a test per exporter).
+  - Areas: the opening is taken off the outline the area is measured on. Edge to edge it joins
+    the wall footprints in `interiorRoomArea`, so the part under a wall counts once.
+  - One stair drawn on both floors: `sameFootprint` (more than half of the smaller footprint
+    under the other) replaces the 1 cm match; the stair that stands on the floor gives the
+    outline, and there is no second void, ghost or arriving stair.
+  - `planStatistics` (`floorArea`, `livingArea`) and the agent summary state the editor's area.
+    Stored `room.area` and the block's shape are unchanged; `docs/project-package-v1.md` names
+    the one difference left (ceiling area in the assistant handoff).
+  - One rule for showing an opening, `openingsOverFloor`: only where a room with a floor lies
+    over the stair. It replaces the open-room exception that 2D and 3D applied and areas and
+    exports did not. Areas and slabs need no rule: they cut rooms that have a floor.
+  - A stair whose risers would exceed 30 cm (`MAX_REAL_RISER`) opens nothing, and the panel
+    says so (`stairOpeningState`).
+  - Flush snap: no wall ends inside another wall, no rugs or wall or ceiling items
+    (`standsOnFloor`), nothing from a hidden layer.
+  - The plan computes stated areas once per update, and a stair shown in its void is left out
+    of the floor-below underlay.
+
+Open for the owner: whether voids should count for **Show whole plan**; whether `statistics`
+should get a separate ceiling area per room.
 
 ## Smaller files and a linter (#177) — December 9
 

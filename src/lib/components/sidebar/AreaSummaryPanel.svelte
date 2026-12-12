@@ -3,7 +3,7 @@
   import { t } from '$lib/i18n';
   import { activeFloor, currentProject, detectedRoomsStore } from '$lib/stores/project';
   import { openingOutlines } from '$lib/utils/stairOpenings';
-  import { cutArea } from '$lib/utils/polygonCut';
+  import { overlapping } from '$lib/utils/polygonCut';
   import { projectSettings, formatArea, formatLength } from '$lib/stores/settings';
   import type { Room, Wall, RoomCategory } from '$lib/models/types';
   import { resolveRoomGeometry } from '$lib/utils/roomDetection';
@@ -30,9 +30,9 @@
     let total = 0;
     for (let i = 0; i < geometry.length; i++) {
       if (geometry[i].room.floorOpening) continue;
-      const area = interiorRoomArea(geometry[i].polygon, holes[i], floor.walls);
+      const area = interiorRoomArea(geometry[i].polygon, holes[i], floor.walls, overlapping(geometry[i].polygon, stairOpenings));
       if (area === null) return null;
-      total += Math.max(0, area - cutArea(geometry[i].polygon, holes[i], stairOpenings) / 10_000);
+      total += area;
     }
     return total;
   });
