@@ -31,8 +31,10 @@ for (const width of [1440, 390]) {
     await page.goto('/editor');
     let dialog = await openSettings(page, width);
     await expect(dialog.getByLabel('OpenAI model', { exact: true })).toHaveValue('');
+    await expect(dialog.getByLabel('OpenAI model', { exact: true })).toHaveAttribute('placeholder', 'gpt-6-luna');
     await dialog.getByLabel('Provider API key', { exact: true }).fill('old-provider-key');
     await dialog.getByLabel('Provider base URL', { exact: true }).fill(`${providerURL}/v1/`);
+    await expect(dialog.getByLabel('OpenAI model', { exact: true })).toHaveAttribute('placeholder', 'gpt-4.1');
     await expect(dialog.getByLabel('Provider API key', { exact: true })).toHaveValue('');
     await dialog.getByLabel('Provider API key', { exact: true }).fill('test-provider-key');
     await dialog.getByLabel('OpenAI model', { exact: true }).fill('my-manual-model');
