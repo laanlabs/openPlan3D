@@ -1438,7 +1438,7 @@ export const es = {
   "providerError.credentials": "La URL del proveedor no debe contener credenciales, parámetros de consulta ni fragmentos. Introduce la clave por separado.",
   "providerError.chooseUrl": "Elige la URL de tu proveedor de IA. Esta aplicación no aloja ningún proxy de IA.",
   "providerError.key": "Primero añade tu clave de API de OpenAI en Configuración → IA. Los proveedores personalizados se pueden usar sin clave.",
-  "providerError.responsesModel": "Elige un modelo de Responses, como gpt-4.1. Los modelos GPT Image y DALL·E no se pueden usar como modelo de Responses.",
+  "providerError.responsesModel": "Elige un modelo de Responses, como gpt-6-luna. Los modelos GPT Image y DALL·E no se pueden usar como modelo de Responses.",
   "providerError.modelList": "El proveedor devolvió una lista de modelos no compatible. Introduce un ID de modelo manualmente.",
   "providerError.tooLarge": "La respuesta del proveedor es demasiado grande. Prueba con una salida más pequeña.",
   "providerError.empty": "El proveedor devolvió una respuesta vacía.",
