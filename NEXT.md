@@ -4,6 +4,29 @@ The user-facing goal status is maintained in [STATUS.md](STATUS.md). Update it
 when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
+## Edge to edge: door and window distance lines on the wall face (#184) — December 12
+
+On branch `feat/edge`, not merged.
+
+- **What was wrong.** In Edge to edge mode the two blue distances of a selected door or window
+  had the right numbers, but their dashed lines ran along the middle of the wall. At a corner
+  the middle runs on into the next wall, so a line looked as if it measured to that wall's middle.
+- **Now.** On a wall with a room on one side only, both lines lie on the face that looks into the
+  room and the labels sit just inside the room. On a wall between two rooms, on a wall with no
+  room beside it and on a wall standing inside one room, they stay on the centre line. In every
+  case a short solid mark across the whole wall thickness shows where each distance ends (the
+  face of the wall it is measured to, or the wall's end). Centerline mode and curved walls are
+  drawn exactly as before.
+- **How.** `utils/openingDistanceLines.ts`: `wallRoomFace` looks for a room 5 cm beyond each face
+  at the opening's centre, in the room outlines the canvas already has; `openingDistanceLines`
+  gives lines, marks and label positions in plan centimetres. `drawOpeningDistanceDimensions`
+  only draws them. The lines and marks follow **Extension Lines** as the lines did before.
+- **Not changed.** The labels on the plan were never clickable and still are not; the distances
+  are typed in Properties. These lines show only for a selected door or window, so no export
+  contains them. The marks use the same blue as the lines in both themes.
+- **Known.** A label inside the room can lie over the wall's own dimension line when zoomed in.
+- Tests: `tests/opening-distance-lines.test.ts`, `tests/browser/opening-distance-lines.spec.ts`.
+
 ## Smaller files and a linter (#177) — December 9
 
 An outside project that follows `main` asked for smaller files and a linter, because every

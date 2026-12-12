@@ -814,28 +814,28 @@ export function drawWindowOnWall(cs: CanvasState, wall: Wall, win: Win): void {
 }
 
 // ── Door/Window distance dimensions ──────────────────────────────────
-
+import { openingDistanceLines, type WallFace } from './openingDistanceLines';
 /** Along-wall spans (cm from the wall's start) of an opening's two clear distances; see openingClearDistance.ts. */
-export interface OpeningDistanceSpans { clear: boolean; fromA: number; fromB: number; spanA: { from: number; to: number }; spanB: { from: number; to: number } }
+export interface OpeningDistanceSpans { clear: boolean; fromA: number; fromB: number; spanA: { from: number; to: number }; spanB: { from: number; to: number }; /** The face the lines lie on (openingDistanceLines.ts). */ face?: WallFace }
 
 /**
  * The two blue distance labels of a selected door or window. Without `clear` (Centerline, or a
- * curved wall): from the opening's centre to the wall's end points. With it (Edge to edge): from
- * each edge of the opening to the wall face the distance is measured to.
+ * curved wall): from the opening's centre to the wall's end points. With it (Edge to edge): from each
+ * edge of the opening to the wall face it is measured to, on the face openingDistanceLines.ts picks.
  */
 function drawOpeningDistanceDimensions(cs: CanvasState, wall: Wall, opening: { position: number }, dimSettings: ProjectSettings, clear?: OpeningDistanceSpans): void {
   const { ctx, zoom } = cs;
   const wLength = wallLength(wall);
   if (wLength < 10) return;
 
-  let lines: [{ x: number; y: number }, { x: number; y: number }, number][];
+  const fontSize = Math.max(10, 11 * zoom);
+  let lines: [from: Point, to: Point, distance: number, label?: Point, mark?: Point[]][];
   if (clear?.clear && !wall.curvePoint) {
-    const ux = (wall.end.x - wall.start.x) / wLength, uy = (wall.end.y - wall.start.y) / wLength;
-    const at = (cm: number) => wts(cs, wall.start.x + ux * cm, wall.start.y + uy * cm);
-    lines = [[at(clear.spanA.from), at(clear.spanA.to), clear.fromA], [at(clear.spanB.from), at(clear.spanB.to), clear.fromB]];
+    const spot = (p: Point) => wts(cs, p.x, p.y), half = wallThicknessScreen(wall, zoom) / 2 / zoom;
+    lines = openingDistanceLines(wall, clear, clear.face ?? 0, half, (fontSize / 2 + 5) / zoom)
+      .map(line => [spot(line.from), spot(line.to), line.distance, spot(line.label), line.mark.map(spot)]);
   } else {
-    const center = wallPointAt(wall, opening.position);
-    const centerScreen = wts(cs, center.x, center.y);
+    const center = wallPointAt(wall, opening.position), centerScreen = wts(cs, center.x, center.y);
     lines = [
       [centerScreen, wts(cs, wall.start.x, wall.start.y), wLength * opening.position],
       [centerScreen, wts(cs, wall.end.x, wall.end.y), wLength * (1 - opening.position)],
@@ -847,16 +847,16 @@ function drawOpeningDistanceDimensions(cs: CanvasState, wall: Wall, opening: { p
     ctx.lineWidth = 1;
     ctx.setLineDash([3, 3]);
     for (const [from, to] of lines) { ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y); ctx.stroke(); }
-    ctx.setLineDash([]);
+    ctx.setLineDash([]); ctx.lineWidth = 1.5; // the end marks, across the wall
+    for (const [, , , , mark] of lines) if (mark) { ctx.beginPath(); ctx.moveTo(mark[0].x, mark[0].y); ctx.lineTo(mark[1].x, mark[1].y); ctx.stroke(); }
   }
 
-  const fontSize = Math.max(10, 11 * zoom);
   ctx.font = `${fontSize}px sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  for (const [from, to, dist] of lines) {
-    const midPoint = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+  for (const [from, to, dist, label] of lines) {
+    const midPoint = label ?? { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
     const labelText = formatLength(dist, dimSettings.units);
     const textWidth = ctx.measureText(labelText).width;
     const pillWidth = textWidth + 12;
