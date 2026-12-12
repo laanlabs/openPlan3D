@@ -101,6 +101,39 @@ editor asked that each one have a stable id.
   leaving the walkthrough, which Escape cannot do. Without mouse capture, a click in the 3D picture
   now asks for it. A walking view opened from the list does not capture the mouse, so the list
   stays usable.
+## Several buildings in one project, step 1: read and show (#176) — December 12
+
+An outside project writes plot files: `buildings`, `floors[].buildingId`, `activeBuildingId`, `site`
+and `floors[].roof`. Until now the editor kept these fields without reading them and listed the
+floors of all buildings together. This is the first of three agreed steps (buildings, then
+`site.boundary`, then roofs), and it only reads and shows.
+
+- **Rules** (`src/lib/utils/buildings.ts`): no `buildings` = one building, exactly as before, and
+  nothing new is written. A floor without `buildingId` belongs to the first building. A floor whose
+  `buildingId` is the site's id is the plot's floor, listed under `site.name` ("Plot" without one).
+  A floor that names nothing known is listed under "Other floors". The building shown is the one
+  of the active floor; `activeBuildingId` is written to match it whenever the floor changes.
+- **Top bar**: a **Current building** list before the floor list when there is more than one entry
+  (one building holding every floor shows none). With it, both lists are 80 px wide below 1760 px
+  and the floor count waits for 1760 px; a project without buildings has the bar it had.
+- **2D**: the other buildings' walls on the same level are drawn grey (the floor-below ghost's
+  drawing), included in **Show whole plan**, and cannot be selected, moved or snapped to.
+- **3D**: unchanged. The active floor alone, or every floor of every building with **Show All
+  Floors Stacked**.
+- **Inside the building**: Add Floor (level, elevation, `buildingId`), Remove current floor (a
+  building keeps one floor), Floor Below, the levels of an added RoomPlan scan.
+- **Labelled with the building**: Move to floor, Settings → Floor elevations, the floor announcement.
+- **Unchanged**: area summary, Element List, exports and print (active floor only); handoff,
+  interchange and native `plan.json` (no buildings; floors on one level are counted up as before).
+- **Validation**: `buildings` must be a list of at most 500 objects with a unique, nonempty text
+  `id` and, if present, a text `name`; `activeBuildingId` and `floors[].buildingId` must be text.
+  Everything else in a building, `site` and `roof` is kept and not judged.
+
+Left for later: adding, renaming and deleting buildings; moving a floor between buildings; a
+building without floors cannot be chosen; snapping to the grey walls; the grey walls in exports;
+stairs (`stairRises`, `stairReachesFloor`, `stairwellView`, `floorBelow` in `stairLevels.ts` and
+`stairwell.ts` still look at all floors: pass them `floorsOfBuilding(project, floorId)`);
+`site.boundary`; roofs.
 
 ## Smaller files and a linter (#177) — December 9
 

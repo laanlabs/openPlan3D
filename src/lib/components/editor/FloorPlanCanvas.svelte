@@ -25,6 +25,7 @@
   import { statedRoomAreas } from '$lib/utils/statedRoomArea';
   import { roomHoles } from '$lib/utils/roomNesting';
   import { getFloorBelow } from '$lib/utils/floors';
+  import { otherBuildingsUnderlay, fitWithOtherBuildings, type OtherBuildingsUnderlay } from '$lib/utils/otherBuildingsPlan';
   import { floorElementCount } from '$lib/utils/elementPlaces'; import { roomPolygonsStore } from '$lib/stores/roomGeometry';
   import { detectOuterWalls } from '$lib/utils/outerWalls';
   import { getMaterial } from '$lib/utils/materials';
@@ -307,6 +308,8 @@
   // far too costly for the per-frame redraws that dragging triggers.
   let floorBelowOuterIds = new Set<string>();
   let lastFloorBelowHash = '';
+  // Other buildings on this level (utils/buildings.ts): a grey underlay that cannot be selected or edited.
+  let otherBuildings: OtherBuildingsUnderlay = $state.raw(otherBuildingsUnderlay(null));
 
   const GRID = 20;
   const MAGNETIC_SNAP = 15;
@@ -1317,6 +1320,7 @@
     if (layerVis.floorBelow && floorBelow) {
       _drawFloorBelowGhost(getCS(), floorBelow, getFloorBelowOuterIds(floorBelow));
     }
+    for (const other of otherBuildings.floors) _drawFloorBelowGhost(getCS(), other, otherBuildings.wallIds);
     drawSnapPoints();
 
     if (layerVis.walls) {
@@ -1986,6 +1990,7 @@
     const unsubEnt2 = currentProject.subscribe((pr) => {
       customEntourageDefs = pr?.customEntourage;
       floorBelow = getFloorBelow(pr);
+      otherBuildings = otherBuildingsUnderlay(pr);
       queueInitialFit();
       markDirty();
     });
@@ -2137,7 +2142,7 @@
       return ids ? selectionContentBounds(floor,ids,options,detectedRooms) : planContentBounds(floor,options);
   }
 
-  function getFitBounds(fittedZoom = 1) {
+  function getOwnFitBounds(fittedZoom = 1) {
     const content = currentFloor && boundsForFloor(currentFloor, fittedZoom), north = content && northPlacement();
     if (content && north) {
       // Fit shows the north arrow with the plan.
@@ -2149,6 +2154,11 @@
         ...floorBelow, furniture: [], doors: [], windows: [], columns: [], entourage: [],
         measurements: [], annotations: [], textAnnotations: [], backgroundImage: undefined,
       }, fittedZoom));
+  }
+
+  /** The plan with the other buildings on its level: what "Show whole plan" and the first view fit. */
+  function getFitBounds(fittedZoom = 1) {
+    return fitWithOtherBuildings(getOwnFitBounds(fittedZoom), otherBuildings, floor => boundsForFloor(floor, fittedZoom));
   }
 
   function visibleCanvasHeight() {
@@ -4612,7 +4622,7 @@
     />
   {/if}
   <!-- Empty state hint -->
-  {#if currentFloor && !hasPlanContent(currentFloor) && !(layerVis.floorBelow && floorBelow && hasPlanContent(floorBelow))}
+  {#if currentFloor && !hasPlanContent(currentFloor) && !(layerVis.floorBelow && floorBelow && hasPlanContent(floorBelow)) && !otherBuildings.floors.length}
     {@const [beforeKey, afterKey = ''] = $t('canvasHints.draw').split('{key}')}
     <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
       <div class="text-center opacity-60">

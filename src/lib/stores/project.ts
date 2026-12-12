@@ -27,6 +27,7 @@ import { isWallLocked, lockedWallIds, nextWallLock, outerWallLock, unlockedWallU
 import { noticeWallLocked, withdrawUndoNotice } from './planNotice';
 import { announce, quietly } from './announce';
 import { viewOnly, refusedInLook } from './viewOnly';
+import { buildingIdForNewFloor, floorsOfBuilding, syncActiveBuilding } from '$lib/utils/buildings';
 import { locale, translate } from '$lib/i18n';
 import { undoMessage } from '$lib/i18n/undoMessages';
 
@@ -1162,10 +1163,13 @@ export function addFloor(name?: string, seed: FloorSeed = 'outer', position: Flo
   // Levels drive the 3D stacking order, so derive from the highest (or lowest)
   // existing level rather than the floor count — removing a middle floor would
   // otherwise hand the next storey a level that is already taken.
-  const level = position === 'top' ? nextFloorLevel(p.floors) : floorLevelBelow(p.floors);
+  // With several buildings (utils/buildings.ts) the new storey joins the active floor's building and its stack.
+  const stack = floorsOfBuilding(p, p.activeFloorId), buildingId = buildingIdForNewFloor(p, p.activeFloorId);
+  const level = position === 'top' ? nextFloorLevel(stack) : floorLevelBelow(stack);
   const floor = createDefaultFloor(level);
+  if (buildingId) floor.buildingId = buildingId;
   // Continue from the neighbouring floor's adjusted elevation, retaining any skipped levels.
-  const entries = floorElevations(p.floors);
+  const entries = floorElevations(stack);
   const neighbour = position === 'top' ? entries.at(-1) : entries[0];
   if (neighbour) {
     const elevation = neighbour.elevation + (level - neighbour.level) * DEFAULT_FLOOR_SPACING;
@@ -1187,6 +1191,7 @@ export function addFloor(name?: string, seed: FloorSeed = 'outer', position: Flo
   clearFloorContext();
   p.floors.push(floor);
   p.activeFloorId = floor.id;
+  syncActiveBuilding(p);
   p.updatedAt = new Date();
   currentProject.set({ ...p });
 }
@@ -1208,12 +1213,16 @@ export function removeFloor(id: string) {
   if (refusedInLook()) return;
   const p = get(currentProject);
   if (!p || p.floors.length <= 1 || !p.floors.some(f => f.id === id)) return;
+  // A building keeps at least one floor: without one it could not be shown or switched to.
+  const stack = floorsOfBuilding(p, id).filter(f => f.id !== id);
+  if (!stack.length) return;
   snapshot('Removed floor');
   if (p.activeFloorId === id) clearFloorContext();
   p.floors = p.floors.filter(f => f.id !== id);
   pruneSavedViews(p); // its saved 3D views go with it, in the same Undo step
   if (p.activeFloorId === id) {
-    p.activeFloorId = p.floors[0].id;
+    p.activeFloorId = stack[0].id;
+    syncActiveBuilding(p);
   }
   p.updatedAt = new Date();
   currentProject.set({ ...p });
@@ -1225,6 +1234,7 @@ export function setActiveFloor(floorId: string) {
   if (p.activeFloorId !== floorId && p.floors.some((f) => f.id === floorId)) {
     clearFloorContext();
     p.activeFloorId = floorId;
+    syncActiveBuilding(p);
     showInLook(() => currentProject.set({ ...p }));
   }
 }

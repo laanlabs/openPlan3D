@@ -12,6 +12,8 @@ const reasons: Exclude<Extract<TranslationKey, `projectValidation.${string}`>, '
   'projectValidation.read',
   'projectValidation.floor',
   'projectValidation.duplicateFloor',
+  'projectValidation.duplicateBuilding',
+  'projectValidation.tooMany',
   'projectValidation.integer',
   'projectValidation.duplicateElement',
   'projectValidation.wall',

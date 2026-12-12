@@ -247,6 +247,18 @@ export interface Floor {
   textAnnotations: TextAnnotation[];
   groups: ElementGroup[];
   entourage?: EntourageItem[];
+  /** The building this floor stands in (see Building); absent = the first building. A site's id marks the plot's own floor. */
+  buildingId?: string;
+}
+
+/**
+ * One building on the plot (house, garage, shed): `Project.buildings`. Read and shown only; see
+ * utils/buildings.ts. Other fields a host writes here (`ifcClass`, `links`, …) are kept untouched.
+ */
+export interface Building {
+  id: string;
+  name?: string;
+  [field: string]: unknown;
 }
 
 export interface CustomModelDef {
@@ -339,4 +351,8 @@ export interface Project {
   createdAt: Date;
   updatedAt: Date;
   customEntourage?: CustomEntourageDef[];
+  /** Absent or empty = one building, as before. */
+  buildings?: Building[];
+  /** Follows the active floor; written only in a project that has `buildings`. */
+  activeBuildingId?: string;
 }
