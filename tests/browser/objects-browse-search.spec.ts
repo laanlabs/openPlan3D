@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
+import { escapeRegExp } from '../fixtures/escape-regexp';
 import { readFile } from 'node:fs/promises';
 
-const size = (name: string, dimensions: string) => new RegExp(`^${name}(?: ${name})? ${dimensions}cm$`);
+const size = (name: string, dimensions: string) => new RegExp(`^${escapeRegExp(name)}(?: ${escapeRegExp(name)})? ${escapeRegExp(dimensions)}cm$`);
 const card = (page: Page, name: string, dimensions: string) => page.getByRole('button', { name: size(name, dimensions) });
 
 async function openObjects(page: Page, locale: 'en' | 'pt' = 'en') {

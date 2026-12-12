@@ -21,8 +21,8 @@ Whole-scene rebuilding for visual edits remains a measured follow-up opportunity
 
 ## Repeatable fixtures
 
-`npm run benchmark:fixtures` writes ordinary importable JSON files under
-`/tmp/openplan3d-render-fixtures` (or pass another output directory). Each connected
+`npm run benchmark:fixtures` writes ordinary importable JSON files into a new temporary
+directory and prints their paths (or pass an output directory). Each connected
 450 cm room contains six furniture instances sharing three bundled catalog files.
 IDs, dimensions and dates are deterministic; no credentials or photo payloads are
 included. Fixture tests validate importability and detected room counts.

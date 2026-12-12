@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { escapeRegExp } from '../fixtures/escape-regexp';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
@@ -39,7 +40,7 @@ test('Portuguese 3D navigation preserves project data and exports a screenshot',
   const elevation = viewer.getByRole('slider', { name: /^Elevação do sol/ });
   const ambient = viewer.getByRole('slider', { name: /^Luz ambiente/ });
   for (const [label, az, el, light] of [['manhã', 90, 25, 30], ['meio-dia', 180, 80, 45], ['entardecer', 270, 15, 20], ['noite', 0, 5, 8]] as const) {
-    const preset = viewer.getByRole('button', { name: new RegExp(label + '$') });
+    const preset = viewer.getByRole('button', { name: new RegExp(escapeRegExp(label) + '$') });
     await preset.click();
     await expect(preset).toHaveAttribute('aria-pressed', 'true');
     await expect(azimuth).toHaveValue(String(az));

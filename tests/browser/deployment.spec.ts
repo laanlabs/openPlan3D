@@ -1,5 +1,8 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { connect, type AddressInfo } from 'node:net';
+import { once } from 'node:events';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { deploymentServer } from './deployment-server';
@@ -45,8 +48,8 @@ async function rename(page: Page, name: string) {
   await page.getByRole('textbox', { name: /^(?:Project\ name|Nome\ do\ projeto)$/ }).press('Enter');
 }
 
-cacheTest('real cached validators cannot create a false update or hide a later deployment', async ({ page, context }) => {
-  const server = await deploymentServer();
+cacheTest('real cached validators cannot create a false update or hide a later deployment', async ({ page, context, baseURL }) => {
+  const server = await deploymentServer(baseURL);
   try {
     const errors: string[] = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -116,8 +119,8 @@ cacheTest('real cached validators cannot create a false update or hide a later d
   } finally { await server.close(); }
 });
 
-for (const locale of ['en', 'pt']) test(`${locale}: update reload preserves failed saves, JSON recovery and the chosen destination`, async ({ page, context }) => {
-  const server = await deploymentServer();
+for (const locale of ['en', 'pt']) test(`${locale}: update reload preserves failed saves, JSON recovery and the chosen destination`, async ({ page, context, baseURL }) => {
+  const server = await deploymentServer(baseURL);
   try {
     await seed(context, 'qa-deployment-save');
     await context.addInitScript(locale => localStorage.setItem('o3d_locale', locale), locale);
@@ -149,8 +152,8 @@ for (const locale of ['en', 'pt']) test(`${locale}: update reload preserves fail
   } finally { await server.close(); }
 });
 
-test('failed update requests remain quiet and retry after recovery', async ({ page, context }) => {
-  const server = await deploymentServer();
+test('failed update requests remain quiet and retry after recovery', async ({ page, context, baseURL }) => {
+  const server = await deploymentServer(baseURL);
   try {
     const errors: string[] = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -175,4 +178,34 @@ test('failed update requests remain quiet and retry after recovery', async ({ pa
     await expect(page.getByRole('status')).toContainText('An app update is ready');
     expect(errors).toEqual([]);
   } finally { await server.close(); }
+});
+
+test('the proxy keeps its upstream host whatever the request line names', async ({ baseURL }) => {
+  // A second server that must never be reached.
+  const reached: string[] = [];
+  const other = createServer((req, res) => { reached.push(req.url!); res.end('other host'); });
+  other.listen(0, '127.0.0.1');
+  await once(other, 'listening');
+  const otherHost = `127.0.0.1:${(other.address() as AddressInfo).port}`;
+  const server = await deploymentServer(baseURL);
+  // fetch() cannot send these request lines; write them on a socket.
+  const raw = async (target: string) => {
+    const socket = connect(Number(new URL(server.url).port), '127.0.0.1');
+    let reply = '';
+    socket.on('data', chunk => { reply += chunk; });
+    socket.write(`GET ${target} HTTP/1.1\r\nHost: ${otherHost}\r\nConnection: close\r\n\r\n`);
+    await once(socket, 'close');
+    return reply;
+  };
+  try {
+    const absolute = await raw(`http://${otherHost}/editor?from=absolute`);
+    expect(absolute).toMatch(/^HTTP\/1\.1 200 /);
+    expect(absolute).not.toContain('other host');
+    expect(await raw(`//${otherHost}/editor?from=slashes`)).not.toContain('other host');
+    expect(await raw('/editor')).toMatch(/^HTTP\/1\.1 200 /);
+    expect(reached).toEqual([]);
+  } finally {
+    await server.close();
+    other.closeAllConnections(); other.close();
+  }
 });

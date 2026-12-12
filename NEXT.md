@@ -4,6 +4,30 @@ The user-facing goal status is maintained in [STATUS.md](STATUS.md). Update it
 when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
+## Tests and tooling hardened (#185) — December 12
+
+A code scanner run by an outside project flagged six spots in tests and developer tools. None is
+in app code or reaches users. All six were real here and are fixed, with the same patterns elsewhere:
+
+- **Test proxy** (`tests/browser/deployment-server.ts`): a request line naming another host
+  (`GET http://other-host/…`, or a path starting `//other-host/`) was forwarded to that host. The
+  proxy now always uses its upstream's protocol, host and port and takes only path and query from
+  the request (`tests/deployment-server.test.ts`, and a raw-socket case in `deployment.spec.ts`).
+  `deployment.spec.ts` now proxies to the configured base URL instead of a fixed port.
+- **Escaping**: one helper, `tests/fixtures/escape-regexp.ts`, wherever a test builds a `RegExp`
+  from a name, label or id (two unit tests, nine browser specs); `replaceAll` where `replace` with
+  a string changed only the first match (`exports.test.ts`, `languages.spec.ts`).
+- **Script blocks** in `tests/undo-messages.test.ts` are found whatever the closing tag's case or spacing.
+- **Temporary files**: the room-geometry benchmark, `npm run benchmark:fixtures`,
+  `tooling/check-local-glb-model.mjs` and `npm run build:render-lab` no longer write to fixed names
+  in `/tmp`; each makes a new private directory and prints its path (an explicit output directory
+  or `RENDER_LAB_OUTPUT` still wins).
+- **Check, then read**: `tooling/safari-timeline.mjs` and the render lab's local asset route
+  (`tooling/render-lab-asset.ts`) open the file once and take size and bytes from that one handle.
+
+Found on the way, not changed: `npm run build:render-lab` already fails on `main` (it cannot
+resolve `$app/paths` from `src/routes/render-lab/+page.svelte`).
+
 ## Smaller files and a linter (#177) — December 9
 
 An outside project that follows `main` asked for smaller files and a linter, because every

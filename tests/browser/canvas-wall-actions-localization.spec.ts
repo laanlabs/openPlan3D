@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { escapeRegExp } from '../fixtures/escape-regexp';
 import { elementRow, roomRow, unfoldElementList } from './helpers/element-list';
 import { readFile } from 'node:fs/promises';
 
@@ -60,7 +61,7 @@ for (const curved of [false, true]) test(`Portuguese ${curved ? 'curved' : 'stra
   expect(split.rooms).toEqual(original.rooms.map((room: any) => ({
     ...room, walls: room.walls.flatMap((id: string) => id === first.id ? [id, second.id] : [id]),
   })));
-  await expect(roomRow(page, new RegExp(original.rooms[0].name))).toBeVisible();
+  await expect(roomRow(page, new RegExp(escapeRegExp(original.rooms[0].name)))).toBeVisible();
   await page.getByRole('button', { name: 'Desfazer', exact: true }).click();
   expect(await exported()).toEqual(original);
   await page.getByRole('button', { name: 'Refazer', exact: true }).click();

@@ -1,4 +1,5 @@
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
+import { escapeRegExp } from '../fixtures/escape-regexp';
 import { readFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 
@@ -133,7 +134,7 @@ test('ready, load, loaded: the host hands in a plan and the editor shows it', as
   }
   await expect(frame.getByRole('button', { name: /^Open in Open/ })).toHaveCount(0);
   for (const name of ['Download JSON', 'Download project package', 'Print', 'SVG', 'PDF']) {
-    await expect(frame.getByRole('button', { name: new RegExp(name) }).first()).toBeVisible();
+    await expect(frame.getByRole('button', { name: new RegExp(escapeRegExp(name)) }).first()).toBeVisible();
   }
   await frame.locator('body').press('Escape');
   // The command palette has no way to the library either.

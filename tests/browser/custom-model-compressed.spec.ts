@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { escapeRegExp } from '../fixtures/escape-regexp';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { readPackageZip, packageJSON } from '../../src/lib/utils/projectPackageZip';
@@ -135,7 +136,7 @@ test('a Draco model with WebP textures is imported, shown in 2D and 3D, saved, r
   await expect(importer).toHaveCount(0);
   await expect.poll(async () => (await stored()).length).toBe(2);
   const copy = (await stored()).find(project => project.id !== saved.id);
-  await expect(page).toHaveURL(new RegExp(`/editor\\?id=${copy.id}$`));
+  await expect(page).toHaveURL(new RegExp(`/editor\\?id=${escapeRegExp(copy.id)}$`));
   expect(copy.customModels).toEqual(saved.customModels);
   expect(copy.projectPackage.assets[asset]).toBe(bytes.toString('base64'));
   expect(copy.floors.flatMap((floor: any) => floor.furniture).filter((item: any) => item.customModelId === model.id)).toHaveLength(1);
