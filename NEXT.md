@@ -37,6 +37,12 @@ An outside project asked for five stair improvements. Built here from the descri
   its setting and its rule for the grid (flush across the surface, on the grid along it), and
   moves only: an outline edge that faces a parallel surface is brought onto it, and a second
   surface at an angle is reached by sliding along the first.
+- **Riser height hint.** `stairRiserHint.ts` and `StairRiserHint.svelte`, shown under the riser
+  height in `StairHeightField`. 14 and 21 cm are the limits the request names, 18 cm the target.
+
+Open for the owner: whether the package `statistics` block and the handoff should also take the
+openings off room areas; whether voids should count for **Show whole plan**; the wording of
+**Settings → Wall snapping** ("Furniture automatically aligns…"), which now also governs stairs.
 
 ## Smaller files and a linter (#177) — December 9
 

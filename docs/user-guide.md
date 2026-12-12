@@ -578,6 +578,12 @@ columns; **Column Properties** has Shape, Diameter or Side Length, and colours.
   with its own height stays on its floor at one end (the foot of an Up stair,
   the head of a Down stair), so in 3D it can stop short of the next floor or
   pass it.
+- **Riser height hint.** When the riser height is below 14 cm ("Low steps")
+  or above 21 cm ("Steep steps"), a line under it says so and gives the usual
+  range, and a button offers the number of risers that brings a riser nearest
+  to 18 cm, for example "Use 17 risers (17.6 cm each)". One click sets Risers;
+  one Undo takes it back. It is a hint, not a rule: the stair is drawn and
+  saved as you set it.
 - **Flip stair**, in Stair Properties and on the small toolbar over a selected
   stair, mirrors an L-Shaped or quarter-turn stair so it turns the other way. It also moves a
   U-Shaped stair's return flight to the other side and makes a Spiral wind the
