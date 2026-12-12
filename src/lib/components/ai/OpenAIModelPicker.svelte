@@ -2,11 +2,12 @@
   import { t, locale } from '$lib/i18n';
   import { aiRenderMessage } from '$lib/i18n/aiRenderMessages';
   import { onDestroy } from 'svelte';
-  import { fetchOpenAIModels, DEFAULT_OPENAI_MODEL, OPENAI_MODEL_SUGGESTIONS, type OpenAIConfig } from '$lib/utils/openaiClient';
+  import { fetchOpenAIModels, getDefaultOpenAIModel, DEFAULT_OPENAI_MODEL, OPENAI_MODEL_SUGGESTIONS, type OpenAIConfig } from '$lib/utils/openaiClient';
 
   let { config, model = $bindable(''), id, disabled = false, onchange = () => {} }: {
     config: OpenAIConfig; model?: string; id: string; disabled?: boolean; onchange?: () => void;
   } = $props();
+  const defaultModel = $derived(getDefaultOpenAIModel(config.baseUrl));
   let models = $state<string[]>([]);
   let loading = $state(false);
   let message = $state('');
@@ -41,7 +42,7 @@
   <label for={id} class="block text-xs font-medium">{$t('models.title')}</label>
   <div class="flex gap-2">
     <input {id} list={`${id}-models`} bind:value={model} {disabled} onblur={onchange} aria-label={$t('models.title')}
-      placeholder={DEFAULT_OPENAI_MODEL} autocomplete="off" spellcheck="false"
+      placeholder={defaultModel} autocomplete="off" spellcheck="false"
       class="min-w-0 flex-1 rounded-lg border border-gray-500/50 bg-transparent px-2 py-1.5 text-sm" />
     <button type="button" onclick={loadModels} disabled={disabled || loading}
       class="shrink-0 rounded-lg border border-gray-500/50 px-2 py-1.5 text-xs hover:bg-gray-500/20 disabled:opacity-50">
@@ -49,7 +50,7 @@
     </button>
   </div>
   <datalist id={`${id}-models`}>
-    {#each models.length ? models : !config.baseUrl ? OPENAI_MODEL_SUGGESTIONS : [] as value}
+    {#each models.length ? models : defaultModel === DEFAULT_OPENAI_MODEL ? OPENAI_MODEL_SUGGESTIONS : [] as value}
       <option {value}></option>
     {/each}
   </datalist>
