@@ -314,6 +314,55 @@ test('a refused message answers with a code only and leaves the plan on screen a
   expect(await received(page, 'error')).toHaveLength(refusals.length);
 });
 
+test('x- names belong to the host: an x- kind gets no answer and changes nothing, x- fields are ignored or travel with the project', async ({ page }) => {
+  const logs: string[] = [];
+  page.on('console', message => { if (message.text().includes('[embed]')) logs.push(message.text()); });
+  const frame = await openHost(page);
+  const project = await plan();
+  project['x-host'] = { house: 42 };
+  project.floors[0].walls[0]['x-mark'] = 'red';
+  await loadPlan(page, frame, { requestId: 'a1', id: 'house', name: 'Kept plan', project,
+    'x-start': 'templates', 'x-look': { accent: '#123456' }, settings: { theme: 'dark', 'x-look': 'night', 'x-language': 'de' } });
+  // The load went through as if the x- fields were not there; the setting beside them applies.
+  expect((await received(page, 'loaded'))[0].data).toEqual({ ...envelope, kind: 'loaded', requestId: 'a1', id: 'house' });
+  await expect(frame.locator('html')).toHaveClass(/dark/);
+  const bar = frame.getByTestId('top-bar');
+  await expect(bar.getByRole('button', { name: 'Done', exact: true })).toBeVisible();
+
+  // Kinds of the host's own, carrying everything a load would, one of them far over the size limit. Messages are
+  // handled in order, so when the answer to the last one (a kind without the prefix) is here, the others were read.
+  await send(page, { kind: 'x-control', requestId: 'x1', id: 'house', name: 'Other name', project: { ...project, name: 'Other plan' }, done: false,
+    settings: { theme: 'light', language: 'de' } });
+  await send(page, { kind: 'x-marks', requestId: 'x2', marks: 'x'.repeat(65 * 1024 * 1024) });
+  await send(page, { kind: 'x-', requestId: 'x3' });
+  await send(page, { kind: 'control', requestId: 'after' });
+  const errors = await waitFor(page, 'error');
+  await page.waitForTimeout(300);
+  expect((await received(page, 'error')).map(m => [m.data.requestId, m.data.code])).toEqual([['after', 'unknown-kind']]);
+  expect(errors).toHaveLength(1);
+  expect(logs.filter(text => text.includes('refused'))).toHaveLength(1);
+  expect(await received(page, 'loaded')).toHaveLength(1);
+  expect(await received(page, 'changed')).toEqual([]);
+  await expect(bar.getByText('Kept plan', { exact: true })).toBeVisible();
+  await expect(bar.getByRole('button', { name: 'Done', exact: true })).toBeVisible();
+  await expect(frame.locator('html')).toHaveClass(/dark/);
+  await expect(frame.locator('html')).toHaveAttribute('lang', 'en');
+
+  // Nothing of an x- field or an x- message reached the browser's storage, except inside the saved plan itself.
+  const editorFrame = page.frames().find(f => f.url().startsWith(EDITOR))!;
+  expect(await editorFrame.evaluate(() => Object.entries(localStorage).filter(([key, value]) =>
+    ['x-look', 'x-start', 'x-language', 'x-control', 'x-marks', 'night', 'templates', 'Other plan'].some(text => (key + value).includes(text))))).toEqual([]);
+
+  // The x- fields inside the project are the host's data: they come back with the plan, in an envelope without any.
+  await drawWall(page, frame, -80);
+  const changed = (await waitFor(page, 'changed'))[0].data;
+  expect(Object.keys(changed).sort()).toEqual(['id', 'kind', 'project', 'revision', 'type', 'version']);
+  expect(changed.project['x-host']).toEqual({ house: 42 });
+  expect(changed.project.floors[0].walls[0]['x-mark']).toBe('red');
+  expect(changed.project.floors[0].walls).toHaveLength(project.floors[0].walls.length + 1);
+  expect(changed.project.name).toBe('Kept plan');
+});
+
 test('only the parent window on an allowed origin is heard', async ({ page }) => {
   const project = await plan();
   const load = { ...envelope, kind: 'load', requestId: 'intruder', name: 'Intruder', project };

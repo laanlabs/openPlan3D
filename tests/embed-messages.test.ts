@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acceptsSender, errorMessage, loadedMessage, measureJson, planMessage, readHostMessage, readyMessage, MAX_LOAD_SIZE } from '$lib/embed/messages';
+import { acceptsSender, errorMessage, isExtensionName, loadedMessage, measureJson, planMessage, readHostMessage, readyMessage, EXTENSION_PREFIX, MAX_LOAD_SIZE } from '$lib/embed/messages';
 
 const base = { type: 'openplan3d', version: 1, kind: 'load' };
 const project = { id: 'p1', name: 'Plan', floors: [] };
@@ -199,6 +199,94 @@ describe('reading a message from the host', () => {
 
   it('checks the size before it looks at the plan fields', () => {
     expect(code({ ...base, id: 'a/b', project: { image: 'x'.repeat(5000) } }, 1000)).toBe('too-large');
+  });
+});
+
+describe('the x- extension point', () => {
+  it('knows an extension name by its prefix, exactly as written', () => {
+    expect(EXTENSION_PREFIX).toBe('x-');
+    for (const name of ['x-domusvox', 'x-a.b', 'x-', 'x-load']) expect(isExtensionName(name)).toBe(true);
+    for (const name of ['load', 'x', 'X-host', ' x-host', 'ex-host', 'x_host', '', 1, null, undefined, ['x-host'], { 0: 'x-' }]) expect(isExtensionName(name)).toBe(false);
+  });
+
+  it('ignores x- fields on a load and inside settings: the load reads as if they were absent', () => {
+    const plain = readHostMessage({ ...base, requestId: 'a1', id: 'house', project, settings: { theme: 'light' }, done: false });
+    const extended = readHostMessage({ ...base, requestId: 'a1', id: 'house', project, done: false,
+      'x-start': 'templates', 'x-look': { accent: '#123456' }, 'x-marks': [{ x: 1, y: 2 }], 'x-': null,
+      settings: { theme: 'light', 'x-look': 'night', 'x-language': 'tlh' } });
+    expect(extended).toEqual(plain);
+    expect(JSON.stringify(extended)).not.toContain('x-');
+  });
+
+  it('an x- field cannot stand in for a field of the format, whatever it is called', () => {
+    expect(code({ ...base, 'x-project': project })).toBe('invalid-message'); // still neither project nor plan
+    const result = readHostMessage({ ...base, project, 'x-id': 'a/b', 'x-name': '', 'x-done': 'no', 'x-requestId': 7, 'x-settings': 'dark', 'x-kind': 'x-other', 'x-version': 2 });
+    expect(result).toEqual({ kind: 'load', load: { project, settings: {}, done: true } });
+  });
+
+  it('hands the project on as it came, x- fields included', () => {
+    const extended = { ...project, 'x-domusvox': { house: 42 }, floors: [{ id: 'f', 'x-level': 'EG' }] };
+    const result = readHostMessage({ ...base, project: extended });
+    expect(result).toEqual({ kind: 'load', load: { project: extended, settings: {}, done: true } });
+  });
+
+  it('x- fields obey the rules for every field: JSON data only, and they count toward the size', () => {
+    expect(code({ ...base, project, 'x-when': new Date() })).toBe('invalid-message');
+    expect(code({ ...base, project, 'x-map': new Map() })).toBe('invalid-message');
+    expect(code({ ...base, project, 'x-list': new Array(3) })).toBe('invalid-message');
+    expect(code({ ...base, project, settings: { 'x-look': () => {} } })).toBe('invalid-message');
+    expect(code({ ...base, project, 'x-deep': JSON.parse('['.repeat(150) + ']'.repeat(150)) })).toBe('invalid-message');
+    expect(code({ ...base, project, 'x-nested': { ['__proto__']: 1 } })).toBe('invalid-message');
+    expect(code({ ...base, project, 'x-big': 'x'.repeat(5000) }, 1000)).toBe('too-large');
+    expect(code({ ...base, project, settings: { 'x-big': 'x'.repeat(5000) } }, 1000)).toBe('too-large');
+    expect(code({ ...base, project: { ...project, 'x-big': 'x'.repeat(5000) } }, 1000)).toBe('too-large');
+    expect(code({ ...base, project, ['x-' + 'k'.repeat(5000)]: 1 }, 1000)).toBe('too-large');
+    expect(code({ ...base, project, 'x-small': 'x'.repeat(500) }, 1000)).toBe('load');
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+  });
+
+  it('gives an x- kind no answer, with or without a requestId or anything else a load would carry', () => {
+    for (const kind of ['x-domusvox-marks', 'x-control', 'x-', 'x-load', 'x-ready', 'x-error']) {
+      expect(readHostMessage({ ...base, kind })).toEqual({ kind: 'ignore' });
+      expect(readHostMessage({ ...base, kind, requestId: 'r1', id: 'house', name: 'N', project, settings: { theme: 'dark' }, done: false })).toEqual({ kind: 'ignore' });
+      // Nothing a load would be refused for earns an answer either.
+      expect(readHostMessage({ ...base, kind, requestId: 'r'.repeat(500), id: 'a/b', project, plan: {}, settings: 'dark', when: new Date() })).toEqual({ kind: 'ignore' });
+    }
+  });
+
+  it('keeps unknown-kind for every other kind it does not accept, also near misses of the prefix', () => {
+    for (const kind of ['X-control', 'x', 'x_control', ' x-control', 'ext-control', 'save', ['x-control'], { kind: 'x-control' }]) {
+      expect(code({ ...base, kind, project })).toBe('unknown-kind');
+    }
+  });
+
+  it('still wants the type and a version it speaks before the prefix means anything', () => {
+    expect(readHostMessage({ type: 'other', version: 1, kind: 'x-control' })).toEqual({ kind: 'ignore' });
+    expect(readHostMessage({ type: 'openplan3d', version: 2, kind: 'x-control', requestId: 'r1' })).toEqual(
+      { kind: 'error', code: 'unsupported-version', requestId: 'r1', reason: expect.any(String) });
+    expect(code({ type: 'openplan3d', kind: 'x-control' })).toBe('unsupported-version');
+  });
+
+  it('drops an x- kind without reading it: the size limit and a hostile payload cost nothing', () => {
+    const touched: string[] = [];
+    const payload = new Proxy({}, {
+      get(_, key) { touched.push(`get ${String(key)}`); return undefined; },
+      ownKeys() { touched.push('keys'); return []; },
+      getPrototypeOf() { touched.push('proto'); return Object.prototype; },
+    });
+    const cycle: Record<string, unknown> = {}; cycle.self = cycle;
+    expect(readHostMessage({ ...base, kind: 'x-control', project: payload, payload, cycle, big: 'x'.repeat(5000) }, 1000)).toEqual({ kind: 'ignore' });
+    expect(touched).toEqual([]);
+  });
+
+  it('the editor itself sends no x- kind and no x- field', () => {
+    const sent = [readyMessage(), loadedMessage('a1', 'house'), planMessage('changed', 'house', 7, {}), planMessage('done', undefined, 1, {}), errorMessage('busy', 'a1')];
+    for (const message of sent) {
+      expect(isExtensionName(message.kind)).toBe(false);
+      expect(Object.keys(message).filter(isExtensionName)).toEqual([]);
+    }
+    // requestId is the host's own text and is returned as it came, also when it looks like an extension name.
+    expect(loadedMessage('x-request-1')).toMatchObject({ requestId: 'x-request-1' });
   });
 });
 

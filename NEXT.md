@@ -4,6 +4,27 @@ The user-facing goal status is maintained in [STATUS.md](STATUS.md). Update it
 when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
+## Embed mode: the `x-` extension point, questions answered (#175) — December 12
+
+The first host asked for a documented place for its own fields and message kinds. Accepted:
+
+- **Names that start with `x-` belong to hosts and forks.** This editor never defines or sends
+  one. An `x-` field on a `load` or inside `settings` is ignored (not applied, not stored, not
+  sent back). A `kind` that starts with `x-` is dropped without an answer and without reading
+  the rest of the message, so it can change nothing; every other unknown kind is still answered
+  with `unknown-kind`, as before. Origin, parent-window, version, JSON-only and 64 MB rules
+  apply to `x-` fields as to any other.
+- **Inside `project`** an `x-` field is the host's data: kept like every field the editor does
+  not know and returned in `changed` and `done`. `docs/project-package-v1.md` now says the web
+  project format will never define a field with that prefix either. Inside `plan` (handoff
+  format) it is not carried over.
+- **`docs/embedding-v1.md`**: new section "Extensions"; the five open questions are answered
+  (the editor's behaviour stayed as built in all five); `images: false` on `load` is noted as
+  asked for, not in version 1. None of the host's other extras was designed or built.
+- Code: `EXTENSION_PREFIX` and one line in `read()` in `src/lib/embed/messages.ts`. Tests:
+  `tests/embed-messages.test.ts`, `tests/embed-controller.test.ts`, one case in
+  `tests/browser/embed-mode.spec.ts`.
+
 ## Tests and tooling hardened (#185) — December 12
 
 A code scanner run by an outside project flagged six spots in tests and developer tools. None is
