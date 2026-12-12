@@ -5,7 +5,7 @@ import { validateCustomModelDefinitions } from './customModelDefinitions';
 import { MAX_FURNITURE_ELEVATION } from './furnitureElevation';
 import { isDoorFrameColor } from './doorStyle';
 import { MAX_STAIR_HEIGHT, MIN_STAIR_HEIGHT } from './stairLevels';
-import { MAX_VIEW_COORDINATE, MAX_VIEW_FOV, MIN_VIEW_FOV, pruneSavedViews } from './savedViews';
+import { MAX_SAVED_VIEWS, MAX_VIEW_COORDINATE, MAX_VIEW_FOV, MIN_VIEW_FOV, cleanViewName, pruneSavedViews } from './savedViews';
 
 /** Read untrusted native files without mutating their input or the active editor. */
 export function readProject(value: unknown): Project {
@@ -194,13 +194,14 @@ export function readProject(value: unknown): Project {
       defaults(bg, { opacity: 0.4, locked: false }); number(bg.opacity, `${bgPath}.opacity`, 0, 1); booleans(bg, ['locked'], bgPath);
     }
   }
+  if (project!.savedViews === null) delete project!.savedViews; // null is read as absent
   if (project!.savedViews !== undefined) {
     // Web-only saved 3D views (docs/project-package-v1.md). Plan centimetres; z is the height above the view's floor.
     const seen = new Set<string>();
     for (const [i, view] of list(project!, 'savedViews', 'document').entries()) {
       const path = `savedViews[${i}]`; record(view, path); text(view.id, `${path}.id`, true);
       if (seen.has(view.id)) fail(`${path}.id`, 'duplicates another saved view');
-      seen.add(view.id); text(view.name, `${path}.name`, true); text(view.floorId, `${path}.floorId`, true);
+      seen.add(view.id); text(view.name, `${path}.name`, true); view.name = cleanViewName(view.name); text(view.floorId, `${path}.floorId`, true);
       choice(view.mode, ['walk', 'orbit'], `${path}.mode`);
       for (const key of ['position', 'target']) {
         record(view[key], `${path}.${key}`);
@@ -213,6 +214,8 @@ export function readProject(value: unknown): Project {
     }
     // A view does not outlive its floor (one deleted on iPhone, say), and an empty list is no list.
     pruneSavedViews(project! as Project);
+    // Too many or too long is not a reason to refuse a plan: names are cut to the editor's one line, the list to its limit.
+    if (project!.savedViews?.length > MAX_SAVED_VIEWS) project!.savedViews.length = MAX_SAVED_VIEWS;
   }
   if (project!.activeFloorId !== undefined) text(project!.activeFloorId, 'activeFloorId');
   if (!floorIds.has(project!.activeFloorId)) project!.activeFloorId = floors[0].id;

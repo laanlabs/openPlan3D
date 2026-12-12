@@ -352,6 +352,53 @@ test('V saves the view from a walkthrough that holds the mouse, without leaving 
   await expect(walking(page)).toBeVisible();
 });
 
+test('a view from a file does not leave its eye height or field of view behind', async ({ page }) => {
+  test.setTimeout(180_000);
+  await prepare(page);
+  await page.goto('/editor');
+  const plan = JSON.parse(await readFile(FIXTURE, 'utf8'));
+  plan.savedViews = [{ id: 'view-crane001', name: ' From a\ncrane ', floorId: 'framing-1', mode: 'walk',
+    position: { x: 100, y: 100, z: 5000 }, target: { x: 200, y: 100, z: 5000 }, fov: 120 }];
+  await importPlan(page, { name: 'crane.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(plan)) });
+  await open3d(page);
+  const own = await pose(page);
+  const eye = page.getByRole('slider', { name: /Eye Height/ });
+  const height = (view: number[]) => { // the camera's height: the translation undone by the rotation
+    const [x, y, z] = [view[12], view[13], view[14]];
+    return -(view[1] * x + view[5] * y + view[9] * z);
+  };
+
+  await openList(page);
+  await row(page, 'From a crane').click(); // the name is shown on one line, trimmed
+  await expect(walking(page)).toBeVisible();
+  await expect(eye).toHaveValue('220');
+  await expect(page.getByText('220cm', { exact: true })).toBeVisible();
+  const shown = await pose(page);
+  expect(height(shown.view)).toBeCloseTo(220, 1);
+  expect(shown.projection[5]).toBeCloseTo(1 / Math.tan(Math.PI / 3), 4); // 120°
+
+  // Leaving the walkthrough gives the user's own field of view back; walking again, their own eye height.
+  await page.getByRole('button', { name: 'Exit Walkthrough Mode', exact: true }).click();
+  expect((await pose(page)).projection[5]).toBeCloseTo(own.projection[5], 5);
+  await page.getByRole('button', { name: 'Enter Walkthrough Mode', exact: true }).click();
+  await expect(eye).toHaveValue('160');
+  const walkingAgain = await pose(page);
+  expect(height(walkingAgain.view)).toBeCloseTo(160, 1);
+  expect(walkingAgain.projection[5]).toBeCloseTo(own.projection[5], 5);
+
+  // The view again, then Top-Down View: the field of view is the user's own again.
+  await row(page, 'From a crane').click();
+  expect((await pose(page)).projection[5]).toBeCloseTo(1 / Math.tan(Math.PI / 3), 4);
+  await page.getByRole('button', { name: 'Top-Down View', exact: true }).click();
+  expect((await pose(page)).projection[5]).toBeCloseTo(own.projection[5], 5);
+  // An eye height chosen while the view is shown is the user's choice and stays.
+  await row(page, 'From a crane').click();
+  await eye.fill('200');
+  await page.getByRole('button', { name: 'Exit Walkthrough Mode', exact: true }).click();
+  await page.getByRole('button', { name: 'Enter Walkthrough Mode', exact: true }).click();
+  await expect(eye).toHaveValue('200');
+});
+
 test('Look shows saved views and refuses to change them', async ({ page }) => {
   test.setTimeout(180_000);
   await prepare(page);

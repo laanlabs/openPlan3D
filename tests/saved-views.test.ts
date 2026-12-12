@@ -17,6 +17,7 @@ import { projectPackageBytes, readProjectPackage } from '$lib/services/projectPa
 import { webToNative } from '$lib/utils/projectPackageBridge';
 import { sceneSignature } from '$lib/utils/sceneSignature';
 import { undoMessage } from '$lib/i18n/undoMessages';
+import { projectValidationMessage } from '$lib/i18n/projectValidationMessages';
 import { roomProject } from './fixtures/project';
 
 const walk: ViewPose = { mode: 'walk', position: { x: 200, y: 150, z: 160 }, target: { x: 200, y: 50, z: 160 }, fov: 50 };
@@ -140,6 +141,34 @@ describe('saved views in the project file', () => {
     const project = withViews(floor => [saved('deleted-on-the-phone'), saved(floor, { id: 'b' })]);
     expect(readProject(project).savedViews!.map(view => view.id)).toEqual(['b']);
     expect(readProject(withViews(() => [saved('deleted-on-the-phone')]))).not.toHaveProperty('savedViews');
+  });
+
+  it('reads null as no views, cleans names and keeps the first hundred, without refusing the file', () => {
+    expect(readProject(withViews(() => null))).not.toHaveProperty('savedViews');
+    const messy = readProject(withViews(floor => [saved(floor, { name: ' a\nb ' }), saved(floor, { id: 'long', name: 'x'.repeat(1000) })])).savedViews!;
+    expect(messy.map(view => view.name)).toEqual(['a b', 'x'.repeat(MAX_VIEW_NAME_LENGTH)]);
+    const many = readProject(withViews(floor => Array.from({ length: 50_000 }, (_, i) => saved(i % 2 ? floor : 'gone', { id: `v${i}`, name: 'n'.repeat(1000) })))).savedViews!;
+    // Views of missing floors go first; of the rest, the first hundred in file order stay.
+    expect(many).toHaveLength(MAX_SAVED_VIEWS);
+    expect(many.slice(0, 3).map(view => view.id)).toEqual(['v1', 'v3', 'v5']);
+    expect(many.at(-1)!.id).toBe('v199');
+    expect(many[0].name).toHaveLength(MAX_VIEW_NAME_LENGTH);
+    // An entry beyond the limit is still checked: a broken file is not accepted because it is long.
+    expect(() => readProject(withViews(floor => [...Array.from({ length: 150 }, (_, i) => saved(floor, { id: `v${i}` })), saved(floor, { id: 'bad', fov: 500 })])))
+      .toThrow('Invalid project: savedViews[150].fov ');
+  });
+
+  it('explains its own two refusals in every language', () => {
+    const errors = [() => readProject(withViews(f => [saved(f), saved(f)])), () => readProject(withViews(f => [saved(f, { target: { ...walk.position } })]))].map(read => {
+      try { read(); return ''; } catch (error) { return (error as Error).message; }
+    });
+    expect(errors).toEqual(['Invalid project: savedViews[1].id duplicates another saved view.', 'Invalid project: savedViews[0].target must differ from the position.']);
+    for (const language of ['pt', 'de', 'fr', 'es', 'ja', 'ko', 'zh'] as const) for (const [i, message] of errors.entries()) {
+      const shown = projectValidationMessage(message, language);
+      expect(shown, language).toContain(i ? 'savedViews[0].target' : 'savedViews[1].id');
+      expect(shown, language).not.toMatch(/duplicates another|must differ/);
+    }
+    expect(projectValidationMessage(errors[0], 'de')).toBe('Ungültiges Projekt: savedViews[1].id ist ein Duplikat einer anderen gespeicherten Ansicht.');
   });
 
   it('survives JSON and the project package, and stays out of the family formats', () => {
@@ -368,6 +397,21 @@ describe('the camera of a saved view', () => {
     expect(state.otherFloors).toBe('translucent');
     // The camera looks along the plan's −y: the scene's −z.
     close(pose(camera).direction, [0, 0, -1]);
+  });
+
+  it('shows a walking view from a file at a height the Eye Height slider has, looking the same way', () => {
+    const { camera, state, host } = viewer({ single: 40, stacked: 300 });
+    const high: ViewPose = { mode: 'walk', position: { x: 10, y: 20, z: 5000 }, target: { x: 10, y: -80, z: 5000 }, fov: 120 };
+    showSavedView(host, high);
+    expect(state.eyeHeight).toBe(220);
+    expect(camera.position.toArray()).toEqual([10, 260, 20]);
+    close(pose(camera).direction, [0, 0, -1]);
+    showSavedView(host, { ...high, position: { ...high.position, z: 3 }, target: { ...high.target, z: 3 } });
+    expect(state.eyeHeight).toBe(80);
+    expect(camera.position.y).toBe(120);
+    // The outside view may be anywhere.
+    showSavedView(host, { ...high, mode: 'orbit' });
+    expect(camera.position.y).toBe(5040);
   });
 
   it('applies a field of view written by hand', () => {

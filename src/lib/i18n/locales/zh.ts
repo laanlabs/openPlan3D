@@ -1589,6 +1589,8 @@ export const zh = {
   "projectValidation.wall": "必须引用同一楼层上的墙体",
   "projectValidation.positiveInteger": "必须是正整数",
   "projectValidation.duplicateSymbol": "与另一个自定义符号重复",
+  "projectValidation.duplicateView": "与另一个已保存的视图重复",
+  "projectValidation.viewTarget": "必须与位置不同",
   "projectValidation.date": "必须是日期",
   "projectValidation.validDate": "必须是有效日期",
   "projectValidation.unsupported": "不受支持",
