@@ -1608,6 +1608,8 @@ export const en = {
   "projectValidation.wall": "must refer to a wall on the same floor",
   "projectValidation.positiveInteger": "must be a positive integer",
   "projectValidation.duplicateSymbol": "duplicates another custom symbol",
+  "projectValidation.duplicateView": "duplicates another saved view",
+  "projectValidation.viewTarget": "must differ from the position",
   "projectValidation.date": "must be a date",
   "projectValidation.validDate": "must be a valid date",
   "projectValidation.unsupported": "is not supported",

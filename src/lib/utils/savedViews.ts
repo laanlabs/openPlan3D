@@ -9,6 +9,9 @@ export const MIN_VIEW_FOV = 10;
 export const MAX_VIEW_FOV = 120;
 /** No coordinate of a view may be further than this from the plan's origin, in cm (10 km). */
 export const MAX_VIEW_COORDINATE = 1_000_000;
+/** The Eye Height slider of the walkthrough, in cm. A walking view is shown at a height within it. */
+export const MIN_EYE_HEIGHT = 80;
+export const MAX_EYE_HEIGHT = 220;
 /** How far in front of the camera a walking view's `target` is put, in cm. */
 export const WALK_TARGET_DISTANCE = 100;
 

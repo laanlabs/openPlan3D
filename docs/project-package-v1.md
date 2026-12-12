@@ -226,7 +226,24 @@ ignores it. Absent or empty = no saved views. Each entry:
 | `otherFloors` | `"translucent"` or `"solid"`, optional | How the other floors are drawn while stacked. Absent = translucent. Written only with `allFloors`. |
 | `seeThroughWalls` | boolean, optional | `true` = walls are drawn see-through. Absent = solid. |
 
-A file with an entry that breaks these rules is refused, like any other invalid element. One
+Reading is lenient where a file is merely unusual, and the editor then writes the file back
+as it read it:
+
+- `"savedViews": null` is read as absent.
+- A `name` is brought to the editor's form: line breaks and runs of spaces become one space,
+  the ends are trimmed, and anything after 60 characters is cut. A name that is blank after
+  that is refused.
+- More than 100 entries: the first 100 in file order (after the entries of missing floors
+  are dropped, see below) are kept and the rest are dropped. Every entry is still checked.
+- A `walk` view whose `position.z` is outside 80–220 cm (the Eye Height slider) is kept in
+  the file as written and shown at the nearest height in that range, looking in the same
+  direction.
+- A view's eye height and `fov` apply while the view is shown. The user's own eye height and
+  field of view return when they leave it: on leaving or entering Walkthrough Mode, Top-Down
+  View, a change of floor, opening another view, or leaving 3D. Turning the outside view by
+  hand keeps the view's `fov`.
+
+A file with an entry that breaks the table's rules is refused, like any other invalid element. One
 exception: an entry whose `floorId` names no floor of the project is dropped when the file is
 read, because a floor can be deleted on iPhone while `web.json` still lists its views. The
 editor removes a floor's views when the floor is removed. Fields it does not know are kept on

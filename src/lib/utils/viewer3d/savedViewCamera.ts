@@ -2,7 +2,7 @@
 // hands over the few things it owns through SavedViewHost; the plan-coordinate maths is in utils/savedViews.ts.
 import * as THREE from 'three';
 import type { SavedView } from '$lib/models/types';
-import { scenePointToView, viewPointToScene, walkTarget, type ViewPose } from '$lib/utils/savedViews';
+import { MAX_EYE_HEIGHT, MIN_EYE_HEIGHT, scenePointToView, viewPointToScene, walkTarget, type ViewPose } from '$lib/utils/savedViews';
 
 /** The viewer settings a view records besides the camera. */
 export interface ViewerLook {
@@ -21,7 +21,8 @@ export interface SavedViewHost {
   /** Height of the active floor's surface in the scene, in cm. */
   floorY(): number;
   look(): ViewerLook;
-  /** Switch the viewer to these settings (rebuilding the scene if it must) and to walking at `eyeHeight` cm, or to orbiting. */
+  /** Switch the viewer to these settings (rebuilding the scene if it must) and to walking at `eyeHeight` cm, or to orbiting.
+   *  The host gives the user's own eye height and field of view back when the view is left. */
   setLook(look: ViewerLook, eyeHeight: number): void;
   /** Ask for a new frame. */
   render(): void;
@@ -46,13 +47,17 @@ export function captureViewPose(host: SavedViewHost): ViewPose {
  */
 export function showSavedView(host: SavedViewHost, view: ViewPose | SavedView) {
   const now = host.look();
+  // A walker stands at a height the Eye Height slider can show. A file that puts one higher or lower is shown
+  // at the nearest height it allows, looking in the same direction.
+  const eye = Math.min(MAX_EYE_HEIGHT, Math.max(MIN_EYE_HEIGHT, view.position.z));
+  const lift = view.mode === 'walk' ? eye - view.position.z : 0;
   // The other floors' style is only part of a view that shows them; otherwise the viewer keeps its own.
   host.setLook({ walk: view.mode === 'walk', allFloors: !!view.allFloors,
     otherFloors: view.allFloors ? view.otherFloors ?? 'translucent' : now.otherFloors, seeThroughWalls: !!view.seeThroughWalls },
-    view.position.z);
+    eye);
   // Only now: showing all floors moves the active floor to its height in the stack.
   const floorY = host.floorY(), camera = host.camera(), controls = host.controls();
-  const position = viewPointToScene(view.position, floorY), target = viewPointToScene(view.target, floorY);
+  const position = viewPointToScene(view.position, floorY + lift), target = viewPointToScene(view.target, floorY + lift);
   if (camera.fov !== view.fov) { camera.fov = view.fov; camera.updateProjectionMatrix(); }
   if (view.mode === 'orbit') {
     // Let the controls use up any turn still in flight, so it is not added to the saved pose.

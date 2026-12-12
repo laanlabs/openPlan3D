@@ -1608,6 +1608,8 @@ export const fr = {
   "projectValidation.wall": "doit faire référence à un mur du même niveau",
   "projectValidation.positiveInteger": "doit être un entier positif",
   "projectValidation.duplicateSymbol": "est en double avec un autre symbole personnalisé",
+  "projectValidation.duplicateView": "est en double avec une autre vue enregistrée",
+  "projectValidation.viewTarget": "doit être différent de la position",
   "projectValidation.date": "doit être une date",
   "projectValidation.validDate": "doit être une date valide",
   "projectValidation.unsupported": "n’est pas pris en charge",

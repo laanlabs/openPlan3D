@@ -23,6 +23,8 @@ const reasons: Exclude<Extract<TranslationKey, `projectValidation.${string}`>, '
   'projectValidation.validDate',
   'projectValidation.unsupported',
   'projectValidation.model',
+  'projectValidation.duplicateView',
+  'projectValidation.viewTarget',
 ];
 const suffixes = reasons.map(key => ({ key, text: ` ${translate('en', key)}.` }));
 

@@ -1608,6 +1608,8 @@ export const ko = {
   "projectValidation.wall": "값은 같은 층의 벽을 참조해야 합니다",
   "projectValidation.positiveInteger": "값은 양의 정수여야 합니다",
   "projectValidation.duplicateSymbol": "값이 다른 사용자 지정 심볼과 중복됩니다",
+  "projectValidation.duplicateView": "값이 다른 저장된 보기와 중복됩니다",
+  "projectValidation.viewTarget": "값은 위치와 달라야 합니다",
   "projectValidation.date": "값은 날짜여야 합니다",
   "projectValidation.validDate": "값은 올바른 날짜여야 합니다",
   "projectValidation.unsupported": "값은 지원되지 않습니다",

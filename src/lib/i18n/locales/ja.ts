@@ -1608,6 +1608,8 @@ export const ja = {
   "projectValidation.wall": "は同じ階の壁を参照する必要があります",
   "projectValidation.positiveInteger": "は正の整数である必要があります",
   "projectValidation.duplicateSymbol": "がほかのカスタムシンボルと重複しています",
+  "projectValidation.duplicateView": "がほかの保存したビューと重複しています",
+  "projectValidation.viewTarget": "は位置と異なる必要があります",
   "projectValidation.date": "は日付である必要があります",
   "projectValidation.validDate": "は有効な日付である必要があります",
   "projectValidation.unsupported": "には対応していません",

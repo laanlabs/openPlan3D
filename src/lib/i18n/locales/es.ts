@@ -1608,6 +1608,8 @@ export const es = {
   "projectValidation.wall": "debe hacer referencia a una pared de la misma planta",
   "projectValidation.positiveInteger": "debe ser un número entero positivo",
   "projectValidation.duplicateSymbol": "duplica otro símbolo personalizado",
+  "projectValidation.duplicateView": "duplica otra vista guardada",
+  "projectValidation.viewTarget": "debe ser distinto de la posición",
   "projectValidation.date": "debe ser una fecha",
   "projectValidation.validDate": "debe ser una fecha válida",
   "projectValidation.unsupported": "no se admite",

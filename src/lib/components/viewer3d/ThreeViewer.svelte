@@ -519,6 +519,7 @@
 
 
   function exitWalkthroughMode() {
+    leaveSavedView();
     walkthroughMode = false;
     controls.enabled = true;
     walkthroughMotion.reset();
@@ -916,6 +917,7 @@
   }
 
   function autoCenterCamera() {
+    leaveSavedView();
     orbitGlide = null;
     frameScene(camera, new THREE.Box3().setFromObject(wallGroup), controls.target);
     controls.update();
@@ -1072,6 +1074,7 @@
   }
 
   function viewTopDown() {
+    leaveSavedView();
     if (walkthroughMode) exitWalkthroughMode();
     orbitGlide = null;
     // Consume pending orbit/pan deltas before setting the requested view. This
@@ -1095,6 +1098,7 @@
   }
 
   function enterWalkthroughMode(lockPointer = true) {
+    leaveSavedView();
     orbitGlide = null;
     cancelAIRender();
     cameraPlacementMode = false;
@@ -1134,16 +1138,29 @@
   let viewsPanel = $state.raw<ReturnType<typeof SavedViewsPanel>>();
   /** Set while the mouse is given back for the Saved views list: that release does not end the walkthrough. */
   let pointerFreedForViews = false;
+  /** The user's own eye height and field of view while a saved view has replaced them. They come back when the
+   *  view is left: leaving or entering Walkthrough, Top-Down View, a refit of the scene (another floor), another view. */
+  let ownView: { eye: number; fov: number } | null = null;
+  function leaveSavedView() {
+    if (!ownView) return;
+    eyeHeight = ownView.eye;
+    if (camera.fov !== ownView.fov) { camera.fov = ownView.fov; camera.updateProjectionMatrix(); }
+    ownView = null;
+    markSceneDirty();
+  }
   const viewsHost: SavedViewHost = {
     freePointer() { if (walkthroughMode && document.pointerLockElement) { pointerFreedForViews = true; document.exitPointerLock(); } },
     camera: () => camera, controls: () => controls, floorY: () => activeFloorElevation, render: markSceneDirty,
     look: () => ({ walk: walkthroughMode, allFloors: showAllFloors, otherFloors: otherFloorsStyle, seeThroughWalls: wallsTransparent }),
     setLook(look, eye) {
       orbitGlide = null;
+      leaveSavedView();
       if (look.allFloors !== showAllFloors || look.otherFloors !== otherFloorsStyle) { showAllFloors = look.allFloors; otherFloorsStyle = look.otherFloors; rebuildScene(); }
       if (look.seeThroughWalls !== wallsTransparent) toggleWallTransparency();
       // A view opened from the list does not take the mouse: the list stays usable, and a click on the view starts mouse look.
-      if (look.walk) { eyeHeight = eye; if (!walkthroughMode) enterWalkthroughMode(false); } else if (walkthroughMode) exitWalkthroughMode();
+      if (look.walk) { if (!walkthroughMode) enterWalkthroughMode(false); } else if (walkthroughMode) exitWalkthroughMode();
+      ownView = { eye: eyeHeight, fov: camera.fov };
+      if (look.walk) eyeHeight = eye;
     },
   };
 
@@ -1661,7 +1678,7 @@
       <label class="flex items-center justify-between gap-2">
         <span class="text-white/70">{$t('viewerNav.eyeHeight')}</span>
         <div class="flex items-center gap-1">
-          <input type="range" min="80" max="220" bind:value={eyeHeight} oninput={markSceneDirty} class="w-16 h-1 accent-blue-400" />
+          <input type="range" min="80" max="220" bind:value={eyeHeight} oninput={() => { if (ownView) ownView.eye = eyeHeight; markSceneDirty(); }} class="w-16 h-1 accent-blue-400" />
           <span class="w-10 text-right">{eyeHeight}cm</span>
         </div>
       </label>

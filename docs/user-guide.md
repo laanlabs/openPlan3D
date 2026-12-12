@@ -922,6 +922,8 @@ project package, and can be undone like any other edit.
   of the toolbar: all floors stacked or one floor, how the other floors are
   drawn, and see-through walls. It does not remember the lighting, the walk
   speed or the Interior Camera.
+  Showing a walking view borrows your **Eye Height**: when you leave the
+  walkthrough or start a new one, your own setting is back.
 - **Rename** (pencil), **Update to the current view** (round arrow: the view
   keeps its name and takes the camera, floor and settings as they are now) and
   **Delete** (bin) are beside each view. Each is one Undo step.

@@ -1608,6 +1608,8 @@ export const de = {
   "projectValidation.wall": "muss auf eine Wand im selben Geschoss verweisen",
   "projectValidation.positiveInteger": "muss eine positive ganze Zahl sein",
   "projectValidation.duplicateSymbol": "ist ein Duplikat eines anderen eigenen Symbols",
+  "projectValidation.duplicateView": "ist ein Duplikat einer anderen gespeicherten Ansicht",
+  "projectValidation.viewTarget": "muss sich von der Position unterscheiden",
   "projectValidation.date": "muss ein Datum sein",
   "projectValidation.validDate": "muss ein gültiges Datum sein",
   "projectValidation.unsupported": "wird nicht unterstützt",
