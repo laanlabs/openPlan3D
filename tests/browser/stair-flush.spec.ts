@@ -125,9 +125,11 @@ test('a dragged stair stands flush against a wall, slides into the corner, and m
   await page.mouse.click((await at(300, 500)).x, (await at(300, 500)).y);
   await carry(stair.position, { x: 66, y: 407 }, true, 'Alt');
   const free = await saved();
-  near(free.position.x, 66, 1.5);
-  near(free.position.y, 407, 1.5);
+  // Within two screen pixels of where it was carried (a pixel is about 1.4 cm at this zoom).
+  near(free.position.x, 66, 3);
+  near(free.position.y, 407, 3);
   expect(free.position.x).not.toBe(60);
+  expect(free.position.y).not.toBe(400);
   expect(zoom).toBeGreaterThan(0.3);
   expect(errors).toEqual([]);
 });
