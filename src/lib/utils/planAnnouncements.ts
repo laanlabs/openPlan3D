@@ -9,6 +9,7 @@ import { formatLength, projectSettings, type ProjectSettings } from '$lib/stores
 import { roomPolygonsStore } from '$lib/stores/roomGeometry';
 import { placeOf, placeText, roomLocator, type PlaceWords, type RoomLocator } from './elementPlaces';
 import { wallStatedLength } from './wallClearSpan';
+import { buildingOfFloor, floorNameWithBuilding } from './buildings';
 
 /**
  * What the editor tells screen readers when the plan changes (stores/announce.ts carries the words).
@@ -170,17 +171,19 @@ export function startPlanAnnouncements(): () => void {
   };
   const activeFloorOf = (project: Project | null) => project?.floors.find(floor => floor.id === project.activeFloorId) ?? null;
 
-  let projectId: string | undefined, floorId: string | undefined, index: FloorIndex = new Map();
+  let projectId: string | undefined, floorId: string | undefined, buildingKey: string | undefined, index: FloorIndex = new Map();
   let started = false;
   const stops = [
     locale.subscribe(language => setAnnouncementGap(sentenceGap(language))),
     currentProject.subscribe(project => {
       const floor = activeFloorOf(project), next = indexFloor(floor);
       if (started && project && floor && project.id === projectId) {
-        if (floor.id !== floorId) announce(translate(get(locale), 'announce.floor', { name: floor.name }));
+        // Another building (utils/buildings.ts) is named with its floor: "Floor: Garage · Ground Floor".
+        if (floor.id !== floorId) announce(translate(get(locale), 'announce.floor', { name: buildingKey === buildingOfFloor(project, floor.id)?.key ? floor.name
+          : floorNameWithBuilding(project, floor, (key, params) => translate(get(locale), key, params)) }));
         else announce(changeMessage(index, next, floor, context()) ?? '');
       }
-      projectId = project?.id; floorId = floor?.id; index = next;
+      projectId = project?.id; floorId = floor?.id; index = next; buildingKey = buildingOfFloor(project, floor?.id)?.key;
     }),
   ];
 

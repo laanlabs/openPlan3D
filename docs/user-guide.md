@@ -468,6 +468,48 @@ Bay 200×150cm).
   Switch floors and export again for the others. JSON, project packages and
   library backups always contain all floors.
 
+### Several buildings on one plot
+
+A project file made by another program can hold several buildings on one plot:
+a house, a garage, a shed, and the plot itself. The editor shows such a file
+building by building. It cannot yet add, rename or delete a building, or move
+a floor to another building; a plan made here is one building, and nothing
+below appears in it.
+
+- When the file has more than one building, a **Current building** list stands
+  in the top bar just before the floor list (on a narrow screen: **Buildings**
+  at the top of the **More actions** menu). The floor list then holds only the
+  floors of the building you are looking at.
+- The plot is in the list under its own name (**Plot** when the file gives
+  none) when the file has a floor for it. A floor that names a building the
+  file does not list is kept under **Other floors**. A building without any
+  floor is listed but cannot be chosen.
+- All buildings share one set of coordinates. In 2D the walls of the other
+  buildings on the same level are drawn in grey under your plan, so you see
+  how house, garage and walkway sit together. The grey walls cannot be
+  selected, moved or deleted, and drawing does not snap to them. **Show whole
+  plan** fits your building together with the grey ones.
+- Choosing a building is a change of view, like choosing a floor: it works in
+  **Look**, it is not an Undo step, and the file remembers which building you
+  were looking at. Coming back to a building shows the floor you left it on.
+- **Add Floor** adds the floor to the building you are looking at, above its
+  top floor or below its lowest. **Remove current floor** needs a second floor
+  in that building. **Floor Below**, and the levels a scan is added to with
+  **Import RoomPlan**, stay inside the building too.
+- **Move to floor** and **Settings → Project → Floor elevations** list the
+  floors of every building, each with its building's name ("Garage · Ground
+  Floor").
+- 3D shows the floor of the building you are looking at. **Show All Floors
+  Stacked** draws every floor of every building, the others translucent or
+  solid, so it shows the whole plot.
+- The 2D exports and Print Layout cover the active floor of the building you
+  are looking at, without the grey walls. JSON and project packages contain
+  every building, and the parts of the file the editor does not read (the plot
+  boundary, roofs, links between buildings) come back unchanged.
+- Handing the plan to the iPhone app or to OpenKitchen3D, OpenLandscape3D or
+  OpenCatio3D sends floors without buildings: each floor arrives as a storey
+  of its own, and floors that share a level are numbered one above the other.
+
 ## 6. Furniture and custom 3D models
 
 ### The catalog

@@ -242,6 +242,13 @@ and the retained blocks:
   bumping floors that share a level like the native package. Identifiers are
   unique per file: a web id repeated on a later floor becomes `<id>-s<level>`
   and parent references follow.
+- Several buildings: the file has none. A web project with `buildings`
+  (see [project-package-v1.md](project-package-v1.md#several-buildings-on-one-plot))
+  exports every floor of every building as a storey; `buildings`,
+  `buildingId`, `activeBuildingId`, `site` and `roof` are not written. Floors
+  of different buildings on one level are bumped like any floors that share
+  a level, so a house and a garage beside it arrive as storeys one above the
+  other, at their plan positions.
 - Lossy or unrepresented: curved walls export their straight chord; sloped
   walls their taller end; door types french and garage → `double`, pocket →
   `sliding`, bifold → `single`; an `opening` carries no hinge or swing; window

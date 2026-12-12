@@ -89,7 +89,8 @@ A host app or a fork may add its own fields to the web project (the JSON export 
 the project itself, on a floor, or on a wall, door, window or other element. The editor does not
 read them and does not show them, but it keeps them: they survive opening the file, editing,
 undo and redo, saving, the JSON export and the package's `web.json`. For example, a file with
-`buildings`, `site`, `floors[].buildingId` or `floors[].roof` comes back with those fields unchanged.
+`site` or `floors[].roof` comes back with those fields unchanged, and so does a field the editor
+does not read inside something it does read (`ifcClass` or `links` in a building).
 
 What to expect:
 
@@ -103,6 +104,27 @@ What to expect:
 - A known field with an invalid value is still rejected when the file is opened.
 
 `tests/project-unknown-fields.test.ts` holds this rule.
+
+## Several buildings on one plot
+
+Optional fields of the web project (JSON export and `web.json`), first written by an outside host
+(issue #176). The editor reads and shows them; it does not yet create or change buildings.
+`tests/fixtures/plot-two-buildings.openplan.json` is the reference example.
+
+| Field | Meaning | The editor |
+|---|---|---|
+| `buildings: [{ id, name, … }]` | The buildings on the plot, in order. Absent or empty: the project is one building, as before. | Reads `id` (required, nonempty text, unique) and `name` (text, optional). At most 500 entries. Other fields in an entry (`ifcClass`, `links`, …) are kept, not read. Never adds, removes or reorders entries. |
+| `floors[].buildingId` | The building the floor stands in. | Reads it (text). Absent or empty: the first building. The site's `id`: the plot's own floor. Anything else: listed under "Other floors", and kept. Writes it on a floor it adds in a building whose floors name it; a floor added where the active floor has no `buildingId` gets none. |
+| `activeBuildingId` | The building last shown. | Text. Written whenever the active floor changes, in a project that has `buildings`: the active floor's `buildingId`, or the first building's `id` for a floor without one. When the file's `activeBuildingId` and `activeFloorId` disagree, `activeFloorId` decides what is shown. A change of view, like `activeFloorId`: no undo step, saved with the next save. |
+| `site` | The plot: `id`, `name`, `boundary`, … | Kept as a whole and not validated. Only `site.id` and `site.name` are looked at, to list the plot's floor under its name. |
+| `floors[].roof` | A roof over the floor's walls. | Kept, not read. A floor the editor adds has no `roof`. |
+
+All floors of all buildings share one coordinate system. `floors[].level` and `elevation` count
+within a building: a floor added to a building gets the next level of that building.
+
+These fields stay in the web project. The native `plan.json`, the handoff file and the interchange
+format have no buildings: every floor is written as a storey, and floors that share a level get
+the next free story index, in file order (in the example: plot 0, house 1, garage 2, walkway 3).
 
 ## Contract fixtures and release verification
 

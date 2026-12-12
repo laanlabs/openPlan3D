@@ -2,6 +2,7 @@
   import { t } from '$lib/i18n';
   import { currentProject, moveSelectionToFloor } from '$lib/stores/project';
   import { orderedFloors } from '$lib/utils/floors';
+  import { floorNameWithBuilding } from '$lib/utils/buildings';
 
   /** The selection to move; shown only when the plan has another floor to move it to. */
   let { ids }: { ids: ReadonlySet<string> } = $props();
@@ -48,7 +49,7 @@
       <div role="menu" aria-label={$t('floorMove.label')} class="absolute right-0 top-full mt-1 z-50 min-w-[11rem] bg-white rounded-lg shadow-lg border border-gray-200 py-1">
         {#each others as floor (floor.id)}
           <button role="menuitem" class="w-full px-3 py-1.5 text-sm text-left text-gray-700 hover:bg-gray-100" onclick={() => move(floor.id)}>
-            {$t('floorMove.to', { name: floor.name })}
+            {$t('floorMove.to', { name: floorNameWithBuilding($currentProject, floor, $t) })}
           </button>
         {/each}
       </div>

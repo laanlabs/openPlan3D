@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { get } from 'svelte/store';
 import { readProject } from '$lib/utils/projectValidation';
-import { createDefaultProject, currentProject, addWall, updateWall, undo, redo, renameFloor, updateProjectName } from '$lib/stores/project';
+import { createDefaultProject, currentProject, addWall, updateWall, undo, redo, renameFloor, updateProjectName, loadProject, addFloor, setActiveFloor } from '$lib/stores/project';
 
 // Hosts and forks may add their own fields to a project file. The editor does not read them, but
 // it must hand them back unchanged: see "Fields the editor does not know" in docs/project-package-v1.md.
@@ -48,5 +48,23 @@ describe('fields the editor does not know', () => {
     expect(foreign(saved)).toEqual(expected);
     expect(saved.name).toBe('Plot 2');
     expect(saved.floors[0].walls.find(w => w.id === 'w1')!.thickness).toBe(20);
+  });
+
+  // Since the editor reads `buildings`, `floors[].buildingId` and `activeBuildingId` (utils/buildings.ts), what it
+  // still does not read there must stay: a host's fields inside a building, the whole `site`, and each floor's `roof`.
+  it('are kept inside buildings, the site and roofs, also when a building is switched and a floor added', () => {
+    const input = extended();
+    input.buildings[0].ifcClass = 'IfcBuilding';
+    input.site.id = 'site'; input.site.referenceHeight = 112.5;
+    const expected = foreign(structuredClone(input));
+    loadProject(readProject(input));
+    addFloor(undefined, 'copy');
+    setActiveFloor(input.floors[0].id);
+    undo(); redo();
+    const saved: any = readProject(JSON.parse(JSON.stringify(get(currentProject))));
+    expect(foreign(saved)).toEqual(expected);
+    expect(saved.floors[1].buildingId).toBe('b1');
+    expect('roof' in saved.floors[1]).toBe(false); // a new floor does not copy the roof it does not understand
+    expect(saved.activeBuildingId).toBe('b1');
   });
 });
