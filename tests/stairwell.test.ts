@@ -14,10 +14,12 @@ const stair = (id: string, x: number, direction: Stair['direction'] = 'up'): Sta
 const floor = (id: string, level: number, elevation: number): Floor => ({ id, name: id, level, elevation,
   walls: [], rooms: [], doors: [], windows: [], furniture: [], stairs: [], columns: [] } as unknown as Floor);
 
-function plan(opening = true) {
+// `hatch`: the stairs cut no opening of their own, so only the open room does (as before stairs cut openings).
+function plan(opening = true, hatch = true) {
   const ground = floor('ground', 0, 0), first = floor('first', 1, 320);
   ground.walls = ring('g', 0, 0, 1200, 400) as Floor['walls'];
-  ground.stairs = [stair('in-well', 170), stair('elsewhere', 900), stair('down-to-basement', 200, 'down')];
+  ground.stairs = [stair('in-well', 170), stair('elsewhere', 900), stair('down-to-basement', 200, 'down')]
+    .map(s => hatch ? { ...s, closedAbove: true } : s);
   first.walls = [...ring('f', 0, 0, 1200, 400), ...ring('well', 110, 50, 230, 370)] as Floor['walls'];
   first.rooms = [{ id: 'well', name: 'Stairwell', walls: first.walls.slice(4).map(w => w.id), area: 3.8, floorOpening: opening }] as Floor['rooms'];
   return { id: 'p', name: 'p', floors: [ground, first], activeFloorId: 'first', createdAt: new Date(), updatedAt: new Date() } as any;
@@ -46,6 +48,40 @@ describe('stairwell view', () => {
     const closed = plan(false), closedAfter = plan(false);
     closedAfter.floors[0].stairs[0] = { ...closedAfter.floors[0].stairs[0], riserCount: 15 };
     expect(sign(closedAfter)).toBe(sign(closed));
+  });
+});
+
+describe('stairwell view of a stair opening', () => {
+  it('opens a well over each stair that reaches the floor, without an open room', () => {
+    const view = stairwellView(plan(false, false).floors, 'first')!;
+    expect(view.stairs.map(s => s.id)).toEqual(['in-well', 'elsewhere']);
+    expect(view.openings).toEqual([
+      [{ x: 120, y: 60 }, { x: 220, y: 60 }, { x: 220, y: 360 }, { x: 120, y: 360 }],
+      [{ x: 850, y: 60 }, { x: 950, y: 60 }, { x: 950, y: 360 }, { x: 850, y: 360 }]]);
+  });
+
+  it('adds nothing for a stair under a room that is already open', () => {
+    const view = stairwellView(plan(true, false).floors, 'first')!;
+    expect(view.openings).toHaveLength(2); // the open room, and the stair elsewhere
+    expect(view.openings[0]).toHaveLength(4);
+    expect(view.openings[1][0]).toEqual({ x: 850, y: 60 });
+  });
+
+  it('rebuilds the active floor alone when a stair that cuts into it changes', () => {
+    const before = plan(false, false), after = plan(false, false);
+    after.floors[0].stairs[0] = { ...after.floors[0].stairs[0], riserCount: 15 };
+    const sign = (p: any) => sceneSignature(p, p.floors[1], false, 'metric');
+    expect(sign(after)).not.toBe(sign(before));
+  });
+
+  it('cuts overlapping openings out of the ground', () => {
+    const square = (x: number) => [{ x, y: 0 }, { x: x + 100, y: 0 }, { x: x + 100, y: 100 }, { x, y: 100 }];
+    const ground = groundWithOpenings(40000, [square(0), square(50)]);
+    const mesh = new THREE.Mesh(ground, new THREE.MeshBasicMaterial());
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.updateMatrixWorld();
+    const hit = (x: number, z: number) => new THREE.Raycaster(new THREE.Vector3(x, 100, z), new THREE.Vector3(0, -1, 0)).intersectObject(mesh).length > 0;
+    expect([hit(25, 50), hit(75, 50), hit(125, 50), hit(175, 50), hit(75, 150)]).toEqual([false, false, false, true, true]);
   });
 });
 

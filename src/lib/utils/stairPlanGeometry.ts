@@ -1,4 +1,5 @@
 import type { Stair } from '$lib/models/types';
+import { winderLayout } from './stairWinder';
 
 type Rect = { x: number; y: number; width: number; height: number };
 
@@ -38,6 +39,7 @@ function unflippedRegions(stair: Stair): Rect[] {
       const side = Math.min(w, d);
       return [{ x: -side / 2, y: -side / 2, width: side, height: side }];
     }
+    case 'winder': return winderLayout(stair).regions;
     default: return [{ x: -w / 2, y: -d / 2, width: w, height: d }];
   }
 }
@@ -80,7 +82,8 @@ export interface StairRun { start: LocalPoint; dir: LocalPoint; width: number; l
 export interface StairLanding extends Rect { atRiser: number }
 
 /** The flights the plan draws, in the order an up stair climbs them: the plan's UP arrow points along each
- *  run's `dir`. Every run and landing lies inside `stairPlanRegions`. Spiral stairs have no straight runs. */
+ *  run's `dir`. Every run and landing lies inside `stairPlanRegions`. Spiral stairs have no straight runs, and
+ *  the winders of a quarter-turn stair are not listed here. */
 export function stairFlights(stair: Stair): { runs: StairRun[]; landings: StairLanding[] } {
   const flights = unflippedFlights(stair);
   if (!stairIsFlipped(stair)) return flights;
@@ -112,6 +115,8 @@ function unflippedFlights(stair: Stair): { runs: StairRun[]; landings: StairLand
       };
     }
     case 'spiral': return { runs: [], landings: [] };
+    // The winders between the two runs are not a landing; see stairWinder.
+    case 'winder': return { runs: winderLayout(stair).runs, landings: [] };
     default: return { runs: [{ start: { x: 0, y: d / 2 }, dir: up, width: w, length: d, risers: n, firstRiser: 0 }], landings: [] };
   }
 }

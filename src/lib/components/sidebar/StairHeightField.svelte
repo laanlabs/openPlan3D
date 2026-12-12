@@ -3,6 +3,7 @@
   import type { Stair } from '$lib/models/types';
   import { currentProject, updateStair, beginUndoGroup, endUndoGroup } from '$lib/stores/project';
   import { projectSettings } from '$lib/stores/settings';
+  import StairRiserHint from './StairRiserHint.svelte';
   import { MAX_STAIR_HEIGHT, MIN_STAIR_HEIGHT, customStairHeight, stairReachesFloor, stairRise, stairRises } from '$lib/utils/stairLevels';
 
   /** The selected stair, which is on the active floor. */
@@ -66,5 +67,6 @@
     {/if}
     <p data-stair-height-automatic>{automaticHint}</p>
     <p data-stair-riser-height>{$t('stairProperties.riserHeight', { length: short(rise / Math.max(1, stair.riserCount)), count: stair.riserCount })}</p>
+    <StairRiserHint {stair} {rise} length={short} />
   </div>
 </div>

@@ -9,6 +9,7 @@ import { MAX_VIEW_COORDINATE, MAX_VIEW_FOV, MIN_VIEW_FOV, pruneSavedViews } from
 
 /** More buildings than any plot holds; a longer list is a damaged file. */
 export const MAX_BUILDINGS = 500;
+import { MAX_WINDERS, MIN_WINDERS } from './stairWinder';
 
 /** Read untrusted native files without mutating their input or the active editor. */
 export function readProject(value: unknown): Project {
@@ -158,10 +159,11 @@ export function readProject(value: unknown): Project {
       positioned(item, path); positive(item.width, `${path}.width`); positive(item.depth, `${path}.depth`);
       if (!Number.isSafeInteger(item.riserCount) || item.riserCount < 1) fail(`${path}.riserCount`, 'must be a positive integer');
       defaults(item, { stairType: 'straight', direction: 'up' });
-      choice(item.stairType, ['straight', 'l-shaped', 'u-shaped', 'spiral'], `${path}.stairType`); choice(item.direction, ['up', 'down'], `${path}.direction`);
+      choice(item.stairType, ['straight', 'l-shaped', 'u-shaped', 'spiral', 'winder'], `${path}.stairType`); choice(item.direction, ['up', 'down'], `${path}.direction`);
       // Unset is the automatic rise; a saved null is not a height.
       if (item.height !== undefined) number(item.height, `${path}.height`, MIN_STAIR_HEIGHT, MAX_STAIR_HEIGHT);
-      booleans(item, ['flipped'], path);
+      booleans(item, ['flipped', 'closedAbove'], path);
+      if (item.winders !== undefined && (!Number.isSafeInteger(item.winders) || item.winders < MIN_WINDERS || item.winders > MAX_WINDERS)) fail(`${path}.winders`, `must be a whole number from ${MIN_WINDERS} to ${MAX_WINDERS}`);
     });
     elements('columns', (item, path) => {
       positioned(item, path); positive(item.diameter, `${path}.diameter`); number(item.height, `${path}.height`, 0);

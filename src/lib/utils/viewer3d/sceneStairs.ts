@@ -5,6 +5,7 @@ import type { Floor } from '$lib/models/types';
 import { stairRises, stairSpan } from '$lib/utils/stairLevels';
 import { spiralRiserAngle, stairFlights } from '$lib/utils/stairPlanGeometry';
 import type { PickTag } from '$lib/utils/viewerPicking';
+import { buildWinders } from './sceneWinders';
 
 function buildStraightStairRun(group: THREE.Group, mat: THREE.MeshStandardMaterial, sideMat: THREE.MeshStandardMaterial, width: number, depth: number, riserCount: number, riserHeight: number, offsetX: number, offsetY: number, offsetZ: number) {
   const treadDepth = depth / riserCount;
@@ -57,6 +58,8 @@ export function buildStairs(floors: Floor[], floor: Floor, group: THREE.Group, y
       mesh.receiveShadow = true;
       stairGroup.add(mesh);
     }
+
+    if (type === 'winder') buildWinders(stairGroup, stair, riserHeight, mat, sideMat);
 
     if (type === 'spiral') {
       const radius = Math.min(stair.width, stair.depth) / 2;

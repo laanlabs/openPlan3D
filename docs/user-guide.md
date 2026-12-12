@@ -615,8 +615,8 @@ picks one (in the box, the first result) and **Esc** clears the search.
 ### Stairs and columns
 
 **Build → Add Stairs** ("Click to place stairs"), then set **Stair Properties**:
-Straight, L-Shaped, U-Shaped or Spiral, Width, Depth, **Risers**, **Height**
-and **Direction** (Up ↑ / Down ↓). **Round Column** / **Square Column** place
+Straight, L-Shaped, U-Shaped, Spiral or Quarter turn with winders, Width,
+Depth, **Risers**, **Height** and **Direction** (Up ↑ / Down ↓). **Round Column** / **Square Column** place
 columns; **Column Properties** has Shape, Diameter or Side Length, and colours.
 
 - **Height** is the stair's total rise. With **Automatic** ticked (the default)
@@ -627,10 +627,54 @@ columns; **Column Properties** has Shape, Diameter or Side Length, and colours.
   with its own height stays on its floor at one end (the foot of an Up stair,
   the head of a Down stair), so in 3D it can stop short of the next floor or
   pass it.
+- **Riser height hint.** When the riser height is below 14 cm ("Low steps")
+  or above 21 cm ("Steep steps"), a line under it says so and gives the usual
+  range, and a button offers the number of risers that brings a riser nearest
+  to 18 cm, for example "Use 17 risers (17.6 cm each)". One click sets Risers;
+  one Undo takes it back. It is a hint, not a rule: the stair is drawn and
+  saved as you set it.
 - **Flip stair**, in Stair Properties and on the small toolbar over a selected
-  stair, mirrors an L-Shaped stair so it turns the other way. It also moves a
+  stair, mirrors an L-Shaped or quarter-turn stair so it turns the other way. It also moves a
   U-Shaped stair's return flight to the other side and makes a Spiral wind the
   other way. Straight stairs have nothing to flip.
+- **Flush to walls.** A stair dragged to within 12 cm of a wall face, on
+  either side of the wall, stands flush against it; so it does against the
+  side of a column or a piece of furniture, and near a corner it slides into
+  it, flush with both walls. The stair keeps its rotation: an edge of its
+  outline is brought onto the surface, which must run parallel to it. The
+  surface is marked with a dashed blue line while you drag. Hold **Alt** to
+  move the stair freely, off the snap grid as well. It follows the same
+  setting as furniture (**Settings → Dimensions → Wall snapping**); curved
+  walls are left out.
+- **Handles.** A selected stair has the round rotation handle furniture has,
+  above its top edge: drag it to turn the stair round its position (hold
+  **Shift** for 15° steps; the angle shows while you drag). A Straight stair
+  also has square handles on its corners and edges: drag one to change Width
+  or Depth while the opposite edge or corner stays where it is (**Shift** on a
+  corner keeps the proportions). One drag is one Undo step. The other types
+  are sized with Width and Depth in Stair Properties. In Look there are no
+  handles.
+- **Quarter turn with winders** is a straight run, steps that turn 90° in the
+  corner without a landing, and a second straight run at a right angle.
+  **Winders** sets how many steps turn the corner (2 to 6, normally 3); the
+  other risers are shared between the two runs. Width is the width of the
+  flight; Depth is the two runs and the corner together, so each run is half
+  of Depth less Width. The winders narrow towards a post in the inner corner
+  and keep a short tread there. The plan draws the treads, the winder lines
+  and a walking line with an arrow; 3D, PNG, SVG, PDF, DXF and print show the
+  same stair. **Flip stair** turns it the other way.
+- **Opening in the floor** (ticked by default). A stair that reaches another
+  floor opens that floor over itself: in 3D the slab of the floor it reaches
+  and the ceiling below are cut to the stair's outline, and the stair shows in
+  the opening. On the plan of the floor above, the opening is a dashed outline
+  with a cross and the stair below showing through; the part of a room it takes
+  is not counted in the room's area, in the label, the status line, Area
+  Summary and the exports. Untick it for a loft ladder under a hatch: the floor
+  stays closed. Nothing is cut for a stair whose own height stops short of the
+  next floor, or under a room that is already **Open to floor below**. Stairs
+  on top of each other share one opening per floor. A Down stair opens the
+  floor it starts on, and the floor it lands on shows it as an Up stair, drawn
+  lighter; select and change it on the floor it belongs to.
 - A stair that came from an iPhone scan is a furniture item ("Imported
   stairs"), not a building stair: set its size with Width, Depth and Height in
   its properties.

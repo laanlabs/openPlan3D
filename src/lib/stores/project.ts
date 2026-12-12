@@ -691,6 +691,20 @@ export function moveStair(id: string, position: Point) {
   }
 }
 
+/** One frame of a handle drag on a stair (turning or resizing it); the canvas groups the drag into one undo step. */
+export function transformStairDuringDrag(id: string, updates: Partial<Pick<Stair, 'position' | 'rotation' | 'width' | 'depth'>>) {
+  if (refusedInLook()) return;
+  const p = get(currentProject);
+  const stair = p?.floors.find((f) => f.id === p.activeFloorId)?.stairs?.find((s) => s.id === id);
+  if (!p || !stair) return;
+  const { position, rotation, width, depth } = updates;
+  if ((!position || samePoint(stair.position, position)) && (rotation === undefined || rotation === stair.rotation)
+    && (width === undefined || width === stair.width) && (depth === undefined || depth === stair.depth)) return;
+  Object.assign(stair, updates);
+  p.updatedAt = new Date();
+  currentProject.set({ ...p });
+}
+
 // Background Image
 export function setBackgroundImage(bg: BackgroundImage | undefined) {
   mutate((f) => {

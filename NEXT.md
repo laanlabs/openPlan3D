@@ -134,6 +134,45 @@ building without floors cannot be chosen; snapping to the grey walls; the grey w
 stairs (`stairRises`, `stairReachesFloor`, `stairwellView`, `floorBelow` in `stairLevels.ts` and
 `stairwell.ts` still look at all floors: pass them `floorsOfBuilding(project, floorId)`);
 `site.boundary`; roofs.
+## Stairs between floors (#183) — December 12
+
+An outside project asked for five stair improvements. Built here from the description, part by part.
+
+- **Opening in the floor above.** A stair that reaches another floor (`floorsJoinedBy` in
+  `src/lib/utils/stairOpenings.ts`: every floor whose surface lies within the stair's rise) cuts
+  its outline out of that floor's slab and the ceiling below. `polygonCut.ts` cuts any outline by
+  any set of openings into vertical strips (no boolean library); `viewer3d/cutSlab.ts` builds the
+  slab, floor finish and ceiling from them, only for rooms an opening touches. The upper floor's
+  plan draws a void (`stairOpeningDraw.ts`), also in PNG, SVG, PDF, DXF and print, and
+  `statedRoomAreas` takes the opening off the room's area. New optional stair field
+  `closedAbove` (unset = opening cut), the name the outside project already uses.
+  Not changed: the `statistics` block of the project package and the handoff to sibling apps
+  still state the uncut area (owner's decision). Existing tests changed: `tests/stairwell.test.ts`
+  and `tests/browser/stair-ghost.spec.ts` (their fixture stairs now carry `closedAbove`, because a
+  stair that reaches the next floor now opens it and shows in the void).
+- **Quarter-turn stair with winders.** `stairType: "winder"` and optional `winders` (2 to 6,
+  unset = 3), the names proposed. Geometry in `stairWinder.ts` (runs, winder treads round a
+  corner post, walking line), plan symbol in `stairWinderDraw.ts` (path, rectangle and arc calls
+  only, so the SVG and DXF adapters record it), 3D in `viewer3d/sceneWinders.ts`. Depth is both
+  runs and the corner; a stair with few risers gets fewer winders so each run keeps a step.
+  `printBounds` takes a winder's outline (it is not centred on its position).
+- **Handles.** `stairHandles.ts`: where the handles are, which one a press hits, and what a drag
+  makes of the stair (resizing reuses `resizeFurnitureFromHandle`). The canvas only keeps the
+  grip and calls the new mutator `transformStairDuringDrag` (refused in Look) inside the
+  existing geometry undo group. On a stair whose outline is off centre (L, winder) the
+  rotation handle sits over the outline's middle and turning is measured from the handle's own
+  bearing, so a press does not make the stair jump.
+- **Flush to walls.** `stairSnap.ts`. Furniture snapping (`snapFurnitureToWalls`) turns the item's
+  back to the wall, which a stair must not do, so the stair reuses its reach (`WALL_SNAP_DIST`),
+  its setting and its rule for the grid (flush across the surface, on the grid along it), and
+  moves only: an outline edge that faces a parallel surface is brought onto it, and a second
+  surface at an angle is reached by sliding along the first.
+- **Riser height hint.** `stairRiserHint.ts` and `StairRiserHint.svelte`, shown under the riser
+  height in `StairHeightField`. 14 and 21 cm are the limits the request names, 18 cm the target.
+
+Open for the owner: whether the package `statistics` block and the handoff should also take the
+openings off room areas; whether voids should count for **Show whole plan**; the wording of
+**Settings → Wall snapping** ("Furniture automatically aligns…"), which now also governs stairs.
 
 ## Smaller files and a linter (#177) — December 9
 

@@ -1,3 +1,5 @@
+import { openingOutlinesOn } from './projectStairOpenings';
+import { drawStairsOfOtherFloors } from './stairOpeningDraw';
 import { prepareEntourageImage } from './entourageImages';
 import { languageTag, locale, translate, type Locale, type TranslationKey } from '$lib/i18n';
 import { furnitureCaption } from '$lib/i18n/furnitureNames';
@@ -75,7 +77,7 @@ function extendBoundsForOpenings(
 function extendBoundsForRoomLabels(floor: Floor, bounds: { minX: number; minY: number; maxX: number; maxY: number }) {
   const ctx = document.createElement('canvas').getContext('2d');
   if (!ctx) return;
-  const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode), polygons = rooms.map(room=>getRoomPolygon(room,floor.walls));
+  const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode, [], openingOutlinesOn(floor)), polygons = rooms.map(room=>getRoomPolygon(room,floor.walls));
   const holes = roomHoles(polygons);
   for (const [index,room] of rooms.entries()) {
     const poly = polygons[index];
@@ -259,7 +261,7 @@ export async function exportAsPNG(canvas: HTMLCanvasElement | null, project?: Pr
 
       // Draw room fills
       const ROOM_COLORS = ['#bfdbfe', '#fde68a', '#bbf7d0', '#fecaca', '#ddd6fe', '#a5f3fc', '#fed7aa'];
-      const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode);
+      const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode, [], openingOutlinesOn(floor));
       const polygons = rooms.map(room => getRoomPolygon(room, floor.walls));
       const holes = roomHoles(polygons);
       for (let ri = 0; ri < rooms.length; ri++) {
@@ -317,6 +319,7 @@ export async function exportAsPNG(canvas: HTMLCanvasElement | null, project?: Pr
       }, item, false, furnitureCaption(item, snapshot, get(locale)));
 
       ctx.save();
+      if (visibility.stairs) drawStairsOfOtherFloors({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, floor);
       for (const stair of floor.stairs ?? []) drawStair({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, stair, false);
       for (const column of floor.columns ?? []) drawColumn({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, column, false);
       drawPersistedMeasurements({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, floor, null, get(projectSettings));
@@ -394,7 +397,7 @@ export function exportAsSVG(project: Project, language: Locale = 'en', visibilit
 
   // Room fills
   const ROOM_COLORS_SVG = ['#bfdbfe', '#fde68a', '#bbf7d0', '#fecaca', '#ddd6fe', '#a5f3fc', '#fed7aa'];
-  const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode);
+  const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode, [], openingOutlinesOn(floor));
   const polygons = rooms.map(room => getRoomPolygon(room, floor.walls));
   const holes = roomHoles(polygons);
   for (let ri = 0; ri < rooms.length; ri++) {
@@ -544,6 +547,7 @@ export function exportAsSVG(project: Project, language: Locale = 'en', visibilit
     paths+='  </g>\n';
   }
 
+  if (visibility.stairs) paths+=`<g data-stair-openings="">${canvasSymbolSvg(ctx=>drawStairsOfOtherFloors({ctx,width:pad*2,height:pad*2,zoom:1,camX:minX,camY:minY},floor))}</g>\n`;
   for (const stair of floor.stairs ?? []) {
     paths+=`<g data-stair="${escapeXml(stair.id)}">${canvasSymbolSvg(ctx=>drawStair({ctx,width:pad*2,height:pad*2,zoom:1,camX:minX,camY:minY},stair,false))}</g>\n`;
   }
@@ -768,7 +772,7 @@ function renderPDF(project: Project, preparedImages: ReadonlyMap<string,HTMLImag
 
   // Room fills
   const ROOM_COLORS = ['#bfdbfe', '#fde68a', '#bbf7d0', '#fecaca', '#ddd6fe', '#a5f3fc', '#fed7aa'];
-  const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode);
+  const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode, [], openingOutlinesOn(floor));
   const polygons = rooms.map(room => getRoomPolygon(room, floor.walls));
   const holes = roomHoles(polygons);
   for (let ri = 0; ri < rooms.length; ri++) {
@@ -824,7 +828,8 @@ function renderPDF(project: Project, preparedImages: ReadonlyMap<string,HTMLImag
   }, item, false, furnitureCaption(item, project, language));
 
   ctx.save();
-  for (const stair of floor.stairs ?? []) drawStair({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, stair, false);
+  if (visibility.stairs) drawStairsOfOtherFloors({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, floor);
+      for (const stair of floor.stairs ?? []) drawStair({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, stair, false);
   for (const column of floor.columns ?? []) drawColumn({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, column, false);
   drawPersistedMeasurements({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, floor, null, get(projectSettings));
   ctx.restore();

@@ -136,7 +136,8 @@ export interface ElementGroup {
   elementIds: string[];
 }
 
-export type StairType = 'straight' | 'l-shaped' | 'u-shaped' | 'spiral';
+/** 'winder' is a quarter turn without a landing: a straight run, winders in the corner, a second straight run. */
+export type StairType = 'straight' | 'l-shaped' | 'u-shaped' | 'spiral' | 'winder';
 
 export interface Stair {
   id: string;
@@ -151,6 +152,10 @@ export interface Stair {
   height?: number;
   /** Mirrored left to right: an L turns the other way, a U returns on the other side, a spiral winds the other way. */
   flipped?: boolean;
+  /** Steps that turn the corner of a 'winder' stair: 2 to 6. Unset: 3. Other types ignore it. */
+  winders?: number;
+  /** No opening is cut in the floor this stair reaches (a loft ladder under a hatch). Unset: the opening is cut. */
+  closedAbove?: boolean;
 }
 
 export interface Column {

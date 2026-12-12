@@ -1,3 +1,5 @@
+import { openingOutlinesOn } from './projectStairOpenings';
+import { drawStairsOfOtherFloors } from './stairOpeningDraw';
 import jsPDF from 'jspdf';
 import { pdfText, splitPdfText } from './pdfText';
 import { languageTag, translate, type Locale } from '$lib/i18n';
@@ -59,7 +61,7 @@ export function renderPrintPage(canvas: HTMLCanvasElement, project: Project, opt
   ctx.scale(1 / PIXELS_PER_MM, 1 / PIXELS_PER_MM);
   const cs: CanvasState = { ctx, width: area.width * PIXELS_PER_MM, height: area.height * PIXELS_PER_MM, zoom: mmPerCm * PIXELS_PER_MM, camX: center.x, camY: center.y };
   const settings = get(projectSettings);
-  drawRooms(cs, floor, statedRooms(floor, get(projectSettings).wallMeasureMode), null, visibility.roomLabels, visibility.roomDimensions, settings);
+  drawRooms(cs, floor, statedRooms(floor, get(projectSettings).wallMeasureMode, [], openingOutlinesOn(floor)), null, visibility.roomLabels, visibility.roomDimensions, settings);
   ctx.strokeStyle = '#334155';
   ctx.lineCap = 'round';
   for (const wall of visibility.walls ? floor.walls : []) {
@@ -77,6 +79,7 @@ export function renderPrintPage(canvas: HTMLCanvasElement, project: Project, opt
   // Under furniture, stairs and notes, as in the editor and the other exports, so an uploaded symbol cannot cover a label.
   drawEntourageItems(cs, floor, null, project.customEntourage);
   for (const item of floor.furniture) drawFurnitureItem(cs, item, false, furnitureCaption(item, project, language));
+  if (visibility.stairs) drawStairsOfOtherFloors(cs, floor);
   for (const item of floor.stairs ?? []) drawStair(cs, item, false);
   for (const item of floor.columns ?? []) drawColumn(cs, item, false);
   drawAnnotations(cs, floor, null, settings);
@@ -103,7 +106,7 @@ export function createPrintPDF(canvas: HTMLCanvasElement, project: Project, opti
   if (!layout.fits) throw new Error(translate(language, 'print.pdfOverflow'));
   const pdf = new jsPDF({ unit: 'mm', format: options.pageSize, orientation: options.orientation });
   pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, layout.pageWidth, layout.pageHeight);
-  const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode), lang = languageTag(language);
+  const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode, [], openingOutlinesOn(floor)), lang = languageTag(language);
   let y = layout.pageHeight;
   for (const room of rooms) {
     if (y > layout.pageHeight - 20) {

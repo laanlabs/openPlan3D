@@ -21,7 +21,8 @@
   import { AI_MODELS, LIGHTING_OPTIONS, MOOD_OPTIONS, STYLE_OPTIONS, buildAIPrompt, runGeminiRender } from '$lib/utils/viewer3d/aiRender';
   import { buildDoors, buildWindows } from '$lib/utils/viewer3d/sceneOpenings';
   import { buildRoomSurfaces } from '$lib/utils/viewer3d/sceneRooms';
-  import { addFloorLabel, buildColumns, buildFloorIntoGroup, buildStairwellBelow } from '$lib/utils/viewer3d/sceneFloors';
+  import { addFloorLabel, buildArrivingStairs, buildColumns, buildFloorIntoGroup, buildStairwellBelow } from '$lib/utils/viewer3d/sceneFloors';
+  import { stairCuts } from '$lib/utils/stairOpenings';
   import { assembleFloorStack, stackedFloorOccludes, type StackedFloorsStyle } from '$lib/utils/floorStack';
   import { setFloorCameraPose } from '$lib/utils/floorCamera';
   import { orbitMouseButtons } from '$lib/utils/orbitMouseButtons';
@@ -946,7 +947,7 @@
     }
 
     // Room floors with materials + floating labels
-    buildRoomSurfaces(floor, wallGroup, get(projectSettings));
+    buildRoomSurfaces(floor, wallGroup, get(projectSettings), stairCuts(get(currentProject)?.floors, floor.id));
 
     // Stairs
     buildStairs(get(currentProject)?.floors ?? [floor], floor, wallGroup);
@@ -1018,6 +1019,7 @@
       sceneGround.position.y = -1;
       buildWalls(currentFloor);
       buildStairwell(stairwellView(project.floors, currentFloor.id));
+      buildArrivingStairs(project.floors, currentFloor.id, wallGroup);
     }
     // Fit the orbit camera only for a new project, floor or stacking choice, so edits, Undo/Redo,
     // unit changes and arriving textures keep the user's view. Walkthrough restores its pose below.

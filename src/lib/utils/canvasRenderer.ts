@@ -2,6 +2,7 @@ import { getEntourageImage } from './entourageImages';
 import { roomHoles, traceRoomRings } from './roomNesting';
 import { SPIRAL_START_ANGLE, SPIRAL_SWEEP, stairIsFlipped, stairLocalBounds } from './stairPlanGeometry';
 import { mirroredContext } from './mirroredCanvas';
+import { drawWinderStair, winderCaptionY } from './stairWinderDraw';
 import { dimensionPlanGeometry } from './dimensionPlanGeometry';
 import { bifoldPoints } from './doorSymbol';
 /**
@@ -1114,6 +1115,9 @@ export function drawStair(cs: CanvasState, stair: Stair, selected: boolean): voi
     ctx.fillStyle = paletteOf(cs).caption; ctx.font = `${Math.max(8, 10 * zoom)}px sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(stair.direction === 'up' ? 'UP' : 'DN', 0, r + 12 * zoom);
+  } else if (type === 'winder') {
+    drawWinderStair(ctx, stair, zoom, { fill: fillCol, outline: strokeCol, tread: treadCol, arrow: selected ? '#3b82f6' : paletteOf(cs).outline, selected });
+    ctx.save(); ctx.translate(0, winderCaptionY(stair) * zoom); drawStairLabelLocal(); ctx.restore();
   }
 
   if (selected) {
