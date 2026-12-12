@@ -94,7 +94,9 @@ undo and redo, saving, the JSON export and the package's `web.json`. For example
 What to expect:
 
 - Unknown fields are not validated. A later editor version may start using a name; pick names
-  that are unlikely to collide, or tell us in an issue which ones you use.
+  that are unlikely to collide, or tell us in an issue which ones you use. A name that starts
+  with `x-` is safe: the editor will never define a web project field with that prefix
+  ([embed mode, Extensions](embedding-v1.md#extensions)).
 - A copy carries them along: a duplicated element or a floor added as a copy has the same unknown
   fields as its source, including any ID stored inside them.
 - Deleting an element deletes its unknown fields with it.

@@ -230,7 +230,7 @@ test('a PDF exported from the Japanese interface with Japanese names carries the
   await page.getByRole('button', { name: 'PDFで書き出す', exact: true }).click();
   const download = await pending;
   // WebKit on Linux reports the space in a suggested name as an underscore.
-  expect(download.suggestedFilename().replace('_', ' ')).toBe('山田邸 リフォーム.pdf');
+  expect(download.suggestedFilename().replaceAll('_', ' ')).toBe('山田邸 リフォーム.pdf');
   const pdf = await readFile((await download.path())!);
   await testInfo.attach('japanese-plan.pdf', { body: pdf, contentType: 'application/pdf' });
   expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');

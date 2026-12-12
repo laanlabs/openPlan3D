@@ -309,7 +309,7 @@ it.each([[304.8, "10'"], [23.8*2.54, "2'"]])('uses imperial units for a %s cm me
   const project=namedProject();project.floors[0].measurements=[{id:'feet',x1:0,y1:0,x2:length as number,y2:0}];
   await exportAsPNG(null,project);expect(canvasText.mock.calls.map(c=>c[0])).toContain(label);
   canvasText.mockClear();await exportPDF(project);expect(canvasText.mock.calls.map(c=>c[0])).toContain(label);
-  exportAsSVG(project);expect(await downloaded.at(-1)!.text()).toContain(String(label).replace("'", '&apos;')+'</text>');
+  exportAsSVG(project);expect(await downloaded.at(-1)!.text()).toContain(String(label).replaceAll("'", '&apos;')+'</text>');
   exportDXF(project);expect(await downloaded.at(-1)!.text()).toContain(label);
  } finally {projectSettings.set(previous);}
 });

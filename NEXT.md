@@ -4,6 +4,51 @@ The user-facing goal status is maintained in [STATUS.md](STATUS.md). Update it
 when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
+## Embed mode: the `x-` extension point, questions answered (#175) — December 12
+
+The first host asked for a documented place for its own fields and message kinds. Accepted:
+
+- **Names that start with `x-` belong to hosts and forks.** This editor never defines or sends
+  one. An `x-` field on a `load` or inside `settings` is ignored (not applied, not stored, not
+  sent back). A `kind` that starts with `x-` is dropped without an answer and without reading
+  the rest of the message, so it can change nothing; every other unknown kind is still answered
+  with `unknown-kind`, as before. Origin, parent-window, version, JSON-only and 64 MB rules
+  apply to `x-` fields as to any other.
+- **Inside `project`** an `x-` field is the host's data: kept like every field the editor does
+  not know and returned in `changed` and `done`. `docs/project-package-v1.md` now says the web
+  project format will never define a field with that prefix either. Inside `plan` (handoff
+  format) it is not carried over.
+- **`docs/embedding-v1.md`**: new section "Extensions"; the five open questions are answered
+  (the editor's behaviour stayed as built in all five); `images: false` on `load` is noted as
+  asked for, not in version 1. None of the host's other extras was designed or built.
+- Code: `EXTENSION_PREFIX` and one line in `read()` in `src/lib/embed/messages.ts`. Tests:
+  `tests/embed-messages.test.ts`, `tests/embed-controller.test.ts`, one case in
+  `tests/browser/embed-mode.spec.ts`.
+
+## Tests and tooling hardened (#185) — December 12
+
+A code scanner run by an outside project flagged six spots in tests and developer tools. None is
+in app code or reaches users. All six were real here and are fixed, with the same patterns elsewhere:
+
+- **Test proxy** (`tests/browser/deployment-server.ts`): a request line naming another host
+  (`GET http://other-host/…`, or a path starting `//other-host/`) was forwarded to that host. The
+  proxy now always uses its upstream's protocol, host and port and takes only path and query from
+  the request (`tests/deployment-server.test.ts`, and a raw-socket case in `deployment.spec.ts`).
+  `deployment.spec.ts` now proxies to the configured base URL instead of a fixed port.
+- **Escaping**: one helper, `tests/fixtures/escape-regexp.ts`, wherever a test builds a `RegExp`
+  from a name, label or id (two unit tests, nine browser specs); `replaceAll` where `replace` with
+  a string changed only the first match (`exports.test.ts`, `languages.spec.ts`).
+- **Script blocks** in `tests/undo-messages.test.ts` are found whatever the closing tag's case or spacing.
+- **Temporary files**: the room-geometry benchmark, `npm run benchmark:fixtures`,
+  `tooling/check-local-glb-model.mjs` and `npm run build:render-lab` no longer write to fixed names
+  in `/tmp`; each makes a new private directory and prints its path (an explicit output directory
+  or `RENDER_LAB_OUTPUT` still wins).
+- **Check, then read**: `tooling/safari-timeline.mjs` and the render lab's local asset route
+  (`tooling/render-lab-asset.ts`) open the file once and take size and bytes from that one handle.
+
+Found on the way, not changed: `npm run build:render-lab` already fails on `main` (it cannot
+resolve `$app/paths` from `src/routes/render-lab/+page.svelte`).
+
 ## Smaller files and a linter (#177) — December 9
 
 An outside project that follows `main` asked for smaller files and a linter, because every
