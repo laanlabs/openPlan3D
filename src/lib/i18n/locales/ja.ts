@@ -1438,7 +1438,7 @@ export const ja = {
   "providerError.credentials": "プロバイダーのURLに、認証情報、クエリ、フラグメントを含めることはできません。キーは別に入力してください。",
   "providerError.chooseUrl": "AIプロバイダーのURLを指定してください。このアプリはAIプロキシを提供していません。",
   "providerError.key": "先に「設定」→「AI」でOpenAI APIキーを追加してください。カスタムプロバイダーはキーなしでも使用できます。",
-  "providerError.responsesModel": "gpt-4.1などのResponsesモデルを選んでください。GPT ImageやDALL·EのモデルはResponsesモデルとして使用できません。",
+  "providerError.responsesModel": "gpt-6-lunaなどのResponsesモデルを選んでください。GPT ImageやDALL·EのモデルはResponsesモデルとして使用できません。",
   "providerError.modelList": "プロバイダーから、対応していない形式のモデル一覧が返されました。モデルIDを手動で入力してください。",
   "providerError.tooLarge": "プロバイダーからの応答が大きすぎます。出力を小さくしてお試しください。",
   "providerError.empty": "プロバイダーから空の応答が返されました。",
