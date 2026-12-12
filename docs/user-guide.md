@@ -582,6 +582,14 @@ columns; **Column Properties** has Shape, Diameter or Side Length, and colours.
   stair, mirrors an L-Shaped or quarter-turn stair so it turns the other way. It also moves a
   U-Shaped stair's return flight to the other side and makes a Spiral wind the
   other way. Straight stairs have nothing to flip.
+- **Handles.** A selected stair has the round rotation handle furniture has,
+  above its top edge: drag it to turn the stair round its position (hold
+  **Shift** for 15° steps; the angle shows while you drag). A Straight stair
+  also has square handles on its corners and edges: drag one to change Width
+  or Depth while the opposite edge or corner stays where it is (**Shift** on a
+  corner keeps the proportions). One drag is one Undo step. The other types
+  are sized with Width and Depth in Stair Properties. In Look there are no
+  handles.
 - **Quarter turn with winders** is a straight run, steps that turn 90° in the
   corner without a landing, and a second straight run at a right angle.
   **Winders** sets how many steps turn the corner (2 to 6, normally 3); the

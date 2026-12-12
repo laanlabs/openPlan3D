@@ -26,6 +26,12 @@ An outside project asked for five stair improvements. Built here from the descri
   only, so the SVG and DXF adapters record it), 3D in `viewer3d/sceneWinders.ts`. Depth is both
   runs and the corner; a stair with few risers gets fewer winders so each run keeps a step.
   `printBounds` takes a winder's outline (it is not centred on its position).
+- **Handles.** `stairHandles.ts`: where the handles are, which one a press hits, and what a drag
+  makes of the stair (resizing reuses `resizeFurnitureFromHandle`). The canvas only keeps the
+  grip and calls the new mutator `transformStairDuringDrag` (refused in Look) inside the
+  existing geometry undo group. On a stair whose outline is off centre (L, winder) the
+  rotation handle sits over the outline's middle and turning is measured from the handle's own
+  bearing, so a press does not make the stair jump.
 
 ## Smaller files and a linter (#177) — December 9
 
