@@ -11,6 +11,7 @@
   import { announce } from '$lib/stores/announce';
   import { refusedInLook, viewOnly } from '$lib/stores/viewOnly';
   import { addSavedView, deleteSavedView, openSavedView, renameSavedView, savedViewRequest, savedViews, updateSavedView } from '$lib/stores/savedViews';
+  import { floorLabeller } from '$lib/utils/buildings';
   import { MAX_SAVED_VIEWS, MAX_VIEW_NAME_LENGTH, cleanViewName, defaultViewName } from '$lib/utils/savedViews';
   import { captureViewPose, showSavedView, type SavedViewHost } from '$lib/utils/viewer3d/savedViewCamera';
 
@@ -27,7 +28,11 @@
 
   const suggestedName = $derived(defaultViewName($savedViews, n => $t('savedViews.defaultName', { n })));
   const full = $derived($savedViews.length >= MAX_SAVED_VIEWS);
-  const floorNames = $derived(new Map(($currentProject?.floors ?? []).map(floor => [floor.id, floor.name])));
+  // With several buildings the floor is named with its building ("Garage · Ground Floor").
+  const floorNames = $derived.by(() => {
+    const label = floorLabeller($currentProject, $t);
+    return new Map(($currentProject?.floors ?? []).map(floor => [floor.id, label(floor)]));
+  });
 
   function say(text: string) {
     status = text;
