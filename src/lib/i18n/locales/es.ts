@@ -50,7 +50,7 @@ export const es = {
   "settings.goToOpenaiPlatform": "OpenAI Platform",
   "settings.createSecretKeyStep": "Haz clic en \"Create new secret key\"",
   "settings.wallSnap": "Ajuste a las paredes",
-  "settings.wallSnapHelp": "Los muebles alinean automáticamente su lado trasero con las paredes cercanas",
+  "settings.wallSnapHelp": "Los muebles alinean su lado trasero con las paredes cercanas; una escalera arrastrada queda a ras",
   "settings.navigation": "Navegación",
   "settings.swapMouseButtons": "Intercambiar los botones del ratón en 3D",
   "settings.swapMouseButtonsHelp": "Arrastra con el botón izquierdo para desplazar la vista y con el derecho para orbitar.",

@@ -1,13 +1,15 @@
 import { get } from 'svelte/store';
 import type { Floor, Point } from '$lib/models/types';
 import { currentProject } from '$lib/stores/project';
+import { stairFloors } from './stairFloors';
 import { planVoids, slabOpenings, stairsArrivingFromAbove, type StairOpening } from './stairOpenings';
 
 /** What stairs on other floors of the open project do to this floor, for exports and prints that are handed
  *  one floor (possibly a filtered copy of it). A floor that is not in the open project has none. */
 function floorsFor(floor: Pick<Floor, 'id'>) {
-  const floors = get(currentProject)?.floors ?? [];
-  return floors.some(f => f.id === floor.id) ? floors : null;
+  const project = get(currentProject);
+  // Its own building's floors: stairs of another building on the plot do nothing to it.
+  return project?.floors.some(f => f.id === floor.id) ? stairFloors(project, floor.id) : null;
 }
 /** Outlines of the openings stairs cut in this floor, in plan cm. */
 export function openingOutlinesOn(floor: Pick<Floor, 'id'>): Point[][] {

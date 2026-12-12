@@ -170,6 +170,13 @@ An outside project asked for five stair improvements. Built here from the descri
 - **Riser height hint.** `stairRiserHint.ts` and `StairRiserHint.svelte`, shown under the riser
   height in `StairHeightField`. 14 and 21 cm are the limits the request names, 18 cm the target.
 
+- **Several buildings (#176).** A stair belongs to the building its floor is in. `stairFloors`
+  (`src/lib/utils/stairFloors.ts`, over `floorsOfBuilding`) gives the floor list every stair
+  call site now passes: openings, voids, arriving stairs, rises, the stairwell, the 3D builders
+  (each stacked floor with its own building's floors), the scene signature, room areas and
+  exports. A project without `buildings` gets all its floors, as before. The stair modules
+  themselves still take a plain `Floor[]`.
+
 Open for the owner: whether the package `statistics` block and the handoff should also take the
 openings off room areas; whether voids should count for **Show whole plan**; the wording of
 **Settings → Wall snapping** ("Furniture automatically aligns…"), which now also governs stairs.

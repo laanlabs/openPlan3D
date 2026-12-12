@@ -50,7 +50,7 @@ export const zh = {
   "settings.goToOpenaiPlatform": "OpenAI Platform",
   "settings.createSecretKeyStep": "点击“Create new secret key”",
   "settings.wallSnap": "靠墙吸附",
-  "settings.wallSnapHelp": "家具会自动将背面贴靠到附近的墙体",
+  "settings.wallSnapHelp": "家具背面会贴靠附近的墙体；拖动的楼梯会与墙面齐平",
   "settings.navigation": "导航",
   "settings.swapMouseButtons": "在3D视图中交换鼠标左右键",
   "settings.swapMouseButtonsHelp": "按住左键拖动可平移，按住右键拖动可环绕查看。",

@@ -50,7 +50,7 @@ export const fr = {
   "settings.goToOpenaiPlatform": "OpenAI Platform",
   "settings.createSecretKeyStep": "Cliquez sur « Create new secret key »",
   "settings.wallSnap": "Magnétisme des murs",
-  "settings.wallSnapHelp": "Les meubles alignent automatiquement leur dos sur les murs proches",
+  "settings.wallSnapHelp": "Les meubles alignent leur dos sur les murs proches ; un escalier déplacé s’y plaque",
   "settings.navigation": "Navigation",
   "settings.swapMouseButtons": "Inverser les boutons de la souris en 3D",
   "settings.swapMouseButtonsHelp": "Faites glisser avec le bouton gauche pour déplacer la vue et avec le bouton droit pour la faire tourner.",

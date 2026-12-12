@@ -50,7 +50,7 @@ export const en = {
   "settings.goToOpenaiPlatform": "OpenAI Platform",
   "settings.createSecretKeyStep": "Click \"Create new secret key\"",
   "settings.wallSnap": "Wall snapping",
-  "settings.wallSnapHelp": "Furniture automatically aligns its back edge with nearby walls",
+  "settings.wallSnapHelp": "Furniture turns its back to a nearby wall; a dragged stair stands flush against it",
   "settings.navigation": "Navigation",
   "settings.swapMouseButtons": "Swap the mouse buttons in 3D",
   "settings.swapMouseButtonsHelp": "Drag with the left button to pan and with the right button to orbit.",

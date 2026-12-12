@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { stairFloors } from '$lib/utils/stairFloors';
   import { t } from '$lib/i18n';
   import type { Stair } from '$lib/models/types';
   import { currentProject, updateStair, beginUndoGroup, endUndoGroup } from '$lib/stores/project';
@@ -7,7 +8,7 @@
   /** The selected stair, which is on the active floor. */
   let { stair }: { stair: Stair } = $props();
   const cuts = $derived(stairCutsOpening(stair));
-  const reaches = $derived(floorsJoinedBy($currentProject?.floors ?? [], $currentProject?.activeFloorId ?? '', stair).length > 0);
+  const reaches = $derived(floorsJoinedBy(stairFloors($currentProject, $currentProject?.activeFloorId), $currentProject?.activeFloorId ?? '', stair).length > 0);
 
   /** Its own undo step; switching back on leaves no flag in the file. */
   function setOpening(on: boolean) {

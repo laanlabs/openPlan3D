@@ -551,8 +551,8 @@ picks one (in the box, the first result) and **Esc** clears the search.
 
 - Click an item, then click on the canvas, or drag the item onto the canvas.
   While placing, **R** turns the preview in 15° steps. With **Wall snapping**
-  on (Settings → Dimensions), "Furniture automatically aligns its back edge
-  with nearby walls".
+  on (Settings → Dimensions), "Furniture turns its back to a nearby wall; a
+  dragged stair stands flush against it".
 - Select an item (V) and drag to move. Drag the corner handles to resize; hold
   **Shift** to keep the proportions. **R** rotates the selection in 15° steps.
 - Right-click an item: **Duplicate**, **Rotate 90°**, **Flip Horizontal**,
@@ -646,6 +646,10 @@ columns; **Column Properties** has Shape, Diameter or Side Length, and colours.
   move the stair freely, off the snap grid as well. It follows the same
   setting as furniture (**Settings → Dimensions → Wall snapping**); curved
   walls are left out.
+- **Several buildings.** In a project with more than one building, a stair
+  belongs to the building its floor is in: "the floor above" is that
+  building's, and the stair opens only that building's floors, never a floor
+  of another building on the same level.
 - **Handles.** A selected stair has the round rotation handle furniture has,
   above its top edge: drag it to turn the stair round its position (hold
   **Shift** for 15° steps; the angle shows while you drag). A Straight stair

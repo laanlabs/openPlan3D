@@ -50,7 +50,7 @@ export const de = {
   "settings.goToOpenaiPlatform": "OpenAI Platform",
   "settings.createSecretKeyStep": "Klicken Sie auf „Create new secret key“",
   "settings.wallSnap": "An Wänden einrasten",
-  "settings.wallSnapHelp": "Möbel richten ihre Rückseite automatisch an nahen Wänden aus",
+  "settings.wallSnapHelp": "Möbel richten ihre Rückseite an nahen Wänden aus; eine gezogene Treppe legt sich bündig an",
   "settings.navigation": "Navigation",
   "settings.swapMouseButtons": "Maustasten in der 3D-Ansicht tauschen",
   "settings.swapMouseButtonsHelp": "Ziehen Sie mit der linken Taste, um die Ansicht zu verschieben, und mit der rechten, um sie zu drehen.",

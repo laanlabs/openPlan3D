@@ -50,7 +50,7 @@ export const ko = {
   "settings.goToOpenaiPlatform": "OpenAI Platform",
   "settings.createSecretKeyStep": "\"Create new secret key\"를 클릭하세요",
   "settings.wallSnap": "벽에 스냅",
-  "settings.wallSnapHelp": "가구의 뒷면이 가까운 벽에 자동으로 맞춰집니다",
+  "settings.wallSnapHelp": "가구의 뒷면이 가까운 벽에 맞춰지고, 끌어 옮긴 계단은 벽에 딱 붙습니다",
   "settings.navigation": "탐색",
   "settings.swapMouseButtons": "3D에서 마우스 버튼 바꾸기",
   "settings.swapMouseButtonsHelp": "왼쪽 버튼으로 드래그하면 화면이 이동하고, 오른쪽 버튼으로 드래그하면 회전합니다.",

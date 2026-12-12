@@ -50,7 +50,7 @@ export const ja = {
   "settings.goToOpenaiPlatform": "OpenAI Platform",
   "settings.createSecretKeyStep": "「Create new secret key」をクリック",
   "settings.wallSnap": "壁へのスナップ",
-  "settings.wallSnapHelp": "家具の背面が近くの壁に自動で揃います",
+  "settings.wallSnapHelp": "家具の背面が近くの壁に揃い、ドラッグした階段は壁にぴったり付きます",
   "settings.navigation": "ナビゲーション",
   "settings.swapMouseButtons": "3Dビューでマウスの左右ボタンを入れ替える",
   "settings.swapMouseButtonsHelp": "左ボタンのドラッグで画面を移動し、右ボタンのドラッグで視点を回転します。",

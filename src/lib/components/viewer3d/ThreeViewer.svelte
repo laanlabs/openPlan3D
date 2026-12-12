@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { stairFloors } from '$lib/utils/stairFloors';
   import { t, locale, type TranslationKey } from '$lib/i18n';
   import { furnitureName } from '$lib/i18n/furnitureNames';
   import { catalogCategoryLabels } from '$lib/i18n/catalogCategories';
@@ -947,10 +948,10 @@
     }
 
     // Room floors with materials + floating labels
-    buildRoomSurfaces(floor, wallGroup, get(projectSettings), stairCuts(get(currentProject)?.floors, floor.id));
+    buildRoomSurfaces(floor, wallGroup, get(projectSettings), stairCuts(stairFloors(get(currentProject), floor.id), floor.id));
 
     // Stairs
-    buildStairs(get(currentProject)?.floors ?? [floor], floor, wallGroup);
+    buildStairs(get(currentProject) ? stairFloors(get(currentProject), floor.id) : [floor], floor, wallGroup);
 
     // Columns
     buildColumns(floor, wallGroup);
@@ -973,7 +974,7 @@
   function buildStairwell(view: ReturnType<typeof stairwellView>) {
     cutGround(view?.openings ?? []);
     if (!view) return;
-    buildStairwellBelow(view, wallGroup, get(currentProject)?.floors);
+    buildStairwellBelow(view, wallGroup, get(currentProject) ? stairFloors(get(currentProject), currentFloor?.id) : undefined);
   }
 
   /** Build all floors stacked vertically in 3D */
@@ -986,7 +987,8 @@
     buildWalls(activeF);
 
     const entries = assembleFloorStack(wallGroup, project.floors, activeF.id, (floor, group, offset) => {
-      buildFloorIntoGroup(floor, group, offset, otherFloorsStyle, project.floors);
+      // Each floor with its own building's floors: its stairs rise to, and open, floors of that building only.
+      buildFloorIntoGroup(floor, group, offset, otherFloorsStyle, stairFloors(project, floor.id));
       // Picking and placement treat solid floors as covering what lies behind them.
       group.traverse(object => { object.userData.stackedFloor = true; });
     });
@@ -1018,8 +1020,9 @@
       floorPlane.constant = 0;
       sceneGround.position.y = -1;
       buildWalls(currentFloor);
-      buildStairwell(stairwellView(project.floors, currentFloor.id));
-      buildArrivingStairs(project.floors, currentFloor.id, wallGroup);
+      const ownFloors = stairFloors(project, currentFloor.id);
+      buildStairwell(stairwellView(ownFloors, currentFloor.id));
+      buildArrivingStairs(ownFloors, currentFloor.id, wallGroup);
     }
     // Fit the orbit camera only for a new project, floor or stacking choice, so edits, Undo/Redo,
     // unit changes and arriving textures keep the user's view. Walkthrough restores its pose below.

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { stairFloors } from '$lib/utils/stairFloors';
   import { outerWallLock } from '$lib/utils/wallLock';
   import { wallMaterialLabels } from '$lib/i18n/wallMaterialLabels';
   import { entourageLabels } from '$lib/i18n/entourageLabels';
@@ -113,7 +114,7 @@
     calibrationMode.set(start);
   }
   let selectedRoom = $derived(floor && selRoomId
-    ? statedRoomAreas(roomFaces, floor.walls, settings.wallMeasureMode, openingOutlines($currentProject?.floors, floor.id)).find(r => r.id === selRoomId) ?? null
+    ? statedRoomAreas(roomFaces, floor.walls, settings.wallMeasureMode, openingOutlines(stairFloors($currentProject, floor.id), floor.id)).find(r => r.id === selRoomId) ?? null
     : null);
 
   // Width and Depth of a rectangular room, stated the way Measure walls says (clear size in Edge to edge mode).

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { stairFloors } from '$lib/utils/stairFloors';
   import { t } from '$lib/i18n';
   import type { Stair } from '$lib/models/types';
   import { currentProject, updateStair, beginUndoGroup, endUndoGroup } from '$lib/stores/project';
@@ -15,8 +16,9 @@
   const display = (cm: number) => imperial ? Math.round(cm / 2.54 * 10) / 10 : Math.round(cm * 1000) / 1000;
   const short = (cm: number) => `${Math.round((imperial ? cm / 2.54 : cm) * 10) / 10} ${unit}`;
 
-  const floors = $derived($currentProject?.floors ?? []);
   const floorId = $derived($currentProject?.activeFloorId ?? '');
+  // The stair's own building: on a plot, the floor above is not another building's.
+  const floors = $derived(stairFloors($currentProject, floorId));
   const automatic = $derived(stairRise({ direction: stair.direction }, stairRises(floors, floorId)));
   const custom = $derived(customStairHeight(stair));
   const rise = $derived(custom ?? automatic);

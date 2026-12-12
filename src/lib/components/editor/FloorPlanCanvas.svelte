@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { stairFloors } from '$lib/utils/stairFloors';
   import { byElevation } from '$lib/utils/furnitureStacking';
   import { t, locale, translate } from '$lib/i18n';
   import { isDefaultNoteText } from '$lib/i18n/defaultTexts';
@@ -1066,7 +1067,7 @@
   function shownRooms(): Room[] {
     const mode = dimSettings.wallMeasureMode;
     if (!currentFloor) return detectedRooms;
-    const openings = openingOutlines(get(currentProject)?.floors, currentFloor.id);
+    const openings = openingOutlines(stairFloors(get(currentProject), currentFloor.id), currentFloor.id);
     if (mode !== 'edge' && !openings.length) return detectedRooms;
     const open = JSON.stringify(openings);
     if (shownRoomsFor?.rooms !== detectedRooms || shownRoomsFor.mode !== mode || shownRoomsFor.open !== open) {
@@ -1076,7 +1077,7 @@
   }
   /** What stairs of other floors show on this one: openings they cut here, and Down stairs landing here. */
   function stairsOfOtherFloors() {
-    const floors = get(currentProject)?.floors ?? [], id = currentFloor?.id ?? '';
+    const id = currentFloor?.id ?? '', floors = stairFloors(get(currentProject), id);
     const openRooms = detectedRooms.filter(room => room.floorOpening).map(room => roomPolygons.get(room.id) ?? []).filter(polygon => polygon.length >= 3);
     return { voids: planVoids(floors, id, openRooms), arriving: stairsArrivingFromAbove(floors, id).map(entry => entry.stair) };
   }
@@ -4679,7 +4680,7 @@
    <div data-testid="plan-facts" class="flex gap-x-3 gap-y-2 bg-white/80 rounded px-2 py-1 md:flex-wrap md:max-h-6 md:overflow-hidden md:shrink! md:min-w-0">
     {#if detectedRooms.length > 0}
       <span>{$t(detectedRooms.length === 1 ? 'canvasStatus.roomsOne' : 'canvasStatus.roomsMany', { count: detectedRooms.length })}</span>
-      <span>{formatArea(statedRoomAreas(detectedRooms.map(room => ({ room, polygon: roomPolygons.get(room.id) ?? [] })), currentFloor?.walls ?? [], $projectSettings.wallMeasureMode, openingOutlines($currentProject?.floors, currentFloor?.id)).reduce((s, r) => s + r.area, 0), $projectSettings.units)}</span>
+      <span>{formatArea(statedRoomAreas(detectedRooms.map(room => ({ room, polygon: roomPolygons.get(room.id) ?? [] })), currentFloor?.walls ?? [], $projectSettings.wallMeasureMode, openingOutlines(stairFloors($currentProject, currentFloor?.id), currentFloor?.id)).reduce((s, r) => s + r.area, 0), $projectSettings.units)}</span>
       <span class="text-gray-300">|</span>
     {/if}
     {#if currentFloor}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { stairFloors } from '$lib/utils/stairFloors';
   import { t } from '$lib/i18n';
   import { activeFloor, currentProject, detectedRoomsStore } from '$lib/stores/project';
   import { openingOutlines } from '$lib/utils/stairOpenings';
@@ -18,7 +19,7 @@
 
   // Geometry supplies current areas; saved boundaries supply names/categories.
   // Openings stairs cut in this floor are not floor: they come off each room and off the totals.
-  let stairOpenings = $derived(openingOutlines($currentProject?.floors, floor?.id));
+  let stairOpenings = $derived(openingOutlines(stairFloors($currentProject, floor?.id), floor?.id));
   let allRooms = $derived(floor ? statedRooms(floor, settings.wallMeasureMode, detectedRooms, stairOpenings) : []);
 
   let totalArea = $derived(allRooms.reduce((sum: number, r: Room) => sum + r.area, 0));
