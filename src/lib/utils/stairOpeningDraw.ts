@@ -36,7 +36,8 @@ function drawVoid(cs: CanvasState, opening: StairOpening) {
   ctx.stroke();
   // The cross runs corner to corner on a rectangle, and between opposite corners of any other outline.
   const n = opening.polygon.length, half = Math.floor(n / 2), quarter = Math.floor(n / 4);
-  if (canvas) { ctx.setLineDash([]); ctx.globalAlpha *= .5; }
+  // Kept inside an outline that is not a rectangle (an L or winder stair).
+  if (canvas) { ctx.setLineDash([]); ctx.globalAlpha *= .5; trace(cs, opening.polygon); ctx.clip(); }
   ctx.lineWidth = .75;
   for (const [a, b] of [[0, half], [quarter, quarter + half]]) {
     const p = worldToScreen(cs, opening.polygon[a].x, opening.polygon[a].y), q = worldToScreen(cs, opening.polygon[b % n].x, opening.polygon[b % n].y);

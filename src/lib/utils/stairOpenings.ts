@@ -44,7 +44,9 @@ export function floorsJoinedBy(floors: Floor[], floorId: string, stair: Stair): 
   if (!own) return [];
   const { base, rise } = stairSpan(stair, stairRises(floors, floorId));
   const bottom = own.elevation + base, top = bottom + rise;
-  const joined = entries.filter(entry => entry.elevation >= bottom - REACH_TOLERANCE && entry.elevation <= top + REACH_TOLERANCE);
+  // A floor at the stair's own height is not one it climbs to (two floors given the same elevation).
+  const joined = entries.filter(entry => entry.elevation >= bottom - REACH_TOLERANCE && entry.elevation <= top + REACH_TOLERANCE
+    && (entry === own || Math.abs(entry.elevation - own.elevation) > REACH_TOLERANCE));
   return joined.length > 1 ? joined.map(entry => entry.floor) : [];
 }
 

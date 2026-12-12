@@ -60,6 +60,12 @@ describe('openings stairs cut in the floor they reach', () => {
     expect(slabOpenings(floors, 'f2')).toHaveLength(1);
   });
 
+  it('does not join two floors that were given the same height', () => {
+    const floors = [floor('f0', 0, [stair('s')], { elevation: 0 }), floor('f1', 1, [], { elevation: 0 })];
+    expect(floorsJoinedBy(floors, 'f0', floors[0].stairs![0])).toEqual([]);
+    expect(slabOpenings(floors, 'f1')).toEqual([]);
+  });
+
   it('gives stacked stairs one opening per floor', () => {
     const floors = [floor('f0', 0, [stair('a')]), floor('f1', 1, [stair('b'), stair('down', { direction: 'down' })]), floor('f2', 2)];
     expect(slabOpenings(floors, 'f1').map(o => o.stair.id)).toEqual(['a']);
