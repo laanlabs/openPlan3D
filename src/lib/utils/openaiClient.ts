@@ -7,8 +7,9 @@ export interface OpenAIConfig {
 
 export const DEFAULT_OPENAI_BASE_URL = 'https://api.openai.com/v1';
 // Responses needs a text model to call image_generation, not a GPT Image model.
-export const DEFAULT_OPENAI_MODEL = 'gpt-4.1';
-export const OPENAI_MODEL_SUGGESTIONS = ['gpt-4.1', 'gpt-4.1-mini', 'gpt-5.2'];
+export const DEFAULT_OPENAI_MODEL = 'gpt-6-luna';
+const DEFAULT_COMPATIBLE_MODEL = 'gpt-4.1';
+export const OPENAI_MODEL_SUGGESTIONS = [DEFAULT_OPENAI_MODEL, 'gpt-5.2'];
 
 export function normalizeBaseUrl(value?: string): string {
   const input = value?.trim() || DEFAULT_OPENAI_BASE_URL;
@@ -24,8 +25,18 @@ export function normalizeBaseUrl(value?: string): string {
   return url.href.replace(/\/+$/, '');
 }
 
+export function getDefaultOpenAIModel(baseUrl?: string): string {
+  try {
+    if (normalizeBaseUrl(baseUrl) === DEFAULT_OPENAI_BASE_URL) return DEFAULT_OPENAI_MODEL;
+  } catch {
+    // The settings UI also calls this while the user is still typing a URL.
+    // The existing request validation rejects an invalid URL before fetch.
+  }
+  return DEFAULT_COMPATIBLE_MODEL;
+}
+
 export function getEffectiveModel(config: OpenAIConfig): string {
-  return config.model?.trim() || DEFAULT_OPENAI_MODEL;
+  return config.model?.trim() || getDefaultOpenAIModel(config.baseUrl);
 }
 
 export function validateOpenAIConfig(config: OpenAIConfig): string {
@@ -37,7 +48,7 @@ export function validateOpenAIConfig(config: OpenAIConfig): string {
     throw new Error('Add your OpenAI API key in Settings → AI first. Custom providers can be used without a key.');
   }
   if (new URL(baseUrl).hostname === 'api.openai.com' && /^(gpt-image-|chatgpt-image-|dall-e-)/.test(getEffectiveModel(config))) {
-    throw new Error('Choose a Responses model such as gpt-4.1. GPT Image and DALL·E models cannot be used as the Responses model.');
+    throw new Error('Choose a Responses model such as gpt-6-luna. GPT Image and DALL·E models cannot be used as the Responses model.');
   }
   return baseUrl;
 }
