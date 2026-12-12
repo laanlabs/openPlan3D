@@ -101,7 +101,8 @@ What to expect:
 - Deleting an element deletes its unknown fields with it.
 - They stay in the web project only. They are not written to the native `plan.json`, the handoff
   file or the interchange format.
-- A known field with an invalid value is still rejected when the file is opened.
+- A known field with an invalid value is still rejected when the file is opened. The fields of
+  [several buildings](#several-buildings-on-one-plot) are the exception: they are read forgivingly.
 
 `tests/project-unknown-fields.test.ts` holds this rule.
 
@@ -113,11 +114,19 @@ Optional fields of the web project (JSON export and `web.json`), first written b
 
 | Field | Meaning | The editor |
 |---|---|---|
-| `buildings: [{ id, name, … }]` | The buildings on the plot, in order. Absent or empty: the project is one building, as before. | Reads `id` (required, nonempty text, unique) and `name` (text, optional). At most 500 entries. Other fields in an entry (`ifcClass`, `links`, …) are kept, not read. Never adds, removes or reorders entries. |
-| `floors[].buildingId` | The building the floor stands in. | Reads it (text). Absent or empty: the first building. The site's `id`: the plot's own floor. Anything else: listed under "Other floors", and kept. Writes it on a floor it adds in a building whose floors name it; a floor added where the active floor has no `buildingId` gets none. |
-| `activeBuildingId` | The building last shown. | Text. Written whenever the active floor changes, in a project that has `buildings`: the active floor's `buildingId`, or the first building's `id` for a floor without one. When the file's `activeBuildingId` and `activeFloorId` disagree, `activeFloorId` decides what is shown. A change of view, like `activeFloorId`: no undo step, saved with the next save. |
+| `buildings: [{ id, name, … }]` | The buildings on the plot, in order. Absent or empty: the project is one building, as before. | Reads `id` and `name`. An entry is used when it is an object with a nonempty text `id`; any other entry is passed over. A `name` that is not text counts as no name ("Building 2"). Other fields in an entry (`ifcClass`, `links`, …) are kept, not read. Never adds, removes or reorders entries. |
+| `floors[].buildingId` | The building the floor stands in. | Reads it. Absent, empty, `null` or not text: the first building. The site's `id`: the plot's own floor. Anything else: listed under "Other floors", and kept. Writes it on a floor it adds in a building whose floors name it; a floor added where the active floor has no `buildingId` gets none. |
+| `activeBuildingId` | The building last shown. | Not read: any value opens. Written (as text) whenever the active floor changes, in a project that has `buildings`: the active floor's `buildingId`, or the first building's `id` for a floor without one. When the file's `activeBuildingId` and `activeFloorId` disagree, `activeFloorId` decides what is shown. A change of view, like `activeFloorId`: no undo step, saved with the next save. |
 | `site` | The plot: `id`, `name`, `boundary`, … | Kept as a whole and not validated. Only `site.id` and `site.name` are looked at, to list the plot's floor under its name. |
 | `floors[].roof` | A roof over the floor's walls. | Kept, not read. A floor the editor adds has no `roof`. |
+
+Reading these fields is forgiving, because they were a host's own before the editor read them: a
+file that opened then opens now. A value of the wrong shape is passed over as if it were absent and
+is kept as written, `null` included: `buildings` that is `null` or not a list (the project is then
+one building), an entry that is not an object or has no text `id`, a `name` or `buildingId` that is
+not text. The editor does not tidy such values away; `activeBuildingId` alone is replaced, the next
+time the active floor changes. Only two things are refused when the file is opened, since the editor
+could not show them truthfully: two usable entries with the same `id`, and more than 500 entries.
 
 All floors of all buildings share one coordinate system. `floors[].level` and `elevation` count
 within a building: a floor added to a building gets the next level of that building.

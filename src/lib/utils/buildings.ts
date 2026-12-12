@@ -10,6 +10,8 @@ import type { Floor, Project } from '$lib/models/types';
  * - A project without `buildings` (or with an empty list) is one building, as before: every function
  *   here then answers "all floors" and nothing is written to the file.
  * - A floor without `buildingId` belongs to the first building.
+ * - These fields were a host's own before the editor read them, so reading is forgiving: a value of
+ *   the wrong shape (null, a number, an entry without a text id) is passed over and kept as written.
  * - A floor whose `buildingId` is the site's id (and no building's) belongs to the plot.
  * - A floor whose `buildingId` matches nothing is kept reachable under "other floors".
  * - Which building is shown follows the active floor; `activeBuildingId` is written to match it.
@@ -68,13 +70,17 @@ export function buildingGroups(project: Project | null | undefined): BuildingGro
   const ids = new Set(buildings.map(building => building.id as string)), site = siteOf(project);
   const first = buildings[0].id as string;
   const keyOf = (floor: Floor) => {
+    // Anything but nonempty text (absent, null, a number) names no building: the first one.
     const id = floor.buildingId;
     if (typeof id !== 'string' || id === '') return buildingKey(first);
     if (ids.has(id)) return buildingKey(id);
     return site && id === site.id ? SITE_GROUP_KEY : OTHER_GROUP_KEY;
   };
   const floors = new Map<string, Floor[]>();
-  for (const floor of project.floors) floors.set(keyOf(floor), [...floors.get(keyOf(floor)) ?? [], floor]);
+  for (const floor of project.floors) {
+    const key = keyOf(floor), list = floors.get(key);
+    if (list) list.push(floor); else floors.set(key, [floor]);
+  }
   const group = (key: string, kind: BuildingGroupKind, name: string, number: number): BuildingGroup =>
     ({ key, kind, name, number, floors: byLevel(floors.get(key) ?? []) });
   const seen = new Set<string>();
@@ -94,8 +100,8 @@ export function switchableBuildings(project: Project | null | undefined): Buildi
 }
 
 /** The group that holds the floor; undefined for a project without `buildings` or an unknown floor. */
-export function buildingOfFloor(project: Project | null | undefined, floorId: string | undefined): BuildingGroup | undefined {
-  return buildingGroups(project).find(group => group.floors.some(floor => floor.id === floorId));
+export function buildingOfFloor(project: Project | null | undefined, floorId: string | undefined, groups = buildingGroups(project)): BuildingGroup | undefined {
+  return groups.find(group => group.floors.some(floor => floor.id === floorId));
 }
 
 /** The group of the active floor: the building being shown and edited. */
@@ -118,9 +124,11 @@ export function floorsOfBuilding(project: Project, floorId: string): Floor[] {
 
 /** Floors of the other buildings (and the plot) on the active floor's level: the grey underlay of the 2D plan. */
 export function otherBuildingFloors(project: Project | null | undefined): Floor[] {
-  const active = project?.floors.find(floor => floor.id === project.activeFloorId), own = activeBuilding(project);
-  if (!project || !active || !own) return [];
-  return buildingGroups(project).filter(group => group.key !== own.key).flatMap(group => group.floors).filter(floor => floor.level === active.level);
+  if (!project || !hasBuildings(project)) return [];
+  const groups = buildingGroups(project), active = project.floors.find(floor => floor.id === project.activeFloorId);
+  const own = buildingOfFloor(project, active?.id, groups);
+  if (!active || !own) return [];
+  return groups.filter(group => group.key !== own.key).flatMap(group => group.floors).filter(floor => floor.level === active.level);
 }
 
 /**
@@ -143,13 +151,14 @@ export function syncActiveBuilding(project: Project): void {
   const buildings = buildingsOf(project);
   if (!buildings.length) return;
   const floor = project.floors.find(item => item.id === project.activeFloorId);
-  if (floor) project.activeBuildingId = floor.buildingId || buildings[0].id as string;
+  if (floor) project.activeBuildingId = buildingIdForNewFloor(project, floor.id) ?? buildings[0].id as string;
 }
 
 /** The `buildingId` a floor added beside `floorId` gets: the same one, so it stands in the same building. */
 export function buildingIdForNewFloor(project: Project, floorId: string): string | undefined {
   if (!hasBuildings(project)) return undefined;
-  return project.floors.find(floor => floor.id === floorId)?.buildingId || undefined;
+  const id = project.floors.find(floor => floor.id === floorId)?.buildingId;
+  return typeof id === 'string' && id !== '' ? id : undefined;
 }
 
 type Words = (key: 'buildings.plot' | 'buildings.other' | 'buildings.numbered', params?: Record<string, string | number>) => string;
@@ -160,8 +169,20 @@ export function buildingGroupName(group: BuildingGroup, words: Words): string {
   return group.kind === 'site' ? words('buildings.plot') : group.kind === 'other' ? words('buildings.other') : words('buildings.numbered', { number: group.number });
 }
 
-/** A floor's name for lists that span buildings: "Garage · Ground Floor"; the plain name in a one-building project. */
+/**
+ * Floor names for lists that span buildings: "Garage · Ground Floor"; the plain name in a project
+ * with nothing to switch between. Groups the project once: make one labeller per list, not one per row.
+ */
+export function floorLabeller(project: Project | null | undefined, words: Words): (floor: Floor) => string {
+  const names = new Map<string, string>();
+  for (const group of switchableBuildings(project)) {
+    const name = buildingGroupName(group, words);
+    for (const floor of group.floors) names.set(floor.id, name);
+  }
+  return floor => names.has(floor.id) ? `${names.get(floor.id)} · ${floor.name}` : floor.name;
+}
+
+/** One floor's label, as floorLabeller gives it. */
 export function floorNameWithBuilding(project: Project | null | undefined, floor: Floor, words: Words): string {
-  const groups = switchableBuildings(project), group = groups.find(item => item.floors.some(f => f.id === floor.id));
-  return group ? `${buildingGroupName(group, words)} · ${floor.name}` : floor.name;
+  return floorLabeller(project, words)(floor);
 }

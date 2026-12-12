@@ -28,9 +28,10 @@ floors of all buildings together. This is the first of three agreed steps (build
 - **Labelled with the building**: Move to floor, Settings → Floor elevations, the floor announcement.
 - **Unchanged**: area summary, Element List, exports and print (active floor only); handoff,
   interchange and native `plan.json` (no buildings; floors on one level are counted up as before).
-- **Validation**: `buildings` must be a list of at most 500 objects with a unique, nonempty text
-  `id` and, if present, a text `name`; `activeBuildingId` and `floors[].buildingId` must be text.
-  Everything else in a building, `site` and `roof` is kept and not judged.
+- **Validation** is forgiving, because these fields were only kept until now and a file that opened
+  must still open: `null`, a `buildings` that is not a list, an entry without a text `id`, a `name`
+  or `buildingId` that is not text are passed over and kept as written. Refused: two usable entries
+  with one `id`, more than 500 entries. `site` and `roof` are kept and not judged.
 
 Left for later: adding, renaming and deleting buildings; moving a floor between buildings; a
 building without floors cannot be chosen; snapping to the grey walls; the grey walls in exports;
