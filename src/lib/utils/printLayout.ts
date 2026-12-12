@@ -1,3 +1,4 @@
+import { openingOutlinesOn } from './projectStairOpenings';
 import type { CustomEntourageDef, Floor, FurnitureItem, Point, Project } from '$lib/models/types';
 import { furnitureCaptionBounds } from './furnitureCaption';
 import { getFurnitureSize } from './furnitureCatalog';
@@ -70,7 +71,7 @@ export function printPageLayout(floor: Floor, customEntourage: CustomEntourageDe
   }
   let layout = calculatePrintLayout(geometry, options);
   if (!ink) return layout;
-  const rooms = ink.roomLabels || ink.roomDimensions ? statedRooms(floor, ink.wallMeasureMode).map(room => ({ room, polygon: getRoomPolygon(room, floor.walls) })) : [];
+  const rooms = ink.roomLabels || ink.roomDimensions ? statedRooms(floor, ink.wallMeasureMode, [], openingOutlinesOn(floor)).map(room => ({ room, polygon: getRoomPolygon(room, floor.walls) })) : [];
   for (let pass = 0; pass < 8; pass++) {
     const zoom = layout.mmPerCm * ink.pixelsPerMm;
     const text = planContentBounds(floor, { context: ink.context, zoom, units: ink.units,

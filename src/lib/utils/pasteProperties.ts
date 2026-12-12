@@ -40,7 +40,7 @@ export const PROPERTY_RULES = {
     // Imported objects without a catalog match share one catalogId; their scanned category tells them apart.
     sameModel: (a: Item, b: Item) => a.catalogId === b.catalogId && a.customModelId === b.customModelId && a.sourceCategory === b.sourceCategory },
   stair: { list: 'stairs', ...fields<Stair>()({
-    copied: ['width', 'depth', 'riserCount', 'direction', 'stairType', 'height'],
+    copied: ['width', 'depth', 'riserCount', 'direction', 'stairType', 'height', 'closedAbove'],
     // Flipping is orientation, like rotation.
     kept: ['id', 'position', 'rotation', 'flipped'] }) },
   column: { list: 'columns', ...fields<Column>()({

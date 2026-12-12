@@ -4,6 +4,23 @@ The user-facing goal status is maintained in [STATUS.md](STATUS.md). Update it
 when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
+## Stairs between floors (#183) — December 12
+
+An outside project asked for five stair improvements. Built here from the description, part by part.
+
+- **Opening in the floor above.** A stair that reaches another floor (`floorsJoinedBy` in
+  `src/lib/utils/stairOpenings.ts`: every floor whose surface lies within the stair's rise) cuts
+  its outline out of that floor's slab and the ceiling below. `polygonCut.ts` cuts any outline by
+  any set of openings into vertical strips (no boolean library); `viewer3d/cutSlab.ts` builds the
+  slab, floor finish and ceiling from them, only for rooms an opening touches. The upper floor's
+  plan draws a void (`stairOpeningDraw.ts`), also in PNG, SVG, PDF, DXF and print, and
+  `statedRoomAreas` takes the opening off the room's area. New optional stair field
+  `closedAbove` (unset = opening cut), the name the outside project already uses.
+  Not changed: the `statistics` block of the project package and the handoff to sibling apps
+  still state the uncut area (owner's decision). Existing tests changed: `tests/stairwell.test.ts`
+  and `tests/browser/stair-ghost.spec.ts` (their fixture stairs now carry `closedAbove`, because a
+  stair that reaches the next floor now opens it and shows in the void).
+
 ## Smaller files and a linter (#177) — December 9
 
 An outside project that follows `main` asked for smaller files and a linter, because every

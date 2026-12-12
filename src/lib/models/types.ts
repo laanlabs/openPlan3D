@@ -151,6 +151,8 @@ export interface Stair {
   height?: number;
   /** Mirrored left to right: an L turns the other way, a U returns on the other side, a spiral winds the other way. */
   flipped?: boolean;
+  /** No opening is cut in the floor this stair reaches (a loft ladder under a hatch). Unset: the opening is cut. */
+  closedAbove?: boolean;
 }
 
 export interface Column {

@@ -23,6 +23,8 @@
   import type { Floor, Room } from '$lib/models/types';
   import { resolveRoomGeometry, roomLabelPosition, roomCentroid } from '$lib/utils/roomDetection';
   import { statedRoomAreas } from '$lib/utils/statedRoomArea';
+  import { openingOutlines, planVoids, stairsArrivingFromAbove } from '$lib/utils/stairOpenings';
+  import { drawArrivingStairs, drawStairVoids } from '$lib/utils/stairOpeningDraw';
   import { roomHoles } from '$lib/utils/roomNesting';
   import { getFloorBelow } from '$lib/utils/floors';
   import { floorElementCount } from '$lib/utils/elementPlaces'; import { roomPolygonsStore } from '$lib/stores/roomGeometry';
@@ -1052,14 +1054,24 @@
   }
 
   // Rooms as labelled: the area between wall faces when walls are measured edge to edge (issue #166).
-  let shownRoomsFor: { rooms: Room[]; mode: string; shown: Room[] } | null = null;
+  // A stair opening in this floor is not floor either (issue #183).
+  let shownRoomsFor: { rooms: Room[]; mode: string; open: string; shown: Room[] } | null = null;
   function shownRooms(): Room[] {
     const mode = dimSettings.wallMeasureMode;
-    if (mode !== 'edge' || !currentFloor) return detectedRooms;
-    if (shownRoomsFor?.rooms !== detectedRooms || shownRoomsFor.mode !== mode) {
-      shownRoomsFor = { rooms: detectedRooms, mode, shown: statedRoomAreas(detectedRooms.map(room => ({ room, polygon: roomPolygons.get(room.id) ?? [] })), currentFloor.walls, mode) };
+    if (!currentFloor) return detectedRooms;
+    const openings = openingOutlines(get(currentProject)?.floors, currentFloor.id);
+    if (mode !== 'edge' && !openings.length) return detectedRooms;
+    const open = JSON.stringify(openings);
+    if (shownRoomsFor?.rooms !== detectedRooms || shownRoomsFor.mode !== mode || shownRoomsFor.open !== open) {
+      shownRoomsFor = { rooms: detectedRooms, mode, open, shown: statedRoomAreas(detectedRooms.map(room => ({ room, polygon: roomPolygons.get(room.id) ?? [] })), currentFloor.walls, mode, openings) };
     }
     return shownRoomsFor.shown;
+  }
+  /** What stairs of other floors show on this one: openings they cut here, and Down stairs landing here. */
+  function stairsOfOtherFloors() {
+    const floors = get(currentProject)?.floors ?? [], id = currentFloor?.id ?? '';
+    const openRooms = detectedRooms.filter(room => room.floorOpening).map(room => roomPolygons.get(room.id) ?? []).filter(polygon => polygon.length >= 3);
+    return { voids: planVoids(floors, id, openRooms), arriving: stairsArrivingFromAbove(floors, id).map(entry => entry.stair) };
   }
 
   function drawGuides() {
@@ -1317,6 +1329,8 @@
     if (layerVis.floorBelow && floorBelow) {
       _drawFloorBelowGhost(getCS(), floorBelow, getFloorBelowOuterIds(floorBelow));
     }
+    const otherFloorStairs = showStairs ? stairsOfOtherFloors() : null;
+    if (otherFloorStairs) drawStairVoids(getCS(), otherFloorStairs);
     drawSnapPoints();
 
     if (layerVis.walls) {
@@ -1556,6 +1570,7 @@
     }
 
     // Stairs
+    if (otherFloorStairs) drawArrivingStairs(getCS(), otherFloorStairs);
     if (showStairs && floor.stairs) {
       for (const stair of floor.stairs) {
         drawStair(stair, isSelected(stair.id));
@@ -4641,7 +4656,7 @@
    <div data-testid="plan-facts" class="flex gap-x-3 gap-y-2 bg-white/80 rounded px-2 py-1 md:flex-wrap md:max-h-6 md:overflow-hidden md:shrink! md:min-w-0">
     {#if detectedRooms.length > 0}
       <span>{$t(detectedRooms.length === 1 ? 'canvasStatus.roomsOne' : 'canvasStatus.roomsMany', { count: detectedRooms.length })}</span>
-      <span>{formatArea(statedRoomAreas(detectedRooms.map(room => ({ room, polygon: roomPolygons.get(room.id) ?? [] })), currentFloor?.walls ?? [], $projectSettings.wallMeasureMode).reduce((s, r) => s + r.area, 0), $projectSettings.units)}</span>
+      <span>{formatArea(statedRoomAreas(detectedRooms.map(room => ({ room, polygon: roomPolygons.get(room.id) ?? [] })), currentFloor?.walls ?? [], $projectSettings.wallMeasureMode, openingOutlines($currentProject?.floors, currentFloor?.id)).reduce((s, r) => s + r.area, 0), $projectSettings.units)}</span>
       <span class="text-gray-300">|</span>
     {/if}
     {#if currentFloor}

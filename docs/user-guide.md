@@ -582,6 +582,18 @@ columns; **Column Properties** has Shape, Diameter or Side Length, and colours.
   stair, mirrors an L-Shaped stair so it turns the other way. It also moves a
   U-Shaped stair's return flight to the other side and makes a Spiral wind the
   other way. Straight stairs have nothing to flip.
+- **Opening in the floor** (ticked by default). A stair that reaches another
+  floor opens that floor over itself: in 3D the slab of the floor it reaches
+  and the ceiling below are cut to the stair's outline, and the stair shows in
+  the opening. On the plan of the floor above, the opening is a dashed outline
+  with a cross and the stair below showing through; the part of a room it takes
+  is not counted in the room's area, in the label, the status line, Area
+  Summary and the exports. Untick it for a loft ladder under a hatch: the floor
+  stays closed. Nothing is cut for a stair whose own height stops short of the
+  next floor, or under a room that is already **Open to floor below**. Stairs
+  on top of each other share one opening per floor. A Down stair opens the
+  floor it starts on, and the floor it lands on shows it as an Up stair, drawn
+  lighter; select and change it on the floor it belongs to.
 - A stair that came from an iPhone scan is a furniture item ("Imported
   stairs"), not a building stair: set its size with Width, Depth and Height in
   its properties.

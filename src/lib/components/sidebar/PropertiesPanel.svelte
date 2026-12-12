@@ -11,12 +11,14 @@
   const furnitureFinishLabels: Record<string, TranslationKey> = {"Wood": "furnitureFinish.Wood", "Metal": "furnitureFinish.Metal", "Fabric": "furnitureFinish.Fabric", "Leather": "furnitureFinish.Leather", "Glass": "furnitureFinish.Glass", "Plastic": "furnitureFinish.Plastic", "Stone": "furnitureFinish.Stone", "Ceramic": "furnitureFinish.Ceramic"};
   import { furnitureFinishes } from '$lib/utils/furnitureFinishes';
   import { statedRoomAreas } from '$lib/utils/statedRoomArea';
+  import { openingOutlines } from '$lib/utils/stairOpenings';
   import { resolveRoomGeometry } from '$lib/utils/roomDetection';
   import { roomRectangle, roomStatedSize, planStatedRoomResize, ROOM_ANCHORS, type RoomAnchor, type RoomAxis } from '$lib/utils/roomRectangle';
   import { onDestroy } from 'svelte';
   import ItemDetailsPanel from './ItemDetailsPanel.svelte';
   import StairHeightField from './StairHeightField.svelte';
   import StairFlipControl from './StairFlipControl.svelte';
+  import StairOpeningControl from './StairOpeningControl.svelte';
   import type { DetailTarget } from '$lib/models/types';
   import { catalogAssetUrl } from '$lib/utils/catalogAssetUrl';
 
@@ -110,7 +112,7 @@
     calibrationMode.set(start);
   }
   let selectedRoom = $derived(floor && selRoomId
-    ? statedRoomAreas(roomFaces, floor.walls, settings.wallMeasureMode).find(r => r.id === selRoomId) ?? null
+    ? statedRoomAreas(roomFaces, floor.walls, settings.wallMeasureMode, openingOutlines($currentProject?.floors, floor.id)).find(r => r.id === selRoomId) ?? null
     : null);
 
   // Width and Depth of a rectangular room, stated the way Measure walls says (clear size in Edge to edge mode).
@@ -1124,6 +1126,7 @@
         </div>
       </div>
       <StairFlipControl stair={selectedStair} />
+      <StairOpeningControl stair={selectedStair} />
       <label class="block">
         <span class="text-xs text-gray-500">{$t('furnitureProperties.rotation')}</span>
         <input type="number" value={selectedStair.rotation} step="any" oninput={onStairRotation} onblur={onStairRotation} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
