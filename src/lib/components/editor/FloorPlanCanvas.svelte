@@ -4,7 +4,7 @@
   import { isDefaultNoteText } from '$lib/i18n/defaultTexts';
   import { decimalPoint } from '$lib/utils/decimalComma';
   import { connectedWallGroup } from '$lib/utils/scanAlignment';
-  import { openingDistances } from '$lib/utils/openingClearDistance';
+  import { openingDistances } from '$lib/utils/openingClearDistance'; import { wallRoomFace } from '$lib/utils/openingDistanceLines';
   import { dimensionAnchor, dimensionOffsetAt, lineEndAt, lineToolbarAnchor, moveLineEnd, translateLine, type LineEnd } from '$lib/utils/dimensionEditing';
   import { furnitureCaption } from '$lib/i18n/furnitureNames';
   import { multiSelectionBounds } from '$lib/utils/multiSelectionBounds';
@@ -650,7 +650,7 @@
   // ── Delegating wrappers to extracted modules ──────────────────────────
 
   // In Edge to edge mode the two distances are clear distances, as in Properties (openingClearDistance.ts).
-  const openingSpans = (wall: Wall, opening: Door | Win) => openingDistances(wall, opening, currentFloor?.walls ?? [], dimSettings.wallMeasureMode);
+  const openingSpans = (wall: Wall, opening: Door | Win) => ({ ...openingDistances(wall, opening, currentFloor?.walls ?? [], dimSettings.wallMeasureMode), face: wallRoomFace(wall, opening.position, roomPolygons.values()) });
 
   function drawDoorDistanceDimensions(wall: Wall, door: Door) {
     _drawDoorDistanceDimensions(getCS(), wall, door, dimSettings, openingSpans(wall, door));
