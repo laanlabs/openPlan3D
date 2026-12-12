@@ -52,6 +52,8 @@
   import { viewOnly } from '$lib/stores/viewOnly';
   import EditOverlay, { type EditOverlayMode, type EditViewer } from './EditOverlay.svelte';
   import { pickedElement, type PickTag } from '$lib/utils/viewerPicking';
+  import SavedViewsPanel from './SavedViewsPanel.svelte';
+  import type { SavedViewHost } from '$lib/utils/viewer3d/savedViewCamera';
 
   let container: HTMLDivElement;
   let renderer: THREE.WebGLRenderer;
@@ -546,6 +548,7 @@
     if (event.code === 'Escape') { exitWalkthroughMode(); return; }
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey
       || isWalkthroughField(event.target)) return;
+    if (event.code === 'KeyV') { event.preventDefault(); if (!event.repeat) viewsPanel?.openToSave(); return; }
     if (walkthroughMotion.setKey(event.code, true, event.repeat)) {
       event.preventDefault();
       wakeWalkthrough();
@@ -805,11 +808,13 @@
     document.addEventListener('visibilitychange', resetWalkthroughInput);
     document.addEventListener('focusin', onWalkthroughFocus);
 
+    renderer.domElement.addEventListener('click', (e) => {
+      if (walkthroughMode && !document.pointerLockElement && (e as PointerEvent).pointerType !== 'touch') lockWalkPointer();
+    });
     // ESC key to exit walkthrough mode
     pointerControls.addEventListener('unlock', () => {
-      if (walkthroughMode) {
-        exitWalkthroughMode();
-      }
+      if (walkthroughMode && !pointerFreedForViews) exitWalkthroughMode();
+      pointerFreedForViews = false;
     });
 
     // Lights — improved multi-source setup
@@ -1084,7 +1089,7 @@
     }
   }
 
-  function enterWalkthroughMode() {
+  function enterWalkthroughMode(lockPointer = true) {
     orbitGlide = null;
     cancelAIRender();
     cameraPlacementMode = false;
@@ -1104,8 +1109,13 @@
         { ...startPos, z: startPos.z - 100 });
     }
 
-    // Three's lock() discards the browser's promise. Handle rejection here so
-    // embedded/unsupported browsers can still use keyboard movement and look.
+    if (lockPointer) lockWalkPointer();
+    markSceneDirty();
+  }
+
+  /** Mouse look. Three's lock() discards the browser's promise; handle rejection here so
+   *  embedded/unsupported browsers can still use keyboard movement and look. */
+  function lockWalkPointer() {
     try {
       Promise.resolve(renderer.domElement.requestPointerLock()).catch(() => {
         if (walkthroughMode) walkthroughMouseUnavailable = true;
@@ -1113,10 +1123,24 @@
     } catch {
       walkthroughMouseUnavailable = true;
     }
-    markSceneDirty();
   }
 
-
+  // Saved views (issue #182): SavedViewsPanel.svelte and utils/viewer3d/savedViewCamera.ts do the work with these.
+  let viewsPanel = $state.raw<ReturnType<typeof SavedViewsPanel>>();
+  /** Set while the mouse is given back for the Saved views list: that release does not end the walkthrough. */
+  let pointerFreedForViews = false;
+  const viewsHost: SavedViewHost = {
+    freePointer() { if (walkthroughMode && document.pointerLockElement) { pointerFreedForViews = true; document.exitPointerLock(); } },
+    camera: () => camera, controls: () => controls, floorY: () => activeFloorElevation, render: markSceneDirty,
+    look: () => ({ walk: walkthroughMode, allFloors: showAllFloors, otherFloors: otherFloorsStyle, seeThroughWalls: wallsTransparent }),
+    setLook(look, eye) {
+      orbitGlide = null;
+      if (look.allFloors !== showAllFloors || look.otherFloors !== otherFloorsStyle) { showAllFloors = look.allFloors; otherFloorsStyle = look.otherFloors; rebuildScene(); }
+      if (look.seeThroughWalls !== wallsTransparent) toggleWallTransparency();
+      // A view opened from the list does not take the mouse: the list stays usable, and a click on the view starts mouse look.
+      if (look.walk) { eyeHeight = eye; if (!walkthroughMode) enterWalkthroughMode(false); } else if (walkthroughMode) exitWalkthroughMode();
+    },
+  };
 
   let lastOrbitFrame: number | undefined;
   /** Double-click glide: camera and target move by `offset` over ORBIT_GLIDE_MS. */
@@ -1419,6 +1443,7 @@
       </svg>
     {/if}
     </button>
+    {#if editReady}<SavedViewsPanel bind:this={viewsPanel} host={viewsHost} />{/if}
   </div><!-- end 3D toolbar row -->
 
   {#if cameraPlacementMode && !cameraPlaced}
@@ -1649,6 +1674,7 @@
           <span class="w-10 text-right">{sprintSpeed}</span>
         </div>
       </label>
+      {#if !$viewOnly}<button type="button" class="w-full rounded bg-white/10 px-2 py-1.5 text-left hover:bg-white/20" aria-keyshortcuts="V" onclick={() => viewsPanel?.openToSave()}>{$t('savedViews.saveHere')}</button>{/if}
     </div>
 
     <!-- Help Text -->

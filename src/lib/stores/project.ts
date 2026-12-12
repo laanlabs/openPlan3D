@@ -8,7 +8,8 @@ import { settleStacks } from '$lib/utils/furnitureStacking';
 import { writable, derived, get, type Writable } from 'svelte/store';
 import { embedUi } from '$lib/embed/session';
 import { armingStore } from '$lib/utils/armingStore';
-import type { Project, Floor, Wall, Door, Window as Win, FurnitureItem, Point, Stair, Column, BackgroundImage, ElementGroup, EntourageItem, InterchangeState, NorthSetting } from '$lib/models/types';
+import type { Project, Floor, Wall, Door, Window as Win, FurnitureItem, Point, Stair, Column, BackgroundImage, ElementGroup, EntourageItem, InterchangeState, NorthSetting, SavedView } from '$lib/models/types';
+import { pruneSavedViews } from '$lib/utils/savedViews';
 import { normalizeNorthAngle } from '$lib/utils/northArrow';
 import { planWallResize, finitePoint, validPositiveDimension, validOpeningPosition, type WallEndpoint } from '$lib/utils/wallEditing';
 import { getOuterWalls } from '$lib/utils/outerWalls';
@@ -1210,6 +1211,7 @@ export function removeFloor(id: string) {
   snapshot('Removed floor');
   if (p.activeFloorId === id) clearFloorContext();
   p.floors = p.floors.filter(f => f.id !== id);
+  pruneSavedViews(p); // its saved 3D views go with it, in the same Undo step
   if (p.activeFloorId === id) {
     p.activeFloorId = p.floors[0].id;
   }
@@ -1318,6 +1320,18 @@ export function clearNorth() {
   delete p.north;
   p.updatedAt = new Date();
   currentProject.set({ ...p });
+}
+
+/** Replace the project's saved 3D views as one Undo step. stores/savedViews.ts decides what the new list is. */
+export function commitSavedViews(views: SavedView[], description: string): boolean {
+  if (refusedInLook()) return false;
+  const p = get(currentProject);
+  if (!p) return false;
+  snapshot(description);
+  if (views.length) p.savedViews = views; else delete p.savedViews;
+  p.updatedAt = new Date();
+  currentProject.set({ ...p });
+  return true;
 }
 
 export function loadProject(project: Project) {

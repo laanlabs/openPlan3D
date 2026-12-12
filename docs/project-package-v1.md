@@ -176,6 +176,31 @@ clockwise from the plan's up direction, 0 ≤ angle < 360, whether its arrow is 
 native slot. It stays in `web.json` and survives package returns; `plan.json` does not
 carry it and the iPhone app draws no north arrow.
 
+Web project `savedViews` (saved 3D views, issue #182) has no native slot. It stays in
+`web.json` and survives package returns; `plan.json` does not carry it and the iPhone app
+ignores it. Absent or empty = no saved views. Each entry:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | nonempty text, unique in the list | Given when the view is created (`view-` and eight characters from `0-9a-z`) and never changed afterwards: renaming and updating keep it. Hosts may refer to a view by it. |
+| `name` | nonempty text | Shown in the list. The editor writes one line of at most 60 characters. |
+| `floorId` | text | The `id` of the floor the view belongs to. |
+| `mode` | `"walk"` or `"orbit"` | `walk`: standing at eye height in Walkthrough Mode. `orbit`: the outside view. |
+| `position` | `{ x, y, z }` | Where the camera is. `x` and `y` are plan centimetres as on the 2D plan; `z` is the height in centimetres above the surface of the view's floor. Each within ±1,000,000. |
+| `target` | `{ x, y, z }` | The point the camera looks at, same units. In `orbit` it is also the point the view turns around; in `walk` the editor writes a point 100 cm ahead. Must differ from `position`. |
+| `fov` | number, 10–120 | Vertical field of view in degrees. The editor writes 50. |
+| `allFloors` | boolean, optional | `true` = every floor is shown stacked. Absent = the view's floor alone. |
+| `otherFloors` | `"translucent"` or `"solid"`, optional | How the other floors are drawn while stacked. Absent = translucent. Written only with `allFloors`. |
+| `seeThroughWalls` | boolean, optional | `true` = walls are drawn see-through. Absent = solid. |
+
+A file with an entry that breaks these rules is refused, like any other invalid element. One
+exception: an entry whose `floorId` names no floor of the project is dropped when the file is
+read, because a floor can be deleted on iPhone while `web.json` still lists its views. The
+editor removes a floor's views when the floor is removed. Fields it does not know are kept on
+the entry. Heights are measured from the floor's surface, so a view stays right when floor
+elevations change. In a walking view the eye height is `position.z`; a view that looks
+straight up or down comes back without its compass direction.
+
 Native focused tests and web package/category tests pass. Actual cross-platform
 UI/package height qualification and broader regression results remain tracked in
 NEXT and STATUS; the reflection qualification does not prove height qualification.

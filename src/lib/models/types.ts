@@ -294,7 +294,37 @@ export interface NorthSetting {
   position?: Point;
 }
 
+/**
+ * Web editor only: a named viewpoint of the 3D view that the user can jump back to. Coordinates are
+ * plan centimetres like every other element: `x` and `y` as on the 2D plan, `z` the height above the
+ * surface of the view's floor (so a view stays right when floor heights change).
+ */
+export interface SavedView {
+  /** Never changes after the view is created, whatever is renamed or updated; unique in the project. */
+  id: string;
+  /** Shown in the list; the user can change it. */
+  name: string;
+  /** The floor the view was saved on. A view is removed with its floor. */
+  floorId: string;
+  /** 'walk' = standing inside at eye height (Walkthrough Mode); 'orbit' = the model seen from outside. */
+  mode: 'walk' | 'orbit';
+  /** Where the camera is. */
+  position: { x: number; y: number; z: number };
+  /** The point it looks at; in 'orbit' also the point the view turns around. Never equal to `position`. */
+  target: { x: number; y: number; z: number };
+  /** Vertical field of view in degrees, 10–120. */
+  fov: number;
+  /** True = every floor is shown stacked. Absent = the view's floor alone. */
+  allFloors?: boolean;
+  /** How the other floors are drawn while stacked. Absent = 'translucent'. */
+  otherFloors?: 'translucent' | 'solid';
+  /** True = walls are drawn see-through. Absent = solid walls. */
+  seeThroughWalls?: boolean;
+}
+
 export interface Project {
+  /** Web editor only; see SavedView. Absent = none. Not part of the interchange format or the native plan.json. */
+  savedViews?: SavedView[];
   /** Web editor only; see NorthSetting. Not part of the interchange format or the native plan.json. */
   north?: NorthSetting;
   customModels?: CustomModelDef[];

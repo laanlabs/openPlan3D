@@ -167,6 +167,8 @@ In **Look**:
 - In **Settings → Project** the project name, description, floor heights and
   north direction are switched off; they belong to the plan. The other
   settings (units, dimensions, appearance, language) work.
+- In 3D, **Saved views** still shows every saved view; saving, renaming,
+  updating and deleting views are edits and are not offered.
 - Opening another project, **New Project** and importing a file as a new
   project are allowed: they open a different plan and leave this one as it
   is. Adding a scan to the open plan is not.
@@ -797,6 +799,47 @@ The toolbar at the top right has:
   and **Sprint Speed**. If the browser refuses mouse capture you will see
   "Mouse look is unavailable in this browser. Use WASD to look and arrow keys
   to move."
+- **Saved views** — the bookmark button; see below.
+
+### Saved views
+
+A saved view is a named spot in the 3D view that you can return to with one
+click: "Kitchen from the door", "Whole house from the garden". Saved views
+belong to the plan. They are saved with it, travel in its JSON file and its
+project package, and can be undone like any other edit.
+
+- **Save one.** Go where you want to be, in the outside view or in Walkthrough
+  Mode. Click **Saved views** (the bookmark at the right end of the 3D
+  toolbar), type a name and click **Save view** or press Enter. Without a name
+  the view is called "View 1", "View 2" and so on.
+- **While walking with the mouse captured** you cannot click anything. Press
+  **V** (or use **Save this view (V)** in the Walkthrough Controls): the mouse
+  is given back, the walkthrough stays where it is and the list opens with the
+  name field ready. Click in the picture afterwards to look around again.
+- **Show one.** Click its name in the list. The editor switches to the view's
+  floor, to the outside view or the walkthrough as it was saved, and puts the
+  camera exactly where it was. The change is immediate, with no flight in
+  between. The list stays open, so you can click through several views in a
+  row. A walking view opened this way does not take the mouse: use the keys, or
+  click in the picture to look around with the mouse.
+- **What a view remembers:** where the camera is and where it looks, its
+  floor, outside view or walkthrough (with the eye height), and three settings
+  of the toolbar: all floors stacked or one floor, how the other floors are
+  drawn, and see-through walls. It does not remember the lighting, the walk
+  speed or the Interior Camera.
+- **Rename** (pencil), **Update to the current view** (round arrow: the view
+  keeps its name and takes the camera, floor and settings as they are now) and
+  **Delete** (bin) are beside each view. Each is one Undo step.
+- Under each name the list says which floor the view is on and whether it is a
+  **Walkthrough** or an **Overview** (the outside view).
+- Deleting a floor deletes its saved views with it; Undo brings back both.
+- In **Look** the list shows views but cannot save, rename, update or delete
+  them.
+- Keyboard: Tab to the bookmark and press Enter; Tab through the list; Enter
+  shows a view; Escape closes the list. While renaming, Enter keeps the name
+  and Escape leaves it as it was.
+- A plan holds up to 100 saved views. The iPhone app and the other planners
+  do not read them, and they are not drawn on the 2D plan.
 
 **Lighting Controls** (bottom left) has **Time of Day** presets (morning, noon,
 evening, night), **Sun Position**, **Sun Elevation** and **Ambient Light**.
@@ -1470,6 +1513,7 @@ switch itself.
 | **Shift+drag** end handle | Keep the wall on the nearest 45° step |
 | **Shift** while resizing | Keep proportions |
 | **WASD / arrows / mouse / Shift / Esc** (walkthrough) | Look / move / look / sprint / exit |
+| **V** (walkthrough) | Save this view: opens **Saved views** with the name field ready |
 
 Shortcuts are ignored while you type in a text field, and most are disabled
 while a dialog is open. **Ctrl** / **Cmd** with **+** / **−** is left to the
