@@ -1438,7 +1438,7 @@ export const zh = {
   "providerError.credentials": "服务商URL不能包含凭据、查询参数或片段。请单独输入密钥。",
   "providerError.chooseUrl": "请指定你的AI服务商URL。此应用不提供AI代理。",
   "providerError.key": "请先在“设置 → AI”中添加你的OpenAI API密钥。自定义服务商无需密钥也可使用。",
-  "providerError.responsesModel": "请选择gpt-4.1等Responses模型。GPT Image和DALL·E模型不能用作Responses模型。",
+  "providerError.responsesModel": "请选择gpt-6-luna等Responses模型。GPT Image和DALL·E模型不能用作Responses模型。",
   "providerError.modelList": "服务商返回了不受支持的模型列表。请手动输入模型ID。",
   "providerError.tooLarge": "服务商的响应过大。请尝试较小的输出。",
   "providerError.empty": "服务商返回了空响应。",
