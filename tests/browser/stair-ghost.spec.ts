@@ -23,7 +23,9 @@ for (const width of [1440,390]) {
     const plan = JSON.parse(await readFile('tests/fixtures/connected-dimensions.openplan.json','utf8'));
     const lower = plan.floors[0];
     for (const key of ['walls','doors','windows','rooms','furniture']) lower[key] = [];
-    lower.stairs = ['straight','l-shaped','u-shaped','spiral'].map((stairType,i) => ({ id: `s${i}`,position: { x: 9000+i*500,y: -8000 },width: 180,depth: 300,rotation: 15,riserCount: 14,stairType,direction: i%2 ? 'down' : 'up' }));
+    lower.stairs = ['straight','l-shaped','u-shaped','spiral'].map((stairType,i) => ({ id: `s${i}`,position: { x: 9000+i*500,y: -8000 },width: 180,depth: 300,rotation: 15,riserCount: 14,stairType,direction: i%2 ? 'down' : 'up',
+      // Under a closed floor, so that only the reference layer draws them here (a stair that opens the floor above also shows in its void, issue #183).
+      closedAbove: true }));
     const upper = { ...structuredClone(lower), id: 'upper',name: 'Upper Floor',level: 1,stairs: [] };
     lower.textAnnotations = [{ id: 'invisible',text: 'Not in the reference layer',x: 2_000_000,y: 0,fontSize: 20,rotation: 0,color: '#cc22cc' }];
     plan.floors.push(upper); plan.activeFloorId = upper.id;

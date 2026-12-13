@@ -1,6 +1,7 @@
 import { mockStorage, rawRecords, failWrites } from './fixtures/indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { get } from 'svelte/store';
+import { readFileSync } from 'node:fs';
 import { startEmbedController, BUSY_WAIT_MS } from '$lib/embed/controller';
 import { embedUi, requestEmbedDone, startEmbedSession } from '$lib/embed/session';
 import { addWall, beginUndoGroup, createDefaultProject, currentProject, endUndoGroup } from '$lib/stores/project';
@@ -481,5 +482,113 @@ describe('two copies of the same plan', () => {
     await until(() => of('changed').length === 1);
     await requestEmbedDone();
     expect(posted.at(-1)!.message).toMatchObject({ kind: 'done', revision: 2 });
+  });
+});
+
+describe('the x- extension point', () => {
+  const hasExtension = (value: unknown) => /"x-/.test(JSON.stringify(value));
+
+  it('an x- kind does nothing before the first plan: no answer, no plan, no storage, no origin chosen', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const storedBefore = [...local.entries()];
+    for (const kind of ['x-domusvox-marks', 'x-load', 'x-']) {
+      await deliver({ ...envelope, kind, requestId: 'r1', id: 'house', name: 'Named by x', project: plan('From an x- kind'),
+        settings: { language: 'de', theme: 'dark', wallMeasure: 'edge' }, done: false }, OTHER);
+    }
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(posted).toHaveLength(2); // the two `ready`
+    expect(get(currentProject)).toBeNull();
+    expect(get(embedUi)).toEqual({ active: true, waiting: true, nameLocked: false, showDone: false });
+    expect(shown).toBe(0);
+    expect(await rawRecords()).toEqual({});
+    expect([...local.entries()]).toEqual(storedBefore);
+    expect(get(locale)).toBe('en');
+    expect(warn).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+    // The x- messages came from OTHER and did not make it the visit's origin: HOST can still load.
+    await load({ requestId: 'first', project: plan() }, HOST);
+    expect(posted.at(-1)).toEqual({ message: { ...envelope, kind: 'loaded', requestId: 'first' }, origin: HOST });
+  });
+
+  it('an x- kind does nothing to the plan on screen, and other unknown kinds are still answered', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await load({ id: 'house', name: 'Musterstraße 5', project: plan(), done: false });
+    const before = get(currentProject), stored = await rawRecords(), ui = get(embedUi), count = posted.length;
+    const versions = (await getSnapshots(before!.id)).length;
+    for (let i = 0; i < 200; i++) {
+      await deliver({ ...envelope, kind: 'x-control', requestId: `r${i}`, id: 'house', name: 'Renamed', project: plan('Replaced', 2), done: true,
+        settings: { language: 'de', wallMeasure: 'edge' } });
+    }
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(posted).toHaveLength(count);
+    expect(get(currentProject)).toBe(before);
+    expect(await rawRecords()).toEqual(stored);
+    expect((await getSnapshots(before!.id)).length).toBe(versions);
+    expect(get(embedUi)).toEqual(ui);
+    expect(get(saveState)).toBe('saved');
+    expect(get(locale)).toBe('en');
+    expect(get(projectSettings).wallMeasureMode).toBe('centerline');
+    expect(warn).not.toHaveBeenCalled();
+    // Still dropped unheard from anywhere but the parent on the visit's origin.
+    await deliver({ ...envelope, kind: 'x-control' }, OTHER);
+    await deliver({ ...envelope, kind: 'x-control' }, HOST, {});
+    expect(posted).toHaveLength(count);
+    // A kind without the prefix is answered as before.
+    await deliver({ ...envelope, kind: 'control', requestId: 'c1' });
+    expect(posted.at(-1)).toEqual({ message: { ...envelope, kind: 'error', code: 'unknown-kind', requestId: 'c1' }, origin: HOST });
+    await new Promise(resolve => setTimeout(resolve, 1200));
+    expect(of('changed')).toEqual([]);
+  });
+
+  it('x- fields on a load and in settings are ignored: nothing of them is applied, stored or sent back', async () => {
+    const settingsBefore = structuredClone(get(projectSettings));
+    await load({ requestId: 'a1', id: 'house', project: plan(), 'x-start': 'templates', 'x-look': { accent: '#123456' }, 'x-marks': [{ x: 1, y: 2 }],
+      settings: { theme: 'light', 'x-look': 'night', 'x-language': 'de', 'x-wallMeasure': 'edge' } });
+    expect(posted.at(-1)!.message).toEqual({ ...envelope, kind: 'loaded', requestId: 'a1', id: 'house' });
+    expect(get(themePreference)).toBe('light'); // the known setting beside them still applies
+    expect(get(locale)).toBe('en');
+    expect(get(projectSettings)).toEqual(settingsBefore);
+    expect(hasExtension(get(projectSettings))).toBe(false);
+    expect(hasExtension(get(embedUi))).toBe(false);
+    expect(hasExtension(get(currentProject))).toBe(false);
+    expect(hasExtension([...local.entries()])).toBe(false);
+    expect(hasExtension(await rawRecords())).toBe(false);
+    for (const store of ['meta', 'history', 'thumbnails'] as const) expect(hasExtension(await rawRecords(store))).toBe(false);
+    await edit();
+    await until(() => of('changed').length === 1);
+    await requestEmbedDone();
+    expect(hasExtension(posted.map(p => p.message))).toBe(false);
+  });
+
+  it('x- fields inside the project are the host\'s data: kept like any field the editor does not know, and sent back', async () => {
+    const project = plan();
+    project['x-domusvox'] = { house: 42, tags: ['a', 'b'] };
+    project.floors[0]['x-level'] = 'EG';
+    project.floors[0].walls[0]['x-mark'] = { colour: 'red' };
+    await load({ id: 'house', project });
+    await edit();
+    await until(() => of('changed').length === 1);
+    const back = of('changed')[0].message.project;
+    expect(back['x-domusvox']).toEqual({ house: 42, tags: ['a', 'b'] });
+    expect(back.floors[0]['x-level']).toBe('EG');
+    expect(back.floors[0].walls[0]['x-mark']).toEqual({ colour: 'red' });
+    expect(back.floors[0].walls).toHaveLength(5);
+    // The envelope around the project stays the format's own.
+    expect(Object.keys(of('changed')[0].message).sort()).toEqual(['id', 'kind', 'project', 'revision', 'type', 'version']);
+    await requestEmbedDone();
+    expect(posted.at(-1)!.message.project['x-domusvox']).toEqual({ house: 42, tags: ['a', 'b'] });
+  });
+
+  it('x- fields inside a handoff plan do not stop the load and are not carried into the project', async () => {
+    const handoff = JSON.parse(readFileSync('static/test-roomplan.json', 'utf8'));
+    handoff['x-domusvox'] = { house: 42 };
+    handoff.walls[0]['x-mark'] = 'red';
+    await load({ requestId: 'h1', plan: handoff });
+    expect(posted.at(-1)!.message).toEqual({ ...envelope, kind: 'loaded', requestId: 'h1' });
+    expect(get(currentProject)!.floors[0].walls.length).toBe(handoff.walls.length);
+    expect(hasExtension(get(currentProject))).toBe(false);
+    await requestEmbedDone();
+    expect(hasExtension(posted.at(-1)!.message)).toBe(false);
   });
 });

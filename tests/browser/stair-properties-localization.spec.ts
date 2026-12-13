@@ -17,7 +17,7 @@ test('Portuguese stair properties preserve layout IDs and edited geometry', asyn
   const original = await exported();
   expect(original.stairs).toHaveLength(1);
   const type = panel.getByRole('combobox', { name: 'Tipo', exact: true });
-  await expect(type.locator('option')).toHaveText(['Reta','Em L','Em U','Caracol']);
+  await expect(type.locator('option')).toHaveText(['Reta','Em L','Em U','Caracol','Em L com degraus em leque']);
   await type.selectOption({ label: 'Em U' });
   for (const [label, value] of [['Largura (cm)','122.5'],['Profundidade (cm)','310.5'],['Espelhos','18'],['Rotação (graus)','27.5']]) {
     const input = panel.getByRole('spinbutton', { name: label, exact: true });

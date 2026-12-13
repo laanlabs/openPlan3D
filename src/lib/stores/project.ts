@@ -8,7 +8,8 @@ import { settleStacks } from '$lib/utils/furnitureStacking';
 import { writable, derived, get, type Writable } from 'svelte/store';
 import { embedUi } from '$lib/embed/session';
 import { armingStore } from '$lib/utils/armingStore';
-import type { Project, Floor, Wall, Door, Window as Win, FurnitureItem, Point, Stair, Column, BackgroundImage, ElementGroup, EntourageItem, InterchangeState, NorthSetting } from '$lib/models/types';
+import type { Project, Floor, Wall, Door, Window as Win, FurnitureItem, Point, Stair, Column, BackgroundImage, ElementGroup, EntourageItem, InterchangeState, NorthSetting, SavedView } from '$lib/models/types';
+import { pruneSavedViews } from '$lib/utils/savedViews';
 import { normalizeNorthAngle } from '$lib/utils/northArrow';
 import { planWallResize, finitePoint, validPositiveDimension, validOpeningPosition, type WallEndpoint } from '$lib/utils/wallEditing';
 import { getOuterWalls } from '$lib/utils/outerWalls';
@@ -26,6 +27,7 @@ import { isWallLocked, lockedWallIds, nextWallLock, outerWallLock, unlockedWallU
 import { noticeWallLocked, withdrawUndoNotice } from './planNotice';
 import { announce, quietly } from './announce';
 import { viewOnly, refusedInLook } from './viewOnly';
+import { buildingIdForNewFloor, floorsOfBuilding, syncActiveBuilding } from '$lib/utils/buildings';
 import { locale, translate } from '$lib/i18n';
 import { undoMessage } from '$lib/i18n/undoMessages';
 
@@ -689,6 +691,20 @@ export function moveStair(id: string, position: Point) {
   }
 }
 
+/** One frame of a handle drag on a stair (turning or resizing it); the canvas groups the drag into one undo step. */
+export function transformStairDuringDrag(id: string, updates: Partial<Pick<Stair, 'position' | 'rotation' | 'width' | 'depth'>>) {
+  if (refusedInLook()) return;
+  const p = get(currentProject);
+  const stair = p?.floors.find((f) => f.id === p.activeFloorId)?.stairs?.find((s) => s.id === id);
+  if (!p || !stair) return;
+  const { position, rotation, width, depth } = updates;
+  if ((!position || samePoint(stair.position, position)) && (rotation === undefined || rotation === stair.rotation)
+    && (width === undefined || width === stair.width) && (depth === undefined || depth === stair.depth)) return;
+  Object.assign(stair, updates);
+  p.updatedAt = new Date();
+  currentProject.set({ ...p });
+}
+
 // Background Image
 export function setBackgroundImage(bg: BackgroundImage | undefined) {
   mutate((f) => {
@@ -1161,10 +1177,13 @@ export function addFloor(name?: string, seed: FloorSeed = 'outer', position: Flo
   // Levels drive the 3D stacking order, so derive from the highest (or lowest)
   // existing level rather than the floor count — removing a middle floor would
   // otherwise hand the next storey a level that is already taken.
-  const level = position === 'top' ? nextFloorLevel(p.floors) : floorLevelBelow(p.floors);
+  // With several buildings (utils/buildings.ts) the new storey joins the active floor's building and its stack.
+  const stack = floorsOfBuilding(p, p.activeFloorId), buildingId = buildingIdForNewFloor(p, p.activeFloorId);
+  const level = position === 'top' ? nextFloorLevel(stack) : floorLevelBelow(stack);
   const floor = createDefaultFloor(level);
+  if (buildingId) floor.buildingId = buildingId;
   // Continue from the neighbouring floor's adjusted elevation, retaining any skipped levels.
-  const entries = floorElevations(p.floors);
+  const entries = floorElevations(stack);
   const neighbour = position === 'top' ? entries.at(-1) : entries[0];
   if (neighbour) {
     const elevation = neighbour.elevation + (level - neighbour.level) * DEFAULT_FLOOR_SPACING;
@@ -1186,6 +1205,7 @@ export function addFloor(name?: string, seed: FloorSeed = 'outer', position: Flo
   clearFloorContext();
   p.floors.push(floor);
   p.activeFloorId = floor.id;
+  syncActiveBuilding(p);
   p.updatedAt = new Date();
   currentProject.set({ ...p });
 }
@@ -1207,11 +1227,16 @@ export function removeFloor(id: string) {
   if (refusedInLook()) return;
   const p = get(currentProject);
   if (!p || p.floors.length <= 1 || !p.floors.some(f => f.id === id)) return;
+  // A building keeps at least one floor: without one it could not be shown or switched to.
+  const stack = floorsOfBuilding(p, id).filter(f => f.id !== id);
+  if (!stack.length) return;
   snapshot('Removed floor');
   if (p.activeFloorId === id) clearFloorContext();
   p.floors = p.floors.filter(f => f.id !== id);
+  pruneSavedViews(p); // its saved 3D views go with it, in the same Undo step
   if (p.activeFloorId === id) {
-    p.activeFloorId = p.floors[0].id;
+    p.activeFloorId = stack[0].id;
+    syncActiveBuilding(p);
   }
   p.updatedAt = new Date();
   currentProject.set({ ...p });
@@ -1223,6 +1248,7 @@ export function setActiveFloor(floorId: string) {
   if (p.activeFloorId !== floorId && p.floors.some((f) => f.id === floorId)) {
     clearFloorContext();
     p.activeFloorId = floorId;
+    syncActiveBuilding(p);
     showInLook(() => currentProject.set({ ...p }));
   }
 }
@@ -1318,6 +1344,18 @@ export function clearNorth() {
   delete p.north;
   p.updatedAt = new Date();
   currentProject.set({ ...p });
+}
+
+/** Replace the project's saved 3D views as one Undo step. stores/savedViews.ts decides what the new list is. */
+export function commitSavedViews(views: SavedView[], description: string): boolean {
+  if (refusedInLook()) return false;
+  const p = get(currentProject);
+  if (!p) return false;
+  snapshot(description);
+  if (views.length) p.savedViews = views; else delete p.savedViews;
+  p.updatedAt = new Date();
+  currentProject.set({ ...p });
+  return true;
 }
 
 export function loadProject(project: Project) {

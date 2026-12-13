@@ -15,6 +15,9 @@ import { columnGeometry } from '$lib/utils/columnGeometry';
 import { ownColorCanvasTexture } from '$lib/utils/viewerTextures';
 import type { PickTag } from '$lib/utils/viewerPicking';
 import { buildStairs } from './sceneStairs';
+import { openingOutlines, stairsArrivingFromAbove } from '$lib/utils/stairOpenings';
+import { floorElevations } from '$lib/utils/floors';
+import { cutSlabGeometry, cutsRoom } from './cutSlab';
 import { WALL_THICKNESS } from './sceneWalls';
 
 /** The active floor's columns, selectable. */
@@ -63,6 +66,20 @@ export function buildStairwellBelow(view: StairwellView, wallGroup: THREE.Group,
   }
   // They belong to the floor below, so nothing here selects them.
   for (const child of wallGroup.children.slice(firstBelow)) delete child.userData.pick;
+}
+
+/** On the active floor alone, the Down stairs of floors above that land on it, at the height they come from.
+ *  They belong to the other floor, so nothing here selects them. */
+export function buildArrivingStairs(projectFloors: Floor[], floorId: string, wallGroup: THREE.Group) {
+  const arriving = stairsArrivingFromAbove(projectFloors, floorId);
+  if (!arriving.length) return;
+  const elevations = floorElevations(projectFloors), here = elevations.find(entry => entry.floor.id === floorId)?.elevation ?? 0;
+  const first = wallGroup.children.length;
+  for (const { floor, elevation } of elevations) {
+    const stairs = arriving.filter(entry => entry.floorId === floor.id).map(entry => entry.source);
+    if (stairs.length) buildStairs(projectFloors, { ...floor, stairs }, wallGroup, elevation - here);
+  }
+  for (const child of wallGroup.children.slice(first)) delete child.userData.pick;
 }
 
 /** A floating name label beside a stacked floor. */
@@ -142,9 +159,12 @@ export function buildFloorIntoGroup(floor: Floor, group: THREE.Group, yOffset: n
   // Match active-floor footprints instead of bridging recesses and separate rooms.
   const rooms = resolveRoomGeometry(floor);
   const holes = roomHoles(rooms.map(r => r.polygon));
+  const stairOpenings = openingOutlines(projectFloors, floor.id);
   for (const [index, { room, polygon }] of rooms.entries()) {
     if (room.floorOpening) continue;
-    const geometry = createRoomSlabGeometry(polygon, floor.slabThickness, holes[index]);
+    const cuts = cutsRoom(polygon, stairOpenings);
+    const geometry = cuts.length ? cutSlabGeometry(polygon, holes[index], cuts, floor.slabThickness)
+      : createRoomSlabGeometry(polygon, floor.slabThickness, holes[index]);
     if (!geometry) continue;
     const slab = new THREE.Mesh(geometry, stackedMat(0xcccccc, 0.95));
     slab.userData.renderMaterial = 'floor';

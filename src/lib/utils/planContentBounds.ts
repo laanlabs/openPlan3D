@@ -2,6 +2,7 @@ import { openingPlanBounds } from './openingPlanBounds';
 import { roomHoles } from './roomNesting';
 import { entouragePlanBounds } from './entouragePlanBounds';
 import { stairPlanBounds } from './stairPlanGeometry';
+import { winderCaptionY } from './stairWinderDraw';
 import { formatArea, formatLength } from '$lib/stores/settings';
 import { wallLength, wallPointAt, wallTangentAt, wallEdgeInsets } from './canvasRenderer';
 import { roomCentroid, roomLabelPosition } from './roomDetection';
@@ -76,7 +77,7 @@ export function planContentBounds(floor: Floor, options: {
     for (const stair of floor.stairs ?? []) {
       const type = stair.stairType || 'straight', spiral = type === 'spiral';
       const label = (stair.direction === 'up' ? 'UP' : 'DN') + (!spiral && type !== 'straight' ? ` (${type})` : '');
-      const localY = spiral ? Math.min(stair.width, stair.depth) / 2 + 12 : 0;
+      const localY = spiral ? Math.min(stair.width, stair.depth) / 2 + 12 : type === 'winder' ? winderCaptionY(stair) : 0;
       const angle = stair.rotation * Math.PI / 180;
       add(textAnnotationBounds({ id: stair.id, text: label, fontSize: 10, color: '#374151', rotation: stair.rotation,
         x: stair.position.x - localY * Math.sin(angle), y: stair.position.y + localY * Math.cos(angle) }, ctx, scale));

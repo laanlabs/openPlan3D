@@ -1,4 +1,4 @@
-import { createReadStream, statSync } from 'node:fs';
+import { closeSync, createReadStream, fstatSync, openSync } from 'node:fs';
 import type { Plugin } from 'vite';
 
 /** Explicit opt-in, loopback-only development asset. Never emitted into builds. */
@@ -15,16 +15,26 @@ export function renderLabAsset(): Plugin {
           res.statusCode = 403; res.end(); return;
         }
         if (req.method !== 'GET' && req.method !== 'HEAD') { res.statusCode = 405; res.end(); return; }
+        let fd: number | undefined;
         try {
-          const size = statSync(file).size;
+          // One open file for the size and the bytes, so the file cannot be swapped in between.
+          fd = openSync(file, 'r');
+          const size = fstatSync(fd).size;
           if (size > 128 * 1024 * 1024) throw new Error('Asset too large');
           res.setHeader('Content-Type', 'model/gltf-binary');
           res.setHeader('Content-Length', size);
           res.setHeader('Cache-Control', 'no-store');
           res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-          if (req.method === 'HEAD') res.end();
-          else createReadStream(file).on('error', () => res.destroy()).pipe(res);
-        } catch { res.statusCode = 404; res.end(); }
+          if (req.method === 'HEAD' || size === 0) { closeSync(fd); fd = undefined; res.end(); return; }
+          // The stream owns the descriptor from here and closes it when it ends or fails.
+          // `end` holds a file that grew meanwhile to the length already announced.
+          const stream = createReadStream('', { fd, start: 0, end: size - 1 });
+          fd = undefined;
+          stream.on('error', () => res.destroy()).pipe(res);
+        } catch {
+          if (fd !== undefined) try { closeSync(fd); } catch { /* already closed */ }
+          res.statusCode = 404; res.end();
+        }
       });
     }
   };

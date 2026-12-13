@@ -22,6 +22,9 @@
   import { orderedFloors } from '$lib/utils/floors';
   import type { FloorPosition, FloorSeed } from '$lib/stores/project';
   import LookEditSwitch from './LookEditSwitch.svelte';
+  import BuildingSwitcher from './BuildingSwitcher.svelte';
+  import { floorsOfBuilding } from '$lib/utils/buildings';
+  import { buildingSwitcher } from '$lib/stores/buildings';
   import { viewOnly } from '$lib/stores/viewOnly';
   import { currentProject, viewMode, undo, redo, addFloor, removeFloor, renameFloor, setActiveFloor, updateProjectName, createDefaultProject, snapEnabled, panMode, showFurnitureStore, layerVisibility, activeFloor, selectedElementId, elevationWallId, elevationPickMode } from '$lib/stores/project';
   import { get } from 'svelte/store';
@@ -57,6 +60,8 @@
   let activeFloorId = $state('');
   let editingName = $state(false);
   let exportOpen = $state(false);
+  /** Several buildings: the building switcher is shown. */
+  const multi = $derived($buildingSwitcher.groups.length > 0);
   import { triggerTip } from '$lib/stores/onboarding.svelte';
   let exportRef: HTMLDivElement;
   // Mobile (< md) overflow menu for secondary actions
@@ -73,7 +78,8 @@
   onDestroy(currentProject.subscribe((p) => {
     if (p) {
       projectName = p.name;
-      floors = orderedFloors(p.floors).map(entry => entry.floor);
+      // With several buildings, the floors of the building being shown; otherwise all of them.
+      floors = orderedFloors(floorsOfBuilding(p, p.activeFloorId)).map(entry => entry.floor);
       activeFloorId = p.activeFloorId;
     }
   }));
@@ -433,7 +439,10 @@
   <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>
 
   <!-- Floor selector as buttons (in overflow menu on mobile) -->
+  <!-- With several buildings (utils/buildings.ts) a second selector stands before the floors. Only then, both are
+       narrower below 1760 px and the floor count waits for 1760 px, so the project name keeps its room. -->
   <div class="flex items-center gap-1 max-xl:hidden">
+    <BuildingSwitcher />
     {#if editingFloorName && !moreOpen}
       <input
         use:focusInlineEditor={{ select: true }}
@@ -447,7 +456,7 @@
       />
     {:else}
       <select aria-label={$t('floorControls.current')} value={activeFloorId} onchange={(e) => setActiveFloor(e.currentTarget.value)}
-        class="w-32 max-[1439px]:w-28 rounded bg-slate-700 px-2 py-1 text-xs text-white" title={$t('floorControls.switch')}>
+        class="{multi ? 'w-32 max-[1759px]:w-20' : 'w-32 max-[1439px]:w-28'} rounded bg-slate-700 px-2 py-1 text-xs text-white" title={$t('floorControls.switch')}>
         {#each floors as fl}<option value={fl.id}>{fl.name}</option>{/each}
       </select>
       <button
@@ -497,7 +506,7 @@
       {/if}
     </div>
     <!-- How many floors the plan has: a stack and the number, spelled out ("Floors: 3") for the tooltip and screen readers. -->
-    <span class="ml-1 inline-flex max-[1439px]:hidden items-center gap-0.5 whitespace-nowrap text-[10px] text-white/50" title={$t('floorControls.count', { count: floors.length })}>
+    <span class="ml-1 inline-flex {multi ? 'max-[1759px]:hidden' : 'max-[1439px]:hidden'} items-center gap-0.5 whitespace-nowrap text-[10px] text-white/50" title={$t('floorControls.count', { count: floors.length })}>
       <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
       <span aria-hidden="true">{floors.length}</span>
       <span class="sr-only">{$t('floorControls.count', { count: floors.length })}</span>
@@ -639,6 +648,7 @@
     </button>
     {#if moreOpen}
       <div data-popup="menu" class="whitespace-normal absolute right-0 top-full mt-1 bg-white rounded-lg shadow-lg border border-gray-200 py-1 w-56 z-50 max-h-[70vh] overflow-y-auto">
+        <BuildingSwitcher variant="menu" onpick={() => moreOpen = false} />
         {#if floors.length > 1 || mode === '2d'}
           <div class="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">{$t('floorControls.floors')}</div>
           {#each floors as fl}

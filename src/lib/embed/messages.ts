@@ -5,10 +5,16 @@
 export const EMBED_TYPE = 'openplan3d';
 export const EMBED_VERSION = 1;
 export const EMBED_VERSIONS: readonly number[] = [EMBED_VERSION];
-/** Largest `load` accepted, as the length of the message written as JSON text. Open question 3 in the spec. */
+/** Largest `load` accepted, as the length of the message written as JSON text. */
 export const MAX_LOAD_SIZE = 64 * 1024 * 1024;
 export const MAX_NAME_LENGTH = 200;
 export const MAX_REQUEST_ID_LENGTH = 128;
+/**
+ * The extension point (docs/embedding-v1.md, "Extensions"). A field or a `kind` whose name starts with this
+ * belongs to hosts and forks: this editor never defines one, never sends one, and gives one no meaning.
+ */
+export const EXTENSION_PREFIX = 'x-';
+export const isExtensionName = (name: unknown): name is string => typeof name === 'string' && name.startsWith(EXTENSION_PREFIX);
 const MAX_DEPTH = 100;
 const LANGUAGES = ['en', 'pt', 'de', 'fr', 'es', 'ja', 'ko', 'zh'] as const;
 const THEMES = ['light', 'dark', 'system'] as const;
@@ -32,7 +38,8 @@ export interface LoadRequest {
   done: boolean;
 }
 export type HostMessage =
-  /** Not a message of this format (another library's postMessage, a browser extension): no answer. */
+  /** Not a message of this format (another library's postMessage, a browser extension), or one of a host's
+   *  own `x-` kinds: no answer. */
   | { kind: 'ignore' }
   /** `reason` is for the frame's console only; it never travels to the host. */
   | { kind: 'error'; code: EmbedErrorCode; requestId?: string; reason: string }
@@ -130,7 +137,11 @@ function read(data: unknown, limit: number): HostMessage {
 
   const version = field(data, 'version');
   if (typeof version !== 'number' || !EMBED_VERSIONS.includes(version)) return error('unsupported-version', 'version is not one this editor understands');
-  if (field(data, 'kind') !== 'load') return error('unknown-kind', 'kind is not one the editor accepts from a host');
+  const kind = field(data, 'kind');
+  // A host's or fork's own kind: dropped here, unread and unanswered. Nothing else in the message is looked at,
+  // so it cannot change anything and costs the same whatever it holds.
+  if (isExtensionName(kind)) return { kind: 'ignore' };
+  if (kind !== 'load') return error('unknown-kind', 'kind is not one the editor accepts from a host');
 
   const measured = measureJson(data, limit, true);
   if (!measured.ok) return error(measured.code, measured.reason);

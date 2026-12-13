@@ -78,8 +78,8 @@ The same viewer can be published without SvelteKit's server or the main app:
 NODE_ENV=production npm run build:render-lab
 ```
 
-The default output is `/tmp/openplan3d-render-site`; set `RENDER_LAB_OUTPUT` to
-choose another build directory. This build includes no Firebase SDK, analytics,
+By default the build goes to a new temporary directory and prints its path; set
+`RENDER_LAB_OUTPUT` to choose the build directory. This build includes no Firebase SDK, analytics,
 server routes, private files or models. It opens with the local GLB picker.
 
 Only after the model owner explicitly authorizes public distribution, set

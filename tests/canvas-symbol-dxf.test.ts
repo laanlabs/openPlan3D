@@ -8,7 +8,7 @@ it('restores CAD transforms and text orientation after a saved group',()=>{
  expect(line.mock.calls[0]).toEqual([100,-200,100,-210]);expect(line.mock.calls[1]).toEqual([0,-0,10,-0]);
  expect(text.mock.calls.map(c=>c[3])).toEqual([-90,-0]);
 });
-it.each(['straight','l-shaped','u-shaped','spiral'] as const)('exports %s stairs in both directions as finite editable CAD entities',stairType=>{
+it.each(['straight','l-shaped','u-shaped','spiral','winder'] as const)('exports %s stairs in both directions as finite editable CAD entities',stairType=>{
  const results=(['up','down'] as const).map(direction=>{const drawing=new Drawing() as SplineDrawing,spline=vi.spyOn(drawing,'drawSpline'),line=vi.spyOn(drawing,'drawLine');
  const stair={id:'s',position:{x:100,y:200},rotation:35,width:120,depth:300,riserCount:15,stairType,direction};const before=structuredClone(stair);
  canvasSymbolDxf(drawing,ctx=>drawStair({ctx,width:0,height:0,zoom:1,camX:0,camY:0},stair,false));

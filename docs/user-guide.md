@@ -167,6 +167,8 @@ In **Look**:
 - In **Settings → Project** the project name, description, floor heights and
   north direction are switched off; they belong to the plan. The other
   settings (units, dimensions, appearance, language) work.
+- In 3D, **Saved views** still shows every saved view; saving, renaming,
+  updating and deleting views are edits and are not offered.
 - Opening another project, **New Project** and importing a file as a new
   project are allowed: they open a different plan and leave this one as it
   is. Adding a scan to the open plan is not.
@@ -414,7 +416,12 @@ Bay 200×150cm).
   1 m and 96 cm. Type a distance to put the door or window exactly that far
   from the wall face; it stays between the two walls it is between, so a
   distance that does not fit there is not taken. The blue labels shown on the
-  plan while a door or window is selected give the same two numbers. Other
+  plan while a door or window is selected give the same two numbers. Their
+  dashed lines lie where a tape measure would: on a wall with a room on one
+  side only, along the face that looks into the room, with the labels just
+  inside the room; on a wall between two rooms, or with no room beside it,
+  along the middle of the wall. A short mark across the wall shows where each
+  distance ends. Other
   doors and windows are not counted as obstacles, and on a curved wall the
   distances stay as in Centerline.
 - With a door selected, a small toolbar offers **Flip swing direction
@@ -468,6 +475,48 @@ Bay 200×150cm).
   Switch floors and export again for the others. JSON, project packages and
   library backups always contain all floors.
 
+### Several buildings on one plot
+
+A project file made by another program can hold several buildings on one plot:
+a house, a garage, a shed, and the plot itself. The editor shows such a file
+building by building. It cannot yet add, rename or delete a building, or move
+a floor to another building; a plan made here is one building, and nothing
+below appears in it.
+
+- When the file has more than one building, a **Current building** list stands
+  in the top bar just before the floor list (on a narrow screen: **Buildings**
+  at the top of the **More actions** menu). The floor list then holds only the
+  floors of the building you are looking at.
+- The plot is in the list under its own name (**Plot** when the file gives
+  none) when the file has a floor for it. A floor that names a building the
+  file does not list is kept under **Other floors**. A building without any
+  floor is listed but cannot be chosen.
+- All buildings share one set of coordinates. In 2D the walls of the other
+  buildings on the same level are drawn in grey under your plan, so you see
+  how house, garage and walkway sit together. The grey walls cannot be
+  selected, moved or deleted, and drawing does not snap to them. **Show whole
+  plan** fits your building together with the grey ones.
+- Choosing a building is a change of view, like choosing a floor: it works in
+  **Look**, it is not an Undo step, and the file remembers which building you
+  were looking at. Coming back to a building shows the floor you left it on.
+- **Add Floor** adds the floor to the building you are looking at, above its
+  top floor or below its lowest. **Remove current floor** needs a second floor
+  in that building. **Floor Below**, and the levels a scan is added to with
+  **Import RoomPlan**, stay inside the building too.
+- **Move to floor** and **Settings → Project → Floor elevations** list the
+  floors of every building, each with its building's name ("Garage · Ground
+  Floor").
+- 3D shows the floor of the building you are looking at. **Show All Floors
+  Stacked** draws every floor of every building, the others translucent or
+  solid, so it shows the whole plot.
+- The 2D exports and Print Layout cover the active floor of the building you
+  are looking at, without the grey walls. JSON and project packages contain
+  every building, and the parts of the file the editor does not read (the plot
+  boundary, roofs, links between buildings) come back unchanged.
+- Handing the plan to the iPhone app or to OpenKitchen3D, OpenLandscape3D or
+  OpenCatio3D sends floors without buildings: each floor arrives as a storey
+  of its own, and floors that share a level are numbered one above the other.
+
 ## 6. Furniture and custom 3D models
 
 ### The catalog
@@ -502,8 +551,8 @@ picks one (in the box, the first result) and **Esc** clears the search.
 
 - Click an item, then click on the canvas, or drag the item onto the canvas.
   While placing, **R** turns the preview in 15° steps. With **Wall snapping**
-  on (Settings → Dimensions), "Furniture automatically aligns its back edge
-  with nearby walls".
+  on (Settings → Dimensions), "Furniture turns its back to a nearby wall; a
+  dragged stair stands flush against it".
 - Select an item (V) and drag to move. Drag the corner handles to resize; hold
   **Shift** to keep the proportions. **R** rotates the selection in 15° steps.
 - Right-click an item: **Duplicate**, **Rotate 90°**, **Flip Horizontal**,
@@ -566,8 +615,8 @@ picks one (in the box, the first result) and **Esc** clears the search.
 ### Stairs and columns
 
 **Build → Add Stairs** ("Click to place stairs"), then set **Stair Properties**:
-Straight, L-Shaped, U-Shaped or Spiral, Width, Depth, **Risers**, **Height**
-and **Direction** (Up ↑ / Down ↓). **Round Column** / **Square Column** place
+Straight, L-Shaped, U-Shaped, Spiral or Quarter turn with winders, Width,
+Depth, **Risers**, **Height** and **Direction** (Up ↑ / Down ↓). **Round Column** / **Square Column** place
 columns; **Column Properties** has Shape, Diameter or Side Length, and colours.
 
 - **Height** is the stair's total rise. With **Automatic** ticked (the default)
@@ -578,10 +627,70 @@ columns; **Column Properties** has Shape, Diameter or Side Length, and colours.
   with its own height stays on its floor at one end (the foot of an Up stair,
   the head of a Down stair), so in 3D it can stop short of the next floor or
   pass it.
+- **Riser height hint.** When the riser height is below 14 cm ("Low steps")
+  or above 21 cm ("Steep steps"), a line under it says so and gives the usual
+  range, and a button offers the number of risers that brings a riser nearest
+  to 18 cm, for example "Use 17 risers (17.6 cm each)". One click sets Risers;
+  one Undo takes it back. It is a hint, not a rule: the stair is drawn and
+  saved as you set it.
 - **Flip stair**, in Stair Properties and on the small toolbar over a selected
-  stair, mirrors an L-Shaped stair so it turns the other way. It also moves a
+  stair, mirrors an L-Shaped or quarter-turn stair so it turns the other way. It also moves a
   U-Shaped stair's return flight to the other side and makes a Spiral wind the
   other way. Straight stairs have nothing to flip.
+- **Flush to walls.** A stair dragged to within 12 cm of a wall face, on
+  either side of the wall, stands flush against it; so it does against the
+  side of a column or a piece of furniture, and near a corner it slides into
+  it, flush with both walls. The stair keeps its rotation: an edge of its
+  outline is brought onto the surface, which must run parallel to it. The
+  surface is marked with a dashed blue line while you drag. Hold **Alt** to
+  move the stair freely, off the snap grid as well. It follows the same
+  setting as furniture (**Settings → Dimensions → Wall snapping**); curved
+  walls are left out, and so are rugs, things on a wall or the ceiling, and
+  anything on a hidden layer. On a touch screen there is no Alt key: to place
+  a stair near a wall with a small gap, switch **Wall snapping** off in
+  Settings.
+- **Several buildings.** In a project with more than one building, a stair
+  belongs to the building its floor is in: "the floor above" is that
+  building's, and the stair opens only that building's floors, never a floor
+  of another building on the same level.
+- **Handles.** A selected stair has the round rotation handle furniture has,
+  above its top edge: drag it to turn the stair round its position (hold
+  **Shift** for 15° steps; the angle shows while you drag). A Straight stair
+  also has square handles on its corners and edges: drag one to change Width
+  or Depth while the opposite edge or corner stays where it is (**Shift** on a
+  corner keeps the proportions). One drag is one Undo step. The other types
+  are sized with Width and Depth in Stair Properties. In Look there are no
+  handles.
+- **Quarter turn with winders** is a straight run, steps that turn 90° in the
+  corner without a landing, and a second straight run at a right angle.
+  **Winders** sets how many steps turn the corner (2 to 6, normally 3); the
+  other risers are shared between the two runs. Width is the width of the
+  flight; Depth is the two runs and the corner together, so each run is half
+  of Depth less Width. The winders narrow towards a post in the inner corner
+  and keep a short tread there. The plan draws the treads, the winder lines
+  and a walking line with an arrow; 3D, PNG, SVG, PDF, DXF and print show the
+  same stair. **Flip stair** turns it the other way.
+- **Opening in the floor** (ticked by default). A stair that reaches another
+  floor opens that floor over itself: in 3D the slab of the floor it reaches
+  and the ceiling below are cut to the stair's outline, and the stair shows in
+  the opening. On the plan of the floor above, the opening is a dashed outline
+  with a cross and the stair below showing through; the part of a room it takes
+  is not counted in the room's area, in the label, the status line, Area
+  Summary, the exports and the numbers an assistant reads. Untick it for a
+  loft ladder under a hatch: the floor stays closed. Under the tick box the
+  panel says what the stair does. Nothing is cut for a stair whose own height
+  stops short of the next floor. Nothing is cut either for a short run whose
+  risers would be taller than 30 cm (three steps to a porch, with Automatic
+  height, are not a stair to the next floor): add risers, or give it its own
+  height. An opening is shown only where there is floor over the stair: not
+  under a room that is already **Open to floor below**, and not where the
+  floor above has no room. Stairs on top of each other share one opening per
+  floor. An Up stair and the Down stair drawn for it on the floor above count
+  as one stair when more than half of one lies over the other, however
+  roughly they line up: the opening then follows the upper floor's own stair.
+  A Down stair opens the floor it starts on, and the floor it lands on shows
+  it as an Up stair, drawn lighter, unless that floor has its own stair
+  there; select and change it on the floor it belongs to.
 - A stair that came from an iPhone scan is a furniture item ("Imported
   stairs"), not a building stair: set its size with Width, Depth and Height in
   its properties.
@@ -797,6 +906,49 @@ The toolbar at the top right has:
   and **Sprint Speed**. If the browser refuses mouse capture you will see
   "Mouse look is unavailable in this browser. Use WASD to look and arrow keys
   to move."
+- **Saved views** — the bookmark button; see below.
+
+### Saved views
+
+A saved view is a named spot in the 3D view that you can return to with one
+click: "Kitchen from the door", "Whole house from the garden". Saved views
+belong to the plan. They are saved with it, travel in its JSON file and its
+project package, and can be undone like any other edit.
+
+- **Save one.** Go where you want to be, in the outside view or in Walkthrough
+  Mode. Click **Saved views** (the bookmark at the right end of the 3D
+  toolbar), type a name and click **Save view** or press Enter. Without a name
+  the view is called "View 1", "View 2" and so on.
+- **While walking with the mouse captured** you cannot click anything. Press
+  **V** (or use **Save this view (V)** in the Walkthrough Controls): the mouse
+  is given back, the walkthrough stays where it is and the list opens with the
+  name field ready. Click in the picture afterwards to look around again.
+- **Show one.** Click its name in the list. The editor switches to the view's
+  floor, to the outside view or the walkthrough as it was saved, and puts the
+  camera exactly where it was. The change is immediate, with no flight in
+  between. The list stays open, so you can click through several views in a
+  row. A walking view opened this way does not take the mouse: use the keys, or
+  click in the picture to look around with the mouse.
+- **What a view remembers:** where the camera is and where it looks, its
+  floor, outside view or walkthrough (with the eye height), and three settings
+  of the toolbar: all floors stacked or one floor, how the other floors are
+  drawn, and see-through walls. It does not remember the lighting, the walk
+  speed or the Interior Camera.
+  Showing a walking view borrows your **Eye Height**: when you leave the
+  walkthrough or start a new one, your own setting is back.
+- **Rename** (pencil), **Update to the current view** (round arrow: the view
+  keeps its name and takes the camera, floor and settings as they are now) and
+  **Delete** (bin) are beside each view. Each is one Undo step.
+- Under each name the list says which floor the view is on and whether it is a
+  **Walkthrough** or an **Overview** (the outside view).
+- Deleting a floor deletes its saved views with it; Undo brings back both.
+- In **Look** the list shows views but cannot save, rename, update or delete
+  them.
+- Keyboard: Tab to the bookmark and press Enter; Tab through the list; Enter
+  shows a view; Escape closes the list. While renaming, Enter keeps the name
+  and Escape leaves it as it was.
+- A plan holds up to 100 saved views. The iPhone app and the other planners
+  do not read them, and they are not drawn on the 2D plan.
 
 **Lighting Controls** (bottom left) has **Time of Day** presets (morning, noon,
 evening, night), **Sun Position**, **Sun Elevation** and **Ambient Light**.
@@ -1470,6 +1622,7 @@ switch itself.
 | **Shift+drag** end handle | Keep the wall on the nearest 45° step |
 | **Shift** while resizing | Keep proportions |
 | **WASD / arrows / mouse / Shift / Esc** (walkthrough) | Look / move / look / sprint / exit |
+| **V** (walkthrough) | Save this view: opens **Saved views** with the name field ready |
 
 Shortcuts are ignored while you type in a text field, and most are disabled
 while a dialog is open. **Ctrl** / **Cmd** with **+** / **−** is left to the

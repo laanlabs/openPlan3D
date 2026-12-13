@@ -1,6 +1,9 @@
 <script lang="ts">
+  import { stairFloors } from '$lib/utils/stairFloors';
   import { t } from '$lib/i18n';
-  import { activeFloor, detectedRoomsStore } from '$lib/stores/project';
+  import { activeFloor, currentProject, detectedRoomsStore } from '$lib/stores/project';
+  import { openingOutlines } from '$lib/utils/stairOpenings';
+  import { overlapping } from '$lib/utils/polygonCut';
   import { projectSettings, formatArea, formatLength } from '$lib/stores/settings';
   import type { Room, Wall, RoomCategory } from '$lib/models/types';
   import { resolveRoomGeometry } from '$lib/utils/roomDetection';
@@ -15,7 +18,9 @@
   type SummaryCategory = RoomCategory | 'uncategorized';
 
   // Geometry supplies current areas; saved boundaries supply names/categories.
-  let allRooms = $derived(floor ? statedRooms(floor, settings.wallMeasureMode, detectedRooms) : []);
+  // Openings stairs cut in this floor are not floor: they come off each room and off the totals.
+  let stairOpenings = $derived(openingOutlines(stairFloors($currentProject, floor?.id), floor?.id));
+  let allRooms = $derived(floor ? statedRooms(floor, settings.wallMeasureMode, detectedRooms, stairOpenings) : []);
 
   let totalArea = $derived(allRooms.reduce((sum: number, r: Room) => sum + r.area, 0));
   let interiorArea = $derived.by(() => {
@@ -25,7 +30,7 @@
     let total = 0;
     for (let i = 0; i < geometry.length; i++) {
       if (geometry[i].room.floorOpening) continue;
-      const area = interiorRoomArea(geometry[i].polygon, holes[i], floor.walls);
+      const area = interiorRoomArea(geometry[i].polygon, holes[i], floor.walls, overlapping(geometry[i].polygon, stairOpenings));
       if (area === null) return null;
       total += area;
     }

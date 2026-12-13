@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { escapeRegExp } from '../fixtures/escape-regexp';
 import { elementRow, unfoldElementList } from './helpers/element-list';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -179,7 +180,7 @@ test('the editor imports a project package from the Export menu and opens the co
   const imported = Object.values(projects).find(project => project.name === 'QA Project Package (Imported copy)');
   expect(imported).toBeTruthy();
   expect(Object.keys(projects)).toHaveLength(2);
-  await expect(page).toHaveURL(new RegExp(`/editor\\?id=${imported.id}$`));
+  await expect(page).toHaveURL(new RegExp(`/editor\\?id=${escapeRegExp(imported.id)}$`));
   await expect(page.getByRole('combobox', { name: 'Current floor', exact: true }).locator('option')).toHaveCount(3);
   await page.reload();
   await expect(page.getByRole('button', { name: 'QA Project Package (Imported copy)', exact: true })).toBeVisible();

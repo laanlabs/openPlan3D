@@ -1,4 +1,4 @@
-import { readFile, stat } from 'node:fs/promises';
+import { open } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
 /** @param {number} value */
@@ -82,8 +82,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       if (args[index] === '--from') options.from = Number(args[index + 1]);
       else options.to = Number(args[index + 1]);
     }
-    if ((await stat(file)).size > 128 * 1024 * 1024) throw new Error('Record a shorter trace (maximum 128 MiB)');
-    console.log(JSON.stringify(summarizeSafariTimeline(JSON.parse(await readFile(file, 'utf8')), options), null, 2));
+    // One open file for the size check and the read, so the file cannot be swapped in between.
+    const handle = await open(file, 'r');
+    let text;
+    try {
+      if ((await handle.stat()).size > 128 * 1024 * 1024) throw new Error('Record a shorter trace (maximum 128 MiB)');
+      text = await handle.readFile('utf8');
+    } finally { await handle.close(); }
+    console.log(JSON.stringify(summarizeSafariTimeline(JSON.parse(text), options), null, 2));
   } catch (error) {
     console.error(error instanceof Error ? error.message : 'Could not read Safari recording');
     process.exitCode = 1;

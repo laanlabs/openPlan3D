@@ -5,6 +5,7 @@ import { undoMessage } from '../src/lib/i18n/undoMessages';
 import { get } from 'svelte/store';
 import { addDoor, addWindow, addColumn, currentProject, loadProject, undoHistoryStore } from '../src/lib/stores/project';
 import { roomProject } from './fixtures/project';
+import { escapeRegExp } from './fixtures/escape-regexp';
 
 it('translates exact built-in undo descriptions and preserves unknown text', () => {
   expect(undoMessage('Added floor', 'pt')).toBe('Pavimento adicionado');
@@ -66,8 +67,8 @@ function recordedDescriptions(): string[] {
   for (const file of files('src')) {
     const positions = file === 'src/lib/stores/project.ts' ? store : exported;
     let source = readFileSync(file, 'utf8');
-    if (!new RegExp(`\\b(${Object.keys(positions).join('|')})\\(`).test(source)) continue;
-    if (file.endsWith('.svelte')) source = [...source.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(match => match[1]).join('\n');
+    if (!new RegExp(`\\b(${Object.keys(positions).map(escapeRegExp).join('|')})\\(`).test(source)) continue;
+    if (file.endsWith('.svelte')) source = [...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)].map(match => match[1]).join('\n');
     const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     const visit = (node: ts.Node) => {
       if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && Object.hasOwn(positions, node.expression.text)) {

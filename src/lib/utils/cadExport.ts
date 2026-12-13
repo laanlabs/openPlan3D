@@ -1,3 +1,5 @@
+import { openingOutlinesOn } from './projectStairOpenings';
+import { otherFloorStairLayers } from './stairOpeningDraw';
 import { drawEntourageDxf } from './entourageDxf';
 import type { Locale } from '$lib/i18n';
 import { furnitureCaption } from '$lib/i18n/furnitureNames';
@@ -79,7 +81,7 @@ export function exportDXF(project: Project, language: Locale = 'en', visibility:
 
   // Draw rooms (labels)
   d.setActiveLayer('ROOMS');
-  const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode);
+  const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode, [], openingOutlinesOn(floor));
   const polygons = rooms.map(room=>getRoomPolygon(room,floor.walls)), holes=roomHoles(polygons);
   for (const [index, room] of visibility.roomLabels ? rooms.entries() : []) {
     const poly = polygons[index];
@@ -229,6 +231,8 @@ export function exportDXF(project: Project, language: Locale = 'en', visibility:
   d.addLayer('STAIRS', 8, 'CONTINUOUS');
   d.setActiveLayer('STAIRS');
   for (const stair of floor.stairs ?? []) canvasSymbolDxf(d,ctx=>drawStair({ctx,width:0,height:0,zoom:1,camX:0,camY:0},stair,false));
+  // Openings stairs of other floors cut in this one, and Down stairs arriving from above.
+  if (visibility.stairs) { const other = otherFloorStairLayers(floor); for (const layer of [other.voids, other.stairs]) canvasSymbolDxf(d,ctx=>layer({ctx,width:0,height:0,zoom:1,camX:0,camY:0})); }
 
   d.addLayer('COLUMNS', 7, 'CONTINUOUS');
   d.setActiveLayer('COLUMNS');

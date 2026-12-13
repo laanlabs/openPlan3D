@@ -13,13 +13,17 @@ const SLIVER = 1e-6;
  * vertex/intersection: edge order is fixed within each band, so its midpoint
  * gives the exact integral for the faceted polygons. Unknown on budget/invalid
  * input rather than returning a partial area. Openings do not remove floor wall
- * footprints, matching the native room-area convention.
+ * footprints, matching the native room-area convention. `openings` are outlines
+ * of the holes stairs cut in the floor (see stairOpenings): not floor either.
  */
-export function interiorRoomArea(ring: Point[], holes: Point[][], walls: Wall[]): number | null {
+export function interiorRoomArea(ring: Point[], holes: Point[][], walls: Wall[], openings: Point[][] = []): number | null {
   const room = [ring, ...holes];
   if (ring.length < 3 || room.some(r => r.length < 3 || r.some(p => !Number.isFinite(p.x) || !Number.isFinite(p.y)))) return null;
-  const footprints = wallFootprints(walls);
-  if (!footprints) return null;
+  const wallAreas = wallFootprints(walls);
+  if (!wallAreas) return null;
+  // Stair openings are no more floor than the walls are; counted with them, the part of an opening that
+  // lies under a wall is taken off once.
+  const footprints = [...wallAreas, ...openings.filter(opening => opening.length >= 3)];
   const ys = bandLevels([...room, ...footprints]);
   if (!ys) return null;
   let area = 0;

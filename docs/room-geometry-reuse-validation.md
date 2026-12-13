@@ -36,7 +36,7 @@ Reproduce from the web repository:
 ROOM_GEOMETRY_BENCHMARK=1 npm test -- --run tests/room-geometry-batch.test.ts
 ```
 
-The opt-in run writes `/tmp/openplan3d-room-geometry-benchmark.json`. Timing is not
+The opt-in run writes `benchmark.json` into a new temporary directory and prints its path. Timing is not
 used as a brittle CI pass/fail threshold. Ordinary tests compare room metadata and
 polygons against sequential resolution for curved, crossing, overlapping and
 furnished fixtures, and verify fresh results after in-place geometry edits and

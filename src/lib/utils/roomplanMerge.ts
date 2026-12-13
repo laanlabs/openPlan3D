@@ -9,6 +9,7 @@
  */
 import type { Floor, InterchangeState, Point, Project } from '$lib/models/types';
 import { orderedFloors } from './floors';
+import { buildingIdForNewFloor, floorsOfBuilding } from './buildings';
 import { wallPlanBounds } from './wallPlanGeometry';
 import { furniturePlanBounds } from './furniturePlanBounds';
 import { stairPlanBounds } from './stairPlanGeometry';
@@ -138,9 +139,12 @@ export function mergeRoomPlanFloors(project: Project, floors: Floor[], gapCm = 1
   const added: AddedContent[] = [];
   const mapping = new Map<string, string>();
   for (const imported of floors) {
-    let target = orderedFloors(next.floors).find(entry => entry.level === imported.level)?.floor;
+    // With several buildings (utils/buildings.ts), storeys match the levels of the building being shown.
+    let target = orderedFloors(floorsOfBuilding(next, next.activeFloorId)).find(entry => entry.level === imported.level)?.floor;
     if (!target) {
       target = emptyFloor(unusedId(new Set(next.floors.map(f => f.id))), imported.name, imported.level);
+      const buildingId = buildingIdForNewFloor(next, next.activeFloorId);
+      if (buildingId) target.buildingId = buildingId;
       next.floors.push(target);
     }
     const content = uniqueFloorIds(placeFloorBeside(imported, target, gapCm), next, mapping);

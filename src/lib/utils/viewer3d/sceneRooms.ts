@@ -1,7 +1,8 @@
 // Room floors, slabs, name labels and flat ceilings of the active floor in the 3D view. Moved out of
 // ThreeViewer.svelte unchanged; the scene group and the two settings it reads are parameters.
 import * as THREE from 'three';
-import type { Floor } from '$lib/models/types';
+import type { Floor, Point } from '$lib/models/types';
+import { cutSlabGeometry, cutSurfaceGeometry, cutsRoom } from './cutSlab';
 import { formatArea, type ProjectSettings } from '$lib/stores/settings';
 import { createRoomSlabGeometry } from '$lib/utils/roomSlabGeometry';
 import { roomHoles } from '$lib/utils/roomNesting';
@@ -15,18 +16,23 @@ import { ownColorCanvasTexture } from '$lib/utils/viewerTextures';
 import { roomPickId, type PickTag } from '$lib/utils/viewerPicking';
 
 /** Adds each room's slab, floor finish, floating label and (where its walls share one height) ceiling
- *  to `wallGroup`. A room that is open to the floor below gets a label and ceiling but no floor. */
-export function buildRoomSurfaces(floor: Floor, wallGroup: THREE.Group, settings: Pick<ProjectSettings, 'wallMeasureMode' | 'units'>) {
+ *  to `wallGroup`. A room that is open to the floor below gets a label and ceiling but no floor. `openings`
+ *  are the holes stairs cut in this floor and in the ceiling over it (see stairOpenings). */
+export function buildRoomSurfaces(floor: Floor, wallGroup: THREE.Group, settings: Pick<ProjectSettings, 'wallMeasureMode' | 'units'>,
+  openings: { floor: Point[][]; ceiling: Point[][] } = { floor: [], ceiling: [] }) {
   const FALLBACK_ROOM_COLORS = [0xbfdbfe, 0xfde68a, 0xbbf7d0, 0xfecaca, 0xddd6fe, 0xa5f3fc, 0xfed7aa];
   // Resolve labels and materials from this floor, including after a 3D floor switch.
   const rooms = resolveRoomGeometry(floor);
   const holes = roomHoles(rooms.map(r => r.polygon));
-  const statedAreas = statedRoomAreas(rooms, floor.walls, settings.wallMeasureMode).map(room => room.area);
+  const statedAreas = statedRoomAreas(rooms, floor.walls, settings.wallMeasureMode, openings.floor).map(room => room.area);
   for (let ri = 0; ri < rooms.length; ri++) {
     const { room, polygon: poly } = rooms[ri];
     if (poly.length < 3) continue;
 
-    const slabGeometry = room.floorOpening ? null : createRoomSlabGeometry(poly, floor.slabThickness, holes[ri]);
+    // A stair that reaches this floor needs a hole in it, and one that leaves it a hole in its ceiling.
+    const floorCuts = room.floorOpening ? [] : cutsRoom(poly, openings.floor), ceilingCuts = cutsRoom(poly, openings.ceiling);
+    const slabGeometry = room.floorOpening ? null : floorCuts.length ? cutSlabGeometry(poly, holes[ri], floorCuts, floor.slabThickness)
+      : createRoomSlabGeometry(poly, floor.slabThickness, holes[ri]);
     if (slabGeometry) {
       const slab = new THREE.Mesh(slabGeometry, new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.9, ...depthOffset(DEPTH_ORDER.slab) }));
       slab.userData.renderMaterial = 'floor';
@@ -50,7 +56,7 @@ export function buildRoomSurfaces(floor: Floor, wallGroup: THREE.Group, settings
       shape.holes.push(path);
     }
 
-    const geo = new THREE.ShapeGeometry(shape);
+    const geo = floorCuts.length ? cutSurfaceGeometry(poly, holes[ri], floorCuts) : new THREE.ShapeGeometry(shape);
 
     // Compute room bounds for UV normalization (using negated Y to match shape coords)
     const bounds = poly.reduce((b, p) => ({
@@ -155,7 +161,7 @@ export function buildRoomSurfaces(floor: Floor, wallGroup: THREE.Group, settings
         roughness: 0.95,
         side: THREE.BackSide // visible from below
       });
-      const ceilGeo = new THREE.ShapeGeometry(shape);
+      const ceilGeo = ceilingCuts.length ? cutSurfaceGeometry(poly, holes[ri], ceilingCuts) : new THREE.ShapeGeometry(shape);
       const ceilMesh = new THREE.Mesh(ceilGeo, ceilMat);
       ceilMesh.userData.renderExclude = true;
       ceilMesh.userData.xray = true;

@@ -3,6 +3,20 @@ import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import type { AddressInfo } from 'node:net';
 
+/** Where the proxy sends a request: always the upstream's protocol, host and port. Only the path and
+ * query come from the request. A request line may carry a whole URL (`GET http://other-host/…`) or
+ * start with `//other-host/`; neither may choose the host. */
+export function proxyTarget(requestUrl: string | undefined, upstream: string) {
+  const { protocol, hostname, port, host } = new URL(upstream);
+  let path = requestUrl || '/';
+  if (!path.startsWith('/')) {
+    try { const absolute = new URL(path); path = absolute.pathname + absolute.search; } catch { path = '/'; }
+    if (!path.startsWith('/')) path = '/';
+  }
+  // An options object, not a URL: `new URL('//other-host/x', upstream)` would switch hosts.
+  return { protocol, hostname: hostname.replace(/^\[|\]$/g, ''), port, host, path };
+}
+
 /** Real HTTP cache fixture: routing via Playwright would disable the cache. */
 export async function deploymentServer(upstream = 'http://127.0.0.1:4188') {
   const { version: current } = JSON.parse(await readFile('build/client/_app/version.json', 'utf8'));
@@ -26,9 +40,8 @@ export async function deploymentServer(upstream = 'http://127.0.0.1:4188') {
       res.end(code === 304 ? undefined : body);
       return;
     }
-    const proxy = proxyRequest(new URL(req.url!, upstream), {
-      method: req.method, headers: { ...req.headers, host: new URL(upstream).host },
-    }, response => {
+    const { host, ...target } = proxyTarget(req.url, upstream);
+    const proxy = proxyRequest({ ...target, method: req.method, headers: { ...req.headers, host } }, response => {
       res.writeHead(response.statusCode!, response.headers);
       response.pipe(res);
     });

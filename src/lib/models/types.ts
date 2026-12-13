@@ -136,7 +136,8 @@ export interface ElementGroup {
   elementIds: string[];
 }
 
-export type StairType = 'straight' | 'l-shaped' | 'u-shaped' | 'spiral';
+/** 'winder' is a quarter turn without a landing: a straight run, winders in the corner, a second straight run. */
+export type StairType = 'straight' | 'l-shaped' | 'u-shaped' | 'spiral' | 'winder';
 
 export interface Stair {
   id: string;
@@ -151,6 +152,10 @@ export interface Stair {
   height?: number;
   /** Mirrored left to right: an L turns the other way, a U returns on the other side, a spiral winds the other way. */
   flipped?: boolean;
+  /** Steps that turn the corner of a 'winder' stair: 2 to 6. Unset: 3. Other types ignore it. */
+  winders?: number;
+  /** No opening is cut in the floor this stair reaches (a loft ladder under a hatch). Unset: the opening is cut. */
+  closedAbove?: boolean;
 }
 
 export interface Column {
@@ -247,6 +252,18 @@ export interface Floor {
   textAnnotations: TextAnnotation[];
   groups: ElementGroup[];
   entourage?: EntourageItem[];
+  /** The building this floor stands in (see Building); absent (or, in a host's file, anything but nonempty text) = the first building. A site's id marks the plot's own floor. */
+  buildingId?: string;
+}
+
+/**
+ * One building on the plot (house, garage, shed): `Project.buildings`. Read and shown only; see
+ * utils/buildings.ts. Other fields a host writes here (`ifcClass`, `links`, …) are kept untouched.
+ */
+export interface Building {
+  id: string;
+  name?: string;
+  [field: string]: unknown;
 }
 
 export interface CustomModelDef {
@@ -294,7 +311,37 @@ export interface NorthSetting {
   position?: Point;
 }
 
+/**
+ * Web editor only: a named viewpoint of the 3D view that the user can jump back to. Coordinates are
+ * plan centimetres like every other element: `x` and `y` as on the 2D plan, `z` the height above the
+ * surface of the view's floor (so a view stays right when floor heights change).
+ */
+export interface SavedView {
+  /** Never changes after the view is created, whatever is renamed or updated; unique in the project. */
+  id: string;
+  /** Shown in the list; the user can change it. */
+  name: string;
+  /** The floor the view was saved on. A view is removed with its floor. */
+  floorId: string;
+  /** 'walk' = standing inside at eye height (Walkthrough Mode); 'orbit' = the model seen from outside. */
+  mode: 'walk' | 'orbit';
+  /** Where the camera is. */
+  position: { x: number; y: number; z: number };
+  /** The point it looks at; in 'orbit' also the point the view turns around. Never equal to `position`. */
+  target: { x: number; y: number; z: number };
+  /** Vertical field of view in degrees, 10–120. */
+  fov: number;
+  /** True = every floor is shown stacked. Absent = the view's floor alone. */
+  allFloors?: boolean;
+  /** How the other floors are drawn while stacked. Absent = 'translucent'. */
+  otherFloors?: 'translucent' | 'solid';
+  /** True = walls are drawn see-through. Absent = solid walls. */
+  seeThroughWalls?: boolean;
+}
+
 export interface Project {
+  /** Web editor only; see SavedView. Absent = none. Not part of the interchange format or the native plan.json. */
+  savedViews?: SavedView[];
   /** Web editor only; see NorthSetting. Not part of the interchange format or the native plan.json. */
   north?: NorthSetting;
   customModels?: CustomModelDef[];
@@ -309,4 +356,8 @@ export interface Project {
   createdAt: Date;
   updatedAt: Date;
   customEntourage?: CustomEntourageDef[];
+  /** Absent or empty = one building, as before. */
+  buildings?: Building[];
+  /** Follows the active floor; written only in a project that has `buildings`. */
+  activeBuildingId?: string;
 }

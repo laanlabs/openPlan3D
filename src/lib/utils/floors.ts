@@ -1,6 +1,7 @@
 import { get } from 'svelte/store';
 import { locale, translate, type Locale } from '$lib/i18n';
 import type { Floor, Project } from '$lib/models/types';
+import { floorsOfBuilding } from './buildings';
 
 export const DEFAULT_FLOOR_SPACING = 300;
 
@@ -54,7 +55,8 @@ export const MAX_FLOOR_NAME_LENGTH = 60;
 
 export function getFloorBelow(project: Project | null): Floor | null {
   if (!project) return null;
-  const entries = orderedFloors(project.floors);
+  // In a project with several buildings, the floor below stands in the same building.
+  const entries = orderedFloors(floorsOfBuilding(project, project.activeFloorId));
   const active = entries.find(entry => entry.floor.id === project.activeFloorId);
   return active ? entries.filter(entry => entry.level < active.level).at(-1)?.floor ?? null : null;
 }

@@ -4,6 +4,7 @@ import { readProject } from '$lib/utils/projectValidation';
 import { resolveRooms } from '$lib/utils/roomDetection';
 import { createProjectFromRoomPlan, isRoomPlanJson, validateRoomPlan } from '$lib/utils/roomplanImport';
 import { getCatalogItem } from '$lib/utils/furnitureCatalog';
+import { escapeRegExp } from './fixtures/escape-regexp';
 
 // The skill teaches agents to author plan files; its examples and catalog table must track the code.
 const dir = 'docs/skills/openplan3d-plan-authoring';
@@ -78,7 +79,7 @@ describe('SKILL.md', () => {
   });
   it('inlines each example file verbatim', () => {
     for (const name of ['two-room-web-project.json', 'two-room-interchange.openplan3d.json']) {
-      const match = skill.match(new RegExp(`<!-- example:examples/${name.replace(/\./g, '\\.')} -->\\n\`\`\`json\\n([\\s\\S]*?)\`\`\``));
+      const match = skill.match(new RegExp(`<!-- example:examples/${escapeRegExp(name)} -->\\n\`\`\`json\\n([\\s\\S]*?)\`\`\``));
       expect(match, `inline copy of ${name}`).not.toBeNull();
       expect(JSON.parse(match![1])).toEqual(example(name));
     }
