@@ -11,7 +11,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   // Finish with reports before the job's 15-minute limit, even if a runner
   // cannot provide graphics or many workflows fail for the same reason.
-  globalTimeout: process.env.CI ? 12 * 60_000 : undefined,
+  globalTimeout: process.env.CI ? 13.5 * 60_000 : undefined,
   maxFailures: process.env.CI ? 5 : undefined,
   timeout: 60_000,
   expect: { timeout: 10_000 },
