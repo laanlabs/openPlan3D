@@ -6,8 +6,10 @@ import { parseQuotaState, type QuotaSnapshot, type QuotaState, type QuotaStore }
 // IAM still limits this token to the existing runtime identity's permissions.
 const auth = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/devstorage.full_control'] });
 export const HANDOFF_LEDGER = '_system/handoff-admission-v1';
-/** Time allowed for the first try of a small read and for its one retry. */
-const READ_ATTEMPTS_MS = [3500, 5000];
+/** Time allowed for the first try of a small call and for its one retry. */
+const SMALL_ATTEMPTS_MS = [3500, 5000];
+/** An upload carries the plan, so both tries get the full time. */
+const UPLOAD_ATTEMPTS_MS = [5000, 5000];
 
 export class HandoffStorageFailure extends Error {
   constructor(public operation: 'credentials' | 'network' | 'ledger-read' | 'ledger-format' | 'ledger-write' | 'object-create' | 'object-read' | 'object-patch' | 'object-delete', public status?: number) {
@@ -27,18 +29,20 @@ export class HandoffStorage implements QuotaStore {
     this.bucketUrl = `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(bucket)}/o`;
   }
 
-  private async send(url: string, init: RequestInit = {}, retry = false) {
+  private async send(url: string, init: RequestInit = {}, attempts = [5000]) {
     let token;
     try { token = await this.accessToken(); }
     catch { throw new HandoffStorageFailure('credentials'); }
     if (!token) throw new HandoffStorageFailure('credentials');
     const headers = new Headers(init.headers);
     headers.set('Authorization', `Bearer ${token}`);
-    // About one upload in 300 stalled on its first storage call, which normally takes 0.3 s (production
-    // logs, December 2026). Only calls that read a small answer and change nothing (`retry`) get a short
-    // first try and a second one. Writes and downloads keep one try of 5 s: a write whose answer was lost
-    // would be counted or stored twice, and a large body may fairly need the time.
-    const attempts = retry ? READ_ATTEMPTS_MS : [5000];
+    // About one upload in 250 failed on a stalled storage call, which normally takes 0.3 s (production
+    // logs, December 2026). Small reads were given a second try first, and never needed it: every failure
+    // after that was a single 5 s write. So the two writes of an upload are tried twice as well. Both carry
+    // a precondition, so a second try cannot overwrite anything; if the first try did land and only its
+    // answer was lost, the second is refused and the caller starts again. The cost is then one upload
+    // counted twice in the ledger, or one stored copy under a code nobody was given, removed by the
+    // bucket's lifecycle rule. Share downloads and metadata changes keep one try of 5 s.
     for (const [attempt, timeout] of attempts.entries()) {
       try { return await this.request(url, { ...init, headers, signal: AbortSignal.timeout(timeout) }); }
       catch {
@@ -50,7 +54,7 @@ export class HandoffStorage implements QuotaStore {
   }
 
   async read(): Promise<QuotaSnapshot | null> {
-    const response = await this.send(`${this.bucketUrl}/${encodeURIComponent(this.ledgerName)}?fields=generation,metageneration,metadata`, {}, true);
+    const response = await this.send(`${this.bucketUrl}/${encodeURIComponent(this.ledgerName)}?fields=generation,metageneration,metadata`, {}, SMALL_ATTEMPTS_MS);
     if (response.status === 404) { await response.body?.cancel(); return null; }
     if (!response.ok) { await response.body?.cancel(); throw new HandoffStorageFailure('ledger-read', response.status); }
     try {
@@ -66,7 +70,7 @@ export class HandoffStorage implements QuotaStore {
     const response = await this.send(`${this.bucketUrl}/${encodeURIComponent(this.ledgerName)}?${query}`, {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ metadata: { quota: JSON.stringify(state) } }),
-    });
+    }, SMALL_ATTEMPTS_MS);
     await response.body?.cancel();
     if (response.status === 412) return false;
     if (!response.ok) throw new HandoffStorageFailure('ledger-write', response.status);
@@ -81,7 +85,7 @@ export class HandoffStorage implements QuotaStore {
       Buffer.from(bytes), Buffer.from(`\r\n--${boundary}--\r\n`),
     ]);
     const url = this.bucketUrl.replace('/storage/v1/', '/upload/storage/v1/') + '?uploadType=multipart&ifGenerationMatch=0';
-    const response = await this.send(url, { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body });
+    const response = await this.send(url, { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body }, UPLOAD_ATTEMPTS_MS);
     await response.body?.cancel();
     if (response.status === 409 || response.status === 412) return false;
     if (!response.ok) throw new HandoffStorageFailure('object-create', response.status);
@@ -90,7 +94,7 @@ export class HandoffStorage implements QuotaStore {
 
   /** Custom metadata plus preconditions for one object, or null when it does not exist. */
   async metadata(name: string): Promise<{ metadata: Record<string, string>; generation: string; metageneration: string; size: number } | null> {
-    const response = await this.send(`${this.bucketUrl}/${encodeURIComponent(name)}?fields=generation,metageneration,metadata,size`, {}, true);
+    const response = await this.send(`${this.bucketUrl}/${encodeURIComponent(name)}?fields=generation,metageneration,metadata,size`, {}, SMALL_ATTEMPTS_MS);
     if (response.status === 404) { await response.body?.cancel(); return null; }
     if (!response.ok) { await response.body?.cancel(); throw new HandoffStorageFailure('object-read', response.status); }
     const data = await response.json();
