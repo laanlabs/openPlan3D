@@ -1476,7 +1476,7 @@ export const de = {
   "providerError.credentials": "Die Anbieter-URL darf keine Anmeldedaten, keine Abfrageparameter und kein Fragment enthalten. Geben Sie den Schlüssel separat ein.",
   "providerError.chooseUrl": "Wählen Sie die URL Ihres KI-Anbieters. Diese App stellt keinen KI-Proxy bereit.",
   "providerError.key": "Fügen Sie zuerst unter Einstellungen → KI Ihren OpenAI-API-Schlüssel hinzu. Andere Anbieter lassen sich ohne Schlüssel verwenden.",
-  "providerError.responsesModel": "Wählen Sie ein Responses-Modell wie gpt-4.1. GPT-Image- und DALL·E-Modelle können nicht als Responses-Modell verwendet werden.",
+  "providerError.responsesModel": "Wählen Sie ein Responses-Modell wie gpt-6-luna. GPT-Image- und DALL·E-Modelle können nicht als Responses-Modell verwendet werden.",
   "providerError.modelList": "Der Anbieter hat eine nicht unterstützte Modellliste zurückgegeben. Geben Sie eine Modell-ID manuell ein.",
   "providerError.tooLarge": "Die Antwort des Anbieters ist zu groß. Versuchen Sie es mit einer kleineren Ausgabe.",
   "providerError.empty": "Der Anbieter hat eine leere Antwort zurückgegeben.",
