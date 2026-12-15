@@ -1476,7 +1476,7 @@ export const fr = {
   "providerError.credentials": "L’URL du fournisseur ne doit contenir ni identifiants, ni paramètres de requête, ni fragment. Saisissez la clé séparément.",
   "providerError.chooseUrl": "Choisissez l’URL de votre fournisseur d’IA. Cette application n’héberge pas de proxy d’IA.",
   "providerError.key": "Ajoutez d’abord votre clé API OpenAI dans Paramètres → IA. Les fournisseurs personnalisés peuvent être utilisés sans clé.",
-  "providerError.responsesModel": "Choisissez un modèle Responses tel que gpt-4.1. Les modèles GPT Image et DALL·E ne peuvent pas servir de modèle Responses.",
+  "providerError.responsesModel": "Choisissez un modèle Responses tel que gpt-6-luna. Les modèles GPT Image et DALL·E ne peuvent pas servir de modèle Responses.",
   "providerError.modelList": "Le fournisseur a renvoyé une liste de modèles non prise en charge. Saisissez un identifiant de modèle manuellement.",
   "providerError.tooLarge": "La réponse du fournisseur est trop volumineuse. Essayez une taille de sortie plus petite.",
   "providerError.empty": "Le fournisseur a renvoyé une réponse vide.",

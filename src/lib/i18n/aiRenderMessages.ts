@@ -13,7 +13,7 @@ export const aiRenderMessages: Record<string, TranslationKey> = {
   "The provider URL must not contain credentials, a query, or a fragment. Enter the key separately.": "providerError.credentials",
   "Choose your AI provider URL. This app does not host an AI proxy.": "providerError.chooseUrl",
   "Add your OpenAI API key in Settings → AI first. Custom providers can be used without a key.": "providerError.key",
-  "Choose a Responses model such as gpt-4.1. GPT Image and DALL·E models cannot be used as the Responses model.": "providerError.responsesModel",
+  "Choose a Responses model such as gpt-6-luna. GPT Image and DALL·E models cannot be used as the Responses model.": "providerError.responsesModel",
   "The provider returned an unsupported model list. Enter a model ID manually.": "providerError.modelList",
   "The provider response is too large. Try a smaller output.": "providerError.tooLarge",
   "The provider returned an empty response.": "providerError.empty",

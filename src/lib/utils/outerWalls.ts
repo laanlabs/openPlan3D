@@ -47,13 +47,14 @@ function exteriorRanges(walls: Wall[]): Map<Wall, Range[]> {
   const all = () => new Map(walls.map(wall => [wall, [[0, 1]] as Range[]]));
   const polygons = detectRooms(walls).map(room => getRoomPolygon(room, walls)).filter(poly => poly.length >= 3);
   if (!polygons.length) return all();
+  const corners = polygons.flat();
   const result = new Map<Wall, Range[]>();
   for (const wall of walls) {
     const dx = wall.end.x - wall.start.x, dy = wall.end.y - wall.start.y;
     const length = Math.hypot(dx, dy);
     if (length < 1) continue;
     const cuts = [0, 1];
-    for (const point of polygons.flat()) {
+    for (const point of corners) {
       const t = ((point.x - wall.start.x) * dx + (point.y - wall.start.y) * dy) / (length * length);
       const distance = Math.abs((point.x - wall.start.x) * dy - (point.y - wall.start.y) * dx) / length;
       // Match room detection's endpoint snapping tolerance.

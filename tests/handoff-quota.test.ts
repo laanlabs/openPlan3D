@@ -217,7 +217,7 @@ it('round-trips the live ledger wire format without losing its version or counte
   expect(await store.read()).toEqual({ generation: '1788645246013944', metageneration: '1', state });
 });
 
-it('tries a stalled read once more, but never a write or a download', async () => {
+it('tries a stalled read or upload write once more, but never a download or a share change', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   const ledger = { generation: '1', metageneration: '1', metadata: { quota: JSON.stringify(emptyState()) } };
   const transport = vi.fn<typeof fetch>()
@@ -235,11 +235,33 @@ it('tries a stalled read once more, but never a write or a download', async () =
   await expect(store.metadata('shares/ABCDEFGH')).rejects.toMatchObject({ operation: 'network' });
   expect(transport).toHaveBeenCalledTimes(4);
 
-  // A write whose answer was lost may have landed, and a download may need its time: one try each.
+  // The two writes of an upload are tried twice. Both carry a precondition, so the second try is the same request.
+  const previous = { state: emptyState(), generation: '7', metageneration: '3' };
+  for (const [call, expected] of [
+    [() => store.create('inbox/ABCDEFGH.json', new Uint8Array([1])), 'ifGenerationMatch=0'],
+    [() => store.write(previous, emptyState()), 'ifGenerationMatch=7&ifMetagenerationMatch=3'],
+  ] as const) {
+    transport.mockReset();
+    transport.mockRejectedValueOnce(new DOMException('The operation timed out.', 'TimeoutError')).mockResolvedValueOnce(new Response(null, { status: 200 }));
+    expect(await call()).toBe(true);
+    expect(transport).toHaveBeenCalledTimes(2);
+    expect(String(transport.mock.calls[1][0])).toContain(expected);
+    expect(transport.mock.calls[1][0]).toBe(transport.mock.calls[0][0]);
+    expect(transport.mock.calls[1][1]?.body).toBe(transport.mock.calls[0][1]?.body);
+    // The first try landed and only its answer was lost: the second is refused, and the caller starts again.
+    transport.mockReset();
+    transport.mockRejectedValueOnce(new Error('socket hang up')).mockResolvedValueOnce(new Response(null, { status: 412 }));
+    expect(await call()).toBe(false);
+    transport.mockReset(); transport.mockRejectedValue(new Error('socket hang up'));
+    await expect(call()).rejects.toMatchObject({ operation: 'network' });
+    expect(transport).toHaveBeenCalledTimes(2);
+  }
+
+  // A download may need its time, and a share's metadata change or removal is not repeated: one try each.
   for (const call of [
-    () => store.create('inbox/ABCDEFGH.json', new Uint8Array([1])),
-    () => store.write({ state: emptyState(), generation: '1', metageneration: '1' }, emptyState()),
     () => store.get('shares/ABCDEFGH', 10),
+    () => store.patchMetadata('shares/ABCDEFGH', { failures: '1' }, '1'),
+    () => store.remove('shares/ABCDEFGH'),
   ]) {
     transport.mockClear();
     await expect(call()).rejects.toMatchObject({ operation: 'network' });

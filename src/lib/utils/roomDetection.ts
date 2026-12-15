@@ -391,11 +391,40 @@ export function getRoomPolygon(room: Room, walls: Wall[]): Point[] {
   const wallIds = new Set(room.walls);
   if (walls.filter(w => wallIds.has(w.id)).length < 2) return [];
 
-  const edges = splitWallsAtJunctions(walls), faces = detectSplitRooms(edges);
+  const { edges, faces } = wallGraph(walls), copy = (polygon: Point[]) => polygon.map(p => ({ x: p.x, y: p.y }));
   const exact = faces.find(face => face.room.walls.length === wallIds.size && face.room.walls.every(id => wallIds.has(id)));
-  if (exact) return exact.polygon;
+  if (exact) return copy(exact.polygon);
   const key = boundaryKey(edges), saved = key(room), matches = faces.filter(face => key(face.room) === saved);
-  return matches.length === 1 ? matches[0].polygon : polygonFromEdges(room, edges);
+  return matches.length === 1 ? copy(matches[0].polygon) : polygonFromEdges(room, edges);
+}
+
+/** The split edges and traced faces of the walls last asked about.
+ *
+ * Callers ask for one room's outline at a time, usually for every room of a
+ * floor in a row. Building the graph for each call made that cubic in the
+ * number of walls: a floor with 60 rooms froze for seconds on a click (#188).
+ * The remembered graph is used again only when every wall has the same id and
+ * path as before, compared by value, so walls edited in place never get an
+ * old outline. */
+interface WallGraph { ids: string[]; path: Float64Array; edges: Edge[]; faces: RoomFace[] }
+let lastGraph: WallGraph | null = null;
+
+function wallGraph(walls: Wall[]): WallGraph {
+  const path = new Float64Array(walls.length * 6);
+  let same = lastGraph?.ids.length === walls.length;
+  for (let i = 0; i < walls.length; i++) {
+    const w = walls[i], o = i * 6;
+    path[o] = w.start.x; path[o + 1] = w.start.y; path[o + 2] = w.end.x; path[o + 3] = w.end.y;
+    path[o + 4] = w.curvePoint ? w.curvePoint.x : NaN; path[o + 5] = w.curvePoint ? w.curvePoint.y : NaN;
+    if (same) {
+      const before = lastGraph!.path;
+      if (lastGraph!.ids[i] !== w.id) same = false;
+      else for (let k = o; k < o + 6; k++) if (!Object.is(before[k], path[k])) { same = false; break; }
+    }
+  }
+  if (same) return lastGraph!;
+  const edges = splitWallsAtJunctions(walls);
+  return lastGraph = { ids: walls.map(w => w.id), path, edges, faces: detectSplitRooms(edges) };
 }
 
 /**

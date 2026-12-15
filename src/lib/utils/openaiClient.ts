@@ -7,8 +7,11 @@ export interface OpenAIConfig {
 
 export const DEFAULT_OPENAI_BASE_URL = 'https://api.openai.com/v1';
 // Responses needs a text model to call image_generation, not a GPT Image model.
-export const DEFAULT_OPENAI_MODEL = 'gpt-4.1';
-export const OPENAI_MODEL_SUGGESTIONS = ['gpt-4.1', 'gpt-4.1-mini', 'gpt-5.2'];
+// OpenAI shuts down gpt-4.1 and gpt-4.1-mini on January 14, 2027 and names gpt-6-luna as the
+// replacement; it takes image input and has the image_generation tool. A model someone typed is
+// sent as typed, so a saved gpt-4.1 stays until they clear or change it.
+export const DEFAULT_OPENAI_MODEL = 'gpt-6-luna';
+export const OPENAI_MODEL_SUGGESTIONS = ['gpt-6-luna', 'gpt-5.2'];
 
 export function normalizeBaseUrl(value?: string): string {
   const input = value?.trim() || DEFAULT_OPENAI_BASE_URL;
@@ -37,7 +40,7 @@ export function validateOpenAIConfig(config: OpenAIConfig): string {
     throw new Error('Add your OpenAI API key in Settings → AI first. Custom providers can be used without a key.');
   }
   if (new URL(baseUrl).hostname === 'api.openai.com' && /^(gpt-image-|chatgpt-image-|dall-e-)/.test(getEffectiveModel(config))) {
-    throw new Error('Choose a Responses model such as gpt-4.1. GPT Image and DALL·E models cannot be used as the Responses model.');
+    throw new Error('Choose a Responses model such as gpt-6-luna. GPT Image and DALL·E models cannot be used as the Responses model.');
   }
   return baseUrl;
 }

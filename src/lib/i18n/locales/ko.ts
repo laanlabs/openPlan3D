@@ -1476,7 +1476,7 @@ export const ko = {
   "providerError.credentials": "제공업체 URL에는 자격 증명, 쿼리, 프래그먼트를 포함할 수 없습니다. 키는 따로 입력하세요.",
   "providerError.chooseUrl": "AI 제공업체 URL을 지정하세요. 이 앱은 AI 프록시를 제공하지 않습니다.",
   "providerError.key": "먼저 설정 → AI에서 OpenAI API 키를 추가하세요. 사용자 지정 제공업체는 키 없이도 사용할 수 있습니다.",
-  "providerError.responsesModel": "gpt-4.1 같은 Responses 모델을 선택하세요. GPT Image와 DALL·E 모델은 Responses 모델로 사용할 수 없습니다.",
+  "providerError.responsesModel": "gpt-6-luna 같은 Responses 모델을 선택하세요. GPT Image와 DALL·E 모델은 Responses 모델로 사용할 수 없습니다.",
   "providerError.modelList": "제공업체가 지원되지 않는 모델 목록을 반환했습니다. 모델 ID를 직접 입력하세요.",
   "providerError.tooLarge": "제공업체 응답이 너무 큽니다. 출력 크기를 줄여 다시 시도해 보세요.",
   "providerError.empty": "제공업체가 빈 응답을 반환했습니다.",
