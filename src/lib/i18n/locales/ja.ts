@@ -806,6 +806,7 @@ export const ja = {
   "catalogCategories.outdoorLighting": "屋外照明",
   "catalogCategories.pathsLawns": "通路・芝生",
   "catalogCategories.poolSpa": "プール・スパ",
+  "catalogCategories.people": "人物",
   "roomPlanDialog.title": "RoomPlanを読み込む",
   "roomPlanDialog.straighten": "壁をまっすぐにする",
   "roomPlanDialog.straightenHelp": "ほぼ水平・垂直の壁を軸に揃えます",

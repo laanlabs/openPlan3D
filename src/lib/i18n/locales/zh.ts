@@ -806,6 +806,7 @@ export const zh = {
   "catalogCategories.outdoorLighting": "户外照明",
   "catalogCategories.pathsLawns": "小径与草坪",
   "catalogCategories.poolSpa": "泳池与水疗",
+  "catalogCategories.people": "人物",
   "roomPlanDialog.title": "导入RoomPlan",
   "roomPlanDialog.straighten": "拉直墙体",
   "roomPlanDialog.straightenHelp": "将接近水平或垂直的墙体对齐到坐标轴",

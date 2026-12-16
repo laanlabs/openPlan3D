@@ -189,5 +189,12 @@
   "sym_washer_hookup": "洗濯機用水栓",
   "sym_gas_line": "ガス管",
   "imported_object": "認識できないアイテム",
-  "stairs": "読み込んだ階段"
+  "stairs": "読み込んだ階段",
+  "person_man": "男性",
+  "person_woman": "女性",
+  "person_tall": "背の高い大人",
+  "person_short": "背の低い大人",
+  "person_child": "子ども",
+  "person_toddler": "幼児",
+  "person_wheelchair": "車いす利用者"
 }

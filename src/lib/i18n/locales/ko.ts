@@ -806,6 +806,7 @@ export const ko = {
   "catalogCategories.outdoorLighting": "야외 조명",
   "catalogCategories.pathsLawns": "길과 잔디",
   "catalogCategories.poolSpa": "수영장과 스파",
+  "catalogCategories.people": "사람",
   "roomPlanDialog.title": "RoomPlan 가져오기",
   "roomPlanDialog.straighten": "벽 곧게 펴기",
   "roomPlanDialog.straightenHelp": "수평·수직에 가까운 벽을 축에 맞춤",

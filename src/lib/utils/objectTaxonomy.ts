@@ -9,7 +9,7 @@ import { furnitureCatalog, type FurnitureDef } from './furnitureCatalog';
  *
  * `objectKinds` is the complete index: every catalog item and every entourage symbol has a kind.
  * `objectRooms` answers "what goes in a …": every physical item has a room or outdoor area; the
- * 2D-only electrical, plumbing and entourage symbols belong to no room and are found by kind.
+ * 2D-only electrical, plumbing and entourage symbols and the people belong to no room and are found by kind.
  * tests/object-taxonomy.test.ts enforces this, so a new catalog item fails the build until it is placed.
  */
 export interface ObjectHeading {
@@ -59,6 +59,7 @@ export const objectKinds: readonly ObjectHeading[] = [
   { id: 'paths-lawns', label: 'catalogCategories.pathsLawns', furniture: [...lawns, ...paths, 'patio_stone', 'gravel_area', 'driveway', 'deck_patio'] },
   { id: 'pool-spa', label: 'catalogCategories.poolSpa', furniture: pools },
   { id: 'vehicles', label: 'objectBrowse.kind.vehicles', furniture: ['car_sedan', 'car_suv', 'motorcycle', 'bike'] },
+  { id: 'people', label: 'catalogCategories.people', furniture: ['person_man', 'person_woman', 'person_tall', 'person_short', 'person_child', 'person_toddler', 'person_wheelchair'] },
   { id: 'entourage', label: 'entourageLabels.title', furniture: [], symbols: ['person', 'people-pair', 'car-sedan', 'car-suv', 'car-pickup',
     'tree-deciduous', 'tree-conifer', 'shrub', 'hedge', 'potted-plant', 'grass-tuft', 'patio-umbrella'] },
 ];

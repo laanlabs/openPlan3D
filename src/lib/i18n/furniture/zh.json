@@ -189,5 +189,12 @@
  "sym_washer_hookup": "洗衣机接口",
  "sym_gas_line": "燃气管道",
  "imported_object": "未识别的物品",
- "stairs": "导入的楼梯"
+ "stairs": "导入的楼梯",
+ "person_man": "男性",
+ "person_woman": "女性",
+ "person_tall": "高个成人",
+ "person_short": "矮个成人",
+ "person_child": "儿童",
+ "person_toddler": "幼儿",
+ "person_wheelchair": "轮椅使用者"
 }

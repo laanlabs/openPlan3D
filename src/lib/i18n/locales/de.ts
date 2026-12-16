@@ -806,6 +806,7 @@ export const de = {
   "catalogCategories.outdoorLighting": "Außenbeleuchtung",
   "catalogCategories.pathsLawns": "Wege & Rasen",
   "catalogCategories.poolSpa": "Pool & Wellness",
+  "catalogCategories.people": "Personen",
   "roomPlanDialog.title": "RoomPlan importieren",
   "roomPlanDialog.straighten": "Wände begradigen",
   "roomPlanDialog.straightenHelp": "Fast waagerechte oder senkrechte Wände an den Achsen ausrichten",
