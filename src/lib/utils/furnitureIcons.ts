@@ -3,7 +3,7 @@
  * Each function draws within a normalized rect: (-w/2, -d/2) to (w/2, d/2)
  * where w = width*zoom, d = depth*zoom. Context is already translated & rotated.
  */
-
+import { figureIconDrawers } from './peopleFigures';
 type DrawFn = (ctx: CanvasRenderingContext2D, w: number, d: number, color: string) => void;
 
 // Opaque backing of symbol plates. White everywhere except the editor's dark canvas; set on every drawFurnitureIcon call.
@@ -1004,8 +1004,7 @@ export function drawFurnitureIcon(
   ctx.fillStyle = color + '60';
   ctx.strokeStyle = strokeColor;
   ctx.lineWidth = 1;
-
-  const drawer = iconDrawers[catalogId];
+  const drawer = iconDrawers[catalogId] ?? figureIconDrawers[catalogId];
   if (drawer) {
     drawer(ctx, w, d, color);
   } else {

@@ -38,6 +38,7 @@ accepted file formats so an assistant can write or edit a plan you open with Imp
 - **Categorized catalog** for living room, bedroom, kitchen, bathroom, dining, office, outdoor, and more — see the [catalog source](src/lib/utils/furnitureCatalog.ts) for the current inventory
 - Drag-and-drop placement with rotation, resizing, and snapping
 - Full **3D models** rendered in the 3D view
+- **People** in several sizes (adults, a child, a toddler, a wheelchair user) to show scale in 2D and 3D
 
 ### 🏠 3D View
 - **Real-time 3D preview** — Toggle with `Tab`
