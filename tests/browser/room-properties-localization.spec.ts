@@ -26,7 +26,7 @@ test('Portuguese room properties retain names, geometry and material IDs', async
   const name = panel.getByRole('textbox', { name: 'Nome do ambiente', exact: true });
   await expect(name).toHaveValue('Original {name}');
   await panel.getByRole('combobox', { name: 'Tipo de ambiente', exact: true }).selectOption('bedroom');
-  await expect(name).toHaveValue('Quarto'); // The room takes the type's name as the menu words it.
+  await expect(name).toHaveValue('Original {name}'); // A name the user wrote stays; the type is stored beside it (#174).
   await name.fill('Meu {name} ambiente'); await name.press('Tab');
   await panel.getByRole('combobox', { name: 'Categoria', exact: true }).selectOption('outdoor');
   await panel.getByRole('button', { name: 'Carvalho claro', exact: true }).click();
@@ -42,7 +42,8 @@ test('Portuguese room properties retain names, geometry and material IDs', async
   expect(restored.rooms.find((candidate: any) => candidate.id === room.id)?.floorOpening).toBe(false);
 
   const details = page.getByRole('region', { name: 'Detalhes do item', exact: true });
-  await details.getByRole('combobox', { name: 'Uso do ambiente', exact: true }).selectOption({ label: 'Despensa' });
+  await expect(details.getByRole('combobox', { name: 'Uso do ambiente', exact: true })).toHaveCount(0);
+  await panel.getByRole('combobox', { name: 'Tipo de ambiente', exact: true }).selectOption('pantry');
   const ceiling = details.getByRole('spinbutton', { name: 'Pé-direito do ambiente (cm)', exact: true });
   await ceiling.fill('275.5'); await ceiling.press('Tab');
   const metadata = await exported();

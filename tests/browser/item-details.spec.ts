@@ -136,7 +136,8 @@ for (const width of [1440, 390]) test(`item metadata and optimized photos surviv
   await addPhoto(page); await expect(panel).toContainText('Item photos (2)');
   await expect(panel).toContainText('large-item-photo.jpg');
   await page.getByRole('button', { name: `Select room ${original.floors[0].rooms[0].name}`, exact: true }).click();
-  await expect(page.getByRole('combobox', { name: 'Room use', exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Room Type', exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Room use', exact: true })).toHaveCount(0);
   await elementRow(page, 'furniture', 'Armchair').click();
   await expect(notes).toHaveValue('Chosen on the web');
   await expect(page.getByRole('spinbutton', { name: 'Item cost', exact: true })).toHaveValue('123.456');
@@ -200,7 +201,7 @@ for (const locale of ['en', 'pt']) test(`${locale}: room, wall and opening metad
   await page.getByRole('button', { name: `${tr('Select room', 'Selecionar ambiente')} ${source.floors[0].rooms[0].name}`, exact: true }).click();
   await fill(page, tr('Item notes', 'Notas do item'), 'Web room update');
   await fill(page, tr('Room ceiling height (cm)', 'Pé-direito do ambiente (cm)'), '297.625', true);
-  await page.getByRole('combobox', { name: tr('Room use', 'Uso do ambiente'), exact: true }).selectOption('office');
+  await page.getByRole('combobox', { name: tr('Room Type', 'Tipo de ambiente'), exact: true }).selectOption('office');
   await elementRow(page, 'walls', 0).click();
   await expect(page.getByRole('combobox', { name: tr('Construction material', 'Material de construção'), exact: true })).toHaveValue('concrete');
   await page.getByRole('combobox', { name: tr('Construction material', 'Material de construção'), exact: true }).selectOption({ label: tr('Wood', 'Madeira') });

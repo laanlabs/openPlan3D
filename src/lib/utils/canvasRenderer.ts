@@ -12,7 +12,7 @@ import { bifoldPoints } from './doorSymbol';
  */
 import type { Point, Wall, Door, Window as Win, FurnitureItem, Stair, Column, Floor, Annotation } from '$lib/models/types';
 import type { Room } from '$lib/models/types';
-import { roomTypeOfName, type RoomTypeKey } from '$lib/i18n/roomTypeNames';
+import { roomTypeOf, type RoomTypeKey } from '$lib/i18n/roomTypeNames';
 import type { CanvasState } from '$lib/utils/canvasInteraction';
 import { paletteOf } from '$lib/utils/canvasPalette';
 import type { ProjectSettings } from '$lib/stores/settings';
@@ -1387,7 +1387,7 @@ export function getRoomFill(room: Room, index: number): string {
     const b = parseInt(hex.substring(4, 6), 16);
     return `rgba(${r}, ${g}, ${b}, ${solid ? 0.45 : 0.12})`;
   }
-  return ROOM_FILLS_BY_TYPE[roomTypeOfName(room.name) ?? 'pantry'] ?? ROOM_FILLS_DEFAULT[index % ROOM_FILLS_DEFAULT.length];
+  return ROOM_FILLS_BY_TYPE[roomTypeOf(room) ?? 'pantry'] ?? ROOM_FILLS_DEFAULT[index % ROOM_FILLS_DEFAULT.length];
 }
 
 type FloorPatternType = 'wood' | 'tile' | 'stone' | 'none';
@@ -1422,7 +1422,7 @@ export function drawRoomFloorPattern(cs: CanvasState, room: Room, screenPoly: Po
     }
   }
 
-  const pattern = ROOM_FLOOR_PATTERN[roomTypeOfName(room.name) ?? 'pantry'] ?? 'wood';
+  const pattern = ROOM_FLOOR_PATTERN[roomTypeOf(room) ?? 'pantry'] ?? 'wood';
   if (pattern === 'none' || zoom < 0.3) return;
 
   ctx.save();

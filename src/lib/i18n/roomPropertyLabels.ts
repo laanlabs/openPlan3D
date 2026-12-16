@@ -1,19 +1,5 @@
 import type { TranslationKey } from './index';
 
-export const roomTypeLabels: Record<string, TranslationKey> = {
-  "living": "roomTypeLabel.living",
-  "bedroom": "roomTypeLabel.bedroom",
-  "kitchen": "roomTypeLabel.kitchen",
-  "bathroom": "roomTypeLabel.bathroom",
-  "dining": "roomTypeLabel.dining",
-  "office": "roomTypeLabel.office",
-  "hallway": "roomTypeLabel.hallway",
-  "closet": "roomTypeLabel.closet",
-  "laundry": "roomTypeLabel.laundry",
-  "garage": "roomTypeLabel.garage",
-  "custom": "roomTypeLabel.custom"
-};
-
 export const roomColorLabels: Record<string, TranslationKey> = {
   "White": "roomColorLabel.0",
   "Cream": "roomColorLabel.1",

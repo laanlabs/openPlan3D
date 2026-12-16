@@ -45,6 +45,16 @@ export function roomTypeOfName(name: string | null | undefined): RoomTypeKey | n
   return byName.get((name ?? '').trim().toLowerCase()) ?? null;
 }
 
+/**
+ * The type of a room: the one chosen for it (`details.roomType`, which also travels to the native
+ * app), else the type it is named after. One answer for the Type menu, the tint, the floor pattern
+ * and interchange files.
+ */
+export function roomTypeOf(room: { name?: string | null; details?: { roomType?: string | null } | null }): RoomTypeKey | null {
+  const chosen = room.details?.roomType;
+  return isRoomTypeKey(chosen) ? chosen : roomTypeOfName(room.name);
+}
+
 /** The name a room of this type is given in one language. */
 export function roomTypeNameIn(language: Locale, type: RoomTypeKey): string {
   return translate(language, ROOM_TYPE_NAME_KEYS[type]);
