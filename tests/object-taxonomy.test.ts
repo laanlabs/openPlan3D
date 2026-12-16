@@ -15,9 +15,10 @@ describe('object taxonomy', () => {
     expect(catalogIds.filter(id => !kinds.has(id))).toEqual([]);
   });
 
-  it('gives every physical item a room or outdoor area', () => {
+  it('gives every physical item a room or outdoor area, except people, who belong to no room', () => {
     const rooms = listedIn([...objectRooms]);
-    expect(furnitureCatalog.filter(item => !item.symbol && !rooms.has(item.id)).map(item => item.id)).toEqual([]);
+    expect(furnitureCatalog.filter(item => !item.symbol && item.category !== 'People' && !rooms.has(item.id)).map(item => item.id)).toEqual([]);
+    expect(furnitureCatalog.filter(item => item.category === 'People' && rooms.has(item.id))).toEqual([]);
   });
 
   it('lists every entourage symbol under exactly one kind', () => {

@@ -189,5 +189,12 @@
   "sym_washer_hookup": "세탁기 연결구",
   "sym_gas_line": "가스관",
   "imported_object": "인식되지 않은 항목",
-  "stairs": "가져온 계단"
+  "stairs": "가져온 계단",
+  "person_man": "남성",
+  "person_woman": "여성",
+  "person_tall": "키 큰 성인",
+  "person_short": "키 작은 성인",
+  "person_child": "어린이",
+  "person_toddler": "유아",
+  "person_wheelchair": "휠체어 사용자"
 }

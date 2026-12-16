@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getModelFile } from '$lib/utils/furnitureModelFiles';
+  import { isFigure } from '$lib/utils/peopleFigures';
   import { resolvedTheme } from '$lib/stores/theme';
   import { canvasPalette } from '$lib/utils/canvasPalette';
 
@@ -18,12 +19,13 @@
     const load = async () => {
       if (started) return;
       started = true;
-      if (!file) return;
+      const drawn = !file && isFigure(catalogId);
+      if (!file && !drawn) return;
       try {
         // Three.js and model bytes are needed only for visible catalog previews.
-        const { generateThumbnail } = await import('$lib/utils/furnitureThumbnails');
+        const { generateThumbnail, generateDrawnThumbnail } = await import('$lib/utils/furnitureThumbnails');
         if (disposed) return;
-        const result = await generateThumbnail(file);
+        const result = file ? await generateThumbnail(file) : await generateDrawnThumbnail(catalogId);
         if (!disposed) src = result;
       } catch { /* Keep the usable color placeholder if a preview cannot load. */ }
     };

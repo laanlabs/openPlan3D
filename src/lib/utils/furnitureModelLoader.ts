@@ -1,6 +1,6 @@
 /** Lazy GLB furniture with an immediate procedural fallback. */
 import * as THREE from 'three';
-import { createFurnitureModel } from './furnitureModels3d';
+import { createProceduralModel } from './peopleModels3d';
 import { getCatalogItem, type FurnitureDef } from './furnitureCatalog';
 import type { FurnitureItem, Project } from '$lib/models/types';
 import { getModelFile } from './furnitureModelFiles';
@@ -57,7 +57,7 @@ export function createFurnitureModelWithGLB(
 ): THREE.Group {
   const container = new THREE.Group();
   container.name = `furniture_${catalogId}`;
-  const procedural = createFurnitureModel(catalogId, def);
+  const procedural = createProceduralModel(catalogId, def);
   applyAppearance(procedural, appearance, false);
   container.add(procedural);
   const file = getModelFile(catalogId);
@@ -84,7 +84,7 @@ function createProjectFurniture(item: FurnitureItem, def: FurnitureDef, project?
   const container = new THREE.Group();
   container.name = `furniture_${item.customModelId}`;
   const appearance = { color: item.color, material: item.material, depthOffset: depth };
-  const fallback = createFurnitureModel(item.catalogId, def);
+  const fallback = createProceduralModel(item.catalogId, def);
   applyAppearance(fallback, appearance, false); container.add(fallback);
   if (!project) return container;
   void import('$lib/services/customModelResources').then(async ({ acquireCustomModel }) => {

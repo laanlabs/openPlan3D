@@ -229,6 +229,15 @@ export const furnitureCatalog: FurnitureDef[] = [
   { id: 'statue', name: 'Garden Statue', category: 'Garden Structures', icon: '🗿', color: '#d6d3d1', width: 40, depth: 40, height: 120 },
   { id: 'mailbox', name: 'Mailbox', category: 'Garden Structures', icon: '📫', color: '#1e293b', width: 30, depth: 20, height: 110 },
 
+  // People: scale figures drawn by the app (peopleFigures.ts)
+  { id: 'person_man', name: 'Man', category: 'People', icon: '🧍', color: '#94a3b8', width: 52, depth: 30, height: 178 },
+  { id: 'person_woman', name: 'Woman', category: 'People', icon: '🧍', color: '#94a3b8', width: 46, depth: 28, height: 165 },
+  { id: 'person_tall', name: 'Tall Adult', category: 'People', icon: '🧍', color: '#94a3b8', width: 56, depth: 32, height: 195 },
+  { id: 'person_short', name: 'Short Adult', category: 'People', icon: '🧍', color: '#94a3b8', width: 44, depth: 27, height: 152 },
+  { id: 'person_child', name: 'Child', category: 'People', icon: '🧒', color: '#94a3b8', width: 34, depth: 22, height: 128 },
+  { id: 'person_toddler', name: 'Toddler', category: 'People', icon: '👶', color: '#94a3b8', width: 26, depth: 18, height: 90 },
+  { id: 'person_wheelchair', name: 'Wheelchair User', category: 'People', icon: '🧑‍🦽', color: '#94a3b8', width: 70, depth: 120, height: 135 },
+
   // Electrical Symbols (2D only)
   { id: 'sym_outlet', name: 'Power Outlet', category: 'Electrical', icon: '🔌', color: '#2563eb', width: 15, depth: 15, height: 0, symbol: true },
   { id: 'sym_switch', name: 'Light Switch', category: 'Electrical', icon: '🔘', color: '#2563eb', width: 15, depth: 15, height: 0, symbol: true },

@@ -189,5 +189,12 @@
   "sym_washer_hookup": "Waschmaschinenanschluss",
   "sym_gas_line": "Gasleitung",
   "imported_object": "Nicht erkanntes Objekt",
-  "stairs": "Importierte Treppe"
+  "stairs": "Importierte Treppe",
+  "person_man": "Mann",
+  "person_woman": "Frau",
+  "person_tall": "Große Person",
+  "person_short": "Kleine Person",
+  "person_child": "Kind",
+  "person_toddler": "Kleinkind",
+  "person_wheelchair": "Person im Rollstuhl"
 }

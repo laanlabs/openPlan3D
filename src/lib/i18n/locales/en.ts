@@ -806,6 +806,7 @@ export const en = {
   "catalogCategories.outdoorLighting": "Outdoor Lighting",
   "catalogCategories.pathsLawns": "Paths & Lawns",
   "catalogCategories.poolSpa": "Pool & Spa",
+  "catalogCategories.people": "People",
   "roomPlanDialog.title": "Import RoomPlan",
   "roomPlanDialog.straighten": "Straighten walls",
   "roomPlanDialog.straightenHelp": "Snap near-horizontal/vertical walls to axis",

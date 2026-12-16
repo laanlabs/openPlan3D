@@ -40,7 +40,20 @@ export function getThumbnail(file: string): string | null {
   return cache.get(file) ?? null;
 }
 
-export async function generateThumbnail(file: string): Promise<string | null> {
+export function generateThumbnail(file: string): Promise<string | null> {
+  return renderThumbnail(file, () => loadCatalogModel(file));
+}
+
+/** Preview of an item the app draws itself (a scale figure), from the same model the 3D view shows. */
+export function generateDrawnThumbnail(catalogId: string): Promise<string | null> {
+  return renderThumbnail(`drawn:${catalogId}`, async () => {
+    const [{ createProceduralModel }, { getCatalogItem }] = await Promise.all([import('./peopleModels3d'), import('./furnitureCatalog')]);
+    const def = getCatalogItem(catalogId);
+    return def ? createProceduralModel(catalogId, def) : null;
+  });
+}
+
+async function renderThumbnail(file: string, load: () => Promise<THREE.Group | null>): Promise<string | null> {
   if (cache.has(file)) return cache.get(file)!;
   if (pending.has(file)) return pending.get(file)!;
 
@@ -48,7 +61,7 @@ export async function generateThumbnail(file: string): Promise<string | null> {
     let model: THREE.Group | null = null;
     try {
       ensureRenderer();
-      model = await loadCatalogModel(file);
+      model = await load();
       if (!model) return null;
 
       // Clear scene of previous models (keep lights)

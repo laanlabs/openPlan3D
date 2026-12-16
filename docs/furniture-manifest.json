@@ -2519,6 +2519,97 @@
       "model": null
     },
     {
+      "id": "person_man",
+      "name": "Man",
+      "category": "People",
+      "dimensionsCm": {
+        "width": 52,
+        "depth": 30,
+        "height": 178
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "person_woman",
+      "name": "Woman",
+      "category": "People",
+      "dimensionsCm": {
+        "width": 46,
+        "depth": 28,
+        "height": 165
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "person_tall",
+      "name": "Tall Adult",
+      "category": "People",
+      "dimensionsCm": {
+        "width": 56,
+        "depth": 32,
+        "height": 195
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "person_short",
+      "name": "Short Adult",
+      "category": "People",
+      "dimensionsCm": {
+        "width": 44,
+        "depth": 27,
+        "height": 152
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "person_child",
+      "name": "Child",
+      "category": "People",
+      "dimensionsCm": {
+        "width": 34,
+        "depth": 22,
+        "height": 128
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "person_toddler",
+      "name": "Toddler",
+      "category": "People",
+      "dimensionsCm": {
+        "width": 26,
+        "depth": 18,
+        "height": 90
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "person_wheelchair",
+      "name": "Wheelchair User",
+      "category": "People",
+      "dimensionsCm": {
+        "width": 70,
+        "depth": 120,
+        "height": 135
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
       "id": "sym_outlet",
       "name": "Power Outlet",
       "category": "Electrical",

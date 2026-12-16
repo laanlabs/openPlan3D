@@ -806,6 +806,7 @@ export const pt = {
   "catalogCategories.outdoorLighting": "Iluminação externa",
   "catalogCategories.pathsLawns": "Caminhos e gramados",
   "catalogCategories.poolSpa": "Piscinas e spas",
+  "catalogCategories.people": "Pessoas",
   "roomPlanDialog.title": "Importar RoomPlan",
   "roomPlanDialog.straighten": "Alinhar paredes",
   "roomPlanDialog.straightenHelp": "Alinhar aos eixos as paredes quase horizontais ou verticais",
