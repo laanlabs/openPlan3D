@@ -1,5 +1,3 @@
-import { translate, type Locale } from '$lib/i18n';
-import { languages } from '$lib/i18n/languages';
 import { roomTypeOf, roomTypeOfName, type RoomTypeKey } from '$lib/i18n/roomTypeNames';
 import type { ItemDetails, Room } from '$lib/models/types';
 
@@ -11,10 +9,16 @@ export const ROOM_TYPE_CHOICES: readonly { type: RoomTypeKey; icon: string }[] =
   { type: 'pantry', icon: '🥫' }, { type: 'laundryRoom', icon: '🧺' }, { type: 'garage', icon: '🚗' },
 ];
 
-const madeUp = languages.map(language => {
-  const [before, after] = translate(language.code as Locale, 'defaultNames.room', { number: '\u0000' }).split('\u0000');
-  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`^${escape(before ?? '')}\\d+${escape(after ?? '')}$`, 'i');
+/**
+ * "Room {number}" as every interface language words it (`defaultNames.room`; a test keeps this list
+ * equal to the locale files). Written out because a language's texts load only when it is chosen,
+ * and a plan may hold names made in another language.
+ */
+export const DEFAULT_ROOM_NAMES = ['Room {number}', 'Ambiente {number}', 'Raum {number}', 'Pièce {number}', 'Habitación {number}', '部屋{number}', '방 {number}', '房间{number}'];
+
+const madeUp = DEFAULT_ROOM_NAMES.map(pattern => {
+  const [before, after] = pattern.split('{number}').map(text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return new RegExp(`^${before}\\d+${after}$`, 'i');
 });
 
 /** A name the user did not write: empty, "Room 3" in any interface language, or the name of a type. */

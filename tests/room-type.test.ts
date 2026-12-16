@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ROOM_TYPE_NAMES, roomTypeOf } from '../src/lib/i18n/roomTypeNames';
 import { ROOM_TYPES } from '../src/lib/utils/itemDetails';
-import { isMadeUpRoomName, ROOM_TYPE_CHOICES, roomTypeUpdate } from '../src/lib/utils/roomType';
+import { translate, type Locale } from '../src/lib/i18n';
+import { languages } from '../src/lib/i18n/languages';
+import { DEFAULT_ROOM_NAMES, isMadeUpRoomName, ROOM_TYPE_CHOICES, roomTypeUpdate } from '../src/lib/utils/roomType';
 
 const nameOf = (type: string) => `<${type}>`;
 
@@ -21,8 +23,15 @@ describe('one room type (#174, point 3)', () => {
     expect(roomTypeOf({ name: 'toString' })).toBeNull();
   });
 
+  it('knows the default room name of every interface language', () => {
+    // The raw wording, placeholder included: a number passed as the variable comes back in its place.
+    const worded = languages.map(language => translate(language.code as Locale, 'defaultNames.room', { number: '{number}' }));
+    expect([...DEFAULT_ROOM_NAMES].sort()).toEqual([...new Set(worded)].sort());
+    expect(worded.length).toBe(8);
+  });
+
   it('tells a name the editor made up from one the user wrote', () => {
-    for (const name of ['', '  ', 'Room 3', 'room 12', 'Raum 3', 'Ambiente 4', 'Bedroom', 'Schlafzimmer', '寝室']) expect(isMadeUpRoomName(name), name).toBe(true);
+    for (const name of ['', '  ', 'Room 3', 'room 12', 'Raum 3', 'Ambiente 4', 'Pièce 2', 'Habitación 10', '部屋1', '방 7', '房间2', 'Bedroom', 'Schlafzimmer', '寝室']) expect(isMadeUpRoomName(name), name).toBe(true);
     for (const name of ['Kitchen & Dining', 'Room', 'Room 3b', 'Anna', 'Bedroom 2']) expect(isMadeUpRoomName(name), name).toBe(false);
   });
 
