@@ -123,12 +123,6 @@
     <p class="text-xs text-gray-500">{$t('itemDetails.materialHelp')}</p>
   {/if}
   {#if target.kind === 'rooms'}
-    <label class="block text-xs text-gray-600">{$t('itemDetails.use')}
-      <select value={details.roomType ?? ''} onchange={e => save({ roomType: e.currentTarget.value || null })} class="mt-1 w-full rounded border border-gray-300 px-2 py-1.5 text-sm">
-        <option value="">{$t('itemDetails.unspecified')}</option>
-        {#each ROOM_TYPES as value}<option {value}>{$t(itemDetailLabels[value])}</option>{/each}
-      </select>
-    </label>
     <label class="block text-xs text-gray-600">{$t('itemDetails.ceiling')} ({imperial ? 'in' : 'cm'})
       <input type="number" min="0" step="any" placeholder={$t('itemDetails.default')} value={details.ceilingHeight == null ? '' : details.ceilingHeight / (imperial ? 2.54 : 1)} oninput={e => optionalNumber(e, 'ceilingHeight')} onblur={e => optionalNumber(e, 'ceilingHeight')} class="mt-1 w-full rounded border border-gray-300 px-2 py-1.5 text-sm" />
     </label>

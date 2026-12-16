@@ -330,9 +330,12 @@ bar count updates as you draw. A room gets a label with its name and area.
 - **Name a room:** double-click inside it and type, or select it and use **Room
   Properties → Room Name**. Right-click → **Rename Room** does the same.
 - **Room Type** (Living Room, Bedroom, Kitchen, Bathroom, Dining Room, Office,
-  Hallway, Closet, Laundry, Garage, Custom) fills in the matching **Room
-  Name**; Custom keeps whatever you typed. **Category** (Indoor, Outdoor,
-  Garage, Utility) groups the area totals.
+  Hallway, Entryway, Closet, Pantry, Laundry, Garage, Custom) is the one place
+  that says what a room is. It sets the room's tint and floor pattern and
+  travels to the iPhone app. A room you have not named yourself ("Room 3", or
+  one still named after a type) also takes the type's name; a name you typed
+  stays. Custom means no type. **Category** (Indoor, Outdoor, Garage, Utility)
+  decides which total the room's area is added to in the Area Summary.
 - **Room Color** offers presets (White, Cream, Beige, Light Gray, Warm Gray,
   Sage Green, Light Blue, Blush Pink, Lavender, Butter Yellow) and a custom
   colour. **Floor Material** is grouped into Plain (Solid Color), Wood (Light
@@ -729,7 +732,7 @@ backups and project packages. See
 
 Below the properties of a wall, room, door, window or furniture item, **Item
 details** stores **Item notes**, **Item cost**, **Construction material**,
-**Room use**, **Room ceiling height** and **Item photos** (**Add photo**: "JPG
+**Room ceiling height** and **Item photos** (**Add photo**: "JPG
 or PNG, up to 8 MiB and 24 megapixels. Large photos become resized copies up to
 1600 pixels. No uploads."). These travel in project packages to the iPhone app
 and to assistant shares. **Retained attachments** lists files kept from an
