@@ -74,7 +74,9 @@
   import { isTracingImageType } from '$lib/utils/tracingImage';
   import { addFitPoint, backgroundContains, drawFitMarkers, fitBackgroundToPoints, FIT_POINT_COUNT } from '$lib/utils/backgroundImageFit';
   import BackgroundFitBar from './BackgroundFitBar.svelte';
-  import { findRoomLabelAt as _findRoomLabelAt, positionOnWall, findWallAt as _findWallAt, findHandleAt as _findHandleAt, findFurnitureAt as _findFurnitureAt, findColumnAt as _findColumnAt, findStairAt as _findStairAt, findDoorAt as _findDoorAt, findWindowAt as _findWindowAt, findRoomAt as _findRoomAt, hitTestMeasurement as _hitTestMeasurement, hitTestAnnotation as _hitTestAnnotation, hitTestTextAnnotation as _hitTestTextAnnotation, findEntourageAt } from '$lib/utils/hitTesting';
+  import { positionOnWall, findEntourageAt } from '$lib/utils/hitTesting';
+  import type { DimensionLine, Editor2D, HandleType } from '$lib/utils/editor2d/context';
+  import { findRoomAt, findColumnAt, findStairAt, findFurnitureAt, findDoorAt, findWindowAt, findWallAt, findRoomLabelAt, hitTestMeasurement, hitTestTextAnnotation, hitTestAnnotation, findHandleAt, auxiliaryAt } from '$lib/utils/editor2d/hitTest';
 
   let canvas: HTMLCanvasElement;
   let ctx: CanvasRenderingContext2D;
@@ -195,7 +197,6 @@
   let selectedAnnotationId: string | null = $state(null);
   let editingDimensionId: string | null = $state(null);
   let dimensionLabel = $state('');
-  type DimensionLine = { x1: number; y1: number; x2: number; y2: number };
   /**
    * A press on a measurement or dimension. An end handle moves that point; the line itself moves
    * a measurement, or sets how far a dimension's line sits from the points it measures.
@@ -239,17 +240,6 @@
     removeElement(id);
     clearAuxiliarySelection();
     markDirty();
-  }
-
-  /** The measurement, text note or dimension under a point, in the order a click picks them. */
-  function auxiliaryAt(wp: Point): { kind: 'measurement' | 'text' | 'annotation'; id: string } | null {
-    if (!currentFloor) return null;
-    const measurement = hitTestMeasurement(wp, currentFloor);
-    if (measurement) return { kind: 'measurement', id: measurement };
-    const note = hitTestTextAnnotation(wp, currentFloor);
-    if (note) return { kind: 'text', id: note };
-    const dimension = hitTestAnnotation(wp, currentFloor);
-    return dimension ? { kind: 'annotation', id: dimension } : null;
   }
 
   // Text annotation tool
@@ -366,7 +356,6 @@
   let dragPreview: { x: number; y: number; type: string; width: number; depth: number } | null = $state(null);
 
   // Resize/rotate handle drag state
-  type HandleType = 'resize-tl' | 'resize-tr' | 'resize-bl' | 'resize-br' | 'resize-t' | 'resize-b' | 'resize-l' | 'resize-r' | 'rotate';
   let draggingHandle = $state<HandleType | null>(null);
   let handleOrigScale: { x: number; y: number } = { x: 1, y: 1 };
   let handleOrigRotation: number = 0;
@@ -918,10 +907,6 @@
     _drawPersistedMeasurements(getCS(), floor, selectedMeasurementId, dimSettings);
   }
 
-  function hitTestMeasurement(wp: Point, floor: Floor): string | null {
-    return layerVis.measurements ? _hitTestMeasurement(wp, floor, zoom) : null;
-  }
-
   function drawAnnotation(a: Annotation, selected: boolean) {
     _drawAnnotation(getCS(), a, selected, dimSettings);
   }
@@ -985,16 +970,8 @@
     }
   }
 
-  function hitTestAnnotation(wp: Point, floor: Floor): string | null {
-    return layerVis.annotations ? _hitTestAnnotation(wp, floor, zoom) : null;
-  }
-
   function drawTextAnnotations(floor: Floor) {
     _drawTextAnnotations(getCS(), floor, selectedTextAnnotationId, currentSelectedId);
-  }
-
-  function hitTestTextAnnotation(wp: Point, floor: Floor): string | null {
-    return layerVis.textAnnotations ? _hitTestTextAnnotation(wp, floor, ctx, zoom) : null;
   }
 
   function drawWallJoints(floor: Floor, selId: string | null) {
@@ -1412,7 +1389,7 @@
           const fBottom = fy + fd / 2;
           
           // Find which room the furniture is in
-          const furnitureRoom = findRoomAt(selFurniture.position);
+          const furnitureRoom = findRoomAt(ed, selFurniture.position);
           
           // Collect all dimension lines (wall + furniture distances)
           type DimLine = { label: string; from: Point; to: Point; color: string; dir: 'left' | 'right' | 'top' | 'bottom' };
@@ -2302,55 +2279,6 @@
     markDirty();
   }
 
-  // ── Hit-testing wrappers (delegating to hitTesting.ts) ──────────────
-
-  function findWallAt(p: Point): Wall | null {
-    if (!currentFloor) return null;
-    return _findWallAt(p, currentFloor.walls, zoom);
-  }
-
-  function findHandleAt(p: Point): HandleType | null {
-    if (!currentFloor) return null;
-    return _findHandleAt(p, currentSelectedId, currentFloor.furniture, zoom);
-  }
-
-  function findFurnitureAt(p: Point): FurnitureItem | null {
-    if (!currentFloor) return null;
-    return _findFurnitureAt(p, currentFloor.furniture);
-  }
-
-  function findColumnAt(p: Point): Column | null {
-    if (!currentFloor) return null;
-    return _findColumnAt(p, currentFloor.columns);
-  }
-
-  function findStairAt(p: Point): Stair | null {
-    if (!currentFloor) return null;
-    return _findStairAt(p, currentFloor.stairs);
-  }
-
-  function findDoorAt(p: Point): Door | null {
-    if (!currentFloor) return null;
-    return _findDoorAt(p, currentFloor.doors, currentFloor.walls, zoom);
-  }
-
-  function findWindowAt(p: Point): Win | null {
-    if (!currentFloor) return null;
-    return _findWindowAt(p, currentFloor.windows, currentFloor.walls, zoom);
-  }
-
-  function findRoomLabelAt(p: Point): Room | null {
-    if (!currentFloor || !showRoomLabels) return null;
-    return _findRoomLabelAt(p, detectedRooms, currentFloor.walls, zoom, roomPolygons);
-  }
-
-  function findRoomAt(p: Point): Room | null {
-    if (!currentFloor) return null;
-    return _findRoomAt(p, detectedRooms, currentFloor.walls, roomPolygons);
-  }
-
-  // pointInPolygon, pointToSegmentDist, positionOnWall imported from hitTesting.ts
-
   /** True while a press that began on the canvas is still in progress. */
   let canvasGestureActive = false;
   let canvasPressPosition: Point = { x: 0, y: 0 };
@@ -2383,10 +2311,10 @@
   function lookSelectAt(e: MouseEvent) {
     if (!currentFloor) return;
     const wp = pointerWorld(e);
-    const hit = findColumnAt(wp) || findStairAt(wp) || findFurnitureAt(wp) ||
+    const hit = findColumnAt(ed, wp) || findStairAt(ed, wp) || findFurnitureAt(ed, wp) ||
       findEntourageAt(wp, currentFloor.entourage, d => entourageAspect(d, customEntourageDefs)) ||
-      findDoorAt(wp) || findWindowAt(wp) || findWallAt(wp);
-    const room = hit ? null : findRoomLabelAt(wp) ?? findRoomAt(wp);
+      findDoorAt(ed, wp) || findWindowAt(ed, wp) || findWallAt(ed, wp);
+    const room = hit ? null : findRoomLabelAt(ed, wp) ?? findRoomAt(ed, wp);
     clearAuxiliarySelection();
     northArrowSelected.set(false);
     selectedElementIds.set(new Set());
@@ -2438,17 +2366,17 @@
     if (e.button === 0 && e.shiftKey && currentTool === 'select' && currentFloor && !spaceDown && !$panMode && !looking) {
       const rect = canvas.getBoundingClientRect();
       const wp = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
-      const measurement = hitTestMeasurement(wp, currentFloor);
-      const note = measurement ? null : hitTestTextAnnotation(wp, currentFloor);
-      const dimension = measurement || note ? null : hitTestAnnotation(wp, currentFloor);
+      const measurement = hitTestMeasurement(ed, wp, currentFloor);
+      const note = measurement ? null : hitTestTextAnnotation(ed, wp, currentFloor);
+      const dimension = measurement || note ? null : hitTestAnnotation(ed, wp, currentFloor);
       const id = measurement || note || dimension;
       if (id) {
         selectAnnotationTarget(measurement ? 'measurement' : note ? 'text' : 'annotation', id, e, wp);
         return;
       }
-      const object = findColumnAt(wp) || findStairAt(wp) || findFurnitureAt(wp) ||
+      const object = findColumnAt(ed, wp) || findStairAt(ed, wp) || findFurnitureAt(ed, wp) ||
         findEntourageAt(wp, currentFloor.entourage, d => entourageAspect(d, customEntourageDefs)) ||
-        findDoorAt(wp) || findWindowAt(wp) || findWallAt(wp);
+        findDoorAt(ed, wp) || findWindowAt(ed, wp) || findWallAt(ed, wp);
       if (object) {
         toggleSelectionTarget(object.id);
         return;
@@ -2480,7 +2408,7 @@
     // normal selection flow is untouched.
     if (pickingElevation) {
       elevationPickMode.set(false);
-      const wall = findWallAt(wp);
+      const wall = findWallAt(ed, wp);
       if (wall) {
         selectedElementId.set(wall.id);
         selectedElementIds.set(new Set());
@@ -2496,7 +2424,7 @@
     // has (undone, deleted) ends the mode instead.
     if (joinMode && !currentFloor?.doors.some(d => d.id === joinMode!.firstDoorId)) doorJoinMode.set(null);
     if (joinMode) {
-      const door = findDoorAt(wp);
+      const door = findDoorAt(ed, wp);
       if (door && door.id !== joinMode.firstDoorId && !joinScanDoors(joinMode.firstDoorId, door.id) && currentFloor) {
         const first = currentFloor.doors.find(d => d.id === joinMode!.firstDoorId);
         joinHint = first && connectedWallGroup(currentFloor.walls, first.wallId).has(door.wallId) ? 'doorJoin.sameRoom' : 'doorJoin.hint';
@@ -2510,7 +2438,7 @@
       const snapped = { x: snap(wp.x), y: snap(wp.y) };
       // Check if clicking on an existing text annotation to edit it
       if (currentFloor) {
-        const hitId = hitTestTextAnnotation(wp, currentFloor);
+        const hitId = hitTestTextAnnotation(ed, wp, currentFloor);
         if (hitId) {
           // Edit existing text annotation
           const ta = currentFloor.textAnnotations?.find(t => t.id === hitId);
@@ -2630,7 +2558,7 @@
 
     // Measurement click detection (select + drag)
     if (tool === 'select' && currentFloor) {
-      const hitId = hitTestMeasurement(wp, currentFloor);
+      const hitId = hitTestMeasurement(ed, wp, currentFloor);
       if (hitId && (e.ctrlKey || e.metaKey || !(currentSelectedIds.size >= 2 && currentSelectedIds.has(hitId)))) {
         if (!selectAnnotationTarget('measurement',hitId,e,wp)) startDimensionDrag('measurement', hitId, 'line', wp);
         return;
@@ -2640,7 +2568,7 @@
 
     // Text annotation click detection (select + drag)
     if (tool === 'select' && currentFloor) {
-      const textHitId = hitTestTextAnnotation(wp, currentFloor);
+      const textHitId = hitTestTextAnnotation(ed, wp, currentFloor);
       if (textHitId && (e.ctrlKey || e.metaKey || !(currentSelectedIds.size >= 2 && currentSelectedIds.has(textHitId)))) {
         if (selectAnnotationTarget('text',textHitId,e,wp)) return;
         const ta = currentFloor.textAnnotations?.find(t => t.id === textHitId);
@@ -2655,7 +2583,7 @@
 
     // Annotation click detection (select)
     if (tool === 'select' && currentFloor) {
-      const hitId = hitTestAnnotation(wp, currentFloor);
+      const hitId = hitTestAnnotation(ed, wp, currentFloor);
       if (hitId && (e.ctrlKey || e.metaKey || !(currentSelectedIds.size >= 2 && currentSelectedIds.has(hitId)))) {
         if (!selectAnnotationTarget('annotation',hitId,e,wp)) startDimensionDrag('annotation', hitId, 'line', wp);
         return;
@@ -2753,7 +2681,7 @@
 
       // Selection handles come first: they belong to the already-selected element and are
       // drawn over everything, so they win over any element underneath them.
-      const handle = findHandleAt(wp);
+      const handle = findHandleAt(ed, wp);
       if (!e.ctrlKey && !e.metaKey && handle && currentSelectedId && currentFloor) {
         const fi = currentFloor.furniture.find(f => f.id === currentSelectedId);
         if (fi) {
@@ -2806,7 +2734,7 @@
       }
 
       // Check columns
-      const col = findColumnAt(wp);
+      const col = findColumnAt(ed, wp);
       if (col) {
         if (selectElement(col.id, e.shiftKey)) return;
         if (!e.shiftKey) {
@@ -2816,7 +2744,7 @@
         return;
       }
       // Check stairs
-      const stair = findStairAt(wp);
+      const stair = findStairAt(ed, wp);
       if (stair) {
         if (selectElement(stair.id, e.shiftKey)) return;
         if (!e.shiftKey) {
@@ -2826,7 +2754,7 @@
         return;
       }
       // Check furniture
-      const fi = findFurnitureAt(wp);
+      const fi = findFurnitureAt(ed, wp);
       if (fi) {
         if (selectElement(fi.id, e.shiftKey, e.ctrlKey || e.metaKey)) return;
         if (!e.shiftKey && !fi.locked) {
@@ -2849,24 +2777,24 @@
       }
       // Doors and windows sit on walls, so they come after the objects standing in the room
       // and before the walls themselves.
-      const door = findDoorAt(wp);
+      const door = findDoorAt(ed, wp);
       if (door) {
         if (selectElement(door.id, e.shiftKey)) return;
         if (!e.shiftKey) draggingDoorId = door.id;
         return;
       }
-      const win = findWindowAt(wp);
+      const win = findWindowAt(ed, wp);
       if (win) {
         if (selectElement(win.id, e.shiftKey)) return;
         if (!e.shiftKey) draggingWindowId = win.id;
         return;
       }
-      const wall = findWallAt(wp);
+      const wall = findWallAt(ed, wp);
       if (wall) {
         if (selectElement(wall.id, e.shiftKey)) return;
       } else {
         // Check if clicking on a room label (for dragging)
-        const labelRoom = findRoomLabelAt(wp);
+        const labelRoom = findRoomLabelAt(ed, wp);
         if (labelRoom) {
           draggingRoomLabelId = labelRoom.id;
           roomLabelDragStart = { x: e.clientX, y: e.clientY };
@@ -2881,7 +2809,7 @@
           selectedElementIds.set(new Set());
           return;
         }
-        const room = findRoomLabelAt(wp) ?? findRoomAt(wp);
+        const room = findRoomLabelAt(ed, wp) ?? findRoomAt(ed, wp);
         if (room) {
           selectedRoomId.set(room.id);
           selectedElementId.set(null);
@@ -2915,13 +2843,13 @@
         }
       }
     } else if (tool === 'door') {
-      const wall = findWallAt(wp);
+      const wall = findWallAt(ed, wp);
       if (wall) {
         addDoor(wall.id, positionOnWall(wp, wall), currentDoorType);
         selectedTool.set('select');
       }
     } else if (tool === 'window') {
-      const wall = findWallAt(wp);
+      const wall = findWallAt(ed, wp);
       if (wall) {
         addWindow(wall.id, positionOnWall(wp, wall), currentWindowType);
         selectedTool.set('select');
@@ -2956,7 +2884,7 @@
     // Double-click on a text annotation to edit it
     if (currentTool === 'select' && currentFloor) {
       const wp = selectionPoint;
-      const textHitId = hitTestTextAnnotation(wp, currentFloor);
+      const textHitId = hitTestTextAnnotation(ed, wp, currentFloor);
       if (textHitId) {
         const ta = currentFloor.textAnnotations?.find(t => t.id === textHitId);
         if (ta) {
@@ -2973,7 +2901,7 @@
 
     // Double-click on a dimension to edit its label
     if (currentTool === 'select' && currentFloor) {
-      const dimensionId = hitTestAnnotation(selectionPoint, currentFloor);
+      const dimensionId = hitTestAnnotation(ed, selectionPoint, currentFloor);
       if (dimensionId) {
         selectAuxiliary('annotation', dimensionId);
         editDimensionLabel(dimensionId);
@@ -2984,7 +2912,7 @@
     // Double-click on a room to edit its name inline
     if (currentTool === 'select') {
       const wp = selectionPoint;
-      const room = findRoomLabelAt(wp) ?? findRoomAt(wp);
+      const room = findRoomLabelAt(ed, wp) ?? findRoomAt(ed, wp);
       if (room) {
         const poly = (roomPolygons.get(room.id) ?? []);
         const centroid = roomLabelPosition(room, poly, roomHolePolygons.get(room.id));
@@ -3000,7 +2928,7 @@
     // Double-click on a wall in select mode to split it
     if (currentTool === 'select') {
       const wp = selectionPoint;
-      const wall = findWallAt(wp);
+      const wall = findWallAt(ed, wp);
       if (wall) {
         const t = positionOnWall(wp, wall);
         if (t > 0.05 && t < 0.95) {
@@ -3349,7 +3277,7 @@
     }
     // Door/window placement preview
     if ((currentTool === 'door' || currentTool === 'window') && currentFloor) {
-      const wall = findWallAt(mousePos);
+      const wall = findWallAt(ed, mousePos);
       if (wall) {
         placementPreview = { wallId: wall.id, position: positionOnWall(mousePos, wall), type: currentTool as 'door' | 'window' };
       } else {
@@ -4268,7 +4196,7 @@
 
     // Measurements, notes and dimensions lie over rooms and walls; like a click, a right-click
     // picks them first. Otherwise it would open the room's menu, whose only Delete is Delete Room.
-    const aux = auxiliaryAt(wp);
+    const aux = auxiliaryAt(ed, wp);
     if (aux && !(currentSelectedIds.size >= 2 && currentSelectedIds.has(aux.id))) {
       selectAuxiliary(aux.kind, aux.id);
       ctxMenuTargetType = aux.kind === 'text' ? 'note' : aux.kind === 'annotation' ? 'dimension' : 'measurement';
@@ -4283,7 +4211,7 @@
     }
 
     // Hit-test in priority order: furniture > door > window > wall > room > canvas
-    const fi = findFurnitureAt(wp);
+    const fi = findFurnitureAt(ed, wp);
     if (fi) {
       selectedElementId.set(fi.id);
       ctxMenuTargetType = 'furniture';
@@ -4292,7 +4220,7 @@
       ctxMenuWall = null;
       ctxMenuRoom = null;
     } else {
-      const door = findDoorAt(wp);
+      const door = findDoorAt(ed, wp);
       if (door) {
         selectedElementId.set(door.id);
         ctxMenuTargetType = 'door';
@@ -4301,7 +4229,7 @@
         ctxMenuWall = null;
         ctxMenuRoom = null;
       } else {
-        const win = findWindowAt(wp);
+        const win = findWindowAt(ed, wp);
         if (win) {
           selectedElementId.set(win.id);
           ctxMenuTargetType = 'window';
@@ -4310,7 +4238,7 @@
           ctxMenuWall = null;
           ctxMenuRoom = null;
         } else {
-          const wall = findWallAt(wp);
+          const wall = findWallAt(ed, wp);
           if (wall) {
             selectedElementId.set(wall.id);
             ctxMenuTargetType = 'wall';
@@ -4319,7 +4247,7 @@
             ctxMenuFurniture = null;
             ctxMenuRoom = null;
           } else {
-            const room = findRoomLabelAt(wp) ?? findRoomAt(wp);
+            const room = findRoomLabelAt(ed, wp) ?? findRoomAt(ed, wp);
             if (room) {
               selectedRoomId.set(room.id);
               ctxMenuTargetType = 'room';
@@ -4496,6 +4424,185 @@
         break;
     }
   }
+
+  // What the modules in src/lib/utils/editor2d/ see of this component (Editor2D in editor2d/context.ts).
+  // Each property reads or writes the variable of the same name at the moment it is used, never a copy:
+  // the modules always see the current state, and an effect that runs them still tracks what they read.
+  const ed: Editor2D = {
+    // ── Canvas and view ──
+    get canvas() { return canvas; },
+    get ctx() { return ctx; },
+    get width() { return width; },
+    get height() { return height; },
+    get camX() { return camX; }, set camX(v) { camX = v; },
+    get camY() { return camY; }, set camY(v) { camY = v; },
+    get zoom() { return zoom; }, set zoom(v) { zoom = v; },
+    get minimumZoom() { return minimumZoom; },
+    get palette() { return palette; },
+    get showGrid() { return showGrid; }, set showGrid(v) { showGrid = v; },
+    get showRulers() { return showRulers; },
+    get showMinimap() { return showMinimap; },
+    get minimapCanvas() { return minimapCanvas; },
+    get initialFitDone() { return initialFitDone; }, set initialFitDone(v) { initialFitDone = v; },
+    // ── The plan as shown ──
+    get currentFloor() { return currentFloor; },
+    get detectedRooms() { return detectedRooms; },
+    get roomPolygons() { return roomPolygons; },
+    get roomHolePolygons() { return roomHolePolygons; },
+    get floorBelow() { return floorBelow; },
+    get otherBuildings() { return otherBuildings; },
+    get customEntourageDefs() { return customEntourageDefs; },
+    get bgImage() { return bgImage; },
+    get layerVis() { return layerVis; },
+    get showFurniture() { return showFurniture; },
+    get showDoors() { return showDoors; },
+    get showWindows() { return showWindows; },
+    get showRoomLabels() { return showRoomLabels; },
+    get showStairs() { return showStairs; },
+    get showDimensions() { return showDimensions; },
+    get dimSettings() { return dimSettings; },
+    get currentSnapEnabled() { return currentSnapEnabled; },
+    get currentSnapToGrid() { return currentSnapToGrid; },
+    get currentSnapToWalls() { return currentSnapToWalls; },
+    get currentGridSize() { return currentGridSize; },
+    // ── Selection ──
+    get currentSelectedId() { return currentSelectedId; },
+    get currentSelectedIds() { return currentSelectedIds; },
+    get currentSelectedRoomId() { return currentSelectedRoomId; },
+    get selectedGuideId() { return selectedGuideId; }, set selectedGuideId(v) { selectedGuideId = v; },
+    get selectedMeasurementId() { return selectedMeasurementId; }, set selectedMeasurementId(v) { selectedMeasurementId = v; },
+    get selectedAnnotationId() { return selectedAnnotationId; }, set selectedAnnotationId(v) { selectedAnnotationId = v; },
+    get selectedTextAnnotationId() { return selectedTextAnnotationId; }, set selectedTextAnnotationId(v) { selectedTextAnnotationId = v; },
+    get northSelected() { return northSelected; },
+    // ── The active tool and what it is in the middle of ──
+    get currentTool() { return currentTool; },
+    get measuring() { return measuring; },
+    get annotating() { return annotating; },
+    get textAnnotationMode() { return textAnnotationMode; }, set textAnnotationMode(v) { textAnnotationMode = v; },
+    get currentPlacingId() { return currentPlacingId; },
+    get currentPlacingRotation() { return currentPlacingRotation; },
+    get currentDoorType() { return currentDoorType; },
+    get currentWindowType() { return currentWindowType; },
+    get isPlacingStair() { return isPlacingStair; },
+    get isPlacingColumn() { return isPlacingColumn; },
+    get placingColShape() { return placingColShape; },
+    get currentEntourageDefId() { return currentEntourageDefId; },
+    get isCalibrating() { return isCalibrating; },
+    get calPoints() { return calPoints; },
+    get elevationOpen() { return elevationOpen; },
+    get pickingElevation() { return pickingElevation; },
+    get joinMode() { return joinMode; },
+    get joinHint() { return joinHint; }, set joinHint(v) { joinHint = v; },
+    get wallStart() { return wallStart; }, set wallStart(v) { wallStart = v; },
+    get wallSequenceFirst() { return wallSequenceFirst; }, set wallSequenceFirst(v) { wallSequenceFirst = v; },
+    get typedWallLength() { return typedWallLength; }, set typedWallLength(v) { typedWallLength = v; },
+    get lastWallPress() { return lastWallPress; }, set lastWallPress(v) { lastWallPress = v; },
+    get measureStart() { return measureStart; }, set measureStart(v) { measureStart = v; },
+    get measureEnd() { return measureEnd; }, set measureEnd(v) { measureEnd = v; },
+    get annotationStart() { return annotationStart; }, set annotationStart(v) { annotationStart = v; },
+    get mousePos() { return mousePos; }, set mousePos(v) { mousePos = v; },
+    get spaceDown() { return spaceDown; }, set spaceDown(v) { spaceDown = v; },
+    get shiftDown() { return shiftDown; }, set shiftDown(v) { shiftDown = v; },
+    get placementPreview() { return placementPreview; }, set placementPreview(v) { placementPreview = v; },
+    get placementWallSnap() { return placementWallSnap; }, set placementWallSnap(v) { placementWallSnap = v; },
+    get wallSnapInfo() { return wallSnapInfo; }, set wallSnapInfo(v) { wallSnapInfo = v; },
+    get dragPreview() { return dragPreview; }, set dragPreview(v) { dragPreview = v; },
+    get splitBlocked() { return splitBlocked; }, set splitBlocked(v) { splitBlocked = v; },
+    // ── Inline editors ──
+    get editingRoomId() { return editingRoomId; }, set editingRoomId(v) { editingRoomId = v; },
+    get editingRoomPos() { return editingRoomPos; }, set editingRoomPos(v) { editingRoomPos = v; },
+    get editingRoomName() { return editingRoomName; }, set editingRoomName(v) { editingRoomName = v; },
+    get editingDimensionId() { return editingDimensionId; }, set editingDimensionId(v) { editingDimensionId = v; },
+    get dimensionLabel() { return dimensionLabel; }, set dimensionLabel(v) { dimensionLabel = v; },
+    get editingTextAnnotationId() { return editingTextAnnotationId; }, set editingTextAnnotationId(v) { editingTextAnnotationId = v; },
+    get editingTextAnnotationPos() { return editingTextAnnotationPos; }, set editingTextAnnotationPos(v) { editingTextAnnotationPos = v; },
+    get editingTextAnnotationValue() { return editingTextAnnotationValue; }, set editingTextAnnotationValue(v) { editingTextAnnotationValue = v; },
+    // ── A press or drag in progress ──
+    get canvasGestureActive() { return canvasGestureActive; }, set canvasGestureActive(v) { canvasGestureActive = v; },
+    get canvasPressPosition() { return canvasPressPosition; }, set canvasPressPosition(v) { canvasPressPosition = v; },
+    get furnitureGestureStarted() { return furnitureGestureStarted; }, set furnitureGestureStarted(v) { furnitureGestureStarted = v; },
+    get geometryGestureStarted() { return geometryGestureStarted; }, set geometryGestureStarted(v) { geometryGestureStarted = v; },
+    get selectionPress() { return selectionPress; }, set selectionPress(v) { selectionPress = v; },
+    get lookPress() { return lookPress; }, set lookPress(v) { lookPress = v; },
+    get lockedPress() { return lockedPress; }, set lockedPress(v) { lockedPress = v; },
+    get isPanning() { return isPanning; }, set isPanning(v) { isPanning = v; },
+    get panStartX() { return panStartX; }, set panStartX(v) { panStartX = v; },
+    get panStartY() { return panStartY; }, set panStartY(v) { panStartY = v; },
+    get marqueeStart() { return marqueeStart; }, set marqueeStart(v) { marqueeStart = v; },
+    get marqueeEnd() { return marqueeEnd; }, set marqueeEnd(v) { marqueeEnd = v; },
+    get northDrag() { return northDrag; }, set northDrag(v) { northDrag = v; },
+    get draggingFurnitureId() { return draggingFurnitureId; }, set draggingFurnitureId(v) { draggingFurnitureId = v; },
+    get dragOffset() { return dragOffset; }, set dragOffset(v) { dragOffset = v; },
+    get dragStartRotation() { return dragStartRotation; }, set dragStartRotation(v) { dragStartRotation = v; },
+    get dragWasWallSnapped() { return dragWasWallSnapped; }, set dragWasWallSnapped(v) { dragWasWallSnapped = v; },
+    get draggingHandle() { return draggingHandle; }, set draggingHandle(v) { draggingHandle = v; },
+    get handleOrigScale() { return handleOrigScale; }, set handleOrigScale(v) { handleOrigScale = v; },
+    get handleOrigRotation() { return handleOrigRotation; }, set handleOrigRotation(v) { handleOrigRotation = v; },
+    get handleOrigPosition() { return handleOrigPosition; }, set handleOrigPosition(v) { handleOrigPosition = v; },
+    get handleOrigBaseSize() { return handleOrigBaseSize; }, set handleOrigBaseSize(v) { handleOrigBaseSize = v; },
+    get draggingEntourageId() { return draggingEntourageId; }, set draggingEntourageId(v) { draggingEntourageId = v; },
+    get resizingEntourageId() { return resizingEntourageId; }, set resizingEntourageId(v) { resizingEntourageId = v; },
+    get draggingDoorId() { return draggingDoorId; }, set draggingDoorId(v) { draggingDoorId = v; },
+    get draggingWindowId() { return draggingWindowId; }, set draggingWindowId(v) { draggingWindowId = v; },
+    get draggingGuideId() { return draggingGuideId; }, set draggingGuideId(v) { draggingGuideId = v; },
+    get draggingStairId() { return draggingStairId; }, set draggingStairId(v) { draggingStairId = v; },
+    get stairGrip() { return stairGrip; }, set stairGrip(v) { stairGrip = v; },
+    get stairSnapFaces() { return stairSnapFaces; }, set stairSnapFaces(v) { stairSnapFaces = v; },
+    get stairDragOffset() { return stairDragOffset; }, set stairDragOffset(v) { stairDragOffset = v; },
+    get draggingColumnId() { return draggingColumnId; }, set draggingColumnId(v) { draggingColumnId = v; },
+    get columnDragOffset() { return columnDragOffset; }, set columnDragOffset(v) { columnDragOffset = v; },
+    get draggingTextAnnotationId() { return draggingTextAnnotationId; }, set draggingTextAnnotationId(v) { draggingTextAnnotationId = v; },
+    get textAnnotationDragOffset() { return textAnnotationDragOffset; }, set textAnnotationDragOffset(v) { textAnnotationDragOffset = v; },
+    get draggingDimension() { return draggingDimension; }, set draggingDimension(v) { draggingDimension = v; },
+    get draggingBackground() { return draggingBackground; }, set draggingBackground(v) { draggingBackground = v; },
+    get draggingRoomLabelId() { return draggingRoomLabelId; }, set draggingRoomLabelId(v) { draggingRoomLabelId = v; },
+    get roomLabelDragStart() { return roomLabelDragStart; }, set roomLabelDragStart(v) { roomLabelDragStart = v; },
+    get roomLabelOrigOffset() { return roomLabelOrigOffset; }, set roomLabelOrigOffset(v) { roomLabelOrigOffset = v; },
+    get roomLabelDragZoom() { return roomLabelDragZoom; }, set roomLabelDragZoom(v) { roomLabelDragZoom = v; },
+    get roomLabelDragOffset() { return roomLabelDragOffset; }, set roomLabelDragOffset(v) { roomLabelDragOffset = v; },
+    get draggingRoomId() { return draggingRoomId; }, set draggingRoomId(v) { draggingRoomId = v; },
+    get roomDragStartMouse() { return roomDragStartMouse; }, set roomDragStartMouse(v) { roomDragStartMouse = v; },
+    get roomDragStartPositions() { return roomDragStartPositions; },
+    get draggingWallEndpoint() { return draggingWallEndpoint; }, set draggingWallEndpoint(v) { draggingWallEndpoint = v; },
+    get draggingConnectedEndpoints() { return draggingConnectedEndpoints; }, set draggingConnectedEndpoints(v) { draggingConnectedEndpoints = v; },
+    get draggingWallParallel() { return draggingWallParallel; }, set draggingWallParallel(v) { draggingWallParallel = v; },
+    get draggingCurveHandle() { return draggingCurveHandle; }, set draggingCurveHandle(v) { draggingCurveHandle = v; },
+    get draggingMultiSelect() { return draggingMultiSelect; }, set draggingMultiSelect(v) { draggingMultiSelect = v; },
+    // ── Touch ──
+    get pinchState() { return pinchState; }, set pinchState(v) { pinchState = v; },
+    get singleTouchActive() { return singleTouchActive; }, set singleTouchActive(v) { singleTouchActive = v; },
+    get singleTouchOrigin() { return singleTouchOrigin; }, set singleTouchOrigin(v) { singleTouchOrigin = v; },
+    get singleTouchMoved() { return singleTouchMoved; }, set singleTouchMoved(v) { singleTouchMoved = v; },
+    get lastTapTime() { return lastTapTime; }, set lastTapTime(v) { lastTapTime = v; },
+    get lastTapX() { return lastTapX; }, set lastTapX(v) { lastTapX = v; },
+    get lastTapY() { return lastTapY; }, set lastTapY(v) { lastTapY = v; },
+    // ── Keyboard cursor and nudging ──
+    get keyCursorAt() { return keyCursorAt; }, set keyCursorAt(v) { keyCursorAt = v; },
+    get keyCursorOn() { return keyCursorOn; }, set keyCursorOn(v) { keyCursorOn = v; },
+    get keyCursorExact() { return keyCursorExact; }, set keyCursorExact(v) { keyCursorExact = v; },
+    get keyCursorSpot() { return keyCursorSpot; }, set keyCursorSpot(v) { keyCursorSpot = v; },
+    get keyCursorHeading() { return keyCursorHeading; }, set keyCursorHeading(v) { keyCursorHeading = v; },
+    get keyCursorSpeech() { return keyCursorSpeech; }, set keyCursorSpeech(v) { keyCursorSpeech = v; },
+    get keyPoint() { return keyPoint; }, set keyPoint(v) { keyPoint = v; },
+    get lastPointer() { return lastPointer; }, set lastPointer(v) { lastPointer = v; },
+    get nudgeBurst() { return nudgeBurst; }, set nudgeBurst(v) { nudgeBurst = v; },
+    // ── Context menu ──
+    get ctxMenuVisible() { return ctxMenuVisible; }, set ctxMenuVisible(v) { ctxMenuVisible = v; },
+    get ctxMenuX() { return ctxMenuX; }, set ctxMenuX(v) { ctxMenuX = v; },
+    get ctxMenuY() { return ctxMenuY; }, set ctxMenuY(v) { ctxMenuY = v; },
+    get ctxMenuTargetType() { return ctxMenuTargetType; }, set ctxMenuTargetType(v) { ctxMenuTargetType = v; },
+    get ctxMenuTargetId() { return ctxMenuTargetId; }, set ctxMenuTargetId(v) { ctxMenuTargetId = v; },
+    get ctxMenuWall() { return ctxMenuWall; }, set ctxMenuWall(v) { ctxMenuWall = v; },
+    get ctxMenuFurniture() { return ctxMenuFurniture; }, set ctxMenuFurniture(v) { ctxMenuFurniture = v; },
+    get ctxMenuRoom() { return ctxMenuRoom; }, set ctxMenuRoom(v) { ctxMenuRoom = v; },
+    get ctxMenuPoint() { return ctxMenuPoint; }, set ctxMenuPoint(v) { ctxMenuPoint = v; },
+    // ── Stores the component subscribes to: their current values ──
+    get viewOnly() { return $viewOnly; },
+    get panMode() { return $panMode; },
+    get t() { return $t; },
+    // ── What the component still does itself ──
+    markDirty, getCS, snap, screenToWorld, worldToScreen,
+  };
 
   let cursorStyle = $derived(
     spaceDown || isPanning || $panMode || ($viewOnly && !pickingElevation) || (shiftDown && currentTool === 'select') ? 'grab' :
