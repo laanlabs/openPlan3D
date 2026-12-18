@@ -180,7 +180,7 @@ const drawWardrobe: DrawFn = (ctx, w, d) => {
   ctx.fill();
 };
 
-const drawToilet: DrawFn = (ctx, w, d, color) => {
+const drawToilet: DrawFn = (ctx, w, d) => {
   // Tank (back rectangle)
   const tankD = d * 0.3;
   roundRect(ctx, -w/2 + w*0.1, -d/2, w*0.8, tankD, 2);
@@ -199,7 +199,7 @@ const drawToilet: DrawFn = (ctx, w, d, color) => {
   ctx.stroke();
 };
 
-const drawBathtub: DrawFn = (ctx, w, d, color) => {
+const drawBathtub: DrawFn = (ctx, w, d) => {
   // Outer
   roundRect(ctx, -w/2, -d/2, w, d, 6);
   ctx.fill(); ctx.stroke();
@@ -608,7 +608,7 @@ const drawWasherDryer: DrawFn = (ctx, w, d) => {
   ctx.stroke();
 };
 
-const drawFireplace: DrawFn = (ctx, w, d, color) => {
+const drawFireplace: DrawFn = (ctx, w, d) => {
   // Mantel/surround
   roundRect(ctx, -w/2, -d/2, w, d, 3);
   ctx.fill(); ctx.stroke();

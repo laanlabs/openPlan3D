@@ -607,7 +607,6 @@ export function exportAsSVG(project: Project, language: Locale = 'en', visibilit
         paths += `  <polygon points="${px},${py} ${px + adx + apx},${py + ady + apy} ${px + adx - apx},${py + ady - apy}" fill="#6366f1"/>\n`;
       }
       // Label
-      const dist = Math.round(Math.hypot(a.x2 - a.x1, a.y2 - a.y1));
       const label = a.label || formatLength(Math.hypot(a.x2-a.x1,a.y2-a.y1), get(projectSettings).units);
       const mx = (d1x + d2x) / 2, my = (d1y + d2y) / 2;
       paths += `  <text x="${mx}" y="${my - 4}" text-anchor="middle" font-size="10" fill="#6366f1" font-family="sans-serif">${escapeXml(label)}</text>\n`;

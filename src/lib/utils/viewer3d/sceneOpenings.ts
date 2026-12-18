@@ -107,7 +107,6 @@ export function buildDoors(floor: Floor, wallGroup: THREE.Group, partsOf: Openin
     const left = path.sample(opening.left).point, right = path.sample(opening.right).point;
     const door = { ...sourceDoor, width: Math.hypot(right.x - left.x, right.y - left.y), position: (opening.left + opening.right) / 2 / length };
     if (door.width <= 2) continue;
-    const t = door.position;
     const px = (left.x + right.x) / 2, py = (left.y + right.y) / 2;
     const angle = Math.atan2(right.y - left.y, right.x - left.x);
     const wt = Math.max(wall.thickness, WALL_THICKNESS);
