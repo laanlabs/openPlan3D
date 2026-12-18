@@ -52,6 +52,7 @@ describe('fields the editor does not know', () => {
 
   // Since the editor reads `buildings`, `floors[].buildingId` and `activeBuildingId` (utils/buildings.ts), what it
   // still does not read there must stay: a host's fields inside a building, the whole `site`, and each floor's `roof`.
+  // (`site.boundary` and `roof` are read and shown since then, never written: tests/plot-site.test.ts.)
   it('are kept inside buildings, the site and roofs, also when a building is switched and a floor added', () => {
     const input = extended();
     input.buildings[0].ifcClass = 'IfcBuilding';

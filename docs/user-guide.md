@@ -515,9 +515,10 @@ made here is one building, and nothing below appears in it.
 - **Plot boundary.** When the file gives the plot a boundary, the plan shows
   it as a thin dash-dot line under the walls, on every floor of every building
   and on the plot's own entry, and **Show whole plan** fits it too. **Plot
-  boundary** under **Also show** in the **Element List** (**L**) hides it. In
-  3D, **Show All Floors Stacked** draws it as a dashed line on the ground. The
-  line cannot be selected, moved or snapped to.
+  boundary** under **Also show** in the **Element List** (**L**) hides it;
+  **Show whole plan** then fits the buildings alone. In 3D, **Show All Floors
+  Stacked** draws it as a dashed line on the ground. The line cannot be
+  selected, moved or snapped to.
 - **Roofs.** When the file gives a floor a roof (gable, half-hip, hip, shed,
   flat, pyramid or mansard, set by its pitch and overhang), **Show All Floors
   Stacked** draws it on top of that floor's walls: clay-coloured over the
