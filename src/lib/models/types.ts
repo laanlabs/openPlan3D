@@ -254,6 +254,11 @@ export interface Floor {
   entourage?: EntourageItem[];
   /** The building this floor stands in (see Building); absent (or, in a host's file, anything but nonempty text) = the first building. A site's id marks the plot's own floor. */
   buildingId?: string;
+  /**
+   * A simple roof over this floor's walls, as a host writes it: `{ shape, pitch, overhang, ridge }`. Read and
+   * shown in 3D only, and read forgivingly (utils/plotSite.ts): whatever the field holds is kept as written.
+   */
+  roof?: unknown;
 }
 
 /**
@@ -360,4 +365,10 @@ export interface Project {
   buildings?: Building[];
   /** Follows the active floor; written only in a project that has `buildings`. */
   activeBuildingId?: string;
+  /**
+   * The plot, as a host writes it: `{ id, name, boundary, … }`. Read and shown only, and read forgivingly: `id`
+   * and `name` list the plot's own floor (utils/buildings.ts), `boundary` is drawn (utils/plotSite.ts).
+   * Whatever the field holds is kept as written.
+   */
+  site?: unknown;
 }

@@ -236,6 +236,8 @@ export function readProject(value: unknown): Project {
       seen.add(id);
     }
   }
+  // `site` (with its `boundary`) and `floors[].roof` are read too (utils/plotSite.ts), and for the same reason nothing
+  // in them is judged here: a value the editor cannot use is not drawn, and stays in the file as written.
   if (project!.activeFloorId !== undefined) text(project!.activeFloorId, 'activeFloorId');
   if (!floorIds.has(project!.activeFloorId)) project!.activeFloorId = floors[0].id;
   if (project!.customEntourage !== undefined) {
