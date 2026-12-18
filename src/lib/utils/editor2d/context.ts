@@ -259,7 +259,6 @@ export interface Editor2D {
   /** Envelope wall ids of the floor below, for its underlay. */
   getFloorBelowOuterIds(floor: Floor): Set<string>;
   getWorldBBox(): { minX: number; minY: number; maxX: number; maxY: number } | null;
-  getMultiSelectBBox(): { minX: number; minY: number; maxX: number; maxY: number } | null;
   northPlacement(): NorthArrowPlacement | null;
   /** The canvas height left free by the properties sheet that covers its lower part on a phone. */
   visibleCanvasHeight(): number;
@@ -267,11 +266,9 @@ export interface Editor2D {
   onMouseMove(e: MouseEvent): void;
   onMouseUp(e: MouseEvent): void;
   trySplitWall(id: string, t: number): string | null;
-  clearAuxiliarySelection(): void;
-  selectAuxiliary(kind: 'guide' | 'measurement' | 'annotation' | 'text', id: string): void;
-  selectAllPlanElements(): void;
   /** The one measurement or dimension that is selected on its own, if its layer is shown. */
   selectedDimension(): { kind: 'measurement'; item: Measurement } | { kind: 'annotation'; item: Annotation } | null;
   editDimensionLabel(id: string): void;
-  pasteTarget(wallId?: string | null, point?: Point | null): { wallId: string | null; pointer: Point | null };
+  /** Everything selected: elements, the measurement, dimension or note, and the room. */
+  fitSelectionIds(): Set<string>;
 }

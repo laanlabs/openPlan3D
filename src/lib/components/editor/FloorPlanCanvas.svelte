@@ -5,7 +5,6 @@
   import { connectedWallGroup } from '$lib/utils/scanAlignment';
   
   import { dimensionAnchor, lineEndAt, lineToolbarAnchor, type LineEnd } from '$lib/utils/dimensionEditing';
-  import { multiSelectionBounds } from '$lib/utils/multiSelectionBounds';
   import { onMount, onDestroy } from 'svelte';
   import { get } from 'svelte/store';
   import { selectionContentBounds } from '$lib/utils/selectionContentBounds';
@@ -42,8 +41,8 @@
   import ClipboardNotice from './ClipboardNotice.svelte';
   import PlanNotice from './PlanNotice.svelte';
   import { noticeWallLocked } from '$lib/stores/planNotice';
-  import { isWallLocked, lockedWallIds, roomMovable } from '$lib/utils/wallLock';
-  import { planClipboard, copyPlanSelection, pastePlanClipboard, pasteWallTarget, pasteClipboardProperties, dismissClipboardNotice, speak } from '$lib/stores/planClipboard';
+  import { isWallLocked, roomMovable } from '$lib/utils/wallLock';
+  import { planClipboard, copyPlanSelection, pastePlanClipboard, pasteClipboardProperties, dismissClipboardNotice, speak } from '$lib/stores/planClipboard';
   import MoveToFloorMenu from './MoveToFloorMenu.svelte';
   import { getWallTextureCanvas, getFloorTextureCanvas, setTextureLoadCallback } from '$lib/utils/textureGenerator';
   import { projectSettings, formatArea } from '$lib/stores/settings';
@@ -71,6 +70,7 @@
   import * as pointerMove from '$lib/utils/editor2d/pointerMove';
   import { sameSelectionPress, onFitClick, placeMeasurementPoint, isRepeatWallPress } from '$lib/utils/editor2d/pointer';
   import * as pointer from '$lib/utils/editor2d/pointer';
+  import { clearAuxiliarySelection, selectAnnotationTarget, toggleSelectionTarget, selectAuxiliary, startMultiSelectionDrag, selectAllPlanElements, pasteTarget } from '$lib/utils/editor2d/selection';
 
   let canvas: HTMLCanvasElement;
   let ctx: CanvasRenderingContext2D;
@@ -204,7 +204,7 @@
 
   function deleteDimension(id: string) {
     removeElement(id);
-    clearAuxiliarySelection();
+    clearAuxiliarySelection(ed);
     markDirty();
   }
 
@@ -345,12 +345,6 @@
   // Multi-select drag state
   let draggingMultiSelect: { startMousePos: Point; origPositions: Map<string, { start?: Point; end?: Point; curvePoint?: Point; position?: Point; opening?: { wallId: string; position: number; kind: 'door' | 'window' } }> } | null = $state(null);
 
-  // Copy/paste (Ctrl+C / Ctrl+V) keeps its clipboard in stores/planClipboard.
-  /** Doors and windows pasted with one wall selected land on it, under `point` or else the pointer while it is over the plan (its floating toolbars included). */
-  function pasteTarget(wallId = pasteWallTarget(fitSelectionIds()), point: Point | null = canvas?.parentElement?.matches(':hover') ? mousePos : null) {
-    return { wallId, pointer: point };
-  }
-
   // Context menu state
   let ctxMenuVisible = $state(false);
   let ctxMenuX = $state(0);
@@ -362,65 +356,6 @@
   let ctxMenuRoom: Room | null = $state(null);
   /** Plan position of the right-click that opened the menu; null when the keyboard opened it. */
   let ctxMenuPoint: Point | null = null;
-
-  function startMultiSelectionDrag(wp: Point): boolean {
-    if (currentSelectedIds.size >= 2 && currentFloor) {
-      const bbox = getMultiSelectBBox();
-      if (bbox && wp.x >= bbox.minX && wp.x <= bbox.maxX && wp.y >= bbox.minY && wp.y <= bbox.maxY) {
-        const origPositions = new Map<string, { start?: Point; end?: Point; curvePoint?: Point; position?: Point; opening?: { wallId: string; position: number; kind: 'door' | 'window' } }>();
-        // Moving the rest would tear the selection off its locked wall, so it stays together.
-        if (lockedWallIds(currentFloor.walls, currentSelectedIds).size) { lockedPress = 'wallLock.blockedSelection'; return true; }
-        for (const id of currentSelectedIds) {
-          const w = currentFloor.walls.find(w => w.id === id);
-          if (w) { origPositions.set(id, { start: { ...w.start }, end: { ...w.end }, curvePoint: w.curvePoint ? { ...w.curvePoint } : undefined }); continue; }
-          const door = currentFloor.doors.find(item => item.id === id);
-          const opening = door ?? currentFloor.windows.find(item => item.id === id);
-          if (opening) {
-            if (!currentSelectedIds.has(opening.wallId)) origPositions.set(id, { opening: {
-              wallId:opening.wallId, position:opening.position, kind:door ? 'door' : 'window',
-            } });
-            continue;
-          }
-          const note = currentFloor.textAnnotations?.find(item => item.id === id);
-          if (note) { origPositions.set(id, { position: { x: note.x, y: note.y } }); continue; }
-          const dimension = [...currentFloor.measurements ?? [], ...currentFloor.annotations ?? []].find(item => item.id === id);
-          if (dimension) { origPositions.set(id, { start: { x: dimension.x1, y: dimension.y1 }, end: { x: dimension.x2, y: dimension.y2 } }); continue; }
-          const fi = currentFloor.furniture.find(f => f.id === id);
-          if (fi) { if (!fi.locked) origPositions.set(id, { position: { ...fi.position } }); continue; }
-          if (currentFloor.stairs) { const st = currentFloor.stairs.find(s => s.id === id); if (st) { origPositions.set(id, { position: { ...st.position } }); continue; } }
-          if (currentFloor.columns) { const col = currentFloor.columns.find(c => c.id === id); if (col) { origPositions.set(id, { position: { ...col.position } }); continue; } }
-        }
-        for (const item of currentFloor.entourage ?? []) {
-          if (currentSelectedIds.has(item.id) && !item.locked) origPositions.set(item.id, { position: { ...item.position } });
-        }
-        if (origPositions.size) draggingMultiSelect = { startMousePos: { ...wp }, origPositions };
-        return true;
-      }
-    }
-    return false;
-  }
-
-  function selectAllPlanElements() {
-    if (!currentFloor) return;
-    const ids = new Set<string>();
-    for (const items of [currentFloor.walls, currentFloor.furniture, currentFloor.doors,
-      currentFloor.windows, currentFloor.stairs, currentFloor.columns, currentFloor.entourage,
-      layerVis.textAnnotations ? currentFloor.textAnnotations : [],
-      layerVis.measurements ? currentFloor.measurements : [], layerVis.annotations ? currentFloor.annotations : []]) {
-      for (const item of items ?? []) ids.add(item.id);
-    }
-    clearAuxiliarySelection();
-    selectedRoomId.set(null);
-    selectedElementIds.set(ids);
-    selectedElementId.set(ids.values().next().value ?? null);
-  }
-
-  /**
-   * Compute bounding box of all multi-selected elements.
-   */
-  function getMultiSelectBBox(): { minX: number; minY: number; maxX: number; maxY: number } | null {
-    return currentFloor ? multiSelectionBounds(currentFloor, currentSelectedIds, customEntourageDefs, zoom, ctx, dimSettings.units) : null;
-  }
 
   function snap(v: number): number {
     // A place reached with the keyboard cursor's fine step is taken as it is (no grid, magnet or angle snap).
@@ -584,7 +519,7 @@
     const unsub2 = selectedElementId.subscribe((id) => {
       currentSelectedId = id;
       if (id) {
-        clearAuxiliarySelection();
+        clearAuxiliarySelection(ed);
         if (currentFloor?.guides?.some(item => item.id === id)) selectedGuideId = id;
         if (currentFloor?.measurements?.some(item => item.id === id)) selectedMeasurementId = id;
         if (currentFloor?.annotations?.some(item => item.id === id)) selectedAnnotationId = id;
@@ -810,54 +745,6 @@
     zoomControlsBottom = 12 + (height-visibleHeight) * canvas.getBoundingClientRect().height / Math.max(1,height);
   }
 
-  function clearAuxiliarySelection() {
-    selectedGuideId = null;
-    selectedMeasurementId = null;
-    selectedAnnotationId = null;
-    selectedTextAnnotationId = null;
-  }
-
-  function selectAuxiliary(kind: 'guide' | 'measurement' | 'annotation' | 'text', id: string) {
-    clearAuxiliarySelection();
-    selectedElementIds.set(new Set());
-    selectedRoomId.set(null);
-    selectedElementId.set(kind === 'text' ? id : null);
-    if (kind === 'guide') selectedGuideId = id;
-    if (kind === 'measurement') selectedMeasurementId = id;
-    if (kind === 'annotation') selectedAnnotationId = id;
-    if (kind === 'text') selectedTextAnnotationId = id;
-  }
-
-  function toggleSelectionTarget(id: string) {
-    const ids = new Set(currentSelectedIds);
-    for (const selected of [currentSelectedId, selectedMeasurementId, selectedAnnotationId, selectedTextAnnotationId]) {
-      if (selected) ids.add(selected);
-    }
-    if (ids.has(id)) ids.delete(id); else ids.add(id);
-    clearAuxiliarySelection();
-    selectedRoomId.set(null);
-    selectedElementIds.set(ids.size > 1 ? ids : new Set());
-    selectedElementId.set(ids.has(id) ? id : (ids.values().next().value ?? null));
-  }
-
-  function selectAnnotationTarget(kind: 'measurement' | 'annotation' | 'text', id: string, e: MouseEvent, wp: Point): boolean {
-    if (e.shiftKey) {
-      toggleSelectionTarget(id);
-      return true;
-    }
-    const group = currentFloor && !e.ctrlKey && !e.metaKey ? findGroupForElement(currentFloor, id) : undefined;
-    if (group) {
-      clearAuxiliarySelection();
-      selectedRoomId.set(null);
-      selectedElementIds.set(new Set(group.elementIds));
-      selectedElementId.set(id);
-      startMultiSelectionDrag(wp);
-      return true;
-    }
-    selectAuxiliary(kind, id);
-    return false;
-  }
-
   function fitSelectionIds() {
     const ids = new Set(currentSelectedIds);
     for (const id of [currentSelectedId,selectedMeasurementId,selectedAnnotationId,selectedTextAnnotationId,currentSelectedRoomId]) if (id) ids.add(id);
@@ -933,14 +820,14 @@
       const dimension = measurement || note ? null : hitTestAnnotation(ed, wp, currentFloor);
       const id = measurement || note || dimension;
       if (id) {
-        selectAnnotationTarget(measurement ? 'measurement' : note ? 'text' : 'annotation', id, e, wp);
+        selectAnnotationTarget(ed, measurement ? 'measurement' : note ? 'text' : 'annotation', id, e, wp);
         return;
       }
       const object = findColumnAt(ed, wp) || findStairAt(ed, wp) || findFurnitureAt(ed, wp) ||
         findEntourageAt(wp, currentFloor.entourage, d => entourageAspect(d, customEntourageDefs)) ||
         findDoorAt(ed, wp) || findWindowAt(ed, wp) || findWallAt(ed, wp);
       if (object) {
-        toggleSelectionTarget(object.id);
+        toggleSelectionTarget(ed, object.id);
         return;
       }
     }
@@ -1078,7 +965,7 @@
     const northHit = tool === 'select' ? hitTestNorthArrow(wp, northPlacement(), zoom, northSelected) : null;
     if (northHit) {
       const placed = northPlacement()!;
-      clearAuxiliarySelection();
+      clearAuxiliarySelection(ed);
       selectedElementIds.set(new Set());
       selectedRoomId.set(null);
       selectedElementId.set(null);
@@ -1094,12 +981,12 @@
       const GUIDE_HIT = 6 / zoom; // 6px tolerance in world units
       for (const g of currentFloor.guides) {
         if (g.orientation === 'horizontal' && Math.abs(wp.y - g.position) < GUIDE_HIT) {
-          selectAuxiliary('guide',g.id);
+          selectAuxiliary(ed, 'guide',g.id);
           draggingGuideId = g.id;
           return;
         }
         if (g.orientation === 'vertical' && Math.abs(wp.x - g.position) < GUIDE_HIT) {
-          selectAuxiliary('guide',g.id);
+          selectAuxiliary(ed, 'guide',g.id);
           draggingGuideId = g.id;
           return;
         }
@@ -1122,7 +1009,7 @@
     if (tool === 'select' && currentFloor) {
       const hitId = hitTestMeasurement(ed, wp, currentFloor);
       if (hitId && (e.ctrlKey || e.metaKey || !(currentSelectedIds.size >= 2 && currentSelectedIds.has(hitId)))) {
-        if (!selectAnnotationTarget('measurement',hitId,e,wp)) startDimensionDrag('measurement', hitId, 'line', wp);
+        if (!selectAnnotationTarget(ed, 'measurement',hitId,e,wp)) startDimensionDrag('measurement', hitId, 'line', wp);
         return;
       }
       selectedMeasurementId = null;
@@ -1132,7 +1019,7 @@
     if (tool === 'select' && currentFloor) {
       const textHitId = hitTestTextAnnotation(ed, wp, currentFloor);
       if (textHitId && (e.ctrlKey || e.metaKey || !(currentSelectedIds.size >= 2 && currentSelectedIds.has(textHitId)))) {
-        if (selectAnnotationTarget('text',textHitId,e,wp)) return;
+        if (selectAnnotationTarget(ed, 'text',textHitId,e,wp)) return;
         const ta = currentFloor.textAnnotations?.find(t => t.id === textHitId);
         if (ta) {
           draggingTextAnnotationId = textHitId;
@@ -1147,7 +1034,7 @@
     if (tool === 'select' && currentFloor) {
       const hitId = hitTestAnnotation(ed, wp, currentFloor);
       if (hitId && (e.ctrlKey || e.metaKey || !(currentSelectedIds.size >= 2 && currentSelectedIds.has(hitId)))) {
-        if (!selectAnnotationTarget('annotation',hitId,e,wp)) startDimensionDrag('annotation', hitId, 'line', wp);
+        if (!selectAnnotationTarget(ed, 'annotation',hitId,e,wp)) startDimensionDrag('annotation', hitId, 'line', wp);
         return;
       }
       selectedAnnotationId = null;
@@ -1194,7 +1081,7 @@
         }
       }
     } else if (tool === 'select') {
-      if (!e.ctrlKey && !e.metaKey && startMultiSelectionDrag(wp)) return;
+      if (!e.ctrlKey && !e.metaKey && startMultiSelectionDrag(ed, wp)) return;
       // Check wall endpoint handles first (drag-to-resize walls)
       if (!e.ctrlKey && !e.metaKey && currentSelectedId && currentFloor) {
         const selWall = currentFloor.walls.find(w => w.id === currentSelectedId);
@@ -1276,7 +1163,7 @@
       // Helper: select an element (shift = add to multi-select)
       function selectElement(id: string, isShift: boolean, isCtrl: boolean = e.ctrlKey || e.metaKey) {
         if (isShift) {
-          toggleSelectionTarget(id);
+          toggleSelectionTarget(ed, id);
         } else {
           // Group selection: if element is in a group and not ctrl-clicking, select all group members
           const group = currentFloor ? findGroupForElement(currentFloor, id) : undefined;
@@ -1284,7 +1171,7 @@
             selectedElementId.set(id);
             selectedElementIds.set(new Set(group.elementIds));
             selectedRoomId.set(null);
-            startMultiSelectionDrag(wp);
+            startMultiSelectionDrag(ed, wp);
             return true;
           } else {
             selectedElementId.set(id);
@@ -1638,7 +1525,7 @@
     const nudgeKey = nudgeKeyOf(e);
     if (nudgeKey && nudgeWithKey(nudgeKey, e)) return;
 
-    if ((e.key === 'Delete' || e.key === 'Backspace') && currentSelectedIds.size >= 2) clearAuxiliarySelection();
+    if ((e.key === 'Delete' || e.key === 'Backspace') && currentSelectedIds.size >= 2) clearAuxiliarySelection(ed);
 
     // Delete selected guide line
     if ((e.key === 'Delete' || e.key === 'Backspace') && currentSelectedIds.size < 2 && selectedGuideId) {
@@ -1694,7 +1581,7 @@
       calibrationPoints.set([]);
       doorJoinMode.set(null);
       finishCanvasGesture(ed);
-      clearAuxiliarySelection();
+      clearAuxiliarySelection(ed);
       northArrowSelected.set(false);
       selectedRoomId.set(null);
       elevationPickMode.set(false);
@@ -1716,14 +1603,14 @@
     // Select All (Ctrl+A / Cmd+A)
     if ((e.ctrlKey || e.metaKey) && e.key === 'a' && !e.shiftKey) {
       e.preventDefault();
-      selectAllPlanElements();
+      selectAllPlanElements(ed);
       return;
     }
 
     // Deselect All (Ctrl+D / Cmd+D)
     if ((e.ctrlKey || e.metaKey) && e.key === 'd' && !e.shiftKey) {
       e.preventDefault();
-      clearAuxiliarySelection();
+      clearAuxiliarySelection(ed);
       selectedRoomId.set(null);
       selectedElementIds.set(new Set());
       selectedElementId.set(null);
@@ -1769,7 +1656,7 @@
 
     // Paste (Ctrl+V / Cmd+V)
     if ((e.ctrlKey || e.metaKey) && e.key === 'v' && !e.shiftKey) {
-      if (currentFloor && pastePlanClipboard(pasteTarget())) {
+      if (currentFloor && pastePlanClipboard(pasteTarget(ed))) {
         e.preventDefault();
         return;
       }
@@ -2020,7 +1907,7 @@
     get panMode() { return $panMode; },
     get t() { return $t; },
     // ── What the component still does itself ──
-    markDirty, getCS, snap, screenToWorld, worldToScreen, zoomToFit, updateZoomControlsPosition, updateDetectedRooms, shownRooms, stairsOfOtherFloors, getFloorBelowOuterIds, getWorldBBox, getMultiSelectBBox, northPlacement, visibleCanvasHeight, onMouseDown, onMouseMove, onMouseUp, trySplitWall, clearAuxiliarySelection, selectAuxiliary, selectAllPlanElements, selectedDimension, editDimensionLabel, pasteTarget,
+    markDirty, getCS, snap, screenToWorld, worldToScreen, zoomToFit, updateZoomControlsPosition, updateDetectedRooms, shownRooms, stairsOfOtherFloors, getFloorBelowOuterIds, getWorldBBox, northPlacement, visibleCanvasHeight, onMouseDown, onMouseMove, onMouseUp, trySplitWall, selectedDimension, editDimensionLabel, fitSelectionIds,
   };
 
   let cursorStyle = $derived(

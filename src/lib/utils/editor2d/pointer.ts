@@ -12,6 +12,7 @@ import { hitTestNorthArrow } from '$lib/utils/northArrow';
 import { hitTestTextAnnotation, hitTestAnnotation, findRoomLabelAt, findRoomAt, findWallAt } from './hitTest';
 import { roomLabelPosition } from '$lib/utils/roomDetection';
 import { positionOnWall } from '$lib/utils/hitTesting';
+import { selectAuxiliary } from './selection';
 
 export function isRepeatWallPress(ed: Editor2D, e: MouseEvent): boolean {
   const now = performance.now();
@@ -112,7 +113,7 @@ export function onDblClick(ed: Editor2D, e: MouseEvent) {
   if (ed.currentTool === 'select' && ed.currentFloor) {
     const dimensionId = hitTestAnnotation(ed, selectionPoint, ed.currentFloor);
     if (dimensionId) {
-      ed.selectAuxiliary('annotation', dimensionId);
+      selectAuxiliary(ed, 'annotation', dimensionId);
       ed.editDimensionLabel(dimensionId);
       return;
     }

@@ -18,6 +18,7 @@ import { stairGripDrag } from '$lib/utils/stairHandles';
 import { stairDragTarget } from '$lib/utils/stairSnap';
 import { isLookTap } from '$lib/utils/lookMode';
 import { marqueeSelectionIds } from '$lib/utils/marqueeSelection';
+import { clearAuxiliarySelection } from './selection';
 
 export function finishCanvasGesture(ed: Editor2D) {
   if (ed.canvasGestureActive) onMouseUp(ed, new MouseEvent('mouseup'));
@@ -30,7 +31,7 @@ export function lookSelectAt(ed: Editor2D, e: MouseEvent) {
     findEntourageAt(wp, ed.currentFloor.entourage, d => entourageAspect(d, ed.customEntourageDefs)) ||
     findDoorAt(ed, wp) || findWindowAt(ed, wp) || findWallAt(ed, wp);
   const room = hit ? null : findRoomLabelAt(ed, wp) ?? findRoomAt(ed, wp);
-  ed.clearAuxiliarySelection();
+  clearAuxiliarySelection(ed);
   northArrowSelected.set(false);
   selectedElementIds.set(new Set());
   selectedElementId.set(hit?.id ?? null);
@@ -424,7 +425,7 @@ export function onMouseUp(ed: Editor2D, e: MouseEvent) {
       for (const id of marqueeSelectionIds(ed.currentFloor, { minX, maxX, minY, maxY }, ed.layerVis)) ids.add(id);
 
       if (ids.size > 0) {
-        ed.clearAuxiliarySelection();
+        clearAuxiliarySelection(ed);
         selectedRoomId.set(null);
         selectedElementIds.set(ids);
         // Set primary selection to first element

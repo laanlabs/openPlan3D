@@ -8,6 +8,7 @@ import { wallPointAt } from './wallPoints';
 import { getCatalogItem } from '$lib/utils/furnitureCatalog';
 import { findRoomAt } from './hitTest';
 import { formatLength } from '$lib/stores/settings';
+import { getMultiSelectBBox } from './selection';
 
 /** Dashed box around an opening, turned with its wall: the selection mark, or the door picked for a scan join. */
 export function drawOpeningBox(ed: Editor2D, wall: Wall, opening: Door | Win, color: string) {
@@ -208,7 +209,7 @@ export function drawObjectDistances(ed: Editor2D, floor: Floor) {
 export function drawMultiSelectBox(ed: Editor2D) {
   // Multi-select bounding box
   {
-    const bbox = ed.getMultiSelectBBox();
+    const bbox = getMultiSelectBBox(ed);
     if (bbox) {
       const s1 = ed.worldToScreen(bbox.minX, bbox.minY);
       const s2 = ed.worldToScreen(bbox.maxX, bbox.maxY);

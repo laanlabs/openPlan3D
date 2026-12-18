@@ -11,6 +11,7 @@ import { tick } from 'svelte';
 import { get } from 'svelte/store';
 import { pastePlanClipboard, pasteClipboardProperties } from '$lib/stores/planClipboard';
 import { placeMeasurementPoint } from './pointer';
+import { selectAuxiliary, pasteTarget, selectAllPlanElements, clearAuxiliarySelection } from './selection';
 
 export function openKeyboardContextMenu(ed: Editor2D) {
   const floor = ed.currentFloor;
@@ -80,7 +81,7 @@ export function onContextMenu(ed: Editor2D, e: MouseEvent) {
   // picks them first. Otherwise it would open the room's menu, whose only Delete is Delete Room.
   const aux = auxiliaryAt(ed, wp);
   if (aux && !(ed.currentSelectedIds.size >= 2 && ed.currentSelectedIds.has(aux.id))) {
-    ed.selectAuxiliary(aux.kind, aux.id);
+    selectAuxiliary(ed, aux.kind, aux.id);
     ed.ctxMenuTargetType = aux.kind === 'text' ? 'note' : aux.kind === 'annotation' ? 'dimension' : 'measurement';
     ed.ctxMenuTargetId = aux.id;
     ed.ctxMenuFurniture = null;
@@ -240,16 +241,16 @@ export function handleContextMenuAction(ed: Editor2D, action: string, _data?: an
 
     // Canvas actions
     case 'paste':
-      pastePlanClipboard(ed.pasteTarget(undefined, ed.ctxMenuPoint));
+      pastePlanClipboard(pasteTarget(ed, undefined, ed.ctxMenuPoint));
       break;
     case 'paste-on-wall':
-      if (id) pastePlanClipboard(ed.pasteTarget(id, ed.ctxMenuPoint));
+      if (id) pastePlanClipboard(pasteTarget(ed, id, ed.ctxMenuPoint));
       break;
     case 'paste-properties':
       pasteClipboardProperties(_data ?? []);
       break;
     case 'select-all':
-      ed.selectAllPlanElements();
+      selectAllPlanElements(ed);
       break;
     case 'add-wall':
       selectedTool.set('wall');
@@ -287,7 +288,7 @@ export function handleContextMenuAction(ed: Editor2D, action: string, _data?: an
 
     // Shared actions
     case 'delete':
-      if (id) { removeElement(id); selectedElementId.set(null); ed.clearAuxiliarySelection(); }
+      if (id) { removeElement(id); selectedElementId.set(null); clearAuxiliarySelection(ed); }
       break;
     case 'edit-dimension-label':
       if (id) ed.editDimensionLabel(id);
