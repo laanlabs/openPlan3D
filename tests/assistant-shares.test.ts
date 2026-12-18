@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { authorizeShare, createShare, deleteShare, loadShare, prepareShare, readShareUpload, SHARE_LIMITS, SHARE_LOCKOUT, SHARE_RETENTION_MS, validCode, validSecret, type ShareStore } from '$lib/server/assistantShares';
+import { authorizeShare, createShare, deleteShare, loadShare, prepareShare, readShareUpload, SHARE_LIMITS, SHARE_LOCKOUT, SHARE_RETENTION_MS, validCode, validSecret } from '$lib/server/assistantShares';
 import { jsonBytes, packageJSON, readPackageZip, writePackageZip } from '$lib/utils/projectPackageZip';
 import { MemoryShareStore } from './fixtures/shareStore';
 
