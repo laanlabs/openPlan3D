@@ -31,6 +31,7 @@
   import { roomHoles } from '$lib/utils/roomNesting';
   import { getFloorBelow } from '$lib/utils/floors';
   import { otherBuildingsUnderlay, fitWithOtherBuildings, type OtherBuildingsUnderlay } from '$lib/utils/otherBuildingsPlan';
+  import { drawPlotBoundary } from '$lib/utils/plotBoundaryPlan';
   import { floorElementCount } from '$lib/utils/elementPlaces'; import { roomPolygonsStore } from '$lib/stores/roomGeometry';
   import { detectOuterWalls } from '$lib/utils/outerWalls';
   import { getMaterial } from '$lib/utils/materials';
@@ -1349,6 +1350,7 @@
       _drawFloorBelowGhost(getCS(), below, getFloorBelowOuterIds(floorBelow));
     }
     for (const other of otherBuildings.floors) _drawFloorBelowGhost(getCS(), other, otherBuildings.wallIds);
+    drawPlotBoundary(getCS(), otherBuildings.boundary);
     if (otherFloorStairs) drawStairVoids(getCS(), otherFloorStairs);
     drawSnapPoints();
 

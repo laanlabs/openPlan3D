@@ -287,8 +287,9 @@ describe('what else looks at neighbouring floors', () => {
     expect(underlay.floors.map(f => f.id)).toEqual(['garage-eg', 'walk-eg']); // the plot's floor has no walls
     expect(underlay.wallIds.size).toBe(6);
     const boundsOf = (f: Floor) => f.walls.length ? { minX: Math.min(...f.walls.flatMap(w => [w.start.x, w.end.x])), minY: 0, maxX: Math.max(...f.walls.flatMap(w => [w.start.x, w.end.x])), maxY: 1 } : null;
-    expect(fitWithOtherBuildings({ minX: 400, minY: -5, maxX: 1400, maxY: 9 }, underlay, boundsOf)).toEqual({ minX: 400, minY: -5, maxX: 2300, maxY: 9 });
-    expect(fitWithOtherBuildings(null, underlay, boundsOf)).toEqual({ minX: 1400, minY: 0, maxX: 2300, maxY: 1 });
+    // The example also has a plot boundary, which the fit holds while it is shown (tests/plot-site.test.ts): `false` leaves it out.
+    expect(fitWithOtherBuildings({ minX: 400, minY: -5, maxX: 1400, maxY: 9 }, underlay, boundsOf, false)).toEqual({ minX: 400, minY: -5, maxX: 2300, maxY: 9 });
+    expect(fitWithOtherBuildings(null, underlay, boundsOf, false)).toEqual({ minX: 1400, minY: 0, maxX: 2300, maxY: 1 });
     expect(fitWithOtherBuildings(null, otherBuildingsUnderlay(createDefaultProject('Plain')), boundsOf)).toBeNull();
   });
 
