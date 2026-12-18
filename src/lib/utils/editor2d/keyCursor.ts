@@ -8,6 +8,8 @@ import type { Tool } from '$lib/stores/project';
 import type { Point } from '$lib/models/types';
 import { magneticSnap, snapWallEndPoint, typedWallLengthCm } from './snapping';
 import { RULER_SIZE } from './drawRulers';
+import { onMouseDown } from './pointerDown';
+import { onMouseMove, onMouseUp } from './pointerMove';
 import { keepInView, lengthAlongWall, positionText, isInView, nearestWallSpot, stepAlongWalls, wallPoint, stepCursor, cursorKeyOf, cursorStep, headingPoint, type CursorStep } from '$lib/utils/keyboardCursor';
 import { announce } from '$lib/stores/announce';
 import { formatLength } from '$lib/stores/settings';
@@ -43,7 +45,7 @@ export function keyPointer(ed: Editor2D, type: 'mousemove' | 'mousedown' | 'mous
   // detail 1: two quick presses of Enter are two points, not the double-click that ends a wall chain.
   const event = new MouseEvent(type, { clientX: rect.left + at.x, clientY: rect.top + at.y, button: 0, detail: 1, shiftKey, cancelable: true });
   ed.keyPoint = { ...ed.keyCursorAt };
-  try { (type === 'mousemove' ? ed.onMouseMove : type === 'mousedown' ? ed.onMouseDown : ed.onMouseUp)(event); } finally { ed.keyPoint = null; }
+  try { (type === 'mousemove' ? onMouseMove : type === 'mousedown' ? onMouseDown : onMouseUp)(ed, event); } finally { ed.keyPoint = null; }
 }
 
 export function keyCursorView(ed: Editor2D) {

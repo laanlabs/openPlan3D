@@ -1280,7 +1280,7 @@
     get panMode() { return $panMode; },
     get t() { return $t; },
     // ── What the component still does itself ──
-    markDirty, getCS, snap, screenToWorld, worldToScreen, zoomToFit, updateZoomControlsPosition, updateDetectedRooms, shownRooms, stairsOfOtherFloors, getFloorBelowOuterIds, getWorldBBox, northPlacement, visibleCanvasHeight, onMouseDown, onMouseMove, onMouseUp, trySplitWall, selectedDimension, editDimensionLabel, fitSelectionIds,
+    markDirty, getCS, snap, screenToWorld, worldToScreen, zoomToFit, updateZoomControlsPosition, updateDetectedRooms, shownRooms, stairsOfOtherFloors, getFloorBelowOuterIds, getWorldBBox, northPlacement, visibleCanvasHeight, trySplitWall, selectedDimension, editDimensionLabel, fitSelectionIds,
   };
 
   let cursorStyle = $derived(

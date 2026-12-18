@@ -262,9 +262,6 @@ export interface Editor2D {
   northPlacement(): NorthArrowPlacement | null;
   /** The canvas height left free by the properties sheet that covers its lower part on a phone. */
   visibleCanvasHeight(): number;
-  onMouseDown(e: MouseEvent): void;
-  onMouseMove(e: MouseEvent): void;
-  onMouseUp(e: MouseEvent): void;
   trySplitWall(id: string, t: number): string | null;
   /** The one measurement or dimension that is selected on its own, if its layer is shown. */
   selectedDimension(): { kind: 'measurement'; item: Measurement } | { kind: 'annotation'; item: Annotation } | null;
