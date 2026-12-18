@@ -64,6 +64,7 @@
   import * as pointer from '$lib/utils/editor2d/pointer';
   import { clearAuxiliarySelection, selectAllPlanElements, pasteTarget } from '$lib/utils/editor2d/selection';
   import * as pointerDown from '$lib/utils/editor2d/pointerDown';
+  import * as touch from '$lib/utils/editor2d/touch';
 
   let canvas: HTMLCanvasElement;
   let ctx: CanvasRenderingContext2D;
@@ -784,12 +785,7 @@
   // Look (stores/viewOnly.ts): a drag moves the view and a tap selects, so details can be read and nothing moves.
   let lookPress = false;
 
-  // ── Touch input (phones/tablets) ──────────────────────────────────
-  // One finger drives the existing mouse pipeline via synthetic MouseEvents
-  // (so every tool works unchanged); two fingers pinch-zoom and pan.
-  // Listeners are registered manually in onMount with { passive: false }
-  // because we must preventDefault to stop scrolling and the browser's
-  // compatibility mouse events (which would double-fire the handlers).
+  // ── Touch input: its state (the code is in src/lib/utils/editor2d/touch.ts) ─────────────
   let pinchState: { dist: number; cx: number; cy: number } | null = null;
   let singleTouchActive = false;
   let singleTouchOrigin: { clientX: number; clientY: number } | null = null;
@@ -797,111 +793,6 @@
   let lastTapTime = 0;
   let lastTapX = 0;
   let lastTapY = 0;
-
-  function dispatchMouse(type: 'mousedown' | 'mousemove' | 'mouseup' | 'click' | 'dblclick', clientX: number, clientY: number) {
-    canvas.dispatchEvent(new MouseEvent(type, {
-      clientX,
-      clientY,
-      button: 0,
-      buttons: type === 'mousedown' || type === 'mousemove' ? 1 : 0,
-      bubbles: true,
-      cancelable: true,
-    }));
-  }
-
-  function onTouchStart(e: TouchEvent) {
-    e.preventDefault();
-    if (e.touches.length === 1) {
-      singleTouchActive = true;
-      singleTouchOrigin = { clientX: e.touches[0].clientX, clientY: e.touches[0].clientY };
-      singleTouchMoved = false;
-      dispatchMouse('mousedown', e.touches[0].clientX, e.touches[0].clientY);
-    } else if (e.touches.length === 2) {
-      lastTapTime = 0;
-      singleTouchOrigin = null;
-      // Second finger landed: abandon any single-finger drag and start pinching
-      if (singleTouchActive) {
-        dispatchMouse('mouseup', e.touches[0].clientX, e.touches[0].clientY);
-        singleTouchActive = false;
-      }
-      const a = e.touches[0], b = e.touches[1];
-      pinchState = {
-        dist: Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY),
-        cx: (a.clientX + b.clientX) / 2,
-        cy: (a.clientY + b.clientY) / 2,
-      };
-    }
-  }
-
-  function onTouchMove(e: TouchEvent) {
-    e.preventDefault();
-    if (pinchState && e.touches.length >= 2) {
-      const a = e.touches[0], b = e.touches[1];
-      const dist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
-      const cx = (a.clientX + b.clientX) / 2;
-      const cy = (a.clientY + b.clientY) / 2;
-      const rect = canvas.getBoundingClientRect();
-      const sx = cx - rect.left, sy = cy - rect.top;
-      // Zoom about the pinch midpoint (same math as onWheel)
-      const newZoom = Math.max(minimumZoom, Math.min(10, zoom * (dist / (pinchState.dist || dist))));
-      const worldX = (sx - width / 2) / zoom + camX;
-      const worldY = (sy - height / 2) / zoom + camY;
-      camX = worldX - (sx - width / 2) / newZoom;
-      camY = worldY - (sy - height / 2) / newZoom;
-      zoom = newZoom;
-      // Two-finger pan: camera follows the midpoint
-      camX -= (cx - pinchState.cx) / newZoom;
-      camY -= (cy - pinchState.cy) / newZoom;
-      pinchState = { dist, cx, cy };
-      markDirty();
-    } else if (singleTouchActive && e.touches.length === 1) {
-      if (singleTouchOrigin && Math.hypot(e.touches[0].clientX - singleTouchOrigin.clientX,
-          e.touches[0].clientY - singleTouchOrigin.clientY) > 10) singleTouchMoved = true;
-      dispatchMouse('mousemove', e.touches[0].clientX, e.touches[0].clientY);
-    }
-  }
-
-  function onTouchEnd(e: TouchEvent) {
-    e.preventDefault();
-    if (e.type === 'touchcancel') {
-      pinchState = null;
-      lastTapTime = 0;
-      if (singleTouchActive) {
-        singleTouchActive = false;
-        const touch = e.changedTouches[0] ?? singleTouchOrigin;
-        if (touch) dispatchMouse('mouseup', touch.clientX, touch.clientY);
-      }
-      singleTouchOrigin = null;
-      return;
-    }
-    if (pinchState) {
-      // Leaving pinch: ignore the remaining finger until it lifts too
-      if (e.touches.length < 2) pinchState = null;
-      return;
-    }
-    if (singleTouchActive && e.touches.length === 0) {
-      const t = e.changedTouches[0] ?? singleTouchOrigin;
-      singleTouchActive = false;
-      if (t && singleTouchOrigin && Math.hypot(t.clientX - singleTouchOrigin.clientX,
-          t.clientY - singleTouchOrigin.clientY) > 10) singleTouchMoved = true;
-      singleTouchOrigin = null;
-      if (!t) return;
-      dispatchMouse('mouseup', t.clientX, t.clientY);
-      if (singleTouchMoved) { lastTapTime = 0; return; }
-      // Synthesize click so document-level click-outside handlers (menus) fire
-      dispatchMouse('click', t.clientX, t.clientY);
-      // Double-tap → dblclick (finish wall chains, rename rooms, …)
-      const now = Date.now();
-      if (now - lastTapTime < 350 && Math.hypot(t.clientX - lastTapX, t.clientY - lastTapY) < 30) {
-        dispatchMouse('dblclick', t.clientX, t.clientY);
-        lastTapTime = 0;
-      } else {
-        lastTapTime = now;
-        lastTapX = t.clientX;
-        lastTapY = t.clientY;
-      }
-    }
-  }
 
   // ── Keyboard cursor: its state (the code is in src/lib/utils/editor2d/keyCursor.ts) ─────────────
   /** Where the cursor stands, before the tool's snapping; null until it is first used. */
@@ -1209,6 +1100,9 @@
   const onDblClick = (e: MouseEvent) => pointer.onDblClick(ed, e);
   const onWheel = (e: WheelEvent) => pointer.onWheel(ed, e);
   const onMouseDown = (e: MouseEvent) => pointerDown.onMouseDown(ed, e);
+  const onTouchStart = (e: TouchEvent) => touch.onTouchStart(ed, e);
+  const onTouchMove = (e: TouchEvent) => touch.onTouchMove(ed, e);
+  const onTouchEnd = (e: TouchEvent) => touch.onTouchEnd(ed, e);
 
   // What the modules in src/lib/utils/editor2d/ see of this component (Editor2D in editor2d/context.ts).
   // Each property reads or writes the variable of the same name at the moment it is used, never a copy:
