@@ -197,12 +197,13 @@ test('slab thickness edits reach the native package in metres', async ({ page })
   await page.getByRole('button', { name: 'Done', exact: true }).click();
   await page.getByRole('link', { name: 'QA Project Package (Imported copy)', exact: true }).click();
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  const depth = page.getByRole('spinbutton', { name: 'Entry slab thickness (cm)', exact: true });
+  const heights = page.getByRole('group', { name: 'Entry', exact: true });
+  const depth = heights.getByRole('spinbutton', { name: 'Slab thickness (cm)', exact: true });
   await expect(depth).toHaveValue('10');
   await depth.fill('32.5'); await depth.press('Tab');
   await page.getByRole('button', { name: 'Close settings', exact: true }).click();
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  const elevation = page.getByRole('spinbutton', { name: 'Entry elevation (cm)', exact: true });
+  const elevation = heights.getByRole('spinbutton', { name: 'Floor level (cm)', exact: true });
   await elevation.fill('-52.5'); await elevation.press('Tab');
   await page.getByRole('button', { name: 'Close settings', exact: true }).click();
   const files = await packageDownload(page), plan = packageJSON(files['plan.json']);

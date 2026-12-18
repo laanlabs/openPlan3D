@@ -7,3 +7,8 @@ import { planExportVisibility, type PlanExportVisibility } from '$lib/utils/expo
 export function currentPlanExportVisibility(): PlanExportVisibility {
   return planExportVisibility(get(layerVisibility), get(projectSettings));
 }
+
+/** Whether the 2D plan draws the plot boundary right now: Element List → Also show → Plot boundary (a project without a boundary has no such row). */
+export function plotBoundaryShown(): boolean {
+  return get(layerVisibility).plotBoundary;
+}

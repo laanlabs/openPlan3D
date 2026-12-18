@@ -9,6 +9,7 @@
   import { getCatalogItem } from '$lib/utils/furnitureCatalog';
   import { getEntourageDef } from '$lib/utils/entourageCatalog';
   import { getFloorBelow } from '$lib/utils/floors';
+  import { plotBoundary } from '$lib/utils/plotSite';
   import { wallStatedLength } from '$lib/utils/wallClearSpan';
   import { openingPlace, placeText, pointPlace, roomLocator, wallPlace, whereNames, type NamedRow, type PlaceWords } from '$lib/utils/elementPlaces';
 
@@ -25,6 +26,8 @@
   const selId = $derived($selectedElementId);
   const open = $derived($elementListOpenGroups);
   const floorBelow = $derived(getFloorBelow($currentProject));
+  // The plot's outline is offered only in a project file that has one (utils/plotSite.ts).
+  const hasPlotBoundary = $derived(!!plotBoundary($currentProject));
 
   function setOpen(keys: Iterable<string>) { elementListOpenGroups.set(new Set(keys)); }
   function toggle(key: string) {
@@ -32,7 +35,7 @@
     if (!next.delete(key)) next.add(key);
     setOpen(next);
   }
-  function toggleVisibility(key: GroupKey | 'floorBelow' | 'roomLabels') {
+  function toggleVisibility(key: GroupKey | 'floorBelow' | 'roomLabels' | 'plotBoundary') {
     layerVisibility.update(v => ({ ...v, [key]: !v[key] }));
   }
   function select(id: string, group: GroupKey) {
@@ -213,5 +216,11 @@
       <input type="checkbox" class="accent-blue-500" checked={vis.floorBelow} disabled={!floorBelow} onchange={() => toggleVisibility('floorBelow')} />
       <span>{floorBelow ? $t('layerVisibility.belowNamed', { name: floorBelow.name }) : $t('layerVisibility.below')}</span>
     </label>
+    {#if hasPlotBoundary}
+      <label class="flex items-center gap-2 py-0.5 px-1 rounded cursor-pointer hover:bg-gray-50">
+        <input type="checkbox" class="accent-blue-500" checked={vis.plotBoundary} onchange={() => toggleVisibility('plotBoundary')} />
+        <span>{$t('layerVisibility.plotBoundary')}</span>
+      </label>
+    {/if}
   </fieldset>
 </aside>

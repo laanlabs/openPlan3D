@@ -4,6 +4,7 @@ import type { ProjectSettings } from '$lib/stores/settings';
 import { floorBelow, stairRises } from './stairLevels';
 import type { StackedFloorsStyle } from './floorStack';
 import { stairCuts, stairsArrivingFromAbove } from './stairOpenings';
+import { plotBoundary } from './plotSite';
 
 function renderedFloor(floor: Floor) {
   // These fields belong to the 2D canvas. In particular, never walk embedded
@@ -39,6 +40,9 @@ export function sceneSignature(project: Project, floor: Floor, stacked: boolean,
     otherFloors: stacked ? otherFloors : null,
     customModels: project.customModels,
     floors: (stacked ? project.floors : [floor]).map(renderedFloor),
+    // The stacked view also draws the plot boundary (left out of the signature when there is none);
+    // each floor's `roof` is among its fields above.
+    ...(stacked ? { plotBoundary: plotBoundary(project) ?? undefined } : {}),
     // Stairs reach the neighbouring floors, so their elevations matter even on the active floor alone.
     ...(!stacked && floor.stairs?.length ? { stairRises: stairRises(stairFloors(project, floor.id), floor.id) } : {}),
     // An opening on the active floor alone shows the stairs below it, down to that floor.

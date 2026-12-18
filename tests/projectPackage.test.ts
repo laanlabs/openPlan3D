@@ -254,6 +254,21 @@ it('preserves web-only fields while applying native element additions and deleti
   expect(after.floors[0].textAnnotations).toEqual([]); expect(after.floors[0].furniture).toHaveLength(2);
   expect(after.vendor).toEqual(source.vendor); expect(after.floors[0].elevation).toBe(47.25);
 });
+it('keeps a room wall colour in web.json only, through export and a native return', () => {
+  // Web editor only, like walls[].locked: plan.json has no slot for it (docs/project-package-v1.md).
+  const source = webFixture(), floor = source.floors[0];
+  floor.rooms = [{ id: 'room-short-id', name: 'Study', walls: floor.walls.map((wall: any) => wall.id), floorTexture: 'light-oak', area: 12, color: '#bfdbfe', wallColor: '#d4e2d4' }];
+  const files = readPackageZip(projectPackageBytes(source)), plan = packageJSON(files['plan.json']);
+  expect(packageJSON(files['web.json']).floors[0].rooms[0].wallColor).toBe('#d4e2d4');
+  expect(plan.rooms[0]).toMatchObject({ name: 'Study', colorHex: '#bfdbfe' });
+  expect(JSON.stringify(plan)).not.toContain('wallColor');
+  expect(JSON.stringify(plan)).not.toContain('d4e2d4');
+  // Unchanged on return; a room renamed on iPhone keeps it too.
+  expect(readProjectPackage(writePackageZip(files)).project.floors[0].rooms[0]).toMatchObject({ name: 'Study', wallColor: '#d4e2d4' });
+  plan.rooms[0].name = 'Office';
+  files['plan.json'] = jsonBytes(plan);
+  expect(readProjectPackage(writePackageZip(files)).project.floors[0].rooms[0]).toMatchObject({ name: 'Office', color: '#bfdbfe', wallColor: '#d4e2d4' });
+});
 it('updates tracing-image placement without resetting web opacity and locking', () => {
   const files = readPackageZip(projectPackageBytes(webFixture())), plan = packageJSON(files['plan.json']);
   plan.underlay.center = { x: 2.25, y: 3.5 }; plan.underlay.widthMeters = 8.25;

@@ -97,9 +97,10 @@ Undo/redo retains at most 50 steps and approximately 32 MiB of serialized string
 A host app or a fork may add its own fields to the web project (the JSON export and `web.json`): on
 the project itself, on a floor, or on a wall, door, window or other element. The editor does not
 read them and does not show them, but it keeps them: they survive opening the file, editing,
-undo and redo, saving, the JSON export and the package's `web.json`. For example, a file with
-`site` or `floors[].roof` comes back with those fields unchanged, and so does a field the editor
-does not read inside something it does read (`ifcClass` or `links` in a building).
+undo and redo, saving, the JSON export and the package's `web.json`. For example, a file whose
+`site` has a `referenceHeight` comes back with it unchanged, and so does any field the editor
+does not read inside something it does read (`ifcClass` or `links` in a building, a field of a
+floor's `roof` other than the four it reads).
 
 What to expect:
 
@@ -120,16 +121,17 @@ What to expect:
 ## Several buildings on one plot
 
 Optional fields of the web project (JSON export and `web.json`), first written by an outside host
-(issue #176). The editor reads and shows them; it does not yet create or change buildings.
-`tests/fixtures/plot-two-buildings.openplan.json` is the reference example.
+(issue #176). The editor reads and shows them; it does not yet create or change buildings, the
+plot or roofs. `tests/fixtures/plot-two-buildings.openplan.json` is the reference example.
+For how these parts are called in IFC, see the [IFC word list](ifc-words.md).
 
 | Field | Meaning | The editor |
 |---|---|---|
 | `buildings: [{ id, name, … }]` | The buildings on the plot, in order. Absent or empty: the project is one building, as before. | Reads `id` and `name`. An entry is used when it is an object with a nonempty text `id`; any other entry is passed over. A `name` that is not text counts as no name ("Building 2"). Other fields in an entry (`ifcClass`, `links`, …) are kept, not read. Never adds, removes or reorders entries. |
 | `floors[].buildingId` | The building the floor stands in. | Reads it. Absent, empty, `null` or not text: the first building. The site's `id`: the plot's own floor. Anything else: listed under "Other floors", and kept. Writes it on a floor it adds in a building whose floors name it; a floor added where the active floor has no `buildingId` gets none. |
 | `activeBuildingId` | The building last shown. | Not read: any value opens. Written (as text) whenever the active floor changes, in a project that has `buildings`: the active floor's `buildingId`, or the first building's `id` for a floor without one. When the file's `activeBuildingId` and `activeFloorId` disagree, `activeFloorId` decides what is shown. A change of view, like `activeFloorId`: no undo step, saved with the next save. |
-| `site` | The plot: `id`, `name`, `boundary`, … | Kept as a whole and not validated. Only `site.id` and `site.name` are looked at, to list the plot's floor under its name. |
-| `floors[].roof` | A roof over the floor's walls. | Kept, not read. A floor the editor adds has no `roof`. |
+| `site` | The plot: `id`, `name`, `boundary`, `referenceHeight`, … | Kept as a whole, never changed and not validated. Reads `site.id` and `site.name`, to list the plot's floor under its name, and `site.boundary`, to draw the plot's outline ([below](#the-plot-boundary-and-simple-roofs)). `referenceHeight` and everything else in it is kept, not read. |
+| `floors[].roof` | A simple roof over the floor's walls: `{ shape, pitch, overhang, ridge }`. | Reads these four values and draws the roof in 3D ([below](#the-plot-boundary-and-simple-roofs)). Kept as written and never changed, other fields in it included. A floor the editor adds has no `roof`. |
 
 Reading these fields is forgiving, because they were a host's own before the editor read them: a
 file that opened then opens now. A value of the wrong shape is passed over as if it were absent and
@@ -138,13 +140,110 @@ one building), an entry that is not an object or has no text `id`, a `name` or `
 not text. The editor does not tidy such values away; `activeBuildingId` alone is replaced, the next
 time the active floor changes. Only two things are refused when the file is opened, since the editor
 could not show them truthfully: two usable entries with the same `id`, and more than 500 entries.
+Nothing in `site` or in a `roof` is ever refused: what the editor cannot use there is not drawn.
 
 All floors of all buildings share one coordinate system. `floors[].level` and `elevation` count
 within a building: a floor added to a building gets the next level of that building.
 
 These fields stay in the web project. The native `plan.json`, the handoff file and the interchange
-format have no buildings: every floor is written as a storey, and floors that share a level get
-the next free story index, in file order (in the example: plot 0, house 1, garage 2, walkway 3).
+format have no buildings, no plot and no roofs: every floor is written as a storey, and floors that
+share a level get the next free story index, in file order (in the example: plot 0, house 1,
+garage 2, walkway 3).
+
+### The plot boundary and simple roofs
+
+The editor reads `site.boundary` and `floors[].roof` and shows them. It does not write them, and it
+has no tool that changes them: whatever a file holds in `site` and in each `roof` comes back
+unchanged, also a value the editor could not use and fields it does not read (`referenceHeight`,
+a host's own additions). A project without these fields behaves as before and gains nothing.
+
+**`site.boundary`** is the plot boundary: a list of `{ x, y }` points in plan centimetres, in the
+one coordinate system that all floors of all buildings share. It is one closed outline; the last
+point joins the first, and a file may repeat the first point at the end.
+
+- Shown in 2D as a thin dash-dot outline under the walls, on every floor of every building and on
+  the plot's own floor. **Element List → Also show → Plot boundary** hides and shows it; the row is
+  there only when the project has a boundary, and the choice lasts until the page is reloaded,
+  like **Room Labels** and **Floor Below**. It cannot be selected, moved or snapped to, and rooms
+  are not traced from it.
+- **Show whole plan** and the first view of a floor hold the boundary while it is shown, so a plot
+  whose floor has no walls is not an empty view.
+- Shown in 3D as a dashed line on the ground (height 0) while **Show All Floors Stacked** is on.
+- Not in the PNG, SVG, PDF, DXF and print exports. They show the active floor alone, without the
+  boundary, as they show it without the floor below and the other buildings' grey walls.
+- No boundary is drawn when `site` or `boundary` is absent or `null`, `boundary` is not a list, any
+  entry is not an object with two finite numbers `x` and `y` within ±1,000,000 cm, there are fewer
+  than three different points or more than 5000 entries, or the outline encloses no area. One
+  unusable entry means no outline at all: an outline with a corner left out would mislead. Other
+  fields of a point (a height, a name) are kept, not read.
+
+**`floors[].roof`** is a simple roof over that floor's walls, set by a few values rather than drawn:
+
+| Value | Read as | When it cannot be used |
+|---|---|---|
+| `shape` | One of `gable`, `halfHip`, `hip`, `shed`, `flat`, `pyramid`, `mansard`, spelled exactly so. | No roof is drawn. |
+| `pitch` | Degrees above the horizontal, 0 to 80. `flat` ignores it. | Absent, not a number or out of range: no roof is drawn (except `flat`). |
+| `overhang` | Centimetres past the outer wall faces, the same on every side, 0 to 500. | Absent, not a number, negative or larger: no overhang; the roof is still drawn. |
+| `ridge` | `"x"` or `"y"`: the plan axis the ridge runs along. | Anything else: along the longer side of the roof (along x on a square). |
+
+- **Where it stands.** On the axis-aligned rectangle around the outer faces of the floor's walls
+  (wall thickness included, at least the 15 cm the 3D view draws a wall with), grown by `overhang`
+  on every side. An L-shaped floor therefore gets one roof over its bounding rectangle, and so does
+  a building that stands at an angle to the plan's axes. A floor without walls has no roof.
+- **How high.** The eaves are at the top of the floor's highest wall, above the floor's own
+  elevation. The roof is a closed solid with a flat underside at the eaves.
+- **Shown** in 3D while **Show All Floors Stacked** is on, in one fixed roof colour over the active
+  floor; over every other floor it is grey and translucent or solid, like that floor's walls. A
+  **Roofs** button beside **Other floors** hides and shows the roofs; it is there only when the
+  project has a roof to draw. A click passes through the active floor's roof to what stands below
+  it; the roof of another floor stops a click when that floor is drawn solid, as its walls do. The
+  3D view of one floor alone draws no roof, so the rooms stay in view. Nothing is drawn in 2D, and
+  the 2D exports are unchanged. **Export Blender Scene** includes the roofs that are shown.
+- A roof belongs to the floor that carries it. A floor added above it in the editor does not move it.
+
+| `shape` | What is drawn |
+|---|---|
+| `gable` | Two slopes meeting at a ridge along `ridge`, with a vertical gable triangle at each end. The ridge is tan(`pitch`) × half the span across the ridge above the eaves. |
+| `halfHip` | A gable roof whose two gable ends are cut off over the top third of their height by a small hip at the roof's own pitch. |
+| `hip` | Four slopes of one pitch. The ridge runs along the longer side and is shorter than the roof by half the span at each end; on a square plan the roof is a pyramid. `ridge` is not used. |
+| `shed` | One slope. The high edge runs along `ridge`, tan(`pitch`) × the whole span above the eaves, on the side with the smaller coordinate across it: the top edge of the plan for ridge `"x"`, the left edge for `"y"`. |
+| `flat` | A slab 20 cm thick. `pitch` and `ridge` are not used. |
+| `pyramid` | Four triangles meeting at one apex over the centre, tan(`pitch`) × half the shorter side above the eaves; on a plan that is not square the two end faces are less steep than `pitch`. `ridge` is not used. |
+| `mansard` | `pitch` is the steep lower slope, on all four sides. It rises 200 cm to the break (less on a small or shallow roof: it runs in no further than a quarter of the shorter side), and a low hip of 15° (never steeper than `pitch`) closes the top. `ridge` is not used. |
+
+Any shape with `pitch` 0, or so shallow that it would rise less than 1 cm, is the flat slab.
+
+**What is assumed.** The host named these fields and gave one example; it has not confirmed the
+details. Everything the editor assumes is set in `src/lib/utils/plotSite.ts`, which carries this
+list in the same order, so a correction is made in one place (two rules of geometry, 6 and 9, are
+carried out next to it in `roofGeometry.ts`):
+
+1. `site.boundary` is a single outline of `{ x, y }` points in plan centimetres, closed by joining
+   the last point to the first. Holes, several outlines and curves are not read.
+2. `pitch` is in degrees (not a percentage or a ratio; `pitchSlope`), and is valid from 0 to 80
+   (`MIN_ROOF_PITCH`, `MAX_ROOF_PITCH`).
+3. `overhang` is in centimetres (`ROOF_OVERHANG_UNIT`), is measured from the outer wall faces, is
+   the same on all four sides, and is at most 500 (`MAX_ROOF_OVERHANG`).
+4. `ridge` names the plan axis the ridge runs *along* (not the axis it crosses), and without it the
+   ridge runs along the longer side. It turns `gable`, `halfHip` and `shed` only (`RIDGE_SHAPES`).
+5. The seven shape names are spelled as in the table (`ROOF_SHAPES`); other spellings are not drawn.
+6. The eaves are at the top of the walls of the floor that carries the roof, and the roof covers
+   the bounding rectangle of that floor's walls (`eavesHeight`, `roofFootprint`).
+7. `shed`: which side is high is not given. The editor picks the smaller coordinate across the
+   ridge (`SHED_HIGH_SIDE`).
+8. `halfHip`: the size of the small hips is not given. They cut off the top third of the gable
+   (`HALF_HIP_SHARE`).
+9. `hip` and `pyramid` slope alike on all four sides; a `pyramid` on a plan that is not square
+   takes `pitch` for its faces on the longer sides (`roofSolid`).
+10. `mansard`: `pitch` is the lower slope. The break height (`MANSARD_BREAK_HEIGHT`, 200 cm), how far
+    the lower slopes may run in (`MANSARD_MAX_RUN_SHARE`, half of half the shorter side) and the top's
+    pitch (`MANSARD_TOP_PITCH`, 15°) are the editor's own.
+11. A flat roof is 20 cm thick (`FLAT_ROOF_THICKNESS`).
+
+`tests/plot-site.test.ts` holds the reading rules and that the fields are kept,
+`tests/roof-geometry.test.ts` the size and height of each shape, `tests/viewer3d-plot.test.ts` the
+3D scene, `tests/plot-exports.test.ts` that the 2D exports are unchanged, and
+`tests/browser/plot-boundary-roofs.spec.ts` what the user sees.
 
 ## Contract fixtures and release verification
 
@@ -211,6 +310,14 @@ web-only fields; iPhone previews draw the item on its floor.
 Web wall `locked` (boolean, absent = unlocked; the web editor refuses to move, resize,
 reshape or delete such a wall) has no native slot either. It stays in `web.json`; a
 wall moved on iPhone still returns with its new geometry and its lock.
+
+Web room `wallColor` (`#rgb` or `#rrggbb`, absent = none) has no native slot either. In
+the web editor's 3D view it paints the sides of the room's walls that face the room; a
+wall side with a colour or texture of its own keeps it. It stays in `web.json` and
+survives package returns, also for a room renamed on iPhone. `plan.json` carries only
+the room colour (`colorHex`, the web `color`, which tints the room on the plan), and the
+iPhone app does not show wall colours. Text in the field that is not a hex colour is
+kept and paints nothing.
 
 Web project `north` (`{ angle, showArrow?, position? }`: the north direction in degrees
 clockwise from the plan's up direction, 0 ≤ angle < 360, whether its arrow is shown

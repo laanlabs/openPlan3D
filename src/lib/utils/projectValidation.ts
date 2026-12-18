@@ -171,7 +171,7 @@ export function readProject(value: unknown): Project {
       booleans(item, ['floorOpening'], path);
       // Saved room/group memberships may outlive deleted walls/objects. Preserve metadata.
       ids(item.walls, `${path}.walls`); defaults(item, { name: '', floorTexture: 'light-oak', area: 0 });
-      strings(item, ['name', 'floorTexture', 'color', 'roomType'], path); number(item.area, `${path}.area`, 0);
+      strings(item, ['name', 'floorTexture', 'color', 'wallColor', 'roomType'], path); number(item.area, `${path}.area`, 0);
       if (item.labelOffset !== undefined) point(item.labelOffset, `${path}.labelOffset`);
     });
     elements('guides', (item, path) => {
@@ -236,6 +236,8 @@ export function readProject(value: unknown): Project {
       seen.add(id);
     }
   }
+  // `site` (with its `boundary`) and `floors[].roof` are read too (utils/plotSite.ts), and for the same reason nothing
+  // in them is judged here: a value the editor cannot use is not drawn, and stays in the file as written.
   if (project!.activeFloorId !== undefined) text(project!.activeFloorId, 'activeFloorId');
   if (!floorIds.has(project!.activeFloorId)) project!.activeFloorId = floors[0].id;
   if (project!.customEntourage !== undefined) {

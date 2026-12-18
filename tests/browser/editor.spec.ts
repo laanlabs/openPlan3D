@@ -274,8 +274,9 @@ for (const width of [1440, 390]) {
     await importJSON(page, resolve('tests/fixtures/sloped-walls.openplan.json'));
     const original = await exportJSON(page);
     await settings();
-    const upper = page.getByRole('spinbutton', { name: 'Curved Upper elevation (cm)', exact: true });
-    const ground = page.getByRole('spinbutton', { name: 'Sloped Ground elevation (cm)', exact: true });
+    // Settings → Project → Heights lists each floor as a group with its three heights.
+    const level = (floor: string) => page.getByRole('group', { name: floor, exact: true }).getByRole('spinbutton', { name: 'Floor level (cm)', exact: true });
+    const upper = level('Curved Upper'), ground = level('Sloped Ground');
     await expect(upper).toHaveValue('300');
     await expect(ground).toHaveValue('0');
     await ground.fill('-50.5'); await ground.press('Tab');
@@ -292,7 +293,7 @@ for (const width of [1440, 390]) {
     await page.getByRole('button', { name: 'Redo', exact: true }).click();
     await settings();
     await expect(upper).toHaveValue('425.5');
-    await page.getByRole('button', { name: 'Use default elevation for Curved Upper', exact: true }).click();
+    await page.getByRole('button', { name: 'Use default floor level for Curved Upper', exact: true }).click();
     await expect(upper).toHaveValue('300');
     await upper.fill('425.5'); await upper.press('Tab');
     await page.getByRole('button', { name: 'Close settings', exact: true }).click();
@@ -311,7 +312,7 @@ for (const width of [1440, 390]) {
     await page.getByRole('button', { name: '3D', exact: true }).click();
     await expect(page.getByRole('region', { name: '3D floor plan viewer' }).locator('canvas').first()).toBeVisible({ timeout: 60_000 });
     await page.getByRole('button', { name: 'Show All Floors Stacked', exact: true }).click();
-    await expect(page.getByText('Curved Upper · 425.5 cm elevation', { exact: true })).toBeVisible();
+    await expect(page.getByText('Curved Upper · floor level 425.5 cm', { exact: true })).toBeVisible();
     await page.waitForLoadState('networkidle');
     await testInfo.attach(`adjusted-stack-${width}`, { body: await page.screenshot(), contentType: 'image/png' });
     if (width >= 768) {
@@ -333,9 +334,9 @@ for (const width of [1440, 390]) {
       await expect(page.getByRole('button', { name: 'Enter Walkthrough Mode', exact: true })).toBeVisible();
     }
     await selectFloor('Sloped Ground');
-    await expect(page.getByText('Sloped Ground · -50.5 cm elevation', { exact: true })).toBeVisible();
+    await expect(page.getByText('Sloped Ground · floor level -50.5 cm', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Active Floor Only', exact: true }).click();
-    await expect(page.getByText('Sloped Ground · -50.5 cm elevation', { exact: true })).not.toBeVisible();
+    await expect(page.getByText('Sloped Ground · floor level -50.5 cm', { exact: true })).not.toBeVisible();
     await page.getByRole('button', { name: '2D', exact: true }).click();
     expect(errors).toEqual([]);
     expect(externalRequests).toEqual([]);

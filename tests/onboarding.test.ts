@@ -61,6 +61,25 @@ describe('onboarding tips', () => {
     expect(JSON.parse(data.get('o3d_tips_seen')!)).toEqual(['first-export']);
   });
 
+  it('has the two view tips, which behave like the others, and a text for every tip', async () => {
+    const data = mockStorage();
+    const tips = await load();
+    const { en } = await import('../src/lib/i18n/locales/en');
+    for (const [id, text] of Object.entries(tips.TIP_MESSAGES)) expect(en[`onboarding.${id}` as keyof typeof en], id).toBe(text);
+    // Plan and Elevation say what they are for: closed by a change of view it comes back, read it does not.
+    tips.triggerTip('elevation-view', 464, 96);
+    expect(tips.getActiveTip()).toEqual({ id: 'elevation-view', x: 464, y: 96 });
+    tips.closeTip();
+    tips.triggerTip('plan-view', 464, 56);
+    expect(tips.getActiveTip()).toMatchObject({ id: 'plan-view' });
+    tips.dismissTip();
+    tips.triggerTip('plan-view', 464, 56);
+    expect(tips.getActiveTip()).toBeNull();
+    tips.triggerTip('elevation-view', 464, 96);
+    expect(tips.getActiveTip()).toMatchObject({ id: 'elevation-view' });
+    expect(JSON.parse(data.get('o3d_tips_seen')!)).toEqual(['plan-view']);
+  });
+
   it('shows and dismisses tips in memory when site storage is blocked', async () => {
     Object.defineProperty(globalThis, 'localStorage', {
       configurable: true,

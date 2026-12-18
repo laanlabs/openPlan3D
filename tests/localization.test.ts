@@ -8,7 +8,7 @@ afterEach(() => { vi.unstubAllGlobals(); locale.set('en'); });
 
 describe('locale preferences', () => {
   it('preserves user content and substitutes numbers without recursively translating values', () => {
-    expect(translate('pt', 'floors.elevation', { name: 'My {value} floor' })).toBe('Elevação de My {value} floor (cm)');
+    expect(translate('pt', 'floors.resetElevation', { name: 'My {value} floor' })).toBe('Usar nível padrão para My {value} floor');
     expect(translate('pt', 'floors.default', { value: 125.5 })).toBe('Usar padrão (125.5 cm)');
     expect(translate('en', 'floors.default', { value: 125.5 })).toBe('Use default (125.5 cm)');
   });

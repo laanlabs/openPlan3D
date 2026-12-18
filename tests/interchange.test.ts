@@ -93,6 +93,16 @@ describe('web project → prepared RoomPlan JSON → web project', () => {
     expect(back.interchange).toBeUndefined();
   });
 
+  it('leaves a room wall colour out: it is a web editor field', () => {
+    // docs/handoff-format-v1.md: a section carries the room colour (`color`), never `wallColor`.
+    const project = webProject();
+    project.floors[0].rooms[0].wallColor = '#d4e2d4';
+    const text = JSON.stringify(projectToPreparedRoomPlan(project));
+    expect(text).toContain('#aabbcc');
+    expect(text).not.toContain('wallColor');
+    expect(text).not.toContain('d4e2d4');
+  });
+
   it('leaves floor openings, floor elevations and slab thicknesses out, as the format notes say', () => {
     // docs/handoff-format-v1.md lists these as unrepresented; carrying them changes the family format.
     const project = webProject();
