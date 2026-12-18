@@ -45,12 +45,17 @@ export function parseShard(args) {
 /**
  * The files of one shard: every `total`-th file of the sorted list, starting at the `current`-th.
  * @param {string[]} files
+ * @param {number} current counted from 1
+ * @param {number} total
  */
 export function dealShard(files, current, total) {
   return [...files].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).filter((_, index) => index % total === current - 1);
 }
 
-/** A file path as the filter Playwright expects: a regular expression that matches this file only. */
+/**
+ * A file path as the filter Playwright expects: a regular expression that matches this file only.
+ * @param {string} file
+ */
 export function fileFilter(file) {
   return file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$';
 }
