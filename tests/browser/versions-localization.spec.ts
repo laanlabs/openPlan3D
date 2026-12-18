@@ -15,7 +15,7 @@ test('Portuguese failed restore explains the unchanged plan and preserves recove
   await page.goto(`/editor?id=${current.id}`);
   await page.getByRole('button', { name: /^(?:File|Arquivo)$/, exact: true }).click();
   const baselineDownload = page.waitForEvent('download');
-  await page.getByRole('button', { name: /^(?:Download\ JSON|Baixar\ JSON)$/, exact: true }).click();
+  await page.getByRole('button', { name: /^(?:Download JSON|Baixar JSON)$/, exact: true }).click();
   const baseline = JSON.parse(await readFile((await (await baselineDownload).path())!, 'utf8'));
   await page.getByRole('button', { name: /^(?:More actions|Mais ações)$/, exact: true }).click();
   await page.getByRole('button', { name: 'Histórico de versões', exact: true }).click();
@@ -36,10 +36,10 @@ test('Portuguese failed restore explains the unchanged plan and preserves recove
   await dialog.getByRole('alert').getByRole('button').click();
   expect(await readFile((await (await downloading).path())!, 'utf8')).toBe(historyBefore);
   await dialog.getByRole('button', { name: 'Fechar', exact: true }).click();
-  await expect(page.getByTitle(/^(?:Click\ to\ rename|Clique\ para\ renomear)$/, { exact: true })).toHaveText(current.name);
+  await expect(page.getByTitle(/^(?:Click to rename|Clique para renomear)$/, { exact: true })).toHaveText(current.name);
   await page.getByRole('button', { name: /^(?:File|Arquivo)$/, exact: true }).click();
   const exporting = page.waitForEvent('download');
-  await page.getByRole('button', { name: /^(?:Download\ JSON|Baixar\ JSON)$/, exact: true }).click();
+  await page.getByRole('button', { name: /^(?:Download JSON|Baixar JSON)$/, exact: true }).click();
   const saved = JSON.parse(await readFile((await (await exporting).path())!, 'utf8'));
   expect(saved.id).toBe(current.id);
   expect(saved.floors).toEqual(baseline.floors);
@@ -110,10 +110,10 @@ test('Portuguese history confirmations preserve cancellation and restore the sel
   await entry.getByRole('button', { name: 'Restaurar', exact: true }).click();
   await restore;
   await expect(dialog).toHaveCount(0);
-  await expect(page.getByTitle(/^(?:Click\ to\ rename|Clique\ para\ renomear)$/, { exact: true })).toHaveText(prior.name);
+  await expect(page.getByTitle(/^(?:Click to rename|Clique para renomear)$/, { exact: true })).toHaveText(prior.name);
   await page.getByRole('button', { name: /^(?:File|Arquivo)$/, exact: true }).click();
   const downloading = page.waitForEvent('download');
-  await page.getByRole('button', { name: /^(?:Download\ JSON|Baixar\ JSON)$/, exact: true }).click();
+  await page.getByRole('button', { name: /^(?:Download JSON|Baixar JSON)$/, exact: true }).click();
   const saved = JSON.parse(await readFile((await (await downloading).path())!, 'utf8'));
   expect(saved.floors[0].walls[0].height).toBe(321);
 });

@@ -1,7 +1,7 @@
 import {expect,test} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 for(const width of [1440,390]) {
-  test(`saved annotation groups and Shift-click at ${width}px`,async({page},testInfo)=>{
+  test(`saved annotation groups and Shift-click at ${width}px`,async({page})=>{
     test.setTimeout(120_000);await page.setViewportSize({width,height:900});
     await page.addInitScript(()=>{
       localStorage.setItem('o3d_tips_seen',JSON.stringify(['first-wall','first-furniture','first-3d','first-export','first-door']));
