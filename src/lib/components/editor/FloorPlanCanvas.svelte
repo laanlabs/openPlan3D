@@ -1,12 +1,10 @@
 <script lang="ts">
   import { stairFloors } from '$lib/utils/stairFloors';
-  import { byElevation } from '$lib/utils/furnitureStacking';
   import { t, locale, translate } from '$lib/i18n';
   import { isDefaultNoteText } from '$lib/i18n/defaultTexts';
   import { connectedWallGroup } from '$lib/utils/scanAlignment';
-  import { openingDistances } from '$lib/utils/openingClearDistance'; import { wallRoomFace } from '$lib/utils/openingDistanceLines';
+  
   import { dimensionAnchor, dimensionOffsetAt, lineEndAt, lineToolbarAnchor, moveLineEnd, translateLine, type LineEnd } from '$lib/utils/dimensionEditing';
-  import { furnitureCaption } from '$lib/i18n/furnitureNames';
   import { multiSelectionBounds } from '$lib/utils/multiSelectionBounds';
   import { onMount, onDestroy } from 'svelte';
   import { get } from 'svelte/store';
@@ -16,15 +14,14 @@
   import { setNorthAngle, moveNorthArrow, setNorthArrowShown } from '$lib/stores/project';
   import { activeFloor, selectedTool, selectedElementId, selectedElementIds, selectedRoomId, addWall, addDoor, addWindow, updateWall, moveWallEndpoint, moveWallGeometryDuringDrag, updateDoor, updateWindow, addFurniture, moveFurniture, transformFurnitureDuringDrag, rotateFurniture, rotateSelection, setFurnitureRotation, removeElement, placingFurnitureId, placingRotation, placingDoorType, placingWindowType, detectedRoomsStore, duplicateDoor, duplicateWindow, duplicateSelection, pasteSelection, moveWallParallel, splitWall, wallSplitIntersectsOpening, snapEnabled, placingStair, addStair, moveStair, transformStairDuringDrag, updateStair, placingColumn, placingColumnShape, addColumn, moveColumn, updateColumn, calibrationMode, calibrationPoints, updateBackgroundImage, moveBackgroundImage, setBackgroundImage, canvasZoom, canvasMinimumZoom, canvasCamX, canvasCamY, panMode, showFurnitureStore, addGuide, moveGuide, removeGuide, beginUndoGroup, endUndoGroup, layerVisibility, updateRoom, addMeasurement, updateMeasurement, removeMeasurement, addAnnotation, removeAnnotation, updateAnnotation, addTextAnnotation, removeTextAnnotation, updateTextAnnotation, moveTextAnnotation, toggleSelectionLock, createGroup, ungroupElements, findGroupForElement, placingEntourageId, addEntourageItem, moveEntourage, resizeEntourage, currentProject, elevationWallId, elevationPickMode, doorJoinMode, joinScanDoors, nudgeSelection } from '$lib/stores/project';
   import { northArrowSelected } from '$lib/stores/northArrow';
-  import { drawNorthArrow, hitTestNorthArrow, northAngleToward, northArrowBounds, northArrowPlacement } from '$lib/utils/northArrow';
-  import type { Point, Wall, Door, Window as Win, FurnitureItem, Stair, Column, GuideLine, Measurement, Annotation, TextAnnotation, CustomEntourageDef } from '$lib/models/types';
+  import { hitTestNorthArrow, northAngleToward, northArrowBounds, northArrowPlacement } from '$lib/utils/northArrow';
+  import type { Point, Wall, Door, Window as Win, FurnitureItem, GuideLine, Measurement, Annotation, TextAnnotation, CustomEntourageDef } from '$lib/models/types';
   import type { Floor, Room } from '$lib/models/types';
   import { resolveRoomGeometry, roomLabelPosition, roomCentroid } from '$lib/utils/roomDetection';
   import { statedRoomAreas } from '$lib/utils/statedRoomArea';
   import { openingOutlines, planVoids, stairsArrivingFromAbove } from '$lib/utils/stairOpenings';
-  import { drawArrivingStairs, drawStairVoids } from '$lib/utils/stairOpeningDraw';
-  import { drawStairHandles, stairGripAt, stairGripDrag, type StairGrip } from '$lib/utils/stairHandles';
-  import { drawSnapFaces, stairDragTarget, type SnapFace } from '$lib/utils/stairSnap';
+  import { stairGripAt, stairGripDrag, type StairGrip } from '$lib/utils/stairHandles';
+  import { stairDragTarget, type SnapFace } from '$lib/utils/stairSnap';
   import { roomHoles } from '$lib/utils/roomNesting';
   import { getFloorBelow } from '$lib/utils/floors';
   import { otherBuildingsUnderlay, fitWithOtherBuildings, type OtherBuildingsUnderlay } from '$lib/utils/otherBuildingsPlan';
@@ -45,7 +42,7 @@
   import ClipboardNotice from './ClipboardNotice.svelte';
   import PlanNotice from './PlanNotice.svelte';
   import { noticeWallLocked, showPlanNotice } from '$lib/stores/planNotice';
-  import { drawWallLockMarks, isWallLocked, lockedWallIds, movedDistance, roomDragStarted, roomMovable } from '$lib/utils/wallLock';
+  import { isWallLocked, lockedWallIds, movedDistance, roomDragStarted, roomMovable } from '$lib/utils/wallLock';
   import { planClipboard, copyPlanSelection, pastePlanClipboard, pasteWallTarget, pasteClipboardProperties, dismissClipboardNotice, speak } from '$lib/stores/planClipboard';
   import MoveToFloorMenu from './MoveToFloorMenu.svelte';
   import { getWallTextureCanvas, getFloorTextureCanvas, setTextureLoadCallback } from '$lib/utils/textureGenerator';
@@ -55,13 +52,13 @@
   import { angleSnapWithin, resizeFurnitureFromHandle, snap as _snap, type CanvasState } from '$lib/utils/canvasInteraction';
   import { canvasPalette, LIGHT_CANVAS, provideLightFrame } from '$lib/utils/canvasPalette';
   import { resolvedTheme } from '$lib/stores/theme';
-  import { drawWall as _drawWall, drawDoorOnWall as _drawDoorOnWall, drawWindowOnWall as _drawWindowOnWall, drawDoorDistanceDimensions as _drawDoorDistanceDimensions, drawWindowDistanceDimensions as _drawWindowDistanceDimensions, drawFurnitureItem, drawStair as _drawStair, drawColumn as _drawColumn, drawGuides as _drawGuides, drawPersistedMeasurements as _drawPersistedMeasurements, drawTextAnnotations as _drawTextAnnotations, drawAnnotation as _drawAnnotation, drawAnnotations as _drawAnnotations, drawRooms as _drawRooms, drawWallJoints as _drawWallJoints, drawSnapPoints as _drawSnapPoints, drawMinimap as _drawMinimap, drawEntourageItems as _drawEntourageItems, drawEntourageGhost as _drawEntourageGhost, drawFloorBelowGhost as _drawFloorBelowGhost, entourageAspect } from '$lib/utils/canvasRenderer';
+  import { entourageAspect } from '$lib/utils/canvasRenderer';
   import { getEntourageDef } from '$lib/utils/entourageCatalog';
   import { translatedOpeningPosition } from '$lib/utils/openingTranslation';
   import { translatedWallGeometry, wallGeometryOf, type WallGeometry } from '$lib/utils/wallTranslation';
   import { marqueeSelectionIds } from '$lib/utils/marqueeSelection';
   import { isTracingImageType } from '$lib/utils/tracingImage';
-  import { addFitPoint, backgroundContains, drawFitMarkers, fitBackgroundToPoints, FIT_POINT_COUNT } from '$lib/utils/backgroundImageFit';
+  import { addFitPoint, backgroundContains, fitBackgroundToPoints, FIT_POINT_COUNT } from '$lib/utils/backgroundImageFit';
   import BackgroundFitBar from './BackgroundFitBar.svelte';
   import { positionOnWall, findEntourageAt } from '$lib/utils/hitTesting';
   import type { DimensionLine, Editor2D, HandleType } from '$lib/utils/editor2d/context';
@@ -70,10 +67,9 @@
   import { snapFurnitureToWall, magneticSnap, applyTypedWallLength, snapWallEndPoint, typedWallLengthCm, closingWallOverlaps, findConnectedEndpoints, MAGNETIC_SNAP } from '$lib/utils/editor2d/snapping';
   import { openKeyboardContextMenu } from '$lib/utils/editor2d/contextMenu';
   import * as menu from '$lib/utils/editor2d/contextMenu';
-  import { RULER_SIZE, drawGrid, drawRulers } from '$lib/utils/editor2d/drawRulers';
-  import { drawKeyCursor, NUDGE_KEEPS_OUT, keyCursorKey, keyCursorFollow } from '$lib/utils/editor2d/keyCursor';
-  import { drawAlignmentGuides, drawFurniturePreview, drawPlacementPreview, drawWallInProgress, drawMeasurement, drawAnnotationPreview } from '$lib/utils/editor2d/drawPreviews';
-  import { drawOpeningBox, drawObjectDistances, drawMultiSelectBox } from '$lib/utils/editor2d/drawSelection';
+  import { RULER_SIZE } from '$lib/utils/editor2d/drawRulers';
+  import { NUDGE_KEEPS_OUT, keyCursorKey, keyCursorFollow } from '$lib/utils/editor2d/keyCursor';
+  import * as planDraw from '$lib/utils/editor2d/drawPlan';
 
   let canvas: HTMLCanvasElement;
   let ctx: CanvasRenderingContext2D;
@@ -463,68 +459,8 @@
     markDirty();
   }
 
-
-  // ── Delegating wrappers to extracted modules ──────────────────────────
-
-  // In Edge to edge mode the two distances are clear distances, as in Properties (openingClearDistance.ts).
-  const openingSpans = (wall: Wall, opening: Door | Win) => ({ ...openingDistances(wall, opening, currentFloor?.walls ?? [], dimSettings.wallMeasureMode), face: wallRoomFace(wall, opening.position, roomPolygons.values()) });
-
-  function drawDoorDistanceDimensions(wall: Wall, door: Door) {
-    _drawDoorDistanceDimensions(getCS(), wall, door, dimSettings, openingSpans(wall, door));
-  }
-
-  function drawWindowDistanceDimensions(wall: Wall, window: Win) {
-    _drawWindowDistanceDimensions(getCS(), wall, window, dimSettings, openingSpans(wall, window));
-  }
-
-  function drawWall(w: Wall, selected: boolean) {
-    _drawWall(getCS(), w, selected, showDimensions, dimSettings, currentFloor?.walls);
-  }
-
-  function drawDoorOnWall(wall: Wall, door: Door) {
-    _drawDoorOnWall(getCS(), wall, door);
-  }
-
-  function drawWindowOnWall(wall: Wall, win: Win) {
-    _drawWindowOnWall(getCS(), wall, win);
-  }
-
-  function drawFurniture(item: FurnitureItem, selected: boolean) {
-    drawFurnitureItem(getCS(), item, selected, furnitureCaption(item, get(currentProject), get(locale)));
-  }
-
   // Track wall snap during placement preview
   let placementWallSnap: { position: Point; rotation: number; wallId: string } | null = $state(null);
-
-  function drawPersistedMeasurements(floor: Floor) {
-    _drawPersistedMeasurements(getCS(), floor, selectedMeasurementId, dimSettings);
-  }
-
-  function drawAnnotation(a: Annotation, selected: boolean) {
-    _drawAnnotation(getCS(), a, selected, dimSettings);
-  }
-
-  function drawAnnotations(floor: Floor) {
-    _drawAnnotations(getCS(), floor, selectedAnnotationId, dimSettings);
-  }
-
-  function drawTextAnnotations(floor: Floor) {
-    _drawTextAnnotations(getCS(), floor, selectedTextAnnotationId, currentSelectedId);
-  }
-
-  function drawWallJoints(floor: Floor, selId: string | null) {
-    _drawWallJoints(getCS(), floor, selId);
-  }
-
-  function drawSnapPoints() {
-    if (!currentFloor) return;
-    _drawSnapPoints(getCS(), currentFloor, showGrid);
-  }
-
-  function drawRooms() {
-    if (!currentFloor) return;
-    _drawRooms(getCS(), currentFloor, shownRooms(), currentSelectedRoomId, showRoomLabels, showDimensions, dimSettings, roomPolygons);
-  }
 
   /** Envelope wall ids for the ghost underlay, recomputed only when its geometry changes. */
   function getFloorBelowOuterIds(floor: Floor): Set<string> {
@@ -588,266 +524,6 @@
     return { voids: planVoids(floors, id, rooms), arriving: stairsArrivingFromAbove(floors, id).map(entry => entry.stair) };
   }
 
-  function drawGuides() {
-    if (!currentFloor) return;
-    _drawGuides(getCS(), currentFloor, selectedGuideId, RULER_SIZE);
-  }
-
-  function drawStair(stair: Stair, selected: boolean) {
-    _drawStair(getCS(), stair, selected);
-    if (selected && stair.id === currentSelectedId) drawStairHandles(getCS(), stair, stairGrip?.handle === 'rotate' && geometryGestureStarted);
-  }
-
-  function drawColumn(col: Column, selected: boolean) {
-    _drawColumn(getCS(), col, selected);
-  }
-
-  function drawBackgroundImage() {
-    if (!bgImage || !currentFloor?.backgroundImage) return;
-    const bg = currentFloor.backgroundImage;
-    const s = worldToScreen(bg.position.x, bg.position.y);
-    ctx.save();
-    ctx.globalAlpha = bg.opacity;
-    ctx.translate(s.x, s.y);
-    ctx.rotate(bg.rotation * Math.PI / 180);
-    const sw = bgImage.width * bg.scale * zoom;
-    const sh = bgImage.height * bg.scale * zoom;
-    ctx.drawImage(bgImage, -sw / 2, -sh / 2, sw, sh);
-    ctx.restore();
-  }
-
-
-  function draw() {
-    if (canvas) updateZoomControlsPosition();
-    if (!ctx) return;
-    ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = palette.background;
-    ctx.fillRect(0, 0, width, height);
-    drawGrid(ed);
-    if (layerVis.guides) drawGuides();
-    drawBackgroundImage();
-
-    const floor = currentFloor;
-    if (!floor) return;
-    updateDetectedRooms();
-    const selId = currentSelectedId;
-    const multiIds = currentSelectedIds;
-    function isSelected(id: string) { return id === selId || multiIds.has(id); }
-
-    drawRooms();
-    // Above the room fills, below this floor's own walls. Room floor textures
-    // are opaque, so an underlay drawn before them vanishes the moment the
-    // storey encloses a room — which is immediately, now that a new floor
-    // starts from the envelope below.
-    const otherFloorStairs = showStairs ? stairsOfOtherFloors() : null;
-    if (layerVis.floorBelow && floorBelow) {
-      // A stair that shows in its void is drawn there, not a second time with the underlay.
-      const inVoids = new Set(otherFloorStairs?.voids.map(opening => opening.stair.id));
-      const below = inVoids.size ? { ...floorBelow, stairs: floorBelow.stairs?.filter(stair => !inVoids.has(stair.id)) } : floorBelow;
-      _drawFloorBelowGhost(getCS(), below, getFloorBelowOuterIds(floorBelow));
-    }
-    for (const other of otherBuildings.floors) _drawFloorBelowGhost(getCS(), other, otherBuildings.wallIds);
-    if (otherFloorStairs) drawStairVoids(getCS(), otherFloorStairs);
-    drawSnapPoints();
-
-    if (layerVis.walls) {
-      for (const w of floor.walls) drawWall(w, isSelected(w.id));
-      drawWallJoints(floor, selId);
-      drawWallLockMarks(getCS(), floor.walls);
-    }
-
-    if (showDoors) {
-      for (const d of floor.doors) {
-        const wall = floor.walls.find((w) => w.id === d.wallId);
-        if (wall) {
-          drawDoorOnWall(wall, d);
-          if (isSelected(d.id)) drawOpeningBox(ed, wall, d, '#3b82f6');
-          // The door picked first for a scan join stays marked until the second click or Esc.
-          if (joinMode?.firstDoorId === d.id) drawOpeningBox(ed, wall, d, '#d97706');
-          if (showDimensions && isSelected(d.id)) drawDoorDistanceDimensions(wall, d);
-        }
-      }
-    }
-    if (showWindows) {
-      for (const win of floor.windows) {
-        const wall = floor.walls.find((w) => w.id === win.wallId);
-        if (wall) {
-          drawWindowOnWall(wall, win);
-          if (isSelected(win.id)) drawOpeningBox(ed, wall, win, '#3b82f6');
-          if (showDimensions && isSelected(win.id)) drawWindowDistanceDimensions(wall, win);
-        }
-      }
-    }
-
-    // Entourage (2D presentation symbols) — under furniture
-    if (layerVis.entourage) {
-      _drawEntourageItems(getCS(), floor, currentSelectedId, customEntourageDefs, markDirty);
-    }
-
-    // Furniture
-    if (showFurniture) {
-      for (const fi of byElevation(floor.furniture)) {
-        const selected = isSelected(fi.id);
-        if (selected && draggingFurnitureId === fi.id) drawAlignmentGuides(ed, fi);
-        drawFurniture(fi, selected);
-      }
-    }
-
-    drawObjectDistances(ed, floor);
-
-    // Wall snap indicator — highlight the target wall
-    if (wallSnapInfo && currentFloor) {
-      const snapWall = currentFloor.walls.find(w => w.id === wallSnapInfo!.wallId);
-      if (snapWall) {
-        const s = worldToScreen(snapWall.start.x, snapWall.start.y);
-        const e = worldToScreen(snapWall.end.x, snapWall.end.y);
-        ctx.strokeStyle = '#3b82f6';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([6, 3]);
-        ctx.beginPath();
-        ctx.moveTo(s.x, s.y);
-        ctx.lineTo(e.x, e.y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-    }
-
-    drawSnapFaces(getCS(), stairSnapFaces);
-
-    // Stairs
-    if (otherFloorStairs) drawArrivingStairs(getCS(), otherFloorStairs);
-    if (showStairs && floor.stairs) {
-      for (const stair of floor.stairs) {
-        drawStair(stair, isSelected(stair.id));
-      }
-    }
-
-    // Columns
-    if (layerVis.columns && floor.columns) {
-      for (const col of floor.columns) {
-        drawColumn(col, isSelected(col.id));
-      }
-    }
-
-    // Column placement preview
-    if (isPlacingColumn) {
-      ctx.save();
-      ctx.globalAlpha = 0.5;
-      const preview: Column = { id: 'preview', position: mousePos, rotation: 0, shape: placingColShape, diameter: 30, height: 280, color: '#cccccc' };
-      drawColumn(preview, false);
-      ctx.restore();
-    }
-
-    // Stair placement preview
-    if (isPlacingStair) {
-      ctx.save();
-      ctx.globalAlpha = 0.5;
-      const preview: Stair = { id: 'preview', position: mousePos, rotation: 0, width: 100, depth: 300, riserCount: 14, direction: 'up', stairType: 'straight' };
-      drawStair(preview, false);
-      ctx.restore();
-    }
-
-    // Entourage placement ghost
-    if (currentEntourageDefId) {
-      const ghostW = getEntourageDef(currentEntourageDefId)?.width ?? 100;
-      _drawEntourageGhost(getCS(), currentEntourageDefId, customEntourageDefs, mousePos, ghostW);
-    }
-
-    // Fit to plan: points picked so far, and where the next plan point would snap
-    if (isCalibrating) {
-      const next = calPoints.length >= 2 ? magneticSnap(ed, mousePos) : null;
-      drawFitMarkers(ctx, calPoints.map(p => worldToScreen(p.x, p.y)), palette.background, next && worldToScreen(next.x, next.y));
-    }
-
-    // Furniture placement preview
-    if (currentPlacingId && currentTool === 'furniture') drawFurniturePreview(ed);
-
-    // Door/window placement preview
-    if (placementPreview) drawPlacementPreview(ed);
-
-    drawWallInProgress(ed);
-
-    // Marquee selection rectangle
-    if (marqueeStart && marqueeEnd) {
-      const s = worldToScreen(marqueeStart.x, marqueeStart.y);
-      const e = worldToScreen(marqueeEnd.x, marqueeEnd.y);
-      const rx = Math.min(s.x, e.x), ry = Math.min(s.y, e.y);
-      const rw = Math.abs(e.x - s.x), rh = Math.abs(e.y - s.y);
-      if (rw > 2 || rh > 2) {
-        ctx.fillStyle = 'rgba(59, 130, 246, 0.08)';
-        ctx.fillRect(rx, ry, rw, rh);
-        ctx.strokeStyle = '#3b82f6';
-        ctx.lineWidth = 1;
-        ctx.setLineDash([4, 3]);
-        ctx.strokeRect(rx, ry, rw, rh);
-        ctx.setLineDash([]);
-      }
-    }
-
-    drawMultiSelectBox(ed);
-
-    // Persisted measurements
-    if (layerVis.measurements && floor) drawPersistedMeasurements(floor);
-    // Active measurement
-    if (measureStart && measuring) drawMeasurement(ed);
-    // Annotations
-    if (layerVis.annotations && floor) drawAnnotations(floor);
-    // Annotation preview
-    if (annotating && annotationStart) drawAnnotationPreview(ed);
-    // Text annotations
-    if (layerVis.textAnnotations && floor) drawTextAnnotations(floor);
-    if (floor === currentFloor) drawNorthArrow(getCS(), northPlacement(), { selected: northSelected, showAngle: northDrag?.kind === 'rotate' && northDrag.started });
-
-    // Rotation angle tooltip while dragging rotation handle
-    if (draggingHandle === 'rotate' && currentSelectedId && currentFloor) {
-      const fi = currentFloor.furniture.find(f => f.id === currentSelectedId);
-      if (fi) {
-        const sp = worldToScreen(fi.position.x, fi.position.y);
-        const rotAngle = Math.round(fi.rotation);
-        const label = `${rotAngle}°`;
-        const fontSize = 13;
-        ctx.font = `bold ${fontSize}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        const tw = ctx.measureText(label).width;
-        const pw = tw + 14;
-        const ph = fontSize + 10;
-        const tx = sp.x;
-        const ty = sp.y - 50;
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath();
-        ctx.roundRect(tx - pw / 2, ty - ph / 2, pw, ph, 4);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(label, tx, ty);
-      }
-    }
-
-    // Drag preview ghost
-    if (dragPreview) {
-      const dp = dragPreview;
-      const s = worldToScreen(dp.x - dp.width / 2, dp.y - dp.depth / 2);
-      const e2 = worldToScreen(dp.x + dp.width / 2, dp.y + dp.depth / 2);
-      ctx.save();
-      ctx.globalAlpha = 0.3;
-      ctx.fillStyle = '#3b82f6';
-      ctx.fillRect(s.x, s.y, e2.x - s.x, e2.y - s.y);
-      ctx.strokeStyle = '#3b82f6';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([4, 4]);
-      ctx.strokeRect(s.x, s.y, e2.x - s.x, e2.y - s.y);
-      ctx.setLineDash([]);
-      ctx.restore();
-    }
-
-    // Rulers (drawn last, on top of everything)
-    drawKeyCursor(ed);
-    drawRulers(ed);
-
-    // Mini-map
-    drawMinimap();
-
-  }
 
   /** True while the integrated elevation view covers the canvas area */
   let elevationOpen = $state(false);
@@ -1061,11 +737,6 @@
     const pad = 50;
     return { minX: bounds.minX - pad, minY: bounds.minY - pad,
       maxX: bounds.maxX + pad, maxY: bounds.maxY + pad };
-  }
-
-  function drawMinimap() {
-    if (!showMinimap || !minimapCanvas || !currentFloor) return;
-    _drawMinimap(getCS(), minimapCanvas, currentFloor, getWorldBBox, layerVis);
   }
 
   function onMinimapClick(e: MouseEvent) {
@@ -3003,6 +2674,7 @@
   const onDrop = (e: DragEvent) => drop.onDrop(ed, e);
   const onContextMenu = (e: MouseEvent) => menu.onContextMenu(ed, e);
   const handleContextMenuAction = (action: string, data?: any) => menu.handleContextMenuAction(ed, action, data);
+  const draw = () => planDraw.draw(ed);
 
   let cursorStyle = $derived(
     spaceDown || isPanning || $panMode || ($viewOnly && !pickingElevation) || (shiftDown && currentTool === 'select') ? 'grab' :
