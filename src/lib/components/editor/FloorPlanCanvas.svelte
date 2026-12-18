@@ -55,9 +55,6 @@
   import { drawWallLockMarks, followingEndpoints, isWallLocked, lockedWallIds, movedDistance, roomDragStarted, roomMovable } from '$lib/utils/wallLock';
   import { planClipboard, copyPlanSelection, pastePlanClipboard, pasteWallTarget, pasteClipboardProperties, dismissClipboardNotice, speak } from '$lib/stores/planClipboard';
   import MoveToFloorMenu from './MoveToFloorMenu.svelte';
-  import { roomPresets, placePreset } from '$lib/utils/roomPresets';
-  import { roomTemplates, placeRoomTemplate } from '$lib/utils/roomTemplates';
-  import { openingDropTarget } from '$lib/utils/openingDrop';
   import { getWallTextureCanvas, getFloorTextureCanvas, setTextureLoadCallback } from '$lib/utils/textureGenerator';
   import { projectSettings, formatLength, formatArea } from '$lib/stores/settings';
   import { drawnWallEnd, drawnWallStatedLength } from '$lib/utils/wallClearSpan';
@@ -77,6 +74,7 @@
   import { positionOnWall, findEntourageAt } from '$lib/utils/hitTesting';
   import type { DimensionLine, Editor2D, HandleType } from '$lib/utils/editor2d/context';
   import { findRoomAt, findColumnAt, findStairAt, findFurnitureAt, findDoorAt, findWindowAt, findWallAt, findRoomLabelAt, hitTestMeasurement, hitTestTextAnnotation, hitTestAnnotation, findHandleAt, auxiliaryAt } from '$lib/utils/editor2d/hitTest';
+  import * as drop from '$lib/utils/editor2d/dragDrop';
 
   let canvas: HTMLCanvasElement;
   let ctx: CanvasRenderingContext2D;
@@ -4055,67 +4053,6 @@
     if (e.code === 'Space') spaceDown = false;
   }
 
-  function onDragOver(e: DragEvent) {
-    if (e.dataTransfer?.types.includes('application/o3d-type')) {
-      e.preventDefault();
-      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
-      const rect = canvas.getBoundingClientRect();
-      const wp = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
-      const itemType = e.dataTransfer?.types.includes('application/o3d-type') ? 'item' : '';
-      // Default preview size (furniture ~60x60cm, room ~400x300cm)
-      const isRoom = e.dataTransfer?.types.includes('application/o3d-type');
-      dragPreview = { x: wp.x, y: wp.y, type: itemType, width: 60, depth: 60 };
-    }
-  }
-
-  function onDragLeave(e: DragEvent) {
-    dragPreview = null;
-  }
-
-  function onDrop(e: DragEvent) {
-    e.preventDefault();
-    dragPreview = null;
-    if ($viewOnly) return;
-    const itemType = e.dataTransfer?.getData('application/o3d-type');
-    const itemId = e.dataTransfer?.getData('application/o3d-id');
-    if (!itemType || !itemId) return;
-
-    const rect = canvas.getBoundingClientRect();
-    const sx = e.clientX - rect.left;
-    const sy = e.clientY - rect.top;
-    const wp = screenToWorld(sx, sy);
-    const pos = { x: snap(wp.x), y: snap(wp.y) };
-
-    if (itemType === 'furniture') {
-      const id = addFurniture(itemId, pos);
-      selectedElementId.set(id);
-      selectedTool.set('select');
-      placingFurnitureId.set(null);
-    } else if (itemType === 'door' || itemType === 'window') {
-      const target = openingDropTarget(wp, currentFloor?.walls ?? []);
-      if (target) {
-        const id = itemType === 'door'
-          ? addDoor(target.wallId, target.position, itemId as Door['type'])
-          : addWindow(target.wallId, target.position, itemId as Win['type']);
-        selectedElementId.set(id);
-        selectedTool.set('select');
-      }
-    } else if (itemType === 'room') {
-      const preset = roomPresets.find(p => p.id === itemId);
-      if (preset) {
-        placePreset(preset, pos);
-        selectedTool.set('select');
-      }
-    } else if (itemType === 'room-template') {
-      const template = roomTemplates.find(template => template.name === itemId);
-      const preset = template && roomPresets.find(preset => preset.id === template.presetId);
-      if (template && preset) {
-        placeRoomTemplate(preset, pos, template);
-        selectedTool.set('select');
-      }
-    }
-  }
-
   function placeMeasurementPoint(point: Point) {
     if (!measureStart) {
       measureStart = point;
@@ -4603,6 +4540,12 @@
     // ── What the component still does itself ──
     markDirty, getCS, snap, screenToWorld, worldToScreen,
   };
+
+  // The handlers the markup, the window and onMount listen with: the moved functions, given the context.
+  // Each is one function for the life of the component, so a listener added with it can be removed with it.
+  const onDragOver = (e: DragEvent) => drop.onDragOver(ed, e);
+  const onDragLeave = (e: DragEvent) => drop.onDragLeave(ed, e);
+  const onDrop = (e: DragEvent) => drop.onDrop(ed, e);
 
   let cursorStyle = $derived(
     spaceDown || isPanning || $panMode || ($viewOnly && !pickingElevation) || (shiftDown && currentTool === 'select') ? 'grab' :
