@@ -3,7 +3,6 @@
   import { byElevation } from '$lib/utils/furnitureStacking';
   import { t, locale, translate } from '$lib/i18n';
   import { isDefaultNoteText } from '$lib/i18n/defaultTexts';
-  import { decimalPoint } from '$lib/utils/decimalComma';
   import { connectedWallGroup } from '$lib/utils/scanAlignment';
   import { openingDistances } from '$lib/utils/openingClearDistance'; import { wallRoomFace } from '$lib/utils/openingDistanceLines';
   import { dimensionAnchor, dimensionOffsetAt, lineEndAt, lineToolbarAnchor, moveLineEnd, translateLine, type LineEnd } from '$lib/utils/dimensionEditing';
@@ -14,7 +13,6 @@
   import { removeRoom, reorderFurniture } from '$lib/stores/project';
   import { selectionContentBounds } from '$lib/utils/selectionContentBounds';
   import { planContentBounds, hasPlanContent } from '$lib/utils/planContentBounds';
-  import { connectedWallEndpoints } from '$lib/utils/wallEditing';
   import { createDrawScheduler } from '$lib/utils/drawScheduler';
   import { setNorthAngle, moveNorthArrow, setNorthArrowShown } from '$lib/stores/project';
   import { activeFloor, selectedTool, selectedElementId, selectedElementIds, selectedRoomId, addWall, addDoor, addWindow, updateWall, moveWallEndpoint, moveWallGeometryDuringDrag, updateDoor, updateWindow, addFurniture, moveFurniture, transformFurnitureDuringDrag, rotateFurniture, rotateSelection, setFurnitureRotation, scaleFurniture, removeElement, placingFurnitureId, placingRotation, placingDoorType, placingWindowType, detectedRoomsStore, duplicateDoor, duplicateWindow, duplicateFurniture, duplicateSelection, pasteSelection, moveWallParallel, splitWall, wallSplitIntersectsOpening, snapEnabled, placingStair, addStair, moveStair, transformStairDuringDrag, updateStair, placingColumn, placingColumnShape, addColumn, moveColumn, updateColumn, calibrationMode, calibrationPoints, updateBackgroundImage, moveBackgroundImage, setBackgroundImage, canvasZoom, canvasMinimumZoom, canvasCamX, canvasCamY, panMode, showFurnitureStore, addGuide, moveGuide, removeGuide, beginUndoGroup, endUndoGroup, layerVisibility, updateRoom, addMeasurement, updateMeasurement, removeMeasurement, addAnnotation, removeAnnotation, updateAnnotation, addTextAnnotation, removeTextAnnotation, updateTextAnnotation, moveTextAnnotation, toggleFurnitureLock, toggleSelectionLock, createGroup, ungroupElements, findGroupForElement, placingEntourageId, addEntourageItem, moveEntourage, resizeEntourage, currentProject, elevationWallId, elevationPickMode, doorJoinMode, joinScanDoors, nudgeSelection, setOuterWallsLocked, type Tool } from '$lib/stores/project';
@@ -34,8 +32,7 @@
   import { floorElementCount } from '$lib/utils/elementPlaces'; import { roomPolygonsStore } from '$lib/stores/roomGeometry';
   import { detectOuterWalls } from '$lib/utils/outerWalls';
   import { getMaterial } from '$lib/utils/materials';
-  import { snapFurnitureToWalls } from '$lib/utils/furnitureGeometry';
-  import { getCatalogItem, getFurnitureSize, type FurnitureDef } from '$lib/utils/furnitureCatalog';
+  import { getCatalogItem, getFurnitureSize } from '$lib/utils/furnitureCatalog';
   import { drawFurnitureIcon } from '$lib/utils/furnitureIcons';
   import { handleGlobalShortcut, isEditingField, isControlKey } from '$lib/utils/shortcuts';
   import { hasOpenModal } from '$lib/utils/modalDialog';
@@ -52,12 +49,12 @@
   import ClipboardNotice from './ClipboardNotice.svelte';
   import PlanNotice from './PlanNotice.svelte';
   import { noticeWallLocked, showPlanNotice } from '$lib/stores/planNotice';
-  import { drawWallLockMarks, followingEndpoints, isWallLocked, lockedWallIds, movedDistance, roomDragStarted, roomMovable } from '$lib/utils/wallLock';
+  import { drawWallLockMarks, isWallLocked, lockedWallIds, movedDistance, roomDragStarted, roomMovable } from '$lib/utils/wallLock';
   import { planClipboard, copyPlanSelection, pastePlanClipboard, pasteWallTarget, pasteClipboardProperties, dismissClipboardNotice, speak } from '$lib/stores/planClipboard';
   import MoveToFloorMenu from './MoveToFloorMenu.svelte';
   import { getWallTextureCanvas, getFloorTextureCanvas, setTextureLoadCallback } from '$lib/utils/textureGenerator';
   import { projectSettings, formatLength, formatArea } from '$lib/stores/settings';
-  import { drawnWallEnd, drawnWallStatedLength } from '$lib/utils/wallClearSpan';
+  import { drawnWallStatedLength } from '$lib/utils/wallClearSpan';
   import { keepsPlanView } from '$lib/utils/floorViewKeeping';
   import type { ProjectSettings } from '$lib/stores/settings';
   import { angleSnapWithin, resizeFurnitureFromHandle, snap as _snap, type CanvasState } from '$lib/utils/canvasInteraction';
@@ -75,6 +72,8 @@
   import type { DimensionLine, Editor2D, HandleType } from '$lib/utils/editor2d/context';
   import { findRoomAt, findColumnAt, findStairAt, findFurnitureAt, findDoorAt, findWindowAt, findWallAt, findRoomLabelAt, hitTestMeasurement, hitTestTextAnnotation, hitTestAnnotation, findHandleAt, auxiliaryAt } from '$lib/utils/editor2d/hitTest';
   import * as drop from '$lib/utils/editor2d/dragDrop';
+  import { wallPointAt, wallTangentAt } from '$lib/utils/editor2d/wallPoints';
+  import { snapFurnitureToWall, magneticSnap, applyTypedWallLength, snapWallEndPoint, typedWallLengthCm, closingWallOverlaps, findConnectedEndpoints, MAGNETIC_SNAP } from '$lib/utils/editor2d/snapping';
 
   let canvas: HTMLCanvasElement;
   let ctx: CanvasRenderingContext2D;
@@ -122,22 +121,6 @@
   // Digits typed while drawing a wall — Enter places the wall at exactly this length (issue #6)
   let typedWallLength = $state('');
   let wallSequenceFirst: Point | null = $state(null);
-  // Closing a chain back to its first point must not lay a wall along an existing one: after a
-  // single segment A→B, or a straight run A→M→C, the closing wall would lie on top of the chain and
-  // hide behind its doorways and windows in 3D (issue #129). Only straight walls are compared.
-  function closingWallOverlaps(a: Point, b: Point): boolean {
-    const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy);
-    if (length < 1) return true;
-    const ux = dx / length, uy = dy / length;
-    return !!currentFloor?.walls.some(w => {
-      if (w.curvePoint) return false;
-      const off = (p: Point) => Math.abs((p.x - a.x) * uy - (p.y - a.y) * ux);
-      if (off(w.start) > 1 || off(w.end) > 1) return false;
-      const t0 = (w.start.x - a.x) * ux + (w.start.y - a.y) * uy;
-      const t1 = (w.end.x - a.x) * ux + (w.end.y - a.y) * uy;
-      return Math.min(length, Math.max(t0, t1)) - Math.max(0, Math.min(t0, t1)) > 1;
-    });
-  }
   // The second press of a double-click or double-tap finishes the chain instead of adding a segment.
   // Synthesised touch presses carry no click count, so they use the double-tap window instead.
   let lastWallPress: { time: number; x: number; y: number } | null = null;
@@ -305,7 +288,6 @@
   let otherBuildings: OtherBuildingsUnderlay = $state.raw(otherBuildingsUnderlay(null));
 
   const GRID = 20;
-  const MAGNETIC_SNAP = 15;
   // Store subscriptions
   let currentFloor: Floor | null = $state(null);
   let currentSelectedId: string | null = $state(null);
@@ -457,16 +439,6 @@
     return currentFloor ? multiSelectionBounds(currentFloor, currentSelectedIds, customEntourageDefs, zoom, ctx, dimSettings.units) : null;
   }
 
-  /**
-   * Snap furniture position so its edge is flush against the nearest wall.
-   * Returns adjusted position and rotation, or null if no wall is close enough.
-   */
-  function snapFurnitureToWall(pos: Point, furniture: FurnitureItem | FurnitureDef): { position: Point; rotation: number; wallId: string; side: 'normal' | 'anti'; wallAngle: number } | null {
-    if (!currentFloor || !currentSnapToWalls) return null;
-
-    return snapFurnitureToWalls(pos, furniture, currentFloor.walls, snap);
-  }
-
   function snap(v: number): number {
     // A place reached with the keyboard cursor's fine step is taken as it is (no grid, magnet or angle snap).
     if (keyCursorOn && keyCursorExact) return v;
@@ -479,70 +451,6 @@
 
   function worldToScreen(wx: number, wy: number): { x: number; y: number } {
     return { x: (wx - camX) * zoom + width / 2, y: (wy - camY) * zoom + height / 2 };
-  }
-
-  /** Find all other wall endpoints that share the same point (within tolerance) */
-  function findConnectedEndpoints(pt: Point, excludeWallId: string): { wallId: string; endpoint: 'start' | 'end' }[] {
-    // A locked wall's end stays put: the dragged wall lets go of that corner.
-    return currentFloor ? followingEndpoints(currentFloor.walls, connectedWallEndpoints(currentFloor.walls, pt, excludeWallId)) : [];
-  }
-
-  function magneticSnap(p: Point, excludeWallIds?: Set<string>): Point & { snappedToEndpoint?: boolean; snappedToWall?: boolean; snappedWallId?: string } {
-    // The top-bar Snap to Grid switch turns the magnet off along with grid and angle snapping.
-    if (!currentFloor || !currentSnapEnabled || (keyCursorOn && keyCursorExact)) return { x: snap(p.x), y: snap(p.y) };
-    let best: Point & { snappedToEndpoint?: boolean; snappedToWall?: boolean; snappedWallId?: string } = { x: snap(p.x), y: snap(p.y) };
-    let bestDist = MAGNETIC_SNAP / zoom;
-    // First pass: snap to endpoints (highest priority)
-    for (const w of currentFloor.walls) {
-      if (excludeWallIds && excludeWallIds.has(w.id)) continue;
-      for (const ep of [w.start, w.end]) {
-        const d = Math.hypot(p.x - ep.x, p.y - ep.y);
-        if (d < bestDist) {
-          bestDist = d;
-          best = { x: ep.x, y: ep.y, snappedToEndpoint: true };
-        }
-      }
-    }
-    // Second pass: snap to nearest point on wall segments (lower priority, only if no endpoint snap)
-    if (!best.snappedToEndpoint) {
-      const wallSnapThreshold = (MAGNETIC_SNAP + 10) / zoom;
-      let bestWallDist = wallSnapThreshold;
-      for (const w of currentFloor.walls) {
-        if (excludeWallIds && excludeWallIds.has(w.id)) continue;
-        const wx = w.end.x - w.start.x;
-        const wy = w.end.y - w.start.y;
-        const wLen = Math.hypot(wx, wy);
-        if (wLen < 1) continue;
-        // Project p onto the wall segment
-        const t = ((p.x - w.start.x) * wx + (p.y - w.start.y) * wy) / (wLen * wLen);
-        if (t < 0.02 || t > 0.98) continue; // skip near endpoints (already handled)
-        const projX = w.start.x + wx * t;
-        const projY = w.start.y + wy * t;
-        const d = Math.hypot(p.x - projX, p.y - projY);
-        if (d < bestWallDist) {
-          bestWallDist = d;
-          best = { x: projX, y: projY, snappedToWall: true, snappedWallId: w.id };
-        }
-      }
-    }
-    return best;
-  }
-
-  function angleSnap(start: Point, end: Point): Point {
-    if (!currentSnapEnabled || (keyCursorOn && keyCursorExact)) return end;
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    const len = Math.hypot(dx, dy);
-    if (len < 5) return end;
-    const angle = Math.atan2(dy, dx);
-    const snapAngles = [0, Math.PI / 4, Math.PI / 2, 3 * Math.PI / 4, Math.PI, -Math.PI, -3 * Math.PI / 4, -Math.PI / 2, -Math.PI / 4];
-    const ANGLE_THRESHOLD = Math.PI / 18;
-    for (const sa of snapAngles) {
-      if (Math.abs(angle - sa) < ANGLE_THRESHOLD) {
-        return { x: start.x + len * Math.cos(sa), y: start.y + len * Math.sin(sa) };
-      }
-    }
-    return end;
   }
 
   function resize() {
@@ -588,59 +496,6 @@
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
       }
     }
-  }
-
-  function wallLength(w: Wall): number {
-    if (w.curvePoint) {
-      // Approximate quadratic bezier length with 20 segments
-      let len = 0;
-      const N = 20;
-      let px = w.start.x, py = w.start.y;
-      for (let i = 1; i <= N; i++) {
-        const t = i / N;
-        const mt = 1 - t;
-        const nx = mt * mt * w.start.x + 2 * mt * t * w.curvePoint.x + t * t * w.end.x;
-        const ny = mt * mt * w.start.y + 2 * mt * t * w.curvePoint.y + t * t * w.end.y;
-        len += Math.hypot(nx - px, ny - py);
-        px = nx; py = ny;
-      }
-      return len;
-    }
-    return Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y);
-  }
-
-  /** Get point on wall at parameter t (0-1), handling curves */
-  function wallPointAt(w: Wall, t: number): Point {
-    if (w.curvePoint) {
-      const mt = 1 - t;
-      return {
-        x: mt * mt * w.start.x + 2 * mt * t * w.curvePoint.x + t * t * w.end.x,
-        y: mt * mt * w.start.y + 2 * mt * t * w.curvePoint.y + t * t * w.end.y,
-      };
-    }
-    return {
-      x: w.start.x + (w.end.x - w.start.x) * t,
-      y: w.start.y + (w.end.y - w.start.y) * t,
-    };
-  }
-
-  /** Get tangent direction at parameter t on wall */
-  function wallTangentAt(w: Wall, t: number): Point {
-    if (w.curvePoint) {
-      const mt = 1 - t;
-      const dx = 2 * mt * (w.curvePoint.x - w.start.x) + 2 * t * (w.end.x - w.curvePoint.x);
-      const dy = 2 * mt * (w.curvePoint.y - w.start.y) + 2 * t * (w.end.y - w.curvePoint.y);
-      const len = Math.hypot(dx, dy) || 1;
-      return { x: dx / len, y: dy / len };
-    }
-    const dx = w.end.x - w.start.x;
-    const dy = w.end.y - w.start.y;
-    const len = Math.hypot(dx, dy) || 1;
-    return { x: dx / len, y: dy / len };
-  }
-
-  function wallThicknessScreen(w: Wall): number {
-    return Math.max(w.thickness * zoom, 4);
   }
 
 
@@ -699,7 +554,7 @@
     const cat = getCatalogItem(currentPlacingId);
     if (!cat) return;
 
-    const wallSnap = snapFurnitureToWall(mousePos, cat);
+    const wallSnap = snapFurnitureToWall(ed, mousePos, cat);
     placementWallSnap = wallSnap;
 
     const pos = wallSnap ? wallSnap.position : mousePos;
@@ -1606,7 +1461,7 @@
 
     // Fit to plan: points picked so far, and where the next plan point would snap
     if (isCalibrating) {
-      const next = calPoints.length >= 2 ? magneticSnap(mousePos) : null;
+      const next = calPoints.length >= 2 ? magneticSnap(ed, mousePos) : null;
       drawFitMarkers(ctx, calPoints.map(p => worldToScreen(p.x, p.y)), palette.background, next && worldToScreen(next.x, next.y));
     }
 
@@ -1633,7 +1488,7 @@
     }
     if (wallStart && currentTool === 'wall') {
       drawAngleGuides(wallStart);
-      const endPt = applyTypedWallLength(snapWallEndPoint(mousePos));
+      const endPt = applyTypedWallLength(ed, snapWallEndPoint(ed, mousePos));
       const s = worldToScreen(wallStart.x, wallStart.y);
       const e = worldToScreen(endPt.x, endPt.y);
       const dx = e.x - s.x, dy = e.y - s.y;
@@ -1660,7 +1515,7 @@
       const displayAngle = ((angle % 360) + 360) % 360;
       const dimMidX = (s.x + e.x) / 2;
       const dimMidY = (s.y + e.y) / 2;
-      const typedActive = typedWallLengthCm() !== null;
+      const typedActive = typedWallLengthCm(ed) !== null;
       const dimText = typedActive
         ? `${formatLength(plen, dimSettings.units)} ⏎`
         : formatLength(plen, dimSettings.units);
@@ -2287,7 +2142,7 @@
   /** One click of Fit to plan: two points on the image, then the two plan points they belong on. */
   function onFitClick(wp: Point) {
     const bg = currentFloor?.backgroundImage;
-    const points = bg ? addFitPoint(calPoints, wp, magneticSnap(wp), 4 / zoom) : [];
+    const points = bg ? addFitPoint(calPoints, wp, magneticSnap(ed, wp), 4 / zoom) : [];
     if (bg && points.length < FIT_POINT_COUNT) { calibrationPoints.set(points); return; }
     calibrationMode.set(false);
     calibrationPoints.set([]);
@@ -2469,7 +2324,7 @@
 
     // Annotation tool: click first point, then second point
     if (annotating) {
-      const snapped = magneticSnap(wp);
+      const snapped = magneticSnap(ed, wp);
       if (!annotationStart) {
         annotationStart = { x: snapped.x, y: snapped.y };
       } else {
@@ -2593,7 +2448,7 @@
 
     if (tool === 'furniture' && currentPlacingId) {
       const placingCat = getCatalogItem(currentPlacingId);
-      const wallSnap = placingCat ? snapFurnitureToWall(wp, placingCat) : null;
+      const wallSnap = placingCat ? snapFurnitureToWall(ed, wp, placingCat) : null;
       const pos = wallSnap ? wallSnap.position : { x: snap(wp.x), y: snap(wp.y) };
       const rot = wallSnap ? wallSnap.rotation : currentPlacingRotation;
       beginUndoGroup();
@@ -2609,8 +2464,8 @@
 
     if (tool === 'wall') {
       if (isRepeatWallPress(e)) return;
-      let endPt = snapWallEndPoint(wp);
-      if (wallStart) endPt = applyTypedWallLength(endPt);
+      let endPt = snapWallEndPoint(ed, wp);
+      if (wallStart) endPt = applyTypedWallLength(ed, endPt);
       typedWallLength = '';
       if (!wallStart) {
         wallStart = endPt;
@@ -2621,7 +2476,7 @@
       } else {
         // Auto-close: if clicking near the first point of the sequence, close the loop
         if (wallSequenceFirst && Math.hypot(endPt.x - wallSequenceFirst.x, endPt.y - wallSequenceFirst.y) < 20 && Math.hypot(wallStart.x - wallSequenceFirst.x, wallStart.y - wallSequenceFirst.y) > 20) {
-          if (!closingWallOverlaps(wallStart, wallSequenceFirst)) addWall(wallStart, wallSequenceFirst);
+          if (!closingWallOverlaps(ed, wallStart, wallSequenceFirst)) addWall(wallStart, wallSequenceFirst);
           wallStart = null;
           wallSequenceFirst = null;
         } else if (Math.hypot(endPt.x - wallStart.x, endPt.y - wallStart.y) > 5) {
@@ -2643,12 +2498,12 @@
           }
           if (Math.hypot(wp.x - selWall.start.x, wp.y - selWall.start.y) < epThreshold) {
             draggingWallEndpoint = { wallId: selWall.id, endpoint: 'start' };
-            draggingConnectedEndpoints = findConnectedEndpoints(selWall.start, selWall.id);
+            draggingConnectedEndpoints = findConnectedEndpoints(ed, selWall.start, selWall.id);
             return;
           }
           if (Math.hypot(wp.x - selWall.end.x, wp.y - selWall.end.y) < epThreshold) {
             draggingWallEndpoint = { wallId: selWall.id, endpoint: 'end' };
-            draggingConnectedEndpoints = findConnectedEndpoints(selWall.end, selWall.id);
+            draggingConnectedEndpoints = findConnectedEndpoints(ed, selWall.end, selWall.id);
             return;
           }
           // Check midpoint handle: Alt+drag = curve, normal drag = parallel move
@@ -2665,8 +2520,8 @@
                 startMousePos: { ...wp },
                 origStart: { ...selWall.start },
                 origEnd: { ...selWall.end },
-                connectedStart: findConnectedEndpoints(selWall.start, selWall.id),
-                connectedEnd: findConnectedEndpoints(selWall.end, selWall.id),
+                connectedStart: findConnectedEndpoints(ed, selWall.start, selWall.id),
+                connectedEnd: findConnectedEndpoints(ed, selWall.end, selWall.id),
               };
             } else {
               // For curved walls, midpoint handle still curves
@@ -2941,7 +2796,7 @@
     if (currentTool === 'wall' && wallStart && wallSequenceFirst) {
       // Auto-close the wall loop back to the first point if we have at least 2 walls
       if (Math.hypot(wallStart.x - wallSequenceFirst.x, wallStart.y - wallSequenceFirst.y) > 5
-        && !closingWallOverlaps(wallStart, wallSequenceFirst)) {
+        && !closingWallOverlaps(ed, wallStart, wallSequenceFirst)) {
         addWall(wallStart, wallSequenceFirst);
       }
       wallStart = null;
@@ -3031,7 +2886,7 @@
       // Alt: free move without magnet, grid or angle snapping
       let pt: Point & { snappedToEndpoint?: boolean; snappedToWall?: boolean } = e.altKey
         ? { x: mousePos.x, y: mousePos.y }
-        : magneticSnap(mousePos, excludeIds);
+        : magneticSnap(ed, mousePos, excludeIds);
       // Angle snap to the opposite endpoint of the primary wall being dragged. Shift forces the
       // nearest 45° ray; otherwise the ray only attracts within the magnet's screen-pixel reach,
       // so the correction cannot grow with wall length (issue #104), and a magnet join is kept.
@@ -3167,7 +3022,7 @@
     if (draggingDimension) {
       const drag = draggingDimension;
       if (drag.part !== 'line') {
-        const moved = moveLineEnd(drag.line, drag.part, magneticSnap(mousePos));
+        const moved = moveLineEnd(drag.line, drag.part, magneticSnap(ed, mousePos));
         if (moved) setDimensionLine(drag.kind, drag.id, moved);
       } else if (drag.kind === 'annotation') {
         // Follow the pointer from where the line was grabbed, so a press on an extension line doesn't jump.
@@ -3225,7 +3080,7 @@
       const basePos = { x: mousePos.x - dragOffset.x, y: mousePos.y - dragOffset.y };
       const fi = currentFloor?.furniture.find(f => f.id === draggingFurnitureId);
       if (fi) {
-        const wallSnap = snapFurnitureToWall(basePos, fi);
+        const wallSnap = snapFurnitureToWall(ed, basePos, fi);
         if (wallSnap) {
           transformFurnitureDuringDrag(draggingFurnitureId, { position: wallSnap.position, rotation: wallSnap.rotation });
           dragWasWallSnapped = true;
@@ -3544,43 +3399,6 @@
     }
   }
 
-  // ── Exact-length wall entry (issue #6) ────────────────────────────
-  /** Shared endpoint snapping for wall drawing: magnetic + Shift/angle snap. */
-  function snapWallEndPoint(raw: Point): Point {
-    let endPt = magneticSnap(raw);
-    if (!wallStart) return endPt;
-    // Shift is the keyboard cursor's large step, not a strict angle.
-    if (shiftDown && !keyCursorOn) {
-      // Force strict angle snap when Shift is held (0°, 45°, 90°, 135°, 180°)
-      const sdx = endPt.x - wallStart.x;
-      const sdy = endPt.y - wallStart.y;
-      const slen = Math.hypot(sdx, sdy);
-      if (slen > 5) {
-        const rawAngle = Math.atan2(sdy, sdx);
-        const snapAngles = [0, Math.PI / 4, Math.PI / 2, 3 * Math.PI / 4, Math.PI, -Math.PI, -3 * Math.PI / 4, -Math.PI / 2, -Math.PI / 4];
-        let bestAngle = 0, bestDiff = Infinity;
-        for (const sa of snapAngles) { const diff = Math.abs(rawAngle - sa); if (diff < bestDiff) { bestDiff = diff; bestAngle = sa; } }
-        endPt = { x: wallStart.x + slen * Math.cos(bestAngle), y: wallStart.y + slen * Math.sin(bestAngle) };
-      }
-    } else {
-      endPt = angleSnap(wallStart, endPt);
-    }
-    return endPt;
-  }
-
-  function typedWallLengthCm(): number | null {
-    const v = parseFloat(decimalPoint(typedWallLength) ?? '');
-    if (!isFinite(v) || v <= 0) return null;
-    return dimSettings.units === 'imperial' ? v * 2.54 : v;
-  }
-
-  /** Override the wall end point to the exact typed length along the current direction. */
-  function applyTypedWallLength(endPt: Point): Point {
-    const lenCm = typedWallLengthCm();
-    if (!wallStart || lenCm === null) return endPt;
-    return drawnWallEnd(wallStart, endPt, lenCm, currentFloor?.walls ?? [], dimSettings.wallMeasureMode);
-  }
-
   // ── Keyboard cursor (src/lib/utils/keyboardCursor.ts) ─────────────
   // While a drawing or placing tool is active the arrow keys move a crosshair over the plan, and Enter or Space
   // runs this component's own pointer code at that point (keyPointer), so every tool places exactly as a click does.
@@ -3617,8 +3435,8 @@
     const raw = keyCursorAt ?? { x: camX, y: camY };
     if (onWallTool()) return { point: raw, on: keyCursorWall() ? 'wall' : undefined };
     if (currentTool === 'wall' || annotating) {
-      const magnet = magneticSnap(raw);
-      const point = currentTool === 'wall' ? snapWallEndPoint(raw) : magnet;
+      const magnet = magneticSnap(ed, raw);
+      const point = currentTool === 'wall' ? snapWallEndPoint(ed, raw) : magnet;
       const held = Math.hypot(point.x - magnet.x, point.y - magnet.y) < 0.01;
       return { point: { x: point.x, y: point.y }, on: held && magnet.snappedToEndpoint ? 'corner' : held && magnet.snappedToWall ? 'wall' : undefined };
     }
@@ -3737,7 +3555,7 @@
     if ((target !== canvas && target !== document.body) || e.ctrlKey || e.metaKey || e.altKey) return false;
     // Space is not a second Enter: it is hold-to-pan, also while the keyboard cursor shows.
     if (e.key === 'Enter') {
-      if (e.key === 'Enter' && currentTool === 'wall' && wallStart && typedWallLengthCm() !== null) return false;
+      if (e.key === 'Enter' && currentTool === 'wall' && wallStart && typedWallLengthCm(ed) !== null) return false;
       e.preventDefault();
       if (e.repeat) return true;
       if (keyCursorOn) keyCursorClick(e.shiftKey);
@@ -3847,8 +3665,8 @@
         e.preventDefault();
         return;
       }
-      if (e.key === 'Enter' && typedWallLengthCm() !== null) {
-        const endPt = applyTypedWallLength(snapWallEndPoint(mousePos));
+      if (e.key === 'Enter' && typedWallLengthCm(ed) !== null) {
+        const endPt = applyTypedWallLength(ed, snapWallEndPoint(ed, mousePos));
         if (Math.hypot(endPt.x - wallStart.x, endPt.y - wallStart.y) > 1) {
           addWall(wallStart, endPt);
           wallStart = endPt;
@@ -4041,7 +3859,7 @@
     // 'C' to close wall loop back to first point (but not Ctrl+C)
     if ((e.key === 'c' || e.key === 'C') && !e.ctrlKey && !e.metaKey && wallStart && wallSequenceFirst) {
       if (Math.hypot(wallStart.x - wallSequenceFirst.x, wallStart.y - wallSequenceFirst.y) > 5) {
-        if (!closingWallOverlaps(wallStart, wallSequenceFirst)) addWall(wallStart, wallSequenceFirst);
+        if (!closingWallOverlaps(ed, wallStart, wallSequenceFirst)) addWall(wallStart, wallSequenceFirst);
         wallStart = null;
         wallSequenceFirst = null;
       }
