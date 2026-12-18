@@ -55,6 +55,7 @@
   import EditOverlay, { type EditOverlayMode, type EditViewer } from './EditOverlay.svelte';
   import { pickedElement, type PickTag } from '$lib/utils/viewerPicking';
   import SavedViewsPanel from './SavedViewsPanel.svelte';
+  import RoofToggle from './RoofToggle.svelte'; import { buildPlotScene } from '$lib/utils/viewer3d/scenePlot';
   import type { SavedViewHost } from '$lib/utils/viewer3d/savedViewCamera';
 
   let container: HTMLDivElement;
@@ -1000,6 +1001,7 @@
     for (const { floor, yOffset } of entries) {
       addFloorLabel(wallGroup, floor.name, yOffset, labelX, center.z);
     }
+    buildPlotScene(wallGroup, project, entries, activeF.id, otherFloorsStyle);
     activeFloorElevation = entries.find(entry => entry.floor.id === activeF.id)?.yOffset ?? 0;
     floorPlane.constant = -activeFloorElevation;
     // Keep the presentation ground below basements as well as above-ground floors.
@@ -1330,6 +1332,7 @@
   </div>
   {#if showAllFloors && currentFloor}
     <div class="absolute bottom-4 right-4 z-10 flex flex-col items-end gap-1.5 pointer-events-none">
+      <RoofToggle onchange={() => rebuildScene(true)} />
       <!-- The visible caption gives way on phones so the control clears Export Blender Scene. -->
       <div role="group" aria-label={$t('viewerNav.otherFloors')} class="pointer-events-auto flex items-center gap-1 rounded bg-black/70 p-1 text-xs text-white">
         <span class="hidden px-1.5 sm:inline" aria-hidden="true">{$t('viewerNav.otherFloors')}</span>
