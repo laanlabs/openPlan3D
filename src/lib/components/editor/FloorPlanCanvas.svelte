@@ -9,8 +9,7 @@
   import { selectionContentBounds } from '$lib/utils/selectionContentBounds';
   import { planContentBounds, hasPlanContent } from '$lib/utils/planContentBounds';
   import { createDrawScheduler } from '$lib/utils/drawScheduler';
-  import { setNorthArrowShown } from '$lib/stores/project';
-  import { activeFloor, selectedTool, selectedElementId, selectedElementIds, selectedRoomId, addWall, updateDoor, rotateSelection, setFurnitureRotation, removeElement, placingFurnitureId, placingRotation, placingDoorType, placingWindowType, detectedRoomsStore, duplicateDoor, duplicateWindow, duplicateSelection, pasteSelection, moveWallParallel, splitWall, wallSplitIntersectsOpening, snapEnabled, placingStair, updateStair, placingColumn, placingColumnShape, updateColumn, calibrationMode, calibrationPoints, setBackgroundImage, canvasZoom, canvasMinimumZoom, canvasCamX, canvasCamY, panMode, showFurnitureStore, removeGuide, beginUndoGroup, endUndoGroup, layerVisibility, updateRoom, removeMeasurement, removeAnnotation, updateAnnotation, removeTextAnnotation, updateTextAnnotation, toggleSelectionLock, createGroup, ungroupElements, placingEntourageId, currentProject, elevationWallId, elevationPickMode, doorJoinMode, nudgeSelection } from '$lib/stores/project';
+  import { activeFloor, selectedTool, selectedElementId, selectedElementIds, selectedRoomId, updateDoor, setFurnitureRotation, removeElement, placingFurnitureId, placingRotation, placingDoorType, placingWindowType, detectedRoomsStore, duplicateDoor, duplicateWindow, duplicateSelection, pasteSelection, moveWallParallel, splitWall, wallSplitIntersectsOpening, snapEnabled, placingStair, updateStair, placingColumn, placingColumnShape, updateColumn, calibrationMode, calibrationPoints, setBackgroundImage, canvasZoom, canvasMinimumZoom, canvasCamX, canvasCamY, panMode, showFurnitureStore, beginUndoGroup, endUndoGroup, layerVisibility, updateRoom, updateAnnotation, removeTextAnnotation, updateTextAnnotation, placingEntourageId, currentProject, elevationWallId, elevationPickMode, doorJoinMode } from '$lib/stores/project';
   import { northArrowSelected } from '$lib/stores/northArrow';
   import { northArrowBounds, northArrowPlacement } from '$lib/utils/northArrow';
   import type { Point, Wall, Door, Window as Win, FurnitureItem, GuideLine, Measurement, Annotation, TextAnnotation, CustomEntourageDef } from '$lib/models/types';
@@ -26,11 +25,8 @@
   import { floorElementCount } from '$lib/utils/elementPlaces'; import { roomPolygonsStore } from '$lib/stores/roomGeometry';
   import { detectOuterWalls } from '$lib/utils/outerWalls';
   import { getMaterial } from '$lib/utils/materials';
-  import { handleGlobalShortcut, isEditingField, isControlKey } from '$lib/utils/shortcuts';
-  import { hasOpenModal } from '$lib/utils/modalDialog';
   import { viewOnly, beforeLook } from '$lib/stores/viewOnly';
-  import { lookBlocksKey } from '$lib/utils/lookMode';
-  import { nudgeDelta, nudgeKeyOf, nudgeStep, nudgeStepLabel, type NudgeKey } from '$lib/utils/nudge';
+  import { type NudgeKey } from '$lib/utils/nudge';
   import { focusInlineEditor } from '$lib/utils/inlineEditorFocus';
   import { type WallSpot } from '$lib/utils/keyboardCursor';
   import ContextMenu from './ContextMenu.svelte';
@@ -38,8 +34,7 @@
   import { flipStair } from '$lib/utils/stairFlip';
   import ClipboardNotice from './ClipboardNotice.svelte';
   import PlanNotice from './PlanNotice.svelte';
-  import { noticeWallLocked } from '$lib/stores/planNotice';
-  import { planClipboard, copyPlanSelection, pastePlanClipboard, pasteClipboardProperties, dismissClipboardNotice, speak } from '$lib/stores/planClipboard';
+  import { planClipboard } from '$lib/stores/planClipboard';
   import MoveToFloorMenu from './MoveToFloorMenu.svelte';
   import { getWallTextureCanvas, getFloorTextureCanvas, setTextureLoadCallback } from '$lib/utils/textureGenerator';
   import { projectSettings, formatArea } from '$lib/stores/settings';
@@ -54,17 +49,15 @@
   import BackgroundFitBar from './BackgroundFitBar.svelte';
   import type { DimensionLine, Editor2D, HandleType } from '$lib/utils/editor2d/context';
   import * as drop from '$lib/utils/editor2d/dragDrop';
-  import { applyTypedWallLength, snapWallEndPoint, typedWallLengthCm, closingWallOverlaps } from '$lib/utils/editor2d/snapping';
-  import { openKeyboardContextMenu } from '$lib/utils/editor2d/contextMenu';
   import * as menu from '$lib/utils/editor2d/contextMenu';
-  import { NUDGE_KEEPS_OUT, keyCursorKey, keyCursorFollow } from '$lib/utils/editor2d/keyCursor';
   import * as planDraw from '$lib/utils/editor2d/drawPlan';
   import { finishCanvasGesture } from '$lib/utils/editor2d/pointerMove';
   import * as pointerMove from '$lib/utils/editor2d/pointerMove';
   import * as pointer from '$lib/utils/editor2d/pointer';
-  import { clearAuxiliarySelection, selectAllPlanElements, pasteTarget } from '$lib/utils/editor2d/selection';
+  import { clearAuxiliarySelection } from '$lib/utils/editor2d/selection';
   import * as pointerDown from '$lib/utils/editor2d/pointerDown';
   import * as touch from '$lib/utils/editor2d/touch';
+  import * as keyboard from '$lib/utils/editor2d/keyboard';
 
   let canvas: HTMLCanvasElement;
   let ctx: CanvasRenderingContext2D;
@@ -810,278 +803,6 @@
   let lastPointer = { x: NaN, y: NaN };
 
   let nudgeBurst = 0;
-  const nudgeMessages = { ArrowLeft: 'nudge.left', ArrowRight: 'nudge.right', ArrowUp: 'nudge.up', ArrowDown: 'nudge.down' } as const;
-  /**
-   * An arrow key moves the selection by an exact step (src/lib/utils/nudge.ts), like the other plan shortcuts
-   * wherever focus is except where arrows already do something. False leaves the key to whatever else wants it.
-   */
-  function nudgeWithKey(key: NudgeKey, e: KeyboardEvent): boolean {
-    const target = e.target as Element | null;
-    if (e.defaultPrevented || !currentFloor || elevationOpen || canvasGestureActive || ctxMenuVisible || wallStart || measureStart || annotationStart) return false;
-    if (target?.closest?.(NUDGE_KEEPS_OUT)) return false;
-    const ids = fitSelectionIds();
-    if (selectedGuideId) ids.add(selectedGuideId);
-    // A selected room moves as its walls do when it is dragged.
-    for (const wallId of detectedRooms.find(room => room.id === currentSelectedRoomId)?.walls ?? []) ids.add(wallId);
-    if (!ids.size) return false;
-    e.preventDefault();
-    // The repeats of a held key join the Undo step of the press that started them.
-    if (!e.repeat) nudgeBurst++;
-    const units = dimSettings.units;
-    const outcome = nudgeSelection(ids, nudgeDelta(key, nudgeStep(units, e.shiftKey)), `nudge:${nudgeBurst}`);
-    if (outcome.wallLocked) noticeWallLocked(currentSelectedRoomId ? 'wallLock.blockedRoom' : ids.size > 1 ? 'wallLock.blockedSelection' : 'wallLock.blocked');
-    if (!e.repeat) speak(outcome.moved ? nudgeMessages[key] : 'nudge.none', { distance: nudgeStepLabel(units, e.shiftKey) });
-    markDirty();
-    return true;
-  }
-
-  function onKeyDown(e: KeyboardEvent) {
-    if (hasOpenModal()) return;
-    // F6 brings focus to the plan from anywhere, text fields and the object list included.
-    if (e.key === 'F6' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !elevationOpen) {
-      e.preventDefault();
-      canvas.focus({ preventScroll: true });
-      return;
-    }
-    if (!$viewOnly && e.target === canvas && (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) {
-      e.preventDefault();
-      openKeyboardContextMenu(ed);
-      return;
-    }
-    // This listener is on window, so field keystrokes reach it too. Keep every
-    // canvas action (including Space, select/copy/paste and annotation deletion)
-    // out of focused inputs; only the explicit Save shortcut is global there.
-    if (isEditingField(e.target)) {
-      handleGlobalShortcut(e);
-      return;
-    }
-    if (isControlKey(e)) return;
-    // Look: the editing keys do nothing, and the browser gets none of them either (Backspace is "Back" in some).
-    if ($viewOnly && lookBlocksKey(e)) { if (!e.key.startsWith('Arrow')) e.preventDefault(); return; }
-    if (keyCursorKey(ed, e)) return;
-    shiftDown = e.shiftKey;
-    if (e.code === 'Space') { spaceDown = true; e.preventDefault(); return; }
-
-    // Exact-length entry while drawing a wall (issue #6):
-    // type a number, then Enter places the wall at exactly that length.
-    if (currentTool === 'wall' && wallStart && !editingTextAnnotationId && !e.metaKey && !e.ctrlKey) {
-      if (/^[0-9.,]$/.test(e.key)) {
-        typedWallLength += e.key;
-        markDirty();
-        e.preventDefault();
-        return;
-      }
-      if (e.key === 'Backspace' && typedWallLength) {
-        typedWallLength = typedWallLength.slice(0, -1);
-        markDirty();
-        e.preventDefault();
-        return;
-      }
-      if (e.key === 'Enter' && typedWallLengthCm(ed) !== null) {
-        const endPt = applyTypedWallLength(ed, snapWallEndPoint(ed, mousePos));
-        if (Math.hypot(endPt.x - wallStart.x, endPt.y - wallStart.y) > 1) {
-          addWall(wallStart, endPt);
-          wallStart = endPt;
-          keyCursorFollow(ed, endPt);
-        }
-        typedWallLength = '';
-        markDirty();
-        e.preventDefault();
-        return;
-      }
-    }
-
-    const nudgeKey = nudgeKeyOf(e);
-    if (nudgeKey && nudgeWithKey(nudgeKey, e)) return;
-
-    if ((e.key === 'Delete' || e.key === 'Backspace') && currentSelectedIds.size >= 2) clearAuxiliarySelection(ed);
-
-    // Delete selected guide line
-    if ((e.key === 'Delete' || e.key === 'Backspace') && currentSelectedIds.size < 2 && selectedGuideId) {
-      removeGuide(selectedGuideId);
-      selectedGuideId = null;
-      selectedElementId.set(null);
-      e.preventDefault();
-      return;
-    }
-
-    // Delete selected measurement
-    if ((e.key === 'Delete' || e.key === 'Backspace') && currentSelectedIds.size < 2 && selectedMeasurementId) {
-      removeMeasurement(selectedMeasurementId);
-      selectedMeasurementId = null;
-      selectedElementId.set(null);
-      e.preventDefault();
-      return;
-    }
-
-    // Delete on the selected north arrow hides it; the direction stays in Settings.
-    // The arrow can be gone while still marked selected (Undo, Remove north direction): then there is nothing to hide.
-    if (northSelected && !northPlacement()) northArrowSelected.set(false);
-    else if ((e.key === 'Delete' || e.key === 'Backspace') && northSelected && !currentSelectedId && currentSelectedIds.size === 0) {
-      setNorthArrowShown(false);
-      northArrowSelected.set(false);
-      e.preventDefault();
-      return;
-    }
-
-    // Delete selected text annotation
-    if ((e.key === 'Delete' || e.key === 'Backspace') && currentSelectedIds.size < 2 && selectedTextAnnotationId && !editingTextAnnotationId) {
-      removeTextAnnotation(selectedTextAnnotationId);
-      selectedTextAnnotationId = null;
-      selectedElementId.set(null);
-      e.preventDefault();
-      return;
-    }
-
-    // Delete selected annotation
-    if ((e.key === 'Delete' || e.key === 'Backspace') && currentSelectedIds.size < 2 && selectedAnnotationId) {
-      removeAnnotation(selectedAnnotationId);
-      selectedAnnotationId = null;
-      selectedElementId.set(null);
-      e.preventDefault();
-      return;
-    }
-
-    // Canvas-specific Escape handling (before global shortcut eats it)
-    if (e.code === 'Escape') {
-      splitBlocked = false;
-      dismissClipboardNotice();
-      calibrationMode.set(false);
-      calibrationPoints.set([]);
-      doorJoinMode.set(null);
-      finishCanvasGesture(ed);
-      clearAuxiliarySelection(ed);
-      northArrowSelected.set(false);
-      selectedRoomId.set(null);
-      elevationPickMode.set(false);
-      wallStart = null; wallSequenceFirst = null; typedWallLength = '';
-      placingFurnitureId.set(null);
-      placingEntourageId.set(null);
-      placingStair.set(false);
-      placingColumn.set(false);
-      placingRotation.set(0);
-      editingTextAnnotationId = null;
-      textAnnotationMode = false;
-      measureStart = null;
-      measureEnd = null;
-      annotationStart = null;
-      marqueeStart = null;
-      marqueeEnd = null;
-    }
-
-    // Select All (Ctrl+A / Cmd+A)
-    if ((e.ctrlKey || e.metaKey) && e.key === 'a' && !e.shiftKey) {
-      e.preventDefault();
-      selectAllPlanElements(ed);
-      return;
-    }
-
-    // Deselect All (Ctrl+D / Cmd+D)
-    if ((e.ctrlKey || e.metaKey) && e.key === 'd' && !e.shiftKey) {
-      e.preventDefault();
-      clearAuxiliarySelection(ed);
-      selectedRoomId.set(null);
-      selectedElementIds.set(new Set());
-      selectedElementId.set(null);
-      return;
-    }
-
-    // Toggle Lock (Ctrl+L / Cmd+L)
-    if ((e.ctrlKey || e.metaKey) && e.key === 'l' && !e.shiftKey) {
-      e.preventDefault();
-      if (currentFloor) {
-        const idsToLock = currentSelectedIds.size > 0 ? currentSelectedIds : (currentSelectedId ? new Set([currentSelectedId]) : new Set<string>());
-        toggleSelectionLock(idsToLock);
-      }
-      return;
-    }
-
-    // Group (Ctrl+G / Cmd+G)
-    if ((e.ctrlKey || e.metaKey) && e.key === 'g' && !e.shiftKey) {
-      e.preventDefault();
-      if (currentFloor && currentSelectedIds.size >= 2) {
-        createGroup([...currentSelectedIds]);
-      }
-      return;
-    }
-
-    // Ungroup (Ctrl+Shift+G / Cmd+Shift+G)
-    if ((e.ctrlKey || e.metaKey) && e.key === 'G' && e.shiftKey) {
-      e.preventDefault();
-      if (currentFloor) {
-        const idsToUngroup = currentSelectedIds.size > 0 ? [...currentSelectedIds] : (currentSelectedId ? [currentSelectedId] : []);
-        if (idsToUngroup.length > 0) ungroupElements(idsToUngroup);
-      }
-      return;
-    }
-
-    // Copy (Ctrl+C / Cmd+C)
-    if ((e.ctrlKey || e.metaKey) && e.key === 'c' && !e.shiftKey) {
-      if (currentFloor && copyPlanSelection(fitSelectionIds())) {
-        e.preventDefault();
-        return;
-      }
-    }
-
-    // Paste (Ctrl+V / Cmd+V)
-    if ((e.ctrlKey || e.metaKey) && e.key === 'v' && !e.shiftKey) {
-      if (currentFloor && pastePlanClipboard(pasteTarget(ed))) {
-        e.preventDefault();
-        return;
-      }
-    }
-
-    // Paste Properties (Ctrl+Shift+V / Cmd+Shift+V): the copied item's properties onto the selection
-    if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.key.toLowerCase() === 'v') {
-      if (currentFloor && pasteClipboardProperties(fitSelectionIds())) {
-        e.preventDefault();
-        return;
-      }
-    }
-
-    // Commit and release the active pointer gesture before replaying history.
-    // Otherwise a later mouseup can write its pending label offset over Undo,
-    // or close a geometry group against a history state restored mid-drag.
-    if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'y')) {
-      finishCanvasGesture(ed);
-    }
-
-    // Global shortcuts
-    const handled = handleGlobalShortcut(e, {
-      rotateFurniture: () => {
-        if (currentPlacingId) {
-          placingRotation.update(r => (r + 15) % 360);
-        } else if (currentFloor) {
-          rotateSelection(fitSelectionIds());
-        }
-      }
-    });
-    if (handled) return;
-
-    if (e.key === 's' || e.key === 'S') {
-      projectSettings.update(s => ({ ...s, snapToGrid: !s.snapToGrid }));
-    }
-    if (e.key === 'g' || e.key === 'G') {
-      showGrid = !showGrid;
-    }
-    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      e.preventDefault();
-      zoomToFit(e.shiftKey);
-    }
-    // 'C' to close wall loop back to first point (but not Ctrl+C)
-    if ((e.key === 'c' || e.key === 'C') && !e.ctrlKey && !e.metaKey && wallStart && wallSequenceFirst) {
-      if (Math.hypot(wallStart.x - wallSequenceFirst.x, wallStart.y - wallSequenceFirst.y) > 5) {
-        if (!closingWallOverlaps(ed, wallStart, wallSequenceFirst)) addWall(wallStart, wallSequenceFirst);
-        wallStart = null;
-        wallSequenceFirst = null;
-      }
-    }
-  }
-
-  function onKeyUp(e: KeyboardEvent) {
-    shiftDown = e.shiftKey;
-    if (e.code === 'Space') spaceDown = false;
-  }
 
   // The handlers the markup, the window and onMount listen with: the moved functions, given the context.
   // Each is one function for the life of the component, so a listener added with it can be removed with it.
@@ -1103,6 +824,8 @@
   const onTouchStart = (e: TouchEvent) => touch.onTouchStart(ed, e);
   const onTouchMove = (e: TouchEvent) => touch.onTouchMove(ed, e);
   const onTouchEnd = (e: TouchEvent) => touch.onTouchEnd(ed, e);
+  const onKeyDown = (e: KeyboardEvent) => keyboard.onKeyDown(ed, e);
+  const onKeyUp = (e: KeyboardEvent) => keyboard.onKeyUp(ed, e);
 
   // What the modules in src/lib/utils/editor2d/ see of this component (Editor2D in editor2d/context.ts).
   // Each property reads or writes the variable of the same name at the moment it is used, never a copy:
