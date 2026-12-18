@@ -247,6 +247,11 @@ export interface Editor2D {
   screenToWorld(sx: number, sy: number): Point;
   worldToScreen(wx: number, wy: number): { x: number; y: number };
   zoomToFit(selectionOnly?: boolean): void;
+  /** The canvas height left free by the properties sheet that covers its lower part on a phone. */
+  visibleCanvasHeight(): number;
+  onMouseDown(e: MouseEvent): void;
+  onMouseMove(e: MouseEvent): void;
+  onMouseUp(e: MouseEvent): void;
   trySplitWall(id: string, t: number): string | null;
   clearAuxiliarySelection(): void;
   selectAuxiliary(kind: 'guide' | 'measurement' | 'annotation' | 'text', id: string): void;
