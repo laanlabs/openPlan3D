@@ -148,6 +148,8 @@ export const de = {
   "onboarding.first-3d": "Drehen Sie die Ansicht mit der Maus, zoomen Sie mit dem Mausrad und doppelklicken Sie auf einen Punkt, um ihn zum Drehpunkt zu machen. Probieren Sie den Rundgang aus!",
   "onboarding.first-export": "Ihr Grundriss ist fertig! Wählen Sie SVG für Vektorgrafiken oder PDF zum Drucken.",
   "onboarding.first-door": "Klicken Sie auf eine Wand, um Türen und Fenster zu platzieren.",
+  "onboarding.plan-view": "Grundriss: das Geschoss von oben. Hier zeichnen Sie Wände und setzen Türen, Fenster und Möbel.",
+  "onboarding.elevation-view": "Wandansicht: eine Wand von vorn. Hier legen Sie die Höhen ihrer Türen und Fenster fest.",
   "templates.studio.name": "Einzimmerwohnung",
   "templates.studio.description": "Offener Wohn- und Küchenbereich, Bad, Abstellraum",
   "templates.one.name": "Zweizimmerwohnung",

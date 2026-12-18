@@ -148,6 +148,8 @@ export const ko = {
   "onboarding.first-3d": "마우스로 회전하고 스크롤로 확대/축소하며, 두 번 클릭하면 그 지점을 중심으로 회전합니다. 둘러보기 모드도 사용해 보세요!",
   "onboarding.first-export": "평면도가 준비되었습니다! 벡터 그래픽은 SVG, 인쇄용은 PDF로 내보내 보세요.",
   "onboarding.first-door": "벽을 클릭하여 문과 창문을 배치하세요.",
+  "onboarding.plan-view": "평면: 이 층을 위에서 내려다본 모습입니다. 여기에서 벽을 그리고 문, 창문, 가구를 배치합니다.",
+  "onboarding.elevation-view": "입면: 벽 하나를 정면에서 본 모습입니다. 여기에서 그 벽의 문과 창문 높이를 정합니다.",
   "templates.studio.name": "원룸",
   "templates.studio.description": "오픈형 거실/주방, 욕실, 수납공간",
   "templates.one.name": "침실 1개 아파트",

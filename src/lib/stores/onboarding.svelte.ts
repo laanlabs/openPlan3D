@@ -3,7 +3,7 @@ import { isEmbedded } from '$lib/embed/session';
 // Onboarding tooltips — track which tips have been shown
 const STORAGE_KEY = 'o3d_tips_seen';
 
-export type TipId = 'first-wall' | 'first-furniture' | 'first-3d' | 'first-export' | 'first-door';
+export type TipId = 'first-wall' | 'first-furniture' | 'first-3d' | 'first-export' | 'first-door' | 'plan-view' | 'elevation-view';
 
 export const TIP_MESSAGES: Record<TipId, string> = {
   'first-wall': 'Nice! Connect walls to create rooms. Press Escape when done.',
@@ -11,6 +11,9 @@ export const TIP_MESSAGES: Record<TipId, string> = {
   'first-3d': 'Orbit with mouse, scroll to zoom, double-click to orbit around a point. Try walkthrough mode!',
   'first-export': 'Your plan is ready! Try SVG for vector graphics or PDF for printing.',
   'first-door': 'Click on a wall to place doors and windows.',
+  // What the two 2D views are for, said once when the user first opens each (routes/editor/+page.svelte).
+  'plan-view': 'Plan: the floor from above. Draw walls and place doors, windows and furniture here.',
+  'elevation-view': 'Elevation: one wall seen from the front. Set the heights of its doors and windows here.',
 };
 
 // Seen this session, even if storage could not record it.

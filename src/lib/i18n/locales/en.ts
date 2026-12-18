@@ -148,6 +148,8 @@ export const en = {
   "onboarding.first-3d": "Orbit with mouse, scroll to zoom, double-click to orbit around a point. Try walkthrough mode!",
   "onboarding.first-export": "Your plan is ready! Try SVG for vector graphics or PDF for printing.",
   "onboarding.first-door": "Click on a wall to place doors and windows.",
+  "onboarding.plan-view": "Plan: the floor from above. Draw walls and place doors, windows and furniture here.",
+  "onboarding.elevation-view": "Elevation: one wall seen from the front. Set the heights of its doors and windows here.",
   "templates.studio.name": "Studio Apartment",
   "templates.studio.description": "Open plan living/kitchen, bathroom, closet",
   "templates.one.name": "1-Bedroom Apartment",

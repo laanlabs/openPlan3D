@@ -530,7 +530,7 @@
   <!-- Plan / Elevation (2D only) follows 2D/3D, so 2D/3D never moves when this pair comes and goes.
        Below 1600 px the two show icons only; below 1280 px they are in the overflow menu. -->
   {#if mode === '2d'}
-    <div class="flex bg-white/15 rounded-full p-0.5 max-xl:hidden">
+    <div data-view-switch class="flex bg-white/15 rounded-full p-0.5 max-xl:hidden">
       <button
         onclick={exitElevation}
         class="px-3 max-[1599px]:px-2 py-1 text-xs font-semibold rounded-full transition-colors flex items-center gap-1.5 {!$elevationWallId ? 'bg-white text-slate-800' : 'text-white/80 hover:text-white'}"

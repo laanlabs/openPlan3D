@@ -148,6 +148,8 @@ export const pt = {
   "onboarding.first-3d": "Gire a vista com o mouse, role para ajustar o zoom e clique duas vezes para girar em torno de um ponto. Experimente o modo de passeio!",
   "onboarding.first-export": "Sua planta está pronta! Experimente SVG para gráficos vetoriais ou PDF para impressão.",
   "onboarding.first-door": "Clique em uma parede para colocar portas e janelas.",
+  "onboarding.plan-view": "Planta: o pavimento visto de cima. Desenhe paredes e coloque portas, janelas e móveis aqui.",
+  "onboarding.elevation-view": "Elevação: uma parede vista de frente. Defina aqui a altura das portas e janelas dela.",
   "templates.studio.name": "Apartamento estúdio",
   "templates.studio.description": "Sala e cozinha integradas, banheiro e armário",
   "templates.one.name": "Apartamento com 1 quarto",

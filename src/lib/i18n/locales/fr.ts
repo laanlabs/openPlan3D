@@ -148,6 +148,8 @@ export const fr = {
   "onboarding.first-3d": "Faites tourner la vue avec la souris, utilisez la molette pour zoomer, double-cliquez pour tourner autour d’un point. Essayez le mode visite !",
   "onboarding.first-export": "Votre plan est prêt ! Choisissez SVG pour du dessin vectoriel ou PDF pour l’impression.",
   "onboarding.first-door": "Cliquez sur un mur pour placer des portes et des fenêtres.",
+  "onboarding.plan-view": "Plan : le niveau vu de dessus. Dessinez les murs et placez portes, fenêtres et meubles ici.",
+  "onboarding.elevation-view": "Élévation : un mur vu de face. Réglez ici la hauteur de ses portes et fenêtres.",
   "templates.studio.name": "Studio",
   "templates.studio.description": "Séjour avec cuisine ouverte, salle de bains, placard",
   "templates.one.name": "Appartement 2 pièces",

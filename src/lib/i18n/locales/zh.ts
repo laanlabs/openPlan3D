@@ -148,6 +148,8 @@ export const zh = {
   "onboarding.first-3d": "用鼠标环绕查看，滚动缩放，双击可绕某点环绕。试试漫游模式！",
   "onboarding.first-export": "你的平面图已准备就绪！可导出SVG获得矢量图，或导出PDF用于打印。",
   "onboarding.first-door": "点击墙体即可放置门和窗。",
+  "onboarding.plan-view": "平面：从上方俯视的楼层。在这里绘制墙体，放置门、窗和家具。",
+  "onboarding.elevation-view": "立面：正对一面墙看到的样子。在这里设置这面墙上门窗的高度。",
   "templates.studio.name": "开间公寓",
   "templates.studio.description": "开放式客厅/厨房、卫生间、衣帽间",
   "templates.one.name": "一居室公寓",

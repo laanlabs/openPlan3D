@@ -148,6 +148,8 @@ export const es = {
   "onboarding.first-3d": "Arrastra para orbitar, usa la rueda para hacer zoom y haz doble clic para orbitar alrededor de un punto. ¡Prueba el modo recorrido!",
   "onboarding.first-export": "¡Tu plano está listo! Prueba SVG para gráficos vectoriales o PDF para imprimir.",
   "onboarding.first-door": "Haz clic en una pared para colocar puertas y ventanas.",
+  "onboarding.plan-view": "Planta: el plano visto desde arriba. Aquí dibujas paredes y colocas puertas, ventanas y muebles.",
+  "onboarding.elevation-view": "Alzado: una pared vista de frente. Aquí ajustas la altura de sus puertas y ventanas.",
   "templates.studio.name": "Estudio",
   "templates.studio.description": "Salón y cocina abiertos, baño, armario",
   "templates.one.name": "Apartamento de 1 dormitorio",

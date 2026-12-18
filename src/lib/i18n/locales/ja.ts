@@ -148,6 +148,8 @@ export const ja = {
   "onboarding.first-3d": "マウスで視点を回転、スクロールでズーム、ダブルクリックでその点を中心に回転できます。ウォークスルーモードもお試しください！",
   "onboarding.first-export": "間取り図ができあがりました！ベクター画像にはSVG、印刷にはPDFがおすすめです。",
   "onboarding.first-door": "壁をクリックしてドアや窓を配置します。",
+  "onboarding.plan-view": "平面図：この階を真上から見た図です。ここで壁を描き、ドア、窓、家具を配置します。",
+  "onboarding.elevation-view": "立面図：1枚の壁を正面から見た図です。ここでその壁のドアや窓の高さを設定します。",
   "templates.studio.name": "ワンルーム",
   "templates.studio.description": "リビング・キッチン一体型、バスルーム、クローゼット",
   "templates.one.name": "1LDKのアパート",
