@@ -10,6 +10,7 @@ import { selectedElementId, selectedRoomId, duplicateFurniture, rotateFurniture,
 import { tick } from 'svelte';
 import { get } from 'svelte/store';
 import { pastePlanClipboard, pasteClipboardProperties } from '$lib/stores/planClipboard';
+import { placeMeasurementPoint } from './pointer';
 
 export function openKeyboardContextMenu(ed: Editor2D) {
   const floor = ed.currentFloor;
@@ -66,7 +67,7 @@ export function onContextMenu(ed: Editor2D, e: MouseEvent) {
   // Keep right-click measurement available alongside clicks and taps.
   if (ed.measuring) {
     const rect = ed.canvas.getBoundingClientRect();
-    ed.placeMeasurementPoint(ed.screenToWorld(e.clientX - rect.left, e.clientY - rect.top));
+    placeMeasurementPoint(ed, ed.screenToWorld(e.clientX - rect.left, e.clientY - rect.top));
     return;
   }
 

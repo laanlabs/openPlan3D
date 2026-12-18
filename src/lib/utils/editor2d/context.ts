@@ -273,6 +273,5 @@ export interface Editor2D {
   /** The one measurement or dimension that is selected on its own, if its layer is shown. */
   selectedDimension(): { kind: 'measurement'; item: Measurement } | { kind: 'annotation'; item: Annotation } | null;
   editDimensionLabel(id: string): void;
-  placeMeasurementPoint(point: Point): void;
   pasteTarget(wallId?: string | null, point?: Point | null): { wallId: string | null; pointer: Point | null };
 }

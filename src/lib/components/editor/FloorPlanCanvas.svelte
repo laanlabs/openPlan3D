@@ -12,7 +12,7 @@
   import { planContentBounds, hasPlanContent } from '$lib/utils/planContentBounds';
   import { createDrawScheduler } from '$lib/utils/drawScheduler';
   import { setNorthArrowShown } from '$lib/stores/project';
-  import { activeFloor, selectedTool, selectedElementId, selectedElementIds, selectedRoomId, addWall, addDoor, addWindow, updateDoor, addFurniture, rotateFurniture, rotateSelection, setFurnitureRotation, removeElement, placingFurnitureId, placingRotation, placingDoorType, placingWindowType, detectedRoomsStore, duplicateDoor, duplicateWindow, duplicateSelection, pasteSelection, moveWallParallel, splitWall, wallSplitIntersectsOpening, snapEnabled, placingStair, addStair, updateStair, placingColumn, placingColumnShape, addColumn, updateColumn, calibrationMode, calibrationPoints, updateBackgroundImage, setBackgroundImage, canvasZoom, canvasMinimumZoom, canvasCamX, canvasCamY, panMode, showFurnitureStore, addGuide, removeGuide, beginUndoGroup, endUndoGroup, layerVisibility, updateRoom, addMeasurement, removeMeasurement, addAnnotation, removeAnnotation, updateAnnotation, addTextAnnotation, removeTextAnnotation, updateTextAnnotation, toggleSelectionLock, createGroup, ungroupElements, findGroupForElement, placingEntourageId, addEntourageItem, currentProject, elevationWallId, elevationPickMode, doorJoinMode, joinScanDoors, nudgeSelection } from '$lib/stores/project';
+  import { activeFloor, selectedTool, selectedElementId, selectedElementIds, selectedRoomId, addWall, addDoor, addWindow, updateDoor, addFurniture, rotateFurniture, rotateSelection, setFurnitureRotation, removeElement, placingFurnitureId, placingRotation, placingDoorType, placingWindowType, detectedRoomsStore, duplicateDoor, duplicateWindow, duplicateSelection, pasteSelection, moveWallParallel, splitWall, wallSplitIntersectsOpening, snapEnabled, placingStair, addStair, updateStair, placingColumn, placingColumnShape, addColumn, updateColumn, calibrationMode, calibrationPoints, setBackgroundImage, canvasZoom, canvasMinimumZoom, canvasCamX, canvasCamY, panMode, showFurnitureStore, removeGuide, beginUndoGroup, endUndoGroup, layerVisibility, updateRoom, removeMeasurement, addAnnotation, removeAnnotation, updateAnnotation, addTextAnnotation, removeTextAnnotation, updateTextAnnotation, toggleSelectionLock, createGroup, ungroupElements, findGroupForElement, placingEntourageId, addEntourageItem, currentProject, elevationWallId, elevationPickMode, doorJoinMode, joinScanDoors, nudgeSelection } from '$lib/stores/project';
   import { northArrowSelected } from '$lib/stores/northArrow';
   import { hitTestNorthArrow, northArrowBounds, northArrowPlacement } from '$lib/utils/northArrow';
   import type { Point, Wall, Door, Window as Win, FurnitureItem, GuideLine, Measurement, Annotation, TextAnnotation, CustomEntourageDef } from '$lib/models/types';
@@ -56,7 +56,7 @@
   import { getEntourageDef } from '$lib/utils/entourageCatalog';
   import { wallGeometryOf, type WallGeometry } from '$lib/utils/wallTranslation';
   import { isTracingImageType } from '$lib/utils/tracingImage';
-  import { addFitPoint, backgroundContains, fitBackgroundToPoints, FIT_POINT_COUNT } from '$lib/utils/backgroundImageFit';
+  import { backgroundContains } from '$lib/utils/backgroundImageFit';
   import BackgroundFitBar from './BackgroundFitBar.svelte';
   import { positionOnWall, findEntourageAt } from '$lib/utils/hitTesting';
   import type { DimensionLine, Editor2D, HandleType } from '$lib/utils/editor2d/context';
@@ -65,11 +65,12 @@
   import { snapFurnitureToWall, magneticSnap, applyTypedWallLength, snapWallEndPoint, typedWallLengthCm, closingWallOverlaps, findConnectedEndpoints } from '$lib/utils/editor2d/snapping';
   import { openKeyboardContextMenu } from '$lib/utils/editor2d/contextMenu';
   import * as menu from '$lib/utils/editor2d/contextMenu';
-  import { RULER_SIZE } from '$lib/utils/editor2d/drawRulers';
   import { NUDGE_KEEPS_OUT, keyCursorKey, keyCursorFollow } from '$lib/utils/editor2d/keyCursor';
   import * as planDraw from '$lib/utils/editor2d/drawPlan';
   import { finishCanvasGesture, pointerWorld } from '$lib/utils/editor2d/pointerMove';
   import * as pointerMove from '$lib/utils/editor2d/pointerMove';
+  import { sameSelectionPress, onFitClick, placeMeasurementPoint, isRepeatWallPress } from '$lib/utils/editor2d/pointer';
+  import * as pointer from '$lib/utils/editor2d/pointer';
 
   let canvas: HTMLCanvasElement;
   let ctx: CanvasRenderingContext2D;
@@ -122,14 +123,6 @@
   let lastWallPress: { time: number; x: number; y: number } | null = null;
   // Whether the active floor's view is settled (fitted once, restored, or chosen by drawing).
   let initialFitDone = false;
-  function isRepeatWallPress(e: MouseEvent): boolean {
-    const now = performance.now();
-    const previous = lastWallPress;
-    lastWallPress = { time: now, x: e.clientX, y: e.clientY };
-    if (e.detail >= 2) return true;
-    return e.detail === 0 && !!previous && now - previous.time < 350
-      && Math.hypot(e.clientX - previous.x, e.clientY - previous.y) < 30;
-  }
   let mousePos: Point = $state({ x: 0, y: 0 });
 
   // Inline room name editing
@@ -915,51 +908,8 @@
   let geometryGestureStarted = false;
   let selectionPress: { floorId: string; x: number; y: number; world: Point } | null = null;
 
-  /** One click of Fit to plan: two points on the image, then the two plan points they belong on. */
-  function onFitClick(wp: Point) {
-    const bg = currentFloor?.backgroundImage;
-    const points = bg ? addFitPoint(calPoints, wp, magneticSnap(ed, wp), 4 / zoom) : [];
-    if (bg && points.length < FIT_POINT_COUNT) { calibrationPoints.set(points); return; }
-    calibrationMode.set(false);
-    calibrationPoints.set([]);
-    const fitted = bg && fitBackgroundToPoints(bg, [points[0], points[1]], [points[2], points[3]]);
-    if (fitted) updateBackgroundImage(fitted);
-  }
-
-  function sameSelectionPress(e: MouseEvent) {
-    return currentTool === 'select' && selectionPress !== null && selectionPress.floorId === currentFloor?.id &&
-      Math.hypot(e.clientX - selectionPress.x, e.clientY - selectionPress.y) <= 8;
-  }
-
   // Look (stores/viewOnly.ts): a drag moves the view and a tap selects, so details can be read and nothing moves.
   let lookPress = false;
-  /** Before Look turns on: finish the drag in progress and close what was being typed or drawn. */
-  function endCanvasEditing() {
-    finishCanvasGesture(ed);
-    editingRoomId = null; editingDimensionId = null; editingTextAnnotationId = null;
-    wallStart = null; wallSequenceFirst = null; typedWallLength = '';
-    measureStart = null; measureEnd = null; annotationStart = null;
-    ctxMenuVisible = false;
-    markDirty();
-  }
-
-  function onWindowBlur() {
-    finishCanvasGesture(ed);
-    spaceDown = false;
-    shiftDown = false;
-  }
-
-  // A press that starts on the canvas can end somewhere else: the selection toolbar appears
-  // over the element the moment it is selected, and a drag can also leave the canvas
-  // entirely. Finishing the gesture from the window keeps the release from being lost, which
-  // would otherwise leave the element following the pointer with no way to drop it.
-  function onWindowMouseMove(e: MouseEvent) {
-    if (canvasGestureActive && e.target !== canvas) onMouseMove(e);
-  }
-
-  function onWindowMouseUp(e: MouseEvent) {
-    if (canvasGestureActive && e.target !== canvas) onMouseUp(e);
-  }
 
   function onMouseDown(e: MouseEvent) {
     markDirty();
@@ -968,7 +918,7 @@
     // Native double-clicks belong to the original press even if selection opened
     // a sidebar and resized the canvas. Do not select a second object underneath
     // the now-shifted pixel before the dblclick handler runs.
-    if (e.button === 0 && e.detail >= 2 && sameSelectionPress(e)) return;
+    if (e.button === 0 && e.detail >= 2 && sameSelectionPress(ed, e)) return;
     selectionPress = null;
     canvasGestureActive = true;
     canvasPressPosition = { x: e.clientX, y: e.clientY };
@@ -1008,7 +958,7 @@
     // Fit to plan owns every click until it ends, whatever the tool or what lies underneath.
     if (isCalibrating) {
       // The second press of a double-click is not another point.
-      if (e.detail < 2) onFitClick(wp);
+      if (e.detail < 2) onFitClick(ed, wp);
       return;
     }
     if (tool === 'select' && currentFloor && e.detail === 1) {
@@ -1077,7 +1027,7 @@
     }
 
     if (measuring) {
-      placeMeasurementPoint(wp);
+      placeMeasurementPoint(ed, wp);
       return;
     }
 
@@ -1222,7 +1172,7 @@
     }
 
     if (tool === 'wall') {
-      if (isRepeatWallPress(e)) return;
+      if (isRepeatWallPress(ed, e)) return;
       let endPt = snapWallEndPoint(ed, wp);
       if (wallStart) endPt = applyTypedWallLength(ed, endPt);
       typedWallLength = '';
@@ -1466,141 +1416,6 @@
         addWindow(wall.id, positionOnWall(wp, wall), currentWindowType);
         selectedTool.set('select');
       }
-    }
-  }
-
-  function onDblClick(e: MouseEvent) {
-    if ($viewOnly) return;
-    const rect = canvas.getBoundingClientRect();
-    const sx = e.clientX - rect.left;
-    const sy = e.clientY - rect.top;
-    const R = RULER_SIZE;
-    const selectionPoint = e.detail >= 2 && sameSelectionPress(e) ? selectionPress!.world : screenToWorld(sx, sy);
-    selectionPress = null;
-    // A double-click on the north arrow is not one on the room or note beneath it.
-    if (currentTool === 'select' && hitTestNorthArrow(selectionPoint, northPlacement(), zoom, northSelected)) return;
-
-    // Double-click on horizontal ruler → add horizontal guide
-    if (sy < R && sx > R) {
-      const wp = screenToWorld(sx, sy);
-      addGuide('horizontal', wp.y);
-      return;
-    }
-    // Double-click on vertical ruler → add vertical guide
-    if (sx < R && sy > R) {
-      const wp = screenToWorld(sx, sy);
-      addGuide('vertical', wp.x);
-      return;
-    }
-
-    // Double-click on a text annotation to edit it
-    if (currentTool === 'select' && currentFloor) {
-      const wp = selectionPoint;
-      const textHitId = hitTestTextAnnotation(ed, wp, currentFloor);
-      if (textHitId) {
-        const ta = currentFloor.textAnnotations?.find(t => t.id === textHitId);
-        if (ta) {
-          const sp = worldToScreen(ta.x, ta.y);
-          editingTextAnnotationId = textHitId;
-          editingTextAnnotationPos = { x: sp.x, y: sp.y };
-          editingTextAnnotationValue = ta.text;
-          selectedTextAnnotationId = textHitId;
-          selectedElementId.set(textHitId);
-          return;
-        }
-      }
-    }
-
-    // Double-click on a dimension to edit its label
-    if (currentTool === 'select' && currentFloor) {
-      const dimensionId = hitTestAnnotation(ed, selectionPoint, currentFloor);
-      if (dimensionId) {
-        selectAuxiliary('annotation', dimensionId);
-        editDimensionLabel(dimensionId);
-        return;
-      }
-    }
-
-    // Double-click on a room to edit its name inline
-    if (currentTool === 'select') {
-      const wp = selectionPoint;
-      const room = findRoomLabelAt(ed, wp) ?? findRoomAt(ed, wp);
-      if (room) {
-        const poly = (roomPolygons.get(room.id) ?? []);
-        const centroid = roomLabelPosition(room, poly, roomHolePolygons.get(room.id));
-        const sc = worldToScreen(centroid.x, centroid.y);
-        editingRoomId = room.id;
-        editingRoomName = room.name;
-        editingRoomPos = { x: sc.x, y: sc.y };
-        selectedRoomId.set(room.id);
-        return;
-      }
-    }
-
-    // Double-click on a wall in select mode to split it
-    if (currentTool === 'select') {
-      const wp = selectionPoint;
-      const wall = findWallAt(ed, wp);
-      if (wall) {
-        const t = positionOnWall(wp, wall);
-        if (t > 0.05 && t < 0.95) {
-          const newId = trySplitWall(wall.id, t);
-          if (newId) {
-            selectedElementId.set(null);
-            return;
-          }
-        }
-      }
-    }
-    if (currentTool === 'wall' && wallStart && wallSequenceFirst) {
-      // Auto-close the wall loop back to the first point if we have at least 2 walls
-      if (Math.hypot(wallStart.x - wallSequenceFirst.x, wallStart.y - wallSequenceFirst.y) > 5
-        && !closingWallOverlaps(ed, wallStart, wallSequenceFirst)) {
-        addWall(wallStart, wallSequenceFirst);
-      }
-      wallStart = null;
-      wallSequenceFirst = null;
-    }
-  }
-
-  function onWheel(e: WheelEvent) {
-    markDirty();
-    e.preventDefault();
-    if (currentPlacingId && !e.ctrlKey) {
-      // Rotate furniture preview
-      const delta = e.deltaY > 0 ? 15 : -15;
-      placingRotation.update(r => (r + delta) % 360);
-      return;
-    }
-
-    const rect = canvas.getBoundingClientRect();
-    const sx = e.clientX - rect.left;
-    const sy = e.clientY - rect.top;
-
-    if (e.ctrlKey) {
-      // Pinch-to-zoom on trackpad (or Ctrl+scroll)
-      const factor = e.deltaY > 0 ? 0.95 : 1.05;
-      const newZoom = Math.max(minimumZoom, Math.min(10, zoom * factor));
-      // Zoom towards cursor position
-      const worldX = (sx - width / 2) / zoom + camX;
-      const worldY = (sy - height / 2) / zoom + camY;
-      camX = worldX - (sx - width / 2) / newZoom;
-      camY = worldY - (sy - height / 2) / newZoom;
-      zoom = newZoom;
-    } else if (Math.abs(e.deltaX) > 0) {
-      // Two-finger trackpad pan (deltaX present means trackpad gesture)
-      camX += e.deltaX / zoom;
-      camY += e.deltaY / zoom;
-    } else {
-      // Regular scroll wheel: zoom towards cursor
-      const factor = e.deltaY > 0 ? 0.9 : 1.1;
-      const newZoom = Math.max(minimumZoom, Math.min(10, zoom * factor));
-      // Zoom towards cursor position
-      const worldX = (sx - width / 2) / zoom + camX;
-      const worldY = (sy - height / 2) / zoom + camY;
-      camX = worldX - (sx - width / 2) / newZoom;
-      camY = worldY - (sy - height / 2) / newZoom;
-      zoom = newZoom;
     }
   }
 
@@ -2012,20 +1827,6 @@
     if (e.code === 'Space') spaceDown = false;
   }
 
-  function placeMeasurementPoint(point: Point) {
-    if (!measureStart) {
-      measureStart = point;
-      measureEnd = null;
-    } else {
-      if (Math.hypot(point.x - measureStart.x, point.y - measureStart.y) > 0) {
-        addMeasurement(measureStart.x, measureStart.y, point.x, point.y);
-      }
-      measureStart = null;
-      measureEnd = null;
-    }
-    markDirty();
-  }
-
   // The handlers the markup, the window and onMount listen with: the moved functions, given the context.
   // Each is one function for the life of the component, so a listener added with it can be removed with it.
   const onDragOver = (e: DragEvent) => drop.onDragOver(ed, e);
@@ -2036,6 +1837,12 @@
   const draw = () => planDraw.draw(ed);
   const onMouseMove = (e: MouseEvent) => pointerMove.onMouseMove(ed, e);
   const onMouseUp = (e: MouseEvent) => pointerMove.onMouseUp(ed, e);
+  const endCanvasEditing = () => pointer.endCanvasEditing(ed);
+  const onWindowBlur = () => pointer.onWindowBlur(ed);
+  const onWindowMouseMove = (e: MouseEvent) => pointer.onWindowMouseMove(ed, e);
+  const onWindowMouseUp = (e: MouseEvent) => pointer.onWindowMouseUp(ed, e);
+  const onDblClick = (e: MouseEvent) => pointer.onDblClick(ed, e);
+  const onWheel = (e: WheelEvent) => pointer.onWheel(ed, e);
 
   // What the modules in src/lib/utils/editor2d/ see of this component (Editor2D in editor2d/context.ts).
   // Each property reads or writes the variable of the same name at the moment it is used, never a copy:
@@ -2213,7 +2020,7 @@
     get panMode() { return $panMode; },
     get t() { return $t; },
     // ── What the component still does itself ──
-    markDirty, getCS, snap, screenToWorld, worldToScreen, zoomToFit, updateZoomControlsPosition, updateDetectedRooms, shownRooms, stairsOfOtherFloors, getFloorBelowOuterIds, getWorldBBox, getMultiSelectBBox, northPlacement, visibleCanvasHeight, onMouseDown, onMouseMove, onMouseUp, trySplitWall, clearAuxiliarySelection, selectAuxiliary, selectAllPlanElements, selectedDimension, editDimensionLabel, placeMeasurementPoint, pasteTarget,
+    markDirty, getCS, snap, screenToWorld, worldToScreen, zoomToFit, updateZoomControlsPosition, updateDetectedRooms, shownRooms, stairsOfOtherFloors, getFloorBelowOuterIds, getWorldBBox, getMultiSelectBBox, northPlacement, visibleCanvasHeight, onMouseDown, onMouseMove, onMouseUp, trySplitWall, clearAuxiliarySelection, selectAuxiliary, selectAllPlanElements, selectedDimension, editDimensionLabel, pasteTarget,
   };
 
   let cursorStyle = $derived(
