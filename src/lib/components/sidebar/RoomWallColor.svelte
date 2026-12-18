@@ -40,7 +40,7 @@
       <input type="color" value={colorInputValue(current ?? '#ffffff')} oninput={(e) => choose(e.currentTarget.value)} class="w-8 h-6 rounded border border-gray-200 cursor-pointer" />
     </label>
     <button
-      class="ml-auto px-2 py-0.5 text-xs rounded border transition-colors {current ? 'border-gray-200 text-gray-600 hover:bg-gray-50' : 'border-blue-500 bg-blue-50 text-blue-700'}"
+      class="ml-auto px-2 py-0.5 text-xs rounded border transition-colors {current ? 'border-gray-200 text-gray-600 hover:bg-gray-50' : 'bg-blue-100 border-blue-400 text-blue-700'}"
       aria-pressed={!current}
       onclick={() => choose(undefined)}
     >{$t('roomProperties.wallColorNone')}</button>

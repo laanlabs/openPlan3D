@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { piecesByStretch, roomLocator, roomWallColor, roomWallPainter, wallFaceStretches, wallSideRooms } from '$lib/utils/roomWallColors';
+import { faceRuns, roomLocator, roomWallColor, roomWallPainter, wallFaceStretches, wallSideRooms } from '$lib/utils/roomWallColors';
 import type { Floor, Room, Wall } from '$lib/models/types';
 import type { WallSegment } from '$lib/utils/wallProfiles';
 import { rectangleWalls } from './fixtures/project';
@@ -130,39 +130,28 @@ describe('the painter of a floor', () => {
   });
 });
 
-describe('cutting wall pieces at the stretches', () => {
-  const piece = (from: number, to: number, over: Partial<WallSegment> = {}): WallSegment => ({ width: to - from, offsetX: (from + to) / 2, bottomY: 0, topYLeft: 250, topYRight: 250, ...over });
+describe('dividing the faces of a wall piece at the stretches', () => {
+  const piece = (from: number, to: number): Pick<WallSegment, 'width' | 'offsetX'> => ({ width: to - from, offsetX: (from + to) / 2 });
   const two = [{ from: 0, to: 400, front: '#aa0000' }, { from: 400, to: 800, front: '#0000aa' }];
 
-  it('returns the pieces as they are for a wall with one stretch or none', () => {
-    const pieces = [piece(0, 300), piece(390, 800)];
-    expect(piecesByStretch(pieces, []).map(p => p.segment)).toEqual(pieces);
-    expect(piecesByStretch(pieces, []).every(p => p.stretch === undefined)).toBe(true);
-    const one = piecesByStretch(pieces, [two[0]]);
-    expect(one.map(p => p.segment)).toEqual(pieces);
-    expect(one.every((p, i) => p.segment === pieces[i] && p.stretch === two[0])).toBe(true);
+  it('leaves a piece whole for a wall with one stretch or none', () => {
+    expect(faceRuns(piece(0, 300), [])).toEqual({ cuts: [], runs: [undefined] });
+    expect(faceRuns(piece(390, 800), [two[0]])).toEqual({ cuts: [], runs: [two[0]] });
   });
 
-  it('cuts a piece that spans two stretches and leaves the others whole', () => {
-    const whole = piece(0, 300), spanning = piece(350, 800), pieces = piecesByStretch([whole, spanning], two);
-    expect(pieces.map(p => [p.segment.offsetX - p.segment.width / 2, p.segment.offsetX + p.segment.width / 2, p.stretch?.front])).toEqual([
-      [0, 300, '#aa0000'], [350, 400, '#aa0000'], [400, 800, '#0000aa'],
-    ]);
-    expect(pieces[0].segment).toBe(whole);
+  it('divides a piece that spans two stretches where they meet, measured from the middle of the piece', () => {
+    expect(faceRuns(piece(0, 800), two)).toEqual({ cuts: [0], runs: two });
+    expect(faceRuns(piece(350, 800), two)).toEqual({ cuts: [-175], runs: two });
+    // Three stretches: two cuts, in order.
+    const three = [{ from: 0, to: 200 }, { from: 200, to: 600, back: '#00aa00' }, { from: 600, to: 800 }];
+    expect(faceRuns(piece(0, 800), three)).toEqual({ cuts: [-200, 200], runs: three });
+    expect(faceRuns(piece(100, 500), three)).toEqual({ cuts: [-100], runs: three.slice(0, 2) });
   });
 
-  it('keeps the slope of a cut piece and the sill and head pieces of a window', () => {
-    // 200 cm at the start rising to 300 cm at the end; the cut at 400 is half way up.
-    const [a, b] = piecesByStretch([piece(0, 800, { topYLeft: 200, topYRight: 300 })], two).map(p => p.segment);
-    expect([a.topYLeft, a.topYRight, b.topYLeft, b.topYRight]).toEqual([200, 250, 250, 300]);
-    const sill = piece(300, 500, { topYLeft: 90, topYRight: 90 }), head = piece(300, 500, { bottomY: 210 });
-    const cut = piecesByStretch([sill, head], two).map(p => p.segment);
-    expect(cut.map(s => [s.offsetX, s.width, s.bottomY, s.topYLeft])).toEqual([[350, 100, 0, 90], [450, 100, 0, 90], [350, 100, 210, 250], [450, 100, 210, 250]]);
-  });
-
-  it('never loses or slivers a piece when a boundary falls on its edge', () => {
-    const pieces = piecesByStretch([piece(0, 400), piece(400, 800), piece(399.995, 800)], two);
-    expect(pieces).toHaveLength(3);
-    expect(pieces.map(p => p.stretch?.front)).toEqual(['#aa0000', '#0000aa', '#0000aa']);
+  it('gives a piece that lies in one stretch that stretch and no cut, also when a boundary falls on its edge', () => {
+    expect(faceRuns(piece(0, 300), two)).toEqual({ cuts: [], runs: [two[0]] });
+    expect(faceRuns(piece(0, 400), two)).toEqual({ cuts: [], runs: [two[0]] });
+    expect(faceRuns(piece(400, 800), two)).toEqual({ cuts: [], runs: [two[1]] });
+    expect(faceRuns(piece(399.995, 800), two)).toEqual({ cuts: [], runs: [two[1]] });
   });
 });

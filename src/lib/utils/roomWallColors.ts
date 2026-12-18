@@ -4,7 +4,8 @@
 // points to, the one viewer3d/sceneWalls.ts gives the interior material; its "back" is the other
 // face. Room outlines run along the centre lines, so the room a face looks into is the one found a
 // little beyond that face. Along one wall the room can change where another wall joins it, so a
-// wall is read stretch by stretch, between the room-outline corners that lie on it.
+// wall is read stretch by stretch, between the room-outline corners that lie on it, and the two
+// long faces of its pieces are divided where the stretch changes (slopedWallGeometry.ts).
 import type { Floor, Point, Room } from '$lib/models/types';
 import type { WallSegment } from './wallProfiles';
 import { resolveRoomGeometry } from './roomDetection';
@@ -15,7 +16,7 @@ const BEYOND_FACE = 1;
 const ON_WALL = 5;
 /** Outline corners closer together than this along a wall are one junction, in cm. */
 const MIN_STRETCH = 1;
-/** Pieces are not cut thinner than this, in cm. */
+/** A face is not divided closer than this to the end of its piece, in cm. */
 const MIN_PIECE = 0.01;
 
 /** A room with its outline, as resolveRoomGeometry returns them. */
@@ -106,21 +107,17 @@ export function roomWallPainter(floor: Pick<Floor, 'walls' | 'rooms'>): ((start:
   return (start, end, thickness) => wallFaceStretches(start, end, thickness, outlines, roomAt);
 }
 
-/** The pieces of a straight wall run (already cut around its openings), cut again where one stretch ends and
- *  the next begins, each with the stretch it lies in. With fewer than two stretches every piece is returned
- *  as it came. */
-export function piecesByStretch(segments: WallSegment[], stretches: FaceStretch[]): { segment: WallSegment; stretch: FaceStretch | undefined }[] {
-  if (stretches.length < 2) return segments.map(segment => ({ segment, stretch: stretches[0] }));
-  const bounds = stretches.slice(1).map(stretch => stretch.from);
-  return segments.flatMap(segment => {
-    const left = segment.offsetX - segment.width / 2, right = left + segment.width;
-    const edges = [left, ...bounds.filter(x => x > left + MIN_PIECE && x < right - MIN_PIECE), right];
-    const topAt = (x: number) => segment.topYLeft + (segment.topYRight - segment.topYLeft) * (x - left) / segment.width;
-    return edges.slice(1).map((to, i) => {
-      const from = edges[i], middle = (from + to) / 2;
-      const stretch = stretches.find(candidate => middle < candidate.to) ?? stretches[stretches.length - 1];
-      return { stretch, segment: edges.length === 2 ? segment
-        : { ...segment, width: to - from, offsetX: middle, topYLeft: topAt(from), topYRight: topAt(to) } };
-    });
-  });
+/** How the two long faces of one wall piece (a WallSegment of a straight run) are divided: the positions
+ *  inside the piece where one stretch ends and the next begins, measured from the piece's middle as its
+ *  geometry is, and the stretch of each run between them (always one more than `cuts`). A piece that lies
+ *  in one stretch has no cuts. */
+export function faceRuns(segment: Pick<WallSegment, 'width' | 'offsetX'>, stretches: FaceStretch[]): { cuts: number[]; runs: (FaceStretch | undefined)[] } {
+  if (stretches.length < 2) return { cuts: [], runs: [stretches[0]] };
+  const left = segment.offsetX - segment.width / 2, right = left + segment.width;
+  const bounds = stretches.slice(1).map(stretch => stretch.from).filter(x => x > left + MIN_PIECE && x < right - MIN_PIECE);
+  const edges = [left, ...bounds, right];
+  return {
+    cuts: bounds.map(x => x - segment.offsetX),
+    runs: edges.slice(1).map((to, i) => { const middle = (edges[i] + to) / 2; return stretches.find(stretch => middle < stretch.to) ?? stretches[stretches.length - 1]; }),
+  };
 }

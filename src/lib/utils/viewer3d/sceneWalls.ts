@@ -5,7 +5,7 @@ import type { Floor, Point } from '$lib/models/types';
 import { getWallStartHeight, getWallEndHeight } from '$lib/models/types';
 import { createSlopedBoxGeometry, mapWallUVs } from '$lib/utils/slopedWallGeometry';
 import { buildWallSegments, baseboardSegment, wallProfileSpans, wallPathProfile, type WallSegment } from '$lib/utils/wallProfiles';
-import { piecesByStretch, roomWallPainter } from '$lib/utils/roomWallColors';
+import { faceRuns, roomWallPainter, type FaceStretch } from '$lib/utils/roomWallColors';
 import { DEPTH_ORDER, depthOffset } from '$lib/utils/depthOrder';
 import { getWallTextureCanvas } from '$lib/utils/textureGenerator';
 import { ownColorCanvasTexture } from '$lib/utils/viewerTextures';
@@ -92,16 +92,22 @@ export function buildWallBodies(floor: Floor, wallGroup: THREE.Group, wallMeshMa
     const startH = getWallStartHeight(wall);
     const endH = getWallEndHeight(wall);
     // A face with nothing of its own (it fell back to a default above) takes the wall colour of the room it
-    // looks into. Where that colour changes along the run, at a wall that joins it, the piece is cut there.
+    // looks into. Where that colour changes along the run, at a wall that joins it, the two long faces of the
+    // piece are divided there; the piece stays one mesh, so the plan without wall colours builds as it did.
     const ownFront = interiorMat !== defaultInteriorMat, ownBack = exteriorMat !== defaultExteriorMat;
-    function pieces(segments: WallSegment[], start: Point, end: Point, thickness: number) {
-      const stretches = roomColours && !(ownFront && ownBack) ? roomColours(start, end, thickness) : [];
-      return piecesByStretch(segments, stretches).map(({ segment, stretch }) => ({ segment, materials: [
-        exteriorMat, exteriorMat, // left, right
-        interiorMat, interiorMat, // top, bottom
-        !ownFront && stretch?.front ? roomMat(stretch.front, true) : interiorMat, // front (interior)
-        !ownBack && stretch?.back ? roomMat(stretch.back, false) : exteriorMat, // back (exterior)
-      ] }));
+    const stretchesOf = (start: Point, end: Point, thickness: number) => roomColours && !(ownFront && ownBack) ? roomColours(start, end, thickness) : [];
+    /** The geometry of one piece and the materials of its faces: ends, top and bottom, then the front runs, then the back runs. */
+    function piece(segment: WallSegment, thickness: number, stretches: FaceStretch[]) {
+      const { cuts, runs } = faceRuns(segment, stretches);
+      return {
+        geometry: createSlopedBoxGeometry(segment.width, thickness, segment.bottomY, segment.topYLeft, segment.topYRight, cuts),
+        materials: [
+          exteriorMat, exteriorMat, // left, right
+          interiorMat, interiorMat, // top, bottom
+          ...runs.map(run => !ownFront && run?.front ? roomMat(run.front, true) : interiorMat), // front (interior)
+          ...runs.map(run => !ownBack && run?.back ? roomMat(run.back, false) : exteriorMat), // back (exterior)
+        ],
+      };
     }
 
     // Curved wall handling
@@ -111,9 +117,10 @@ export function buildWallBodies(floor: Floor, wallGroup: THREE.Group, wallMeshMa
       const windows = floor.windows.filter(w => w.wallId === wall.id);
       for (const span of wallProfileSpans(wall, doors, windows)) {
         const angle = Math.atan2(span.end.y - span.start.y, span.end.x - span.start.x);
-        for (const { segment, materials } of pieces(span.segments, span.start, span.end, t)) {
-          const geo = mapWallUVs(createSlopedBoxGeometry(segment.width, t, segment.bottomY, segment.topYLeft, segment.topYRight), span.from + segment.offsetX);
-          const mesh = new THREE.Mesh(geo, materials);
+        const stretches = stretchesOf(span.start, span.end, t);
+        for (const segment of span.segments) {
+          const { geometry, materials } = piece(segment, t, stretches);
+          const mesh = new THREE.Mesh(mapWallUVs(geometry, span.from + segment.offsetX), materials);
           mesh.castShadow = true; mesh.receiveShadow = true;
           mesh.position.set(span.start.x + segment.offsetX * Math.cos(angle), 0, span.start.y + segment.offsetX * Math.sin(angle));
           mesh.rotation.y = -angle; mesh.userData.wallId = wall.id; mesh.userData.xray = true;
@@ -153,9 +160,10 @@ export function buildWallBodies(floor: Floor, wallGroup: THREE.Group, wallMeshMa
       const segments = buildWallSegments(len, startH, endH, doorOpenings, winOpenings);
 
       // A multi-material wall: interior white, exterior brown, or what the wall or the room it faces sets
-      for (const { segment: seg, materials } of pieces(segments, wall.start, wall.end, t)) {
-        const geo = mapWallUVs(createSlopedBoxGeometry(seg.width, t, seg.bottomY, seg.topYLeft, seg.topYRight), seg.offsetX);
-        const mesh = new THREE.Mesh(geo, materials);
+      const stretches = stretchesOf(wall.start, wall.end, t);
+      for (const seg of segments) {
+        const { geometry, materials } = piece(seg, t, stretches);
+        const mesh = new THREE.Mesh(mapWallUVs(geometry, seg.offsetX), materials);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
 

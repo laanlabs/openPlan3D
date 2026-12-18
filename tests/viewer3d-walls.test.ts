@@ -94,19 +94,36 @@ it('paints the two sides of a wall between two rooms each in its room\'s colour,
   expect(colours(twoRoomWalls({ p: { start: { x: 400, y: 300 }, end: { x: 400, y: 0 } } }))).toEqual(['0033aa', 'aa3300']);
 });
 
-it('cuts a wall that runs along two rooms where the partition joins it, and only where the colour changes', () => {
+it('paints a wall that runs along two rooms room by room, as one piece without a seam', () => {
   const { bodies, boards, map } = build(twoRoomWalls(), [], twoRooms('#aa3300', '#0033aa'));
-  const top = bodies.filter(mesh => map.get(mesh) === 'top');
-  expect(top.map(along)).toEqual([[0, 400], [400, 800]]);
-  expect(top.map(mesh => faces(mesh)[4])).toEqual(['aa3300', '0033aa']);
-  expect(top.every(mesh => faces(mesh)[5] === 'd4cfc9')).toBe(true); // outside
-  expect(top.every(mesh => mesh.userData.wallId === 'top' && mesh.userData.xray === true)).toBe(true);
-  expect(boards).toHaveLength(5); // baseboards are not cut
-  // The same colour in both rooms needs no cut; neither does a plan without wall colours.
-  expect(build(twoRoomWalls(), [], twoRooms('#aa3300', '#aa3300')).bodies).toHaveLength(5);
+  // Still one mesh per wall: only the two long faces of the top wall are divided where the partition joins it.
+  expect(bodies).toHaveLength(5);
+  expect(boards).toHaveLength(5);
+  const top = bodies.find(mesh => map.get(mesh) === 'top')!;
+  expect(along(top)).toEqual([0, 800]);
+  expect(top.userData).toMatchObject({ wallId: 'top', xray: true });
+  // Ends, top and bottom, then the front runs from the wall's start, then the back runs (the outside).
+  expect(faces(top)).toEqual(['d4cfc9', 'd4cfc9', 'ffffff', 'ffffff', 'aa3300', '0033aa', 'd4cfc9', 'd4cfc9']);
+  const runs = top.geometry.groups.map(group => {
+    const index = top.geometry.getIndex()!, position = top.geometry.getAttribute('position');
+    const xs = Array.from({ length: group.count }, (_, i) => position.getX(index.getX(group.start + i)));
+    const zs = Array.from({ length: group.count }, (_, i) => position.getZ(index.getX(group.start + i)));
+    return [group.materialIndex, Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+  });
+  // Local x runs from -400 to 400; the front is at +z, the back at -z.
+  expect(runs.slice(4)).toEqual([[4, -400, 0, 7.5, 7.5], [5, 0, 400, 7.5, 7.5], [6, -400, 0, -7.5, -7.5], [7, 0, 400, -7.5, -7.5]]);
+  // The other faces still span the whole piece.
+  expect(runs.slice(0, 4).map(run => [run[1], run[2]])).toEqual([[400, 400], [-400, -400], [-400, 400], [-400, 400]]);
+  // The bottom wall runs right to left: the right room comes first along it.
+  expect(faces(bodies.find(mesh => map.get(mesh) === 'bottom')!).slice(4, 6)).toEqual(['0033aa', 'aa3300']);
+
+  // The same colour in both rooms divides nothing; neither does a plan without wall colours, which is built
+  // from the same geometry as before the feature.
+  const same = build(twoRoomWalls(), [], twoRooms('#aa3300', '#aa3300')).bodies;
+  expect(same.every(mesh => (mesh.material as THREE.Material[]).length === 6 && mesh.geometry.groups.length === 6)).toBe(true);
   const without = build(twoRoomWalls(), [], twoRooms());
   expect(without.bodies).toHaveLength(5);
-  expect(without.bodies.every(mesh => faces(mesh).join() === DEFAULTS.join())).toBe(true);
+  expect(without.bodies.every(mesh => faces(mesh).join() === DEFAULTS.join() && mesh.geometry instanceof THREE.BoxGeometry)).toBe(true);
 });
 
 it('lets a wall keep a colour or material of its own on that face', () => {
@@ -125,9 +142,9 @@ it('lets a wall keep a colour or material of its own on that face', () => {
   const textured = colours('p', { interiorTexture: 'red-brick', interiorColor: '#8B4513' });
   expect(textured[0].map).toBeTruthy();
   expect(textured[1].color.getHexString()).toBe('0033aa');
-  // A wall with both faces set is not cut, whatever the rooms beside it.
+  // A wall with both faces set is not divided, whatever the rooms beside it.
   const { bodies, map } = build(twoRoomWalls({ top: { interiorColor: '#fffdd0', exteriorColor: '#d2691e' } }), [], twoRooms('#aa3300', '#0033aa'));
-  expect(bodies.filter(mesh => map.get(mesh) === 'top')).toHaveLength(1);
+  expect(faces(bodies.find(mesh => map.get(mesh) === 'top')!)).toHaveLength(6);
 });
 
 it('paints a curved wall and a wall with a door the same way', () => {

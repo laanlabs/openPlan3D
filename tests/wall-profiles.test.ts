@@ -80,6 +80,37 @@ it.each([[0, 350], [350, 0], [200, 350], [280, 280]])('builds the actual mesh wi
   geo.dispose();
 });
 
+it.each([[0, 350], [350, 0], [280, 280]])('divides the front and the back of a %s → %s piece into runs and leaves its outline alone', (start, end) => {
+  const whole = createSlopedBoxGeometry(400, 20, 0, start, end), cut = createSlopedBoxGeometry(400, 20, 0, start, end, [-100, 50]);
+  const positions = cut.getAttribute('position'), indices = cut.getIndex()!, normals = cut.getAttribute('normal');
+  // Four faces as before, then three runs on the front and three on the back, each a group of its own.
+  expect(cut.groups.map(group => [group.start, group.count, group.materialIndex])).toEqual(Array.from({ length: 10 }, (_, i) => [i * 6, 6, i]));
+  const run = (group: number) => {
+    const corners = Array.from({ length: 6 }, (_, i) => new Vector3().fromBufferAttribute(positions, indices.getX(group * 6 + i)));
+    return { x: [Math.min(...corners.map(p => p.x)), Math.max(...corners.map(p => p.x))], z: corners[0].z, top: Math.max(...corners.map(p => p.y)) };
+  };
+  expect([4, 5, 6].map(group => run(group).x)).toEqual([[-200, -100], [-100, 50], [50, 200]]);
+  expect([7, 8, 9].map(group => run(group).x)).toEqual([[-200, -100], [-100, 50], [50, 200]]);
+  expect([4, 5, 6, 7, 8, 9].map(group => run(group).z)).toEqual([10, 10, 10, -10, -10, -10]);
+  // The runs follow the slope: each is as high at a cut as the whole piece is there.
+  const topAt = (x: number) => start + (end - start) * (x + 200) / 400;
+  expect(run(4).top).toBeCloseTo(Math.max(topAt(-200), topAt(-100)), 4);
+  expect(run(6).top).toBeCloseTo(Math.max(topAt(50), topAt(200)), 4);
+  // Every triangle still faces outward, and the box is the same box.
+  for (let i = 0; i < indices.count; i += 3) {
+    const a = new Vector3().fromBufferAttribute(positions, indices.getX(i));
+    const b = new Vector3().fromBufferAttribute(positions, indices.getX(i + 1));
+    const c = new Vector3().fromBufferAttribute(positions, indices.getX(i + 2));
+    const face = b.sub(a).cross(c.sub(a));
+    if (face.lengthSq() < 1e-10) continue;
+    expect(face.normalize().dot(new Vector3().fromBufferAttribute(normals, indices.getX(i)))).toBeGreaterThan(0.99);
+  }
+  whole.computeBoundingBox(); cut.computeBoundingBox();
+  expect(cut.boundingBox!.min.toArray()).toEqual(whole.boundingBox!.min.toArray());
+  expect(cut.boundingBox!.max.toArray()).toEqual(whole.boundingBox!.max.toArray());
+  whole.dispose(); cut.dispose();
+});
+
 it('uses continuous curved spans and heights in either direction', () => {
   const original = wall({ curvePoint: { x: 160, y: 200 } });
   const spans = wallPathSpans(original);
