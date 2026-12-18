@@ -278,7 +278,8 @@ Press **V** (Select) and click a wall. The **Wall Properties** panel shows:
 - **Curved wall** (◆ On / ◇ Off).
 - **Interior** / **Exterior** tabs with a colour and a **Texture** (None, Red
   Brick, Exposed Brick, Stone, Wood Panel, Concrete Block, Subway Tile) for the
-  3D view.
+  3D view. To colour all walls of a room at once, use the room's **Wall
+  Color** (see [Rooms](#3-rooms)); a colour or texture chosen here wins over it.
 
 On the canvas, with a wall selected:
 
@@ -343,6 +344,14 @@ bar count updates as you draw. A room gets a label with its name and area.
   Vinyl), Stone (White Marble, Dark Marble, Concrete, Slate) and Carpet (Beige
   Carpet, Gray Carpet). With Solid Color the room colour is "(used as floor
   color)" in 3D. Right-click → **Change Floor Texture** jumps there.
+- **Wall Color** "Paints, in 3D, the sides of this room's walls that face the
+  room. A wall with its own color or material keeps it." Choose one of the
+  plain colours a single wall offers or a custom colour; **None** (the
+  default) takes it away again. A wall between two rooms gets each room's
+  colour on its own side, and a long wall that runs along several rooms is
+  painted room by room. The outside of the building, the tops and ends of the
+  walls, the plan and the Elevation view stay as they are. Room Color is a
+  different setting: it tints the room on the plan and does not paint walls.
 - **Open to floor below** "Removes the floor slab inside these walls and
   excludes it from floor area" (for stairwells and double-height spaces).
 - **Area** is shown in the panel. Drag the label to move it; right-click →

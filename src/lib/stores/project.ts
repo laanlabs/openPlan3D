@@ -1131,7 +1131,7 @@ export function updateItemDetails(target: DetailTarget, patch: ItemDetails) {
   commitItemDetails(project, next, 'Changed item details', coalesceKeyFor(`details:${target.floorId}:${target.kind}`, target.id, { ...patch }));
 }
 
-export function updateRoom(id: string, updates: Partial<{ details: import('$lib/models/types').ItemDetails; name: string; floorTexture: string; floorOpening: boolean; color: string; roomType: import('$lib/models/types').RoomCategory; labelOffset: import('$lib/models/types').Point | undefined }>) {
+export function updateRoom(id: string, updates: Partial<{ details: import('$lib/models/types').ItemDetails; name: string; floorTexture: string; floorOpening: boolean; color: string; wallColor: string | undefined; roomType: import('$lib/models/types').RoomCategory; labelOffset: import('$lib/models/types').Point | undefined }>) {
   const floor = get(activeFloor);
   if (!floor || Object.keys(updates).length === 0) return;
   const saved = floor.rooms.find(room => room.id === id);

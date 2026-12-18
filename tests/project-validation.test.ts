@@ -15,7 +15,7 @@ function completeProject(): any {
   floor.furniture = [{ id: 'chair', catalogId: 'future-catalog-item', position: { x: 80.5, y: -20.25 }, rotation: -45.5, scale: { x: -1, y: 2.5, z: -1 }, width: 81.125, depth: 60.25, height: 85.75, locked: true, material: 'Wood' }];
   floor.stairs = [{ id: 'stair', position: { x: 50, y: 75 }, rotation: 90, width: 95.5, depth: 302.5, riserCount: 14, direction: 'down', stairType: 'l-shaped' }];
   floor.columns = [{ id: 'column', position: { x: 40, y: 30 }, rotation: 0, shape: 'round', diameter: 25.5, height: 270.25, color: '#ccc' }];
-  floor.rooms = [{ id: 'room', name: 'Kitchen', walls: floor.walls.map((wall: any) => wall.id), area: 12.5, floorTexture: 'oak', color: '#fff', roomType: 'kitchen', labelOffset: { x: 2.25, y: -4.5 } }];
+  floor.rooms = [{ id: 'room', name: 'Kitchen', walls: floor.walls.map((wall: any) => wall.id), area: 12.5, floorTexture: 'oak', color: '#fff', wallColor: '#d4e2d4', roomType: 'kitchen', labelOffset: { x: 2.25, y: -4.5 } }];
   floor.guides = [{ id: 'guide', orientation: 'vertical', position: -2.5 }];
   floor.measurements = [{ id: 'measurement', x1: 0, y1: 0, x2: 10.25, y2: -4.5 }];
   floor.annotations = [{ id: 'dimension', x1: 0, y1: 0, x2: 50.75, y2: 0, offset: -40.25, label: 'Entry' }];
@@ -101,6 +101,7 @@ describe('native project reader', () => {
     ['invalid date', p => p.createdAt = 'not a date', 'createdAt'],
     ['null date', p => p.updatedAt = null, 'updatedAt'],
     ['nonfinite elevation', p => p.floors[0].elevation = Infinity, 'floors[0].elevation'],
+    ['room wall colour that is not text', p => p.floors[0].rooms[0].wallColor = 0xd4e2d4, 'rooms[0].wallColor'],
   ];
   it.each(bad)('rejects %s before changing the input', (_, change, path) => {
     const project = completeProject(); change(project); const before = structuredClone(project);

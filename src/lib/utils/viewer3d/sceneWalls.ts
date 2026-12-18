@@ -1,10 +1,11 @@
 // Wall bodies and baseboards of the active floor in the 3D view. Moved out of ThreeViewer.svelte
 // unchanged; the scene group and the mesh-to-wall map are now parameters.
 import * as THREE from 'three';
-import type { Floor } from '$lib/models/types';
+import type { Floor, Point } from '$lib/models/types';
 import { getWallStartHeight, getWallEndHeight } from '$lib/models/types';
 import { createSlopedBoxGeometry, mapWallUVs } from '$lib/utils/slopedWallGeometry';
-import { buildWallSegments, baseboardSegment, wallProfileSpans, wallPathProfile } from '$lib/utils/wallProfiles';
+import { buildWallSegments, baseboardSegment, wallProfileSpans, wallPathProfile, type WallSegment } from '$lib/utils/wallProfiles';
+import { piecesByStretch, roomWallPainter } from '$lib/utils/roomWallColors';
 import { DEPTH_ORDER, depthOffset } from '$lib/utils/depthOrder';
 import { getWallTextureCanvas } from '$lib/utils/textureGenerator';
 import { ownColorCanvasTexture } from '$lib/utils/viewerTextures';
@@ -37,6 +38,17 @@ export function buildWallBodies(floor: Floor, wallGroup: THREE.Group, wallMeshMa
   const defaultInteriorMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, ...depthOffset(DEPTH_ORDER.interiorWall) });
   const defaultExteriorMat = new THREE.MeshStandardMaterial({ color: 0xd4cfc9, roughness: 0.85 });
   const baseboardMat = new THREE.MeshStandardMaterial({ color: 0xe8e0d4, roughness: 0.7 });
+  // Rooms with a wall colour (Room.wallColor) paint the wall faces that look into them. Null on a floor without one.
+  const roomColours = roomWallPainter(floor);
+  const roomMats = new Map<string, THREE.MeshStandardMaterial>();
+  /** One material per room wall colour and side. It differs from the default it replaces in colour only:
+   *  the front keeps the interior faces' depth offset, the back has none, like every exterior face. */
+  function roomMat(color: string, front: boolean): THREE.MeshStandardMaterial {
+    const key = `${front ? 'front' : 'back'}${color.toLowerCase()}`;
+    let mat = roomMats.get(key);
+    if (!mat) roomMats.set(key, mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(color), roughness: 0.9, ...(front ? depthOffset(DEPTH_ORDER.interiorWall) : {}) }));
+    return mat;
+  }
 
   for (const wall of floor.walls) {
     // Resolve per-side materials: interior and exterior can have independent color/texture
@@ -79,20 +91,27 @@ export function buildWallBodies(floor: Floor, wallGroup: THREE.Group, wallMeshMa
     }
     const startH = getWallStartHeight(wall);
     const endH = getWallEndHeight(wall);
+    // A face with nothing of its own (it fell back to a default above) takes the wall colour of the room it
+    // looks into. Where that colour changes along the run, at a wall that joins it, the piece is cut there.
+    const ownFront = interiorMat !== defaultInteriorMat, ownBack = exteriorMat !== defaultExteriorMat;
+    function pieces(segments: WallSegment[], start: Point, end: Point, thickness: number) {
+      const stretches = roomColours && !(ownFront && ownBack) ? roomColours(start, end, thickness) : [];
+      return piecesByStretch(segments, stretches).map(({ segment, stretch }) => ({ segment, materials: [
+        exteriorMat, exteriorMat, // left, right
+        interiorMat, interiorMat, // top, bottom
+        !ownFront && stretch?.front ? roomMat(stretch.front, true) : interiorMat, // front (interior)
+        !ownBack && stretch?.back ? roomMat(stretch.back, false) : exteriorMat, // back (exterior)
+      ] }));
+    }
 
     // Curved wall handling
     if (wall.curvePoint) {
       const t = Math.max(wall.thickness, WALL_THICKNESS);
-      const materials = [
-        exteriorMat, exteriorMat,
-        interiorMat, interiorMat,
-        interiorMat, exteriorMat,
-      ];
       const doors = floor.doors.filter(d => d.wallId === wall.id);
       const windows = floor.windows.filter(w => w.wallId === wall.id);
       for (const span of wallProfileSpans(wall, doors, windows)) {
         const angle = Math.atan2(span.end.y - span.start.y, span.end.x - span.start.x);
-        for (const segment of span.segments) {
+        for (const { segment, materials } of pieces(span.segments, span.start, span.end, t)) {
           const geo = mapWallUVs(createSlopedBoxGeometry(segment.width, t, segment.bottomY, segment.topYLeft, segment.topYRight), span.from + segment.offsetX);
           const mesh = new THREE.Mesh(geo, materials);
           mesh.castShadow = true; mesh.receiveShadow = true;
@@ -133,15 +152,9 @@ export function buildWallBodies(floor: Floor, wallGroup: THREE.Group, wallMeshMa
       const winOpenings = floor.windows.filter((w) => w.wallId === wall.id);
       const segments = buildWallSegments(len, startH, endH, doorOpenings, winOpenings);
 
-      for (const seg of segments) {
+      // A multi-material wall: interior white, exterior brown, or what the wall or the room it faces sets
+      for (const { segment: seg, materials } of pieces(segments, wall.start, wall.end, t)) {
         const geo = mapWallUVs(createSlopedBoxGeometry(seg.width, t, seg.bottomY, seg.topYLeft, seg.topYRight), seg.offsetX);
-
-        // Create a multi-material wall: interior white, exterior brown
-        const materials = [
-          exteriorMat, exteriorMat, // left, right
-          interiorMat, interiorMat, // top, bottom
-          interiorMat, exteriorMat, // front (interior), back (exterior)
-        ];
         const mesh = new THREE.Mesh(geo, materials);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
