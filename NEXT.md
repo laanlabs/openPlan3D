@@ -101,6 +101,40 @@ editor asked that each one have a stable id.
   leaving the walkthrough, which Escape cannot do. Without mouse capture, a click in the 3D picture
   now asks for it. A walking view opened from the list does not capture the mouse, so the list
   stays usable.
+## Several buildings, step 2: plot boundary and simple roofs, read and shown (#176) — December 17
+
+The plot files of step 1 also carry `site.boundary` and `floors[].roof`. Both were only kept; they
+are now read and shown. Nothing can be drawn or changed, and both fields are saved as they came.
+Not released: built on `feat/176-boundary-roof`.
+
+- **One place for what is assumed** (`src/lib/utils/plotSite.ts`): the host has named the fields
+  and given one example, not the details. `pitch` in degrees (0–80), `overhang` in centimetres
+  past the outer wall faces (0–500), `ridge` the plan axis the ridge runs along (else the longer
+  side), the seven shape names, which side of a shed is high, the size of a half-hip's small
+  hips, the mansard's break and top, the flat roof's thickness. The same list is in
+  `docs/project-package-v1.md` ("The plot boundary and simple roofs").
+- **Reading is forgiving**: nothing in `site` or a `roof` is refused. A boundary with an unusable
+  entry, fewer than three points or no area is not drawn; a roof with an unknown `shape` or no
+  usable `pitch` is not drawn; an unusable `overhang` counts as none.
+- **2D**: the boundary is a thin dash-dot outline under the walls on every floor and on the plot's
+  own floor (`src/lib/utils/plotBoundaryPlan.ts`, one call in `FloorPlanCanvas.svelte`).
+  **Element List → Also show → Plot boundary** (`layerVisibility.plotBoundary`, for the visit)
+  hides it; the row exists only with a boundary. **Show whole plan** holds it while it is shown.
+  It is no element: no selection, no snapping, no room detection.
+- **3D, Show All Floors Stacked**: a roof on every floor that has one
+  (`src/lib/utils/roofGeometry.ts` for the numbers, `src/lib/utils/viewer3d/scenePlot.ts` for the
+  meshes), clay-coloured over the active floor and grey like the walls over the others, and the
+  boundary as a dashed line on the ground. A **Roofs** button beside **Other floors** hides the
+  roofs. A click passes through the active floor's roof; a solid other floor's roof stops it,
+  like that floor's walls. One floor alone draws no roof.
+- **Unchanged**: PNG, SVG, PDF, DXF and print (the active floor alone, as without the other
+  underlays); handoff, interchange and native `plan.json` (no site, no roofs).
+- **IFC word list**: `docs/ifc-words.md`, a vocabulary only.
+
+Left for later: the host's confirmation of the assumptions above; a roof that follows an L-shaped
+or turned building instead of its bounding rectangle; the boundary and the other buildings in a
+site-plan export; a 3D switch for the boundary; drawing or editing a boundary or a roof;
+`site.referenceHeight`, terrain and garden areas.
 ## Several buildings in one project, step 1: read and show (#176) — December 12
 
 An outside project writes plot files: `buildings`, `floors[].buildingId`, `activeBuildingId`, `site`

@@ -482,9 +482,9 @@ Bay 200×150cm).
 
 A project file made by another program can hold several buildings on one plot:
 a house, a garage, a shed, and the plot itself. The editor shows such a file
-building by building. It cannot yet add, rename or delete a building, or move
-a floor to another building; a plan made here is one building, and nothing
-below appears in it.
+building by building. It cannot yet add, rename or delete a building, move
+a floor to another building, or change the plot boundary or a roof; a plan
+made here is one building, and nothing below appears in it.
 
 - When the file has more than one building, a **Current building** list stands
   in the top bar just before the floor list (on a narrow screen: **Buildings**
@@ -512,10 +512,27 @@ below appears in it.
 - 3D shows the floor of the building you are looking at. **Show All Floors
   Stacked** draws every floor of every building, the others translucent or
   solid, so it shows the whole plot.
+- **Plot boundary.** When the file gives the plot a boundary, the plan shows
+  it as a thin dash-dot line under the walls, on every floor of every building
+  and on the plot's own entry, and **Show whole plan** fits it too. **Plot
+  boundary** under **Also show** in the **Element List** (**L**) hides it. In
+  3D, **Show All Floors Stacked** draws it as a dashed line on the ground. The
+  line cannot be selected, moved or snapped to.
+- **Roofs.** When the file gives a floor a roof (gable, half-hip, hip, shed,
+  flat, pyramid or mansard, set by its pitch and overhang), **Show All Floors
+  Stacked** draws it on top of that floor's walls: clay-coloured over the
+  floor you are on, grey over the others. **Roofs**, at the bottom right of
+  the 3D view, hides the roofs so that you can look into the rooms; the view
+  of one floor alone never draws a roof. A roof covers the rectangle around
+  its floor's walls, so an L-shaped house gets one rectangular roof. The 2D
+  plan does not show roofs.
+- Boundary and roofs are shown only: there are no tools to draw or change
+  them, and they are saved exactly as they came.
 - The 2D exports and Print Layout cover the active floor of the building you
-  are looking at, without the grey walls. JSON and project packages contain
-  every building, and the parts of the file the editor does not read (the plot
-  boundary, roofs, links between buildings) come back unchanged.
+  are looking at, without the grey walls, the plot boundary and the roofs.
+  JSON and project packages contain every building, and the parts of the file
+  the editor only shows or does not read (the plot boundary, roofs, links
+  between buildings) come back unchanged.
 - Handing the plan to the iPhone app or to OpenKitchen3D, OpenLandscape3D or
   OpenCatio3D sends floors without buildings: each floor arrives as a storey
   of its own, and floors that share a level are numbered one above the other.
@@ -854,7 +871,8 @@ replaces the separate **Layers** popover that used to be at the bottom right.
 - **Also show**, at the bottom of the list, has what is not a group of
   elements: **Room Labels** (room names and areas), **Automatic dimensions**
   (the same switch as **Settings → Dimensions → Dimensions**) and **Floor
-  Below**.
+  Below**. A project file that gives the plot a boundary adds **Plot
+  boundary** (see [Several buildings on one plot](#several-buildings-on-one-plot)).
 - **Names say what and where.** With rooms on the plan, a door reads "Door,
   Kitchen – Hall" (the rooms on its two sides) or "Door, Kitchen – outside", a
   window "Window, Bedroom", furniture "Sofa, Living room", a wall between two
