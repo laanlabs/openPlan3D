@@ -12,7 +12,7 @@
 
 {#if offered}
   <div class="pointer-events-auto rounded bg-black/70 p-1 text-xs text-white">
-    <button type="button" data-testid="roofs-switch" aria-pressed={$roofsShown} onclick={() => { roofsShown.update(shown => !shown); onchange(); }}
+    <button type="button" aria-pressed={$roofsShown} onclick={() => { roofsShown.update(shown => !shown); onchange(); }}
       class="rounded px-2 py-1 transition-colors {$roofsShown ? 'bg-purple-600 text-white' : 'hover:bg-white/15'}"
     >{$t('viewerNav.roofs')}</button>
   </div>
