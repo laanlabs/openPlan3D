@@ -139,6 +139,9 @@ function mansard(f: Frame, pitch: number): RoofPoint[][] {
   return [base, [b0, b1, d1, d0], [b1, b2, d2, d1], [b2, b3, d3, d2], [b3, b0, d0, d3], [d0, d1, r1, r0], [d2, d3, r0, r1], [d3, d0, r0], [d1, d2, r1]];
 }
 
+/** A pitched shape that would rise less than this many centimetres is drawn as the flat slab: a solid that thin flickers on screen. */
+const MIN_PITCHED_RISE = 1;
+
 /** Faces given by their corners → shared points and index lists; a corner that coincides with its neighbour is dropped. */
 function solidOf(faces: RoofPoint[][]): RoofSolid {
   const points: RoofPoint[] = [], known = new Map<string, number>();
@@ -152,7 +155,8 @@ function solidOf(faces: RoofPoint[][]): RoofSolid {
 
 /**
  * The roof solid over `rect` (the footprint, overhang included). Null for a footprint without size.
- * A shape with no rise (`flat`, or any shape at pitch 0) is a slab FLAT_ROOF_THICKNESS thick.
+ * A shape with no rise (`flat`, any shape at pitch 0, or one so shallow that it would rise less
+ * than MIN_PITCHED_RISE) is a slab FLAT_ROOF_THICKNESS thick.
  * Rise above the eaves: tan(pitch) × half the span across the ridge for `gable` and `halfHip`; the
  * same over half the shorter side for `hip` and `pyramid`; tan(pitch) × the whole span for `shed`.
  */
@@ -160,15 +164,19 @@ export function roofSolid(spec: RoofSpec, rect: PlanRect): RoofSolid | null {
   const width = rect.maxX - rect.minX, depth = rect.maxY - rect.minY;
   if (![rect.minX, rect.minY, width, depth, spec.pitch].every(Number.isFinite) || width <= 0 || depth <= 0) return null;
   const f = frameAlong(rect, ridgeAxis(spec, rect)), slope = pitchSlope(spec.pitch);
-  if (spec.shape === 'flat' || !(slope > 0)) return solidOf(slab(f, FLAT_ROOF_THICKNESS));
-  switch (spec.shape) {
-    case 'gable': return solidOf(gable(f, slope * f.half));
-    case 'halfHip': return solidOf(halfHip(f, slope * f.half));
-    case 'shed': return solidOf(shed(f, slope * f.half * 2));
-    case 'hip': return solidOf(hip(f, slope * f.half));
-    case 'pyramid': return solidOf(pyramid(f, slope * f.half));
-    case 'mansard': return solidOf(mansard(f, spec.pitch));
-  }
+  const pitched = (): RoofPoint[][] => {
+    switch (spec.shape) {
+      case 'gable': return gable(f, slope * f.half);
+      case 'halfHip': return halfHip(f, slope * f.half);
+      case 'shed': return shed(f, slope * f.half * 2);
+      case 'hip': return hip(f, slope * f.half);
+      case 'pyramid': return pyramid(f, slope * f.half);
+      case 'mansard': return mansard(f, spec.pitch);
+      case 'flat': return [];
+    }
+  };
+  const solid = slope > 0 ? solidOf(pitched()) : null;
+  return solid && solid.faces.length && roofRise(solid) >= MIN_PITCHED_RISE ? solid : solidOf(slab(f, FLAT_ROOF_THICKNESS));
 }
 
 /** How high the roof stands above its eaves, in centimetres. */

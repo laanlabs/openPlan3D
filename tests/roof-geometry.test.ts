@@ -236,6 +236,14 @@ describe('degenerate inputs', () => {
     expect(roofSolid(spec('flat', 45), WIDE)).toEqual(flat);
   });
 
+  it('a pitch so shallow that the roof would rise under a centimetre is the slab too', () => {
+    const flat = roofSolid(spec('flat', 0), WIDE)!;
+    // 0.05° is under 3 mm over a half-span of 3 m and 5 mm over the shed's whole 6 m; 0.5° is 26 mm.
+    for (const shape of ROOF_SHAPES) expect(roofSolid(spec(shape, 0.05), WIDE)).toEqual(flat);
+    expect(roofRise(roofSolid(spec('gable', 0.5), WIDE)!)).toBeCloseTo(tan(0.5) * 300, 9);
+    expect(roofSolid(spec('gable', 0.5), WIDE)!.faces).toHaveLength(5);
+  });
+
   it('a hip roof on a square plan is a pyramid', () => {
     const square = { minX: 0, minY: 0, maxX: 700, maxY: 700 };
     const hip = roofSolid(spec('hip', 40), square)!, pyramid = roofSolid(spec('pyramid', 40), square)!;
@@ -250,6 +258,7 @@ describe('degenerate inputs', () => {
     for (const rect of plans) for (const shape of ROOF_SHAPES) for (const pitch of [0.5, 35, 80]) for (const ridge of ['x', 'y', null] as const) {
       const solid = roofSolid(spec(shape, pitch, { ridge }), rect)!, triangles = roofTriangles(solid), label = `${shape} ${pitch}° ridge ${ridge} on ${JSON.stringify(rect)}`;
       expect(looseEdges(solid), label).toEqual([]);
+      expect(unevenness(solid), label).toBeLessThan(1e-6);
       expect(inwardTriangles(triangles), label).toBe(0);
       expect(volume(triangles), label).toBeGreaterThan(0);
       expect(extent(solid), label).toMatchObject(rect);
