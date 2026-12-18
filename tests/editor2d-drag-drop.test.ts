@@ -31,7 +31,7 @@ it('shows a ghost under the pointer while an item is dragged over the plan, and 
   expect(over.prevented).toBe(true);
   expect(over.dataTransfer.dropEffect).toBe('copy');
   expect(ed.dragPreview).toEqual({ x: 100, y: 50, type: 'item', width: 60, depth: 60 });
-  onDragLeave(ed, over);
+  onDragLeave(ed);
   expect(ed.dragPreview).toBeNull();
   // Something else dragged over the canvas (a file, a link) is not ours.
   const other = { ...over, prevented: false, dataTransfer: { types: ['Files'] } } as unknown as typeof over;

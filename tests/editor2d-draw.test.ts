@@ -82,6 +82,30 @@ it('shows the distances from the selected object to the walls of its room, and n
   expect(drawn()).not.toContain('1.05 m');
 });
 
+it('draws a guide through a dragged object that lines up with another one', () => {
+  const sofa = (id: string, x: number, y: number) => ({ id, catalogId: 'sofa', position: { x, y }, rotation: 0, scale: { x: 1, y: 1, z: 1 }, width: 100, depth: 60 }) as Floor['furniture'][number];
+  const floor = room();
+  floor.furniture = [sofa('dragged', 200, 100), sofa('other', 200, 220)];
+  // No grid: its lines also run down the whole canvas.
+  const { ed, drawn } = drawing(floor, { currentSelectedId: 'dragged', draggingFurnitureId: 'dragged', showDimensions: false, showGrid: false });
+  const ends: string[] = [];
+  const context = ed.ctx as unknown as { lineTo: (x: number, y: number) => void };
+  const lineTo = context.lineTo;
+  ed.ctx = new Proxy(ed.ctx, { get: (target, key) => key === 'lineTo' ? (x: number, y: number) => { ends.push(`${x},${y}`); lineTo(x, y); } : Reflect.get(target, key), set: (target, key, value) => Reflect.set(target, key, value) });
+  ed.getCS = () => ({ ctx: ed.ctx, width: ed.width, height: ed.height, zoom: ed.zoom, camX: ed.camX, camY: ed.camY, palette: ed.palette, handles: true });
+  const guides = () => { ends.length = 0; drawn(); return ends.filter(end => end === '600,600' || end === '800,400'); };
+  // Same x as the other sofa: one vertical guide at the dragged sofa (x = 200 cm is 600 px), down the 600 px canvas.
+  expect(guides()).toEqual(['600,600']);
+  floor.furniture[1].position = { x: 330, y: 100 }; // now level with it instead: a horizontal guide across the 800 px canvas
+  expect(guides()).toEqual(['800,400']);
+  floor.furniture[1].position = { x: 330, y: 220 };
+  expect(guides()).toEqual([]);
+  // The guides belong to the drag: a selected object standing still has none.
+  floor.furniture[1].position = { x: 200, y: 220 };
+  ed.draggingFurnitureId = null;
+  expect(guides()).toEqual([]);
+});
+
 it('draws the box around a multi-selection only when several elements are selected', () => {
   const calls: string[] = [];
   const { ed, drawn } = drawing(room());

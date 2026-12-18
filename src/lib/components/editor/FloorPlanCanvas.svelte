@@ -820,7 +820,7 @@
   const onKeyDown = (e: KeyboardEvent) => keyboard.onKeyDown(ed, e);
   const onKeyUp = (e: KeyboardEvent) => keyboard.onKeyUp(ed, e);
   const onDragOver = (e: DragEvent) => dragDrop.onDragOver(ed, e);
-  const onDragLeave = (e: DragEvent) => dragDrop.onDragLeave(ed, e);
+  const onDragLeave = () => dragDrop.onDragLeave(ed);
   const onDrop = (e: DragEvent) => dragDrop.onDrop(ed, e);
   const onContextMenu = (e: MouseEvent) => contextMenu.onContextMenu(ed, e);
   const handleContextMenuAction = (action: string, data?: any) => contextMenu.handleContextMenuAction(ed, action, data);

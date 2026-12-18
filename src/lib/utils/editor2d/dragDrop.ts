@@ -1,5 +1,6 @@
 // Dropping an item from the Objects panel onto the plan: the ghost while it is dragged over the
-// canvas and what the drop adds. Moved out of FloorPlanCanvas.svelte unchanged.
+// canvas and what the drop adds. Moved out of FloorPlanCanvas.svelte unchanged, except that two
+// names nothing read are gone (a local in onDragOver, the event parameter of onDragLeave).
 import type { Editor2D } from './context';
 import type { Door, Window as Win } from '$lib/models/types';
 import { addFurniture, selectedElementId, selectedTool, placingFurnitureId, addDoor, addWindow } from '$lib/stores/project';
@@ -15,12 +16,11 @@ export function onDragOver(ed: Editor2D, e: DragEvent) {
     const wp = ed.screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
     const itemType = e.dataTransfer?.types.includes('application/o3d-type') ? 'item' : '';
     // Default preview size (furniture ~60x60cm, room ~400x300cm)
-    const isRoom = e.dataTransfer?.types.includes('application/o3d-type');
     ed.dragPreview = { x: wp.x, y: wp.y, type: itemType, width: 60, depth: 60 };
   }
 }
 
-export function onDragLeave(ed: Editor2D, e: DragEvent) {
+export function onDragLeave(ed: Editor2D) {
   ed.dragPreview = null;
 }
 

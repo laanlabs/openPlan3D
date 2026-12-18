@@ -1,6 +1,7 @@
 // What a tool shows before it acts: the furniture, door or window about to be placed, the wall being
 // drawn with its length and angle, a measurement or dimension in progress, and the alignment guides of
-// a dragged item. Moved out of FloorPlanCanvas.svelte unchanged; drawWallInProgress was a block of draw().
+// a dragged item. Moved out of FloorPlanCanvas.svelte unchanged, except for a local nothing read in
+// drawAlignmentGuides; drawWallInProgress was a block of draw().
 import type { Editor2D } from './context';
 import { get } from 'svelte/store';
 import type { FurnitureItem, Point } from '$lib/models/types';
@@ -179,7 +180,6 @@ export function drawAlignmentGuides(ed: Editor2D, item: FurnitureItem) {
   for (const other of ed.currentFloor.furniture) {
     if (other.id === item.id) continue;
     const s1 = ed.worldToScreen(item.position.x, item.position.y);
-    const s2 = ed.worldToScreen(other.position.x, other.position.y);
     ed.ctx.strokeStyle = '#ef4444';
     ed.ctx.lineWidth = 0.5;
     ed.ctx.setLineDash([4, 4]);
