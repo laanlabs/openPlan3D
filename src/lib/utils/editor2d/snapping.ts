@@ -3,12 +3,12 @@
 // Moved out of FloorPlanCanvas.svelte unchanged; the grid rounding itself (snap) stays there.
 import type { Editor2D } from './context';
 import type { Point, FurnitureItem } from '$lib/models/types';
+import { decimalPoint } from '$lib/utils/decimalComma';
 import type { FurnitureDef } from '$lib/utils/furnitureCatalog';
 import { snapFurnitureToWalls } from '$lib/utils/furnitureGeometry';
-import { followingEndpoints } from '$lib/utils/wallLock';
-import { connectedWallEndpoints } from '$lib/utils/wallEditing';
-import { decimalPoint } from '$lib/utils/decimalComma';
 import { drawnWallEnd } from '$lib/utils/wallClearSpan';
+import { connectedWallEndpoints } from '$lib/utils/wallEditing';
+import { followingEndpoints } from '$lib/utils/wallLock';
 
 // Closing a chain back to its first point must not lay a wall along an existing one: after a
 // single segment A→B, or a straight run A→M→C, the closing wall would lie on top of the chain and

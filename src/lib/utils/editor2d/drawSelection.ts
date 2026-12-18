@@ -4,11 +4,11 @@
 // drawMultiSelectBox were blocks of draw().
 import type { Editor2D } from './context';
 import type { Wall, Door, Window as Win, Floor, Point } from '$lib/models/types';
-import { wallPointAt } from './wallPoints';
+import { formatLength } from '$lib/stores/settings';
 import { getCatalogItem } from '$lib/utils/furnitureCatalog';
 import { findRoomAt } from './hitTest';
-import { formatLength } from '$lib/stores/settings';
 import { getMultiSelectBBox } from './selection';
+import { wallPointAt } from './wallPoints';
 
 /** Dashed box around an opening, turned with its wall: the selection mark, or the door picked for a scan join. */
 export function drawOpeningBox(ed: Editor2D, wall: Wall, opening: Door | Win, color: string) {

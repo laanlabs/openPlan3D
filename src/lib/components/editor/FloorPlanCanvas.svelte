@@ -2,7 +2,6 @@
   import { stairFloors } from '$lib/utils/stairFloors';
   import { t, locale, translate } from '$lib/i18n';
   import { isDefaultNoteText } from '$lib/i18n/defaultTexts';
-  
   import { dimensionAnchor, lineToolbarAnchor, type LineEnd } from '$lib/utils/dimensionEditing';
   import { onMount, onDestroy } from 'svelte';
   import { get } from 'svelte/store';
@@ -17,8 +16,8 @@
   import { resolveRoomGeometry } from '$lib/utils/roomDetection';
   import { statedRoomAreas } from '$lib/utils/statedRoomArea';
   import { openingOutlines, planVoids, stairsArrivingFromAbove } from '$lib/utils/stairOpenings';
-  import { type StairGrip } from '$lib/utils/stairHandles';
-  import { type SnapFace } from '$lib/utils/stairSnap';
+  import type { StairGrip } from '$lib/utils/stairHandles';
+  import type { SnapFace } from '$lib/utils/stairSnap';
   import { roomHoles } from '$lib/utils/roomNesting';
   import { getFloorBelow } from '$lib/utils/floors';
   import { otherBuildingsUnderlay, fitWithOtherBuildings, type OtherBuildingsUnderlay } from '$lib/utils/otherBuildingsPlan';
@@ -26,9 +25,9 @@
   import { detectOuterWalls } from '$lib/utils/outerWalls';
   import { getMaterial } from '$lib/utils/materials';
   import { viewOnly, beforeLook } from '$lib/stores/viewOnly';
-  import { type NudgeKey } from '$lib/utils/nudge';
+  import type { NudgeKey } from '$lib/utils/nudge';
   import { focusInlineEditor } from '$lib/utils/inlineEditorFocus';
-  import { type WallSpot } from '$lib/utils/keyboardCursor';
+  import type { WallSpot } from '$lib/utils/keyboardCursor';
   import ContextMenu from './ContextMenu.svelte';
   import { stairHasHandedness } from '$lib/utils/stairPlanGeometry';
   import { flipStair } from '$lib/utils/stairFlip';
@@ -44,20 +43,19 @@
   import { canvasPalette, LIGHT_CANVAS, provideLightFrame } from '$lib/utils/canvasPalette';
   import { resolvedTheme } from '$lib/stores/theme';
   import { entourageAspect } from '$lib/utils/canvasRenderer';
-  import { type WallGeometry } from '$lib/utils/wallTranslation';
+  import type { WallGeometry } from '$lib/utils/wallTranslation';
   import { isTracingImageType } from '$lib/utils/tracingImage';
   import BackgroundFitBar from './BackgroundFitBar.svelte';
   import type { DimensionLine, Editor2D, HandleType } from '$lib/utils/editor2d/context';
-  import * as drop from '$lib/utils/editor2d/dragDrop';
-  import * as menu from '$lib/utils/editor2d/contextMenu';
-  import * as planDraw from '$lib/utils/editor2d/drawPlan';
-  import { finishCanvasGesture } from '$lib/utils/editor2d/pointerMove';
-  import * as pointerMove from '$lib/utils/editor2d/pointerMove';
-  import * as pointer from '$lib/utils/editor2d/pointer';
-  import { clearAuxiliarySelection } from '$lib/utils/editor2d/selection';
-  import * as pointerDown from '$lib/utils/editor2d/pointerDown';
-  import * as touch from '$lib/utils/editor2d/touch';
+  import * as contextMenu from '$lib/utils/editor2d/contextMenu';
+  import * as dragDrop from '$lib/utils/editor2d/dragDrop';
+  import * as drawPlan from '$lib/utils/editor2d/drawPlan';
   import * as keyboard from '$lib/utils/editor2d/keyboard';
+  import * as pointer from '$lib/utils/editor2d/pointer';
+  import * as pointerDown from '$lib/utils/editor2d/pointerDown';
+  import * as pointerMove from '$lib/utils/editor2d/pointerMove';
+  import { clearAuxiliarySelection } from '$lib/utils/editor2d/selection';
+  import * as touch from '$lib/utils/editor2d/touch';
 
   let canvas: HTMLCanvasElement;
   let ctx: CanvasRenderingContext2D;
@@ -512,7 +510,7 @@
     const unsub5 = placingRotation.subscribe((r) => { currentPlacingRotation = r; markDirty(); });
     const unsub6 = selectedTool.subscribe((t) => {
       if (t !== currentTool) {
-        finishCanvasGesture(ed);
+        pointerMove.finishCanvasGesture(ed);
         if (joinMode) doorJoinMode.set(null);
         // Stair/column arming belongs to the select tool; another tool's click must not place one.
         placingStair.set(false);
@@ -806,26 +804,26 @@
 
   // The handlers the markup, the window and onMount listen with: the moved functions, given the context.
   // Each is one function for the life of the component, so a listener added with it can be removed with it.
-  const onDragOver = (e: DragEvent) => drop.onDragOver(ed, e);
-  const onDragLeave = (e: DragEvent) => drop.onDragLeave(ed, e);
-  const onDrop = (e: DragEvent) => drop.onDrop(ed, e);
-  const onContextMenu = (e: MouseEvent) => menu.onContextMenu(ed, e);
-  const handleContextMenuAction = (action: string, data?: any) => menu.handleContextMenuAction(ed, action, data);
-  const draw = () => planDraw.draw(ed);
+  const draw = () => drawPlan.draw(ed);
+  const onMouseDown = (e: MouseEvent) => pointerDown.onMouseDown(ed, e);
   const onMouseMove = (e: MouseEvent) => pointerMove.onMouseMove(ed, e);
   const onMouseUp = (e: MouseEvent) => pointerMove.onMouseUp(ed, e);
-  const endCanvasEditing = () => pointer.endCanvasEditing(ed);
-  const onWindowBlur = () => pointer.onWindowBlur(ed);
-  const onWindowMouseMove = (e: MouseEvent) => pointer.onWindowMouseMove(ed, e);
-  const onWindowMouseUp = (e: MouseEvent) => pointer.onWindowMouseUp(ed, e);
   const onDblClick = (e: MouseEvent) => pointer.onDblClick(ed, e);
   const onWheel = (e: WheelEvent) => pointer.onWheel(ed, e);
-  const onMouseDown = (e: MouseEvent) => pointerDown.onMouseDown(ed, e);
+  const onWindowMouseMove = (e: MouseEvent) => pointer.onWindowMouseMove(ed, e);
+  const onWindowMouseUp = (e: MouseEvent) => pointer.onWindowMouseUp(ed, e);
+  const onWindowBlur = () => pointer.onWindowBlur(ed);
+  const endCanvasEditing = () => pointer.endCanvasEditing(ed);
   const onTouchStart = (e: TouchEvent) => touch.onTouchStart(ed, e);
   const onTouchMove = (e: TouchEvent) => touch.onTouchMove(ed, e);
   const onTouchEnd = (e: TouchEvent) => touch.onTouchEnd(ed, e);
   const onKeyDown = (e: KeyboardEvent) => keyboard.onKeyDown(ed, e);
   const onKeyUp = (e: KeyboardEvent) => keyboard.onKeyUp(ed, e);
+  const onDragOver = (e: DragEvent) => dragDrop.onDragOver(ed, e);
+  const onDragLeave = (e: DragEvent) => dragDrop.onDragLeave(ed, e);
+  const onDrop = (e: DragEvent) => dragDrop.onDrop(ed, e);
+  const onContextMenu = (e: MouseEvent) => contextMenu.onContextMenu(ed, e);
+  const handleContextMenuAction = (action: string, data?: any) => contextMenu.handleContextMenuAction(ed, action, data);
 
   // What the modules in src/lib/utils/editor2d/ see of this component (Editor2D in editor2d/context.ts).
   // Each property reads or writes the variable of the same name at the moment it is used, never a copy:
@@ -1003,7 +1001,10 @@
     get panMode() { return $panMode; },
     get t() { return $t; },
     // ── What the component still does itself ──
-    markDirty, getCS, snap, screenToWorld, worldToScreen, zoomToFit, updateZoomControlsPosition, updateDetectedRooms, shownRooms, stairsOfOtherFloors, getFloorBelowOuterIds, getWorldBBox, northPlacement, visibleCanvasHeight, trySplitWall, selectedDimension, editDimensionLabel, fitSelectionIds,
+    markDirty, getCS, snap, screenToWorld, worldToScreen, visibleCanvasHeight,
+    updateZoomControlsPosition, zoomToFit, getWorldBBox, northPlacement, updateDetectedRooms,
+    shownRooms, stairsOfOtherFloors, getFloorBelowOuterIds, fitSelectionIds, selectedDimension,
+    editDimensionLabel, trySplitWall,
   };
 
   let cursorStyle = $derived(

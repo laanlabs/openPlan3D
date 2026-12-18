@@ -87,5 +87,6 @@ it('is the only way the modules reach the component: each one names its context 
     visit(source);
   }
   expect(unknown).toEqual([]);
-  expect(used.size).toBeGreaterThan(5);
+  // A member no module uses any more goes, with its accessor: the context is what the modules need, not a second copy of the component.
+  expect([...members.keys()].filter(name => !used.has(name))).toEqual([]);
 });

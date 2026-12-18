@@ -2,11 +2,11 @@
 // everything, a measurement, dimension, note or guide on its own; the box around a multi-selection,
 // the start of dragging it, and where a paste lands. Moved out of FloorPlanCanvas.svelte unchanged.
 import type { Editor2D } from './context';
-import { pasteWallTarget } from '$lib/stores/planClipboard';
 import type { Point } from '$lib/models/types';
-import { lockedWallIds } from '$lib/utils/wallLock';
+import { pasteWallTarget } from '$lib/stores/planClipboard';
 import { selectedRoomId, selectedElementIds, selectedElementId, findGroupForElement } from '$lib/stores/project';
 import { multiSelectionBounds } from '$lib/utils/multiSelectionBounds';
+import { lockedWallIds } from '$lib/utils/wallLock';
 
 // Copy/paste (Ctrl+C / Ctrl+V) keeps its clipboard in stores/planClipboard.
 /** Doors and windows pasted with one wall selected land on it, under `point` or else the pointer while it is over the plan (its floating toolbars included). */

@@ -1,24 +1,26 @@
-
+// The pointer moving over the plan and being released: every drag in progress follows it here
+// (onMouseMove) and is finished here (onMouseUp). Moved out of FloorPlanCanvas.svelte unchanged;
+// what is being dragged is the component's state, reached through the context.
 import type { DimensionLine, Editor2D } from './context';
-import { updateMeasurement, updateAnnotation, selectedElementIds, selectedElementId, selectedRoomId, setNorthAngle, moveNorthArrow, beginUndoGroup, detectedRoomsStore, moveGuide, moveWallEndpoint, updateDoor, updateWindow, moveWallGeometryDuringDrag, moveTextAnnotation, moveFurniture, moveStair, moveColumn, moveEntourage, updateWall, transformFurnitureDuringDrag, moveBackgroundImage, transformStairDuringDrag, resizeEntourage, endUndoGroup, updateRoom } from '$lib/stores/project';
 import type { Point } from '$lib/models/types';
-import { findColumnAt, findStairAt, findFurnitureAt, findDoorAt, findWindowAt, findWallAt, findRoomLabelAt, findRoomAt } from './hitTest';
-import { findEntourageAt, positionOnWall } from '$lib/utils/hitTesting';
-import { entourageAspect } from '$lib/utils/canvasRenderer';
 import { northArrowSelected } from '$lib/stores/northArrow';
-import { northAngleToward } from '$lib/utils/northArrow';
 import { noticeWallLocked, showPlanNotice } from '$lib/stores/planNotice';
-import { roomDragStarted, movedDistance } from '$lib/utils/wallLock';
-import { magneticSnap, MAGNETIC_SNAP, snapFurnitureToWall } from './snapping';
+import { updateMeasurement, updateAnnotation, selectedElementIds, selectedElementId, selectedRoomId, setNorthAngle, moveNorthArrow, beginUndoGroup, detectedRoomsStore, moveGuide, moveWallEndpoint, updateDoor, updateWindow, moveWallGeometryDuringDrag, moveTextAnnotation, moveFurniture, moveStair, moveColumn, moveEntourage, updateWall, transformFurnitureDuringDrag, moveBackgroundImage, transformStairDuringDrag, resizeEntourage, endUndoGroup, updateRoom } from '$lib/stores/project';
 import { angleSnapWithin, resizeFurnitureFromHandle } from '$lib/utils/canvasInteraction';
-import { translatedOpeningPosition } from '$lib/utils/openingTranslation';
-import { translatedWallGeometry } from '$lib/utils/wallTranslation';
+import { entourageAspect } from '$lib/utils/canvasRenderer';
 import { moveLineEnd, dimensionOffsetAt, translateLine } from '$lib/utils/dimensionEditing';
-import { stairGripDrag } from '$lib/utils/stairHandles';
-import { stairDragTarget } from '$lib/utils/stairSnap';
+import { findEntourageAt, positionOnWall } from '$lib/utils/hitTesting';
 import { isLookTap } from '$lib/utils/lookMode';
 import { marqueeSelectionIds } from '$lib/utils/marqueeSelection';
+import { northAngleToward } from '$lib/utils/northArrow';
+import { translatedOpeningPosition } from '$lib/utils/openingTranslation';
+import { stairGripDrag } from '$lib/utils/stairHandles';
+import { stairDragTarget } from '$lib/utils/stairSnap';
+import { roomDragStarted, movedDistance } from '$lib/utils/wallLock';
+import { translatedWallGeometry } from '$lib/utils/wallTranslation';
+import { findColumnAt, findStairAt, findFurnitureAt, findDoorAt, findWindowAt, findWallAt, findRoomLabelAt, findRoomAt } from './hitTest';
 import { clearAuxiliarySelection } from './selection';
+import { magneticSnap, MAGNETIC_SNAP, snapFurnitureToWall } from './snapping';
 
 export function finishCanvasGesture(ed: Editor2D) {
   if (ed.canvasGestureActive) onMouseUp(ed, new MouseEvent('mouseup'));

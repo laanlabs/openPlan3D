@@ -3,17 +3,17 @@
 // pointer code at that point (keyPointer), so every tool places exactly as a click does.
 // Moved out of FloorPlanCanvas.svelte unchanged; the cursor's state stays in the component.
 import type { Editor2D } from './context';
-import { isPlacingTool } from '$lib/utils/planAnnouncements';
-import type { Tool } from '$lib/stores/project';
 import type { Point } from '$lib/models/types';
-import { magneticSnap, snapWallEndPoint, typedWallLengthCm } from './snapping';
+import { announce } from '$lib/stores/announce';
+import type { Tool } from '$lib/stores/project';
+import { formatLength } from '$lib/stores/settings';
+import { keepInView, lengthAlongWall, positionText, isInView, nearestWallSpot, stepAlongWalls, wallPoint, stepCursor, cursorKeyOf, cursorStep, headingPoint, type CursorStep } from '$lib/utils/keyboardCursor';
+import type { NudgeKey } from '$lib/utils/nudge';
+import { isPlacingTool } from '$lib/utils/planAnnouncements';
 import { RULER_SIZE } from './drawRulers';
 import { onMouseDown } from './pointerDown';
 import { onMouseMove, onMouseUp } from './pointerMove';
-import { keepInView, lengthAlongWall, positionText, isInView, nearestWallSpot, stepAlongWalls, wallPoint, stepCursor, cursorKeyOf, cursorStep, headingPoint, type CursorStep } from '$lib/utils/keyboardCursor';
-import { announce } from '$lib/stores/announce';
-import { formatLength } from '$lib/stores/settings';
-import type { NudgeKey } from '$lib/utils/nudge';
+import { magneticSnap, snapWallEndPoint, typedWallLengthCm } from './snapping';
 
 /** A click on the plan would draw or place something. */
 export function keyCursorTool(ed: Editor2D): boolean {

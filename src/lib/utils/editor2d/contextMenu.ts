@@ -1,17 +1,17 @@
 // The plan's context menu: what a right-click or the Menu key opens it on, and what each of its
 // actions does. Moved out of FloorPlanCanvas.svelte unchanged.
 import type { Editor2D } from './context';
-import type { Point } from '$lib/models/types';
-import { dimensionAnchor, lineToolbarAnchor } from '$lib/utils/dimensionEditing';
-import { wallPointAt } from './wallPoints';
-import { roomLabelPosition } from '$lib/utils/roomDetection';
-import { auxiliaryAt, findFurnitureAt, findDoorAt, findWindowAt, findWallAt, findRoomLabelAt, findRoomAt } from './hitTest';
-import { selectedElementId, selectedRoomId, duplicateFurniture, rotateFurniture, scaleFurniture, reorderFurniture, updateWall, updateRoom, detectedRoomsStore, selectedElementIds, removeRoom, selectedTool, toggleSelectionLock, toggleFurnitureLock, setOuterWallsLocked, createGroup, ungroupElements, doorJoinMode, removeElement } from '$lib/stores/project';
 import { tick } from 'svelte';
 import { get } from 'svelte/store';
+import type { Point } from '$lib/models/types';
 import { pastePlanClipboard, pasteClipboardProperties } from '$lib/stores/planClipboard';
+import { selectedElementId, selectedRoomId, duplicateFurniture, rotateFurniture, scaleFurniture, reorderFurniture, updateWall, updateRoom, detectedRoomsStore, selectedElementIds, removeRoom, selectedTool, toggleSelectionLock, toggleFurnitureLock, setOuterWallsLocked, createGroup, ungroupElements, doorJoinMode, removeElement } from '$lib/stores/project';
+import { dimensionAnchor, lineToolbarAnchor } from '$lib/utils/dimensionEditing';
+import { roomLabelPosition } from '$lib/utils/roomDetection';
+import { auxiliaryAt, findFurnitureAt, findDoorAt, findWindowAt, findWallAt, findRoomLabelAt, findRoomAt } from './hitTest';
 import { placeMeasurementPoint } from './pointer';
 import { selectAuxiliary, pasteTarget, selectAllPlanElements, clearAuxiliarySelection } from './selection';
+import { wallPointAt } from './wallPoints';
 
 export function openKeyboardContextMenu(ed: Editor2D) {
   const floor = ed.currentFloor;

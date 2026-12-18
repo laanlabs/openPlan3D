@@ -1,7 +1,7 @@
 // Points along a wall of the plan, straight or curved, for the 2D editor's overlays and menus.
 // Moved out of FloorPlanCanvas.svelte unchanged.
-import type { Wall, Point } from '$lib/models/types';
 import type { Editor2D } from './context';
+import type { Wall, Point } from '$lib/models/types';
 
 export function wallLength(w: Wall): number {
   if (w.curvePoint) {

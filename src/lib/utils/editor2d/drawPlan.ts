@@ -3,27 +3,27 @@
 // before it hand each kind of element to the shared renderer (src/lib/utils/canvasRenderer.ts) with
 // the editor's view and settings. Moved out of FloorPlanCanvas.svelte unchanged.
 import type { Editor2D } from './context';
-import type { Wall, Door, Window as Win, FurnitureItem, Floor, Annotation, Stair, Column } from '$lib/models/types';
-import { openingDistances } from '$lib/utils/openingClearDistance';
-import { wallRoomFace } from '$lib/utils/openingDistanceLines';
-import { drawDoorDistanceDimensions as _drawDoorDistanceDimensions, drawWindowDistanceDimensions as _drawWindowDistanceDimensions, drawWall as _drawWall, drawDoorOnWall as _drawDoorOnWall, drawWindowOnWall as _drawWindowOnWall, drawFurnitureItem, drawPersistedMeasurements as _drawPersistedMeasurements, drawAnnotation as _drawAnnotation, drawAnnotations as _drawAnnotations, drawTextAnnotations as _drawTextAnnotations, drawWallJoints as _drawWallJoints, drawSnapPoints as _drawSnapPoints, drawRooms as _drawRooms, drawGuides as _drawGuides, drawStair as _drawStair, drawColumn as _drawColumn, drawFloorBelowGhost as _drawFloorBelowGhost, drawEntourageItems as _drawEntourageItems, drawEntourageGhost as _drawEntourageGhost, drawMinimap as _drawMinimap } from '$lib/utils/canvasRenderer';
-import { furnitureCaption } from '$lib/i18n/furnitureNames';
 import { get } from 'svelte/store';
+import type { Wall, Door, Window as Win, FurnitureItem, Floor, Annotation, Stair, Column } from '$lib/models/types';
 import { currentProject } from '$lib/stores/project';
 import { locale } from '$lib/i18n';
-import { RULER_SIZE, drawGrid, drawRulers } from './drawRulers';
+import { furnitureCaption } from '$lib/i18n/furnitureNames';
+import { drawFitMarkers } from '$lib/utils/backgroundImageFit';
+import { drawDoorDistanceDimensions as _drawDoorDistanceDimensions, drawWindowDistanceDimensions as _drawWindowDistanceDimensions, drawWall as _drawWall, drawDoorOnWall as _drawDoorOnWall, drawWindowOnWall as _drawWindowOnWall, drawFurnitureItem, drawPersistedMeasurements as _drawPersistedMeasurements, drawAnnotation as _drawAnnotation, drawAnnotations as _drawAnnotations, drawTextAnnotations as _drawTextAnnotations, drawWallJoints as _drawWallJoints, drawSnapPoints as _drawSnapPoints, drawRooms as _drawRooms, drawGuides as _drawGuides, drawStair as _drawStair, drawColumn as _drawColumn, drawFloorBelowGhost as _drawFloorBelowGhost, drawEntourageItems as _drawEntourageItems, drawEntourageGhost as _drawEntourageGhost, drawMinimap as _drawMinimap } from '$lib/utils/canvasRenderer';
+import { getEntourageDef } from '$lib/utils/entourageCatalog';
+import { byElevation } from '$lib/utils/furnitureStacking';
+import { drawNorthArrow } from '$lib/utils/northArrow';
+import { openingDistances } from '$lib/utils/openingClearDistance';
+import { wallRoomFace } from '$lib/utils/openingDistanceLines';
 import { drawStairHandles } from '$lib/utils/stairHandles';
 import { drawStairVoids, drawArrivingStairs } from '$lib/utils/stairOpeningDraw';
-import { drawWallLockMarks } from '$lib/utils/wallLock';
-import { drawOpeningBox, drawObjectDistances, drawMultiSelectBox } from './drawSelection';
-import { byElevation } from '$lib/utils/furnitureStacking';
-import { drawAlignmentGuides, drawFurniturePreview, drawPlacementPreview, drawWallInProgress, drawMeasurement, drawAnnotationPreview } from './drawPreviews';
 import { drawSnapFaces } from '$lib/utils/stairSnap';
-import { getEntourageDef } from '$lib/utils/entourageCatalog';
-import { magneticSnap } from './snapping';
-import { drawFitMarkers } from '$lib/utils/backgroundImageFit';
-import { drawNorthArrow } from '$lib/utils/northArrow';
+import { drawWallLockMarks } from '$lib/utils/wallLock';
+import { drawAlignmentGuides, drawFurniturePreview, drawPlacementPreview, drawWallInProgress, drawMeasurement, drawAnnotationPreview } from './drawPreviews';
+import { RULER_SIZE, drawGrid, drawRulers } from './drawRulers';
+import { drawOpeningBox, drawObjectDistances, drawMultiSelectBox } from './drawSelection';
 import { drawKeyCursor } from './keyCursor';
+import { magneticSnap } from './snapping';
 
 // In Edge to edge mode the two distances are clear distances, as in Properties (openingClearDistance.ts).
 export const openingSpans = (ed: Editor2D, wall: Wall, opening: Door | Win) => ({ ...openingDistances(wall, opening, ed.currentFloor?.walls ?? [], ed.dimSettings.wallMeasureMode), face: wallRoomFace(wall, opening.position, ed.roomPolygons.values()) });

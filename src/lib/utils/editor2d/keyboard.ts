@@ -2,20 +2,20 @@
 // gives the keyboard cursor its turn, then handles typed wall lengths, nudging, Delete, Escape and
 // the plan shortcuts before the global ones. Moved out of FloorPlanCanvas.svelte unchanged.
 import type { Editor2D } from './context';
-import { nudgeDelta, nudgeStep, nudgeStepLabel, nudgeKeyOf, type NudgeKey } from '$lib/utils/nudge';
-import { NUDGE_KEEPS_OUT, keyCursorKey, keyCursorFollow } from './keyCursor';
-import { nudgeSelection, addWall, removeGuide, selectedElementId, removeMeasurement, setNorthArrowShown, removeTextAnnotation, removeAnnotation, calibrationMode, calibrationPoints, doorJoinMode, selectedRoomId, elevationPickMode, placingFurnitureId, placingEntourageId, placingStair, placingColumn, placingRotation, selectedElementIds, toggleSelectionLock, createGroup, ungroupElements, rotateSelection } from '$lib/stores/project';
-import { noticeWallLocked } from '$lib/stores/planNotice';
-import { speak, dismissClipboardNotice, copyPlanSelection, pastePlanClipboard, pasteClipboardProperties } from '$lib/stores/planClipboard';
-import { hasOpenModal } from '$lib/utils/modalDialog';
-import { openKeyboardContextMenu } from './contextMenu';
-import { isEditingField, handleGlobalShortcut, isControlKey } from '$lib/utils/shortcuts';
-import { lookBlocksKey } from '$lib/utils/lookMode';
-import { typedWallLengthCm, applyTypedWallLength, snapWallEndPoint, closingWallOverlaps } from './snapping';
-import { clearAuxiliarySelection, selectAllPlanElements, pasteTarget } from './selection';
 import { northArrowSelected } from '$lib/stores/northArrow';
-import { finishCanvasGesture } from './pointerMove';
+import { speak, dismissClipboardNotice, copyPlanSelection, pastePlanClipboard, pasteClipboardProperties } from '$lib/stores/planClipboard';
+import { noticeWallLocked } from '$lib/stores/planNotice';
+import { nudgeSelection, addWall, removeGuide, selectedElementId, removeMeasurement, setNorthArrowShown, removeTextAnnotation, removeAnnotation, calibrationMode, calibrationPoints, doorJoinMode, selectedRoomId, elevationPickMode, placingFurnitureId, placingEntourageId, placingStair, placingColumn, placingRotation, selectedElementIds, toggleSelectionLock, createGroup, ungroupElements, rotateSelection } from '$lib/stores/project';
 import { projectSettings } from '$lib/stores/settings';
+import { lookBlocksKey } from '$lib/utils/lookMode';
+import { hasOpenModal } from '$lib/utils/modalDialog';
+import { nudgeDelta, nudgeStep, nudgeStepLabel, nudgeKeyOf, type NudgeKey } from '$lib/utils/nudge';
+import { isEditingField, handleGlobalShortcut, isControlKey } from '$lib/utils/shortcuts';
+import { openKeyboardContextMenu } from './contextMenu';
+import { NUDGE_KEEPS_OUT, keyCursorKey, keyCursorFollow } from './keyCursor';
+import { finishCanvasGesture } from './pointerMove';
+import { clearAuxiliarySelection, selectAllPlanElements, pasteTarget } from './selection';
+import { typedWallLengthCm, applyTypedWallLength, snapWallEndPoint, closingWallOverlaps } from './snapping';
 
 export const nudgeMessages = { ArrowLeft: 'nudge.left', ArrowRight: 'nudge.right', ArrowUp: 'nudge.up', ArrowDown: 'nudge.down' } as const;
 

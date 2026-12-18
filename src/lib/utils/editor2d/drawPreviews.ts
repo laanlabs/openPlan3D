@@ -2,15 +2,15 @@
 // drawn with its length and angle, a measurement or dimension in progress, and the alignment guides of
 // a dragged item. Moved out of FloorPlanCanvas.svelte unchanged; drawWallInProgress was a block of draw().
 import type { Editor2D } from './context';
-import { getCatalogItem } from '$lib/utils/furnitureCatalog';
-import { snapFurnitureToWall, applyTypedWallLength, snapWallEndPoint, typedWallLengthCm } from './snapping';
-import { drawFurnitureIcon } from '$lib/utils/furnitureIcons';
-import { wallPointAt, wallTangentAt } from './wallPoints';
-import { translate, locale } from '$lib/i18n';
 import { get } from 'svelte/store';
 import type { FurnitureItem, Point } from '$lib/models/types';
 import { formatLength } from '$lib/stores/settings';
+import { translate, locale } from '$lib/i18n';
+import { getCatalogItem } from '$lib/utils/furnitureCatalog';
+import { drawFurnitureIcon } from '$lib/utils/furnitureIcons';
 import { drawnWallStatedLength } from '$lib/utils/wallClearSpan';
+import { snapFurnitureToWall, applyTypedWallLength, snapWallEndPoint, typedWallLengthCm } from './snapping';
+import { wallPointAt, wallTangentAt } from './wallPoints';
 
 export function drawFurniturePreview(ed: Editor2D) {
   if (!ed.currentPlacingId) return;

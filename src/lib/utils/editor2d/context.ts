@@ -242,14 +242,22 @@ export interface Editor2D {
   readonly t: (key: TranslationKey, variables?: Record<string, string | number>) => string;
 
   // ── What the component still does itself ──
-  /** Ask for a redraw on the next frame. */
+  /** Asks for a redraw on the next frame. */
   markDirty(): void;
+  /** The canvas, camera and palette in the form the shared renderer takes. */
   getCS(): CanvasState;
+  /** Rounds a plan coordinate to the snap step; leaves it alone with Snap to Grid off or after a fine cursor step. */
   snap(v: number): number;
   screenToWorld(sx: number, sy: number): Point;
   worldToScreen(wx: number, wy: number): { x: number; y: number };
-  zoomToFit(selectionOnly?: boolean): void;
+  /** The canvas height left free by the properties sheet that covers its lower part on a phone. */
+  visibleCanvasHeight(): number;
   updateZoomControlsPosition(): void;
+  zoomToFit(selectionOnly?: boolean): void;
+  /** Bounds of the active floor's content with a margin: what the minimap shows. */
+  getWorldBBox(): { minX: number; minY: number; maxX: number; maxY: number } | null;
+  /** Where the north arrow stands on this floor, or null while it is not shown. */
+  northPlacement(): NorthArrowPlacement | null;
   /** Detects the rooms again if the walls, the room data or the language changed. */
   updateDetectedRooms(): void;
   /** The rooms as labelled (areas between wall faces in edge-to-edge mode, stair openings left out). */
@@ -258,14 +266,12 @@ export interface Editor2D {
   stairsOfOtherFloors(): { voids: StairOpening[]; arriving: Stair[] };
   /** Envelope wall ids of the floor below, for its underlay. */
   getFloorBelowOuterIds(floor: Floor): Set<string>;
-  getWorldBBox(): { minX: number; minY: number; maxX: number; maxY: number } | null;
-  northPlacement(): NorthArrowPlacement | null;
-  /** The canvas height left free by the properties sheet that covers its lower part on a phone. */
-  visibleCanvasHeight(): number;
-  trySplitWall(id: string, t: number): string | null;
-  /** The one measurement or dimension that is selected on its own, if its layer is shown. */
-  selectedDimension(): { kind: 'measurement'; item: Measurement } | { kind: 'annotation'; item: Annotation } | null;
-  editDimensionLabel(id: string): void;
   /** Everything selected: elements, the measurement, dimension or note, and the room. */
   fitSelectionIds(): Set<string>;
+  /** The one measurement or dimension that is selected on its own, if its layer is shown. */
+  selectedDimension(): { kind: 'measurement'; item: Measurement } | { kind: 'annotation'; item: Annotation } | null;
+  /** Opens the inline field for a dimension's label. */
+  editDimensionLabel(id: string): void;
+  /** Splits a wall at t (0 to 1) and returns the new wall's id; shows the notice when an opening is in the way. */
+  trySplitWall(id: string, t: number): string | null;
 }

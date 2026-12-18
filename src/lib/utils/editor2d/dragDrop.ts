@@ -1,9 +1,9 @@
 // Dropping an item from the Objects panel onto the plan: the ghost while it is dragged over the
 // canvas and what the drop adds. Moved out of FloorPlanCanvas.svelte unchanged.
 import type { Editor2D } from './context';
+import type { Door, Window as Win } from '$lib/models/types';
 import { addFurniture, selectedElementId, selectedTool, placingFurnitureId, addDoor, addWindow } from '$lib/stores/project';
 import { openingDropTarget } from '$lib/utils/openingDrop';
-import type { Door, Window as Win } from '$lib/models/types';
 import { roomPresets, placePreset } from '$lib/utils/roomPresets';
 import { roomTemplates, placeRoomTemplate } from '$lib/utils/roomTemplates';
 

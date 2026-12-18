@@ -2,26 +2,26 @@
 // drag it starts. Moved out of FloorPlanCanvas.svelte unchanged, in one piece; the drag it starts is
 // recorded in the component's state and carried on in pointerMove.ts.
 import type { Editor2D } from './context';
-import { lineEndAt, type LineEnd } from '$lib/utils/dimensionEditing';
 import type { Point, Annotation } from '$lib/models/types';
-import { finishCanvasGesture, pointerWorld } from './pointerMove';
-import { sameSelectionPress, onFitClick, placeMeasurementPoint, isRepeatWallPress } from './pointer';
-import { hitTestMeasurement, hitTestTextAnnotation, hitTestAnnotation, findColumnAt, findStairAt, findFurnitureAt, findDoorAt, findWindowAt, findWallAt, findHandleAt, findRoomLabelAt, findRoomAt } from './hitTest';
-import { selectAnnotationTarget, toggleSelectionTarget, clearAuxiliarySelection, selectAuxiliary, startMultiSelectionDrag } from './selection';
-import { findEntourageAt, positionOnWall } from '$lib/utils/hitTesting';
-import { entourageAspect } from '$lib/utils/canvasRenderer';
-import { elevationPickMode, selectedElementId, selectedElementIds, selectedRoomId, elevationWallId, doorJoinMode, joinScanDoors, addTextAnnotation, addAnnotation, addColumn, placingColumn, addEntourageItem, placingEntourageId, addStair, placingStair, beginUndoGroup, addFurniture, rotateFurniture, endUndoGroup, addWall, findGroupForElement, addDoor, selectedTool, addWindow } from '$lib/stores/project';
-import { connectedWallGroup } from '$lib/utils/scanAlignment';
-import { magneticSnap, snapFurnitureToWall, snapWallEndPoint, applyTypedWallLength, closingWallOverlaps, findConnectedEndpoints } from './snapping';
-import { getEntourageDef } from '$lib/utils/entourageCatalog';
-import { hitTestNorthArrow } from '$lib/utils/northArrow';
 import { northArrowSelected } from '$lib/stores/northArrow';
-import { getCatalogItem, getFurnitureSize } from '$lib/utils/furnitureCatalog';
-import { isWallLocked, roomMovable } from '$lib/utils/wallLock';
-import { stairGripAt } from '$lib/utils/stairHandles';
-import { roomLabelPosition, roomCentroid } from '$lib/utils/roomDetection';
-import { wallGeometryOf } from '$lib/utils/wallTranslation';
+import { elevationPickMode, selectedElementId, selectedElementIds, selectedRoomId, elevationWallId, doorJoinMode, joinScanDoors, addTextAnnotation, addAnnotation, addColumn, placingColumn, addEntourageItem, placingEntourageId, addStair, placingStair, beginUndoGroup, addFurniture, rotateFurniture, endUndoGroup, addWall, findGroupForElement, addDoor, selectedTool, addWindow } from '$lib/stores/project';
 import { backgroundContains } from '$lib/utils/backgroundImageFit';
+import { entourageAspect } from '$lib/utils/canvasRenderer';
+import { lineEndAt, type LineEnd } from '$lib/utils/dimensionEditing';
+import { getEntourageDef } from '$lib/utils/entourageCatalog';
+import { getCatalogItem, getFurnitureSize } from '$lib/utils/furnitureCatalog';
+import { findEntourageAt, positionOnWall } from '$lib/utils/hitTesting';
+import { hitTestNorthArrow } from '$lib/utils/northArrow';
+import { roomLabelPosition, roomCentroid } from '$lib/utils/roomDetection';
+import { connectedWallGroup } from '$lib/utils/scanAlignment';
+import { stairGripAt } from '$lib/utils/stairHandles';
+import { isWallLocked, roomMovable } from '$lib/utils/wallLock';
+import { wallGeometryOf } from '$lib/utils/wallTranslation';
+import { hitTestMeasurement, hitTestTextAnnotation, hitTestAnnotation, findColumnAt, findStairAt, findFurnitureAt, findDoorAt, findWindowAt, findWallAt, findHandleAt, findRoomLabelAt, findRoomAt } from './hitTest';
+import { sameSelectionPress, onFitClick, placeMeasurementPoint, isRepeatWallPress } from './pointer';
+import { finishCanvasGesture, pointerWorld } from './pointerMove';
+import { selectAnnotationTarget, toggleSelectionTarget, clearAuxiliarySelection, selectAuxiliary, startMultiSelectionDrag } from './selection';
+import { magneticSnap, snapFurnitureToWall, snapWallEndPoint, applyTypedWallLength, closingWallOverlaps, findConnectedEndpoints } from './snapping';
 
 export const DIMENSION_HANDLE = 8; // px
 

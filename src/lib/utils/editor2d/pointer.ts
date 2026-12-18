@@ -3,16 +3,16 @@
 // points, telling a second press from a new one). Moved out of FloorPlanCanvas.svelte unchanged.
 import type { Editor2D } from './context';
 import type { Point } from '$lib/models/types';
-import { addFitPoint, FIT_POINT_COUNT, fitBackgroundToPoints } from '$lib/utils/backgroundImageFit';
-import { magneticSnap, closingWallOverlaps } from './snapping';
 import { calibrationPoints, calibrationMode, updateBackgroundImage, addGuide, selectedElementId, selectedRoomId, addWall, placingRotation, addMeasurement } from '$lib/stores/project';
-import { finishCanvasGesture, onMouseMove, onMouseUp } from './pointerMove';
-import { RULER_SIZE } from './drawRulers';
-import { hitTestNorthArrow } from '$lib/utils/northArrow';
-import { hitTestTextAnnotation, hitTestAnnotation, findRoomLabelAt, findRoomAt, findWallAt } from './hitTest';
-import { roomLabelPosition } from '$lib/utils/roomDetection';
+import { addFitPoint, FIT_POINT_COUNT, fitBackgroundToPoints } from '$lib/utils/backgroundImageFit';
 import { positionOnWall } from '$lib/utils/hitTesting';
+import { hitTestNorthArrow } from '$lib/utils/northArrow';
+import { roomLabelPosition } from '$lib/utils/roomDetection';
+import { RULER_SIZE } from './drawRulers';
+import { hitTestTextAnnotation, hitTestAnnotation, findRoomLabelAt, findRoomAt, findWallAt } from './hitTest';
+import { finishCanvasGesture, onMouseMove, onMouseUp } from './pointerMove';
 import { selectAuxiliary } from './selection';
+import { magneticSnap, closingWallOverlaps } from './snapping';
 
 export function isRepeatWallPress(ed: Editor2D, e: MouseEvent): boolean {
   const now = performance.now();
