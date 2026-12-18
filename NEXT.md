@@ -247,6 +247,32 @@ sync conflicts in the two largest files. This is the first step; no behaviour ch
   branches still merge). In `.svelte` files Oxlint reads the script blocks only: not the markup,
   and no unused-variable reports there. Type-aware linting works (about 1 s) but is off: it needs
   a second package and its roughly 210 extra findings are almost all in tests.
+  - **December 17:** the warnings are cleared, and the three rules they came from
+    (`no-unused-vars`, `no-useless-escape`, `unicorn/no-useless-fallback-in-spread`) are errors
+    now, so a new one fails CI; no rule is set to "warn". There were 89 that day: 30 unused
+    names, 57 needless backslashes (56 of them `\ ` in the regular expressions of browser specs)
+    and 2 needless spread fallbacks. No behaviour changed. This removed the three unread
+    variables noted below; the 3D television still ignores the item's colour, it only no longer
+    builds a material that was never used.
+  - **December 17, type-aware rules: measured, still off.** Tried with Oxlint 1.97.0 and
+    `oxlint-tsgolint` 7.0.2009, the package `oxlint --type-aware` needs (one 22 MB binary per
+    platform; it carries TypeScript 7.0.2 and does not use this repository's TypeScript 6.0.3,
+    which need not change). It reads `tsconfig.json` as it is, and a run takes 0.6 s on an M1 Max
+    against 0.06 s without it. The reason it stays off: Oxlint hands it 834 of the 894 files it
+    lints, every `.ts`, `.mjs` and `.svelte.ts` file and none of the 60 `.svelte` components
+    (16,224 lines), so a promise nobody awaits in a component is never reported. What it did
+    report: the 15 type-aware rules that our `correctness` category turns on gave 228 findings,
+    211 of them in tests and none a defect (181 `unbound-method`, 173 of those on test doubles
+    such as `expect(store.save)` and `const original = Class.prototype.method`; 13
+    `no-base-to-string`; 11 `no-misused-spread`; 9 `require-array-sort-compare`; 7
+    `no-floating-promises`; 7 others).
+    The two unawaited promises in `saveStatus.ts` are the preview image and the version
+    snapshot of a save; both catch their own errors and are left running on purpose.
+    `no-misused-promises` and `switch-exhaustiveness-check`, which are not on by default,
+    gave 5 each, none a defect. Oxlint's other backend, `tsrs` 7.1.0-rc.5 (a release candidate,
+    TypeScript 7.1.1-rc), gave the same 228 findings and is not given `.svelte` files either.
+    The package was removed again. Worth another look when Oxlint checks Svelte components
+    with types.
 - **`ThreeViewer.svelte`: 2,941 → 1,782 lines.** The parts that build the scene moved to plain
   modules in `src/lib/utils/viewer3d/`, with the function bodies unchanged and component state
   passed in as parameters:

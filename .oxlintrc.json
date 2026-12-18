@@ -1,19 +1,28 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   // Correctness rules only: code that is wrong or does nothing. No style rules, no formatting.
-  // An error fails `npm run lint` and CI. A warning is printed and fails nothing.
+  // Every rule is either an error or off. An error fails `npm run lint` and CI; the code has none,
+  // so a new finding is a new problem. No rule is set to "warn": a warning fails nothing and piles up.
   // In .svelte files Oxlint reads the <script> blocks only. It does not check the markup, and it
   // does not report unused variables there, because it cannot see what the markup uses.
+  // Rules that need type information (`oxlint --type-aware`, for example
+  // typescript/no-floating-promises) are not used. They need a second package with its own
+  // TypeScript 7 (oxlint-tsgolint or tsrs), and Oxlint never gives that package the .svelte
+  // files, so it would check modules and tests but no component. Tried on 2026-12-17 with
+  // Oxlint 1.97.0; the numbers are in NEXT.md under "Smaller files and a linter".
   "plugins": ["unicorn", "typescript", "oxc"],
   "categories": { "correctness": "error" },
   "rules": {
-    // Dead code, not wrong code; most old hits are in tests. `const { photo, ...rest } = item` is
-    // how this code drops a field, so a name beside a rest element is not counted.
-    "no-unused-vars": ["warn", { "ignoreRestSiblings": true, "argsIgnorePattern": "^_" }],
-    // Extra backslashes that change nothing, all in test regular expressions and selectors.
-    "no-useless-escape": "warn",
-    // `{ ...(value ?? {}) }`: the fallback is not needed, the result is the same.
-    "unicorn/no-useless-fallback-in-spread": "warn",
+    // An import, variable, function, parameter or caught error that nothing reads: delete it
+    // (`catch {` needs no name). A last parameter that has to stay because callers pass it starts
+    // with `_`; a parameter in front of a used one is not reported.
+    // `const { photo, ...rest } = item` is how this code drops a field, so a name beside a rest
+    // element is not counted.
+    "no-unused-vars": ["error", { "ignoreRestSiblings": true, "argsIgnorePattern": "^_" }],
+    // A backslash that changes nothing, as in /Import\ JSON/ or '12\"'.
+    "no-useless-escape": "error",
+    // `{ ...(value ?? {}) }`: the fallback is not needed, `{ ...value }` gives the same result.
+    "unicorn/no-useless-fallback-in-spread": "error",
     // False positives here: `[...list]` copies a list that the loop then changes, and
     // `[...text]` splits a string into characters. Following the advice would break both.
     "unicorn/no-useless-spread": "off",

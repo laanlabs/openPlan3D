@@ -6,7 +6,7 @@ import { roomHoles } from './roomNesting';
  * All functions are pure — they take data and return results.
  * Extracted from FloorPlanCanvas.svelte.
  */
-import type { Point, Wall, Door, Window as Win, FurnitureItem, Stair, Column, Floor, Measurement, Annotation, TextAnnotation, EntourageItem } from '$lib/models/types';
+import type { Point, Wall, Door, Window as Win, FurnitureItem, Stair, Column, Floor, EntourageItem } from '$lib/models/types';
 import type { Room } from '$lib/models/types';
 import { getFurnitureSize } from '$lib/utils/furnitureCatalog';
 import { getRoomPolygon, roomLabelPosition } from '$lib/utils/roomDetection';

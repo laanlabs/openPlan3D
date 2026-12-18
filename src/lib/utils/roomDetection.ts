@@ -285,10 +285,6 @@ function detectSplitRooms(splitEdges: Edge[]): RoomFace[] {
       // outside face was already rejected by its sign, so a hall is a room too.
       if (area < 1000) continue;
 
-      // Compute centroid
-      const cx = poly.reduce((s, p) => s + p.x, 0) / poly.length;
-      const cy = poly.reduce((s, p) => s + p.y, 0) / poly.length;
-
       // Check if this room overlaps with existing (same walls)
       const uniqueWalls = [...new Set(wallIds)];
       const dup = rooms.some(r => {

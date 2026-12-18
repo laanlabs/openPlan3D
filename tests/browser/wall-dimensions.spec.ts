@@ -110,7 +110,7 @@ for (const width of [1440, 390]) {
     }
     expect((await exportPlan(page)).floors).toEqual(beforeFocus);
     // Explicit units override the display preference, and undo restores full precision.
-    for (const [draft, expected] of [['12\"', 30.48], ["5'6\"", 167.64], ['2.5 m', 250]] as const) {
+    for (const [draft, expected] of [['12"', 30.48], ["5'6\"", 167.64], ['2.5 m', 250]] as const) {
       await edit(page, 'Length (in)', draft);
       const changed = (await exportPlan(page)).floors[0].walls;
       expect(Math.hypot(changed[0].end.x - changed[0].start.x, changed[0].end.y - changed[0].start.y)).toBeCloseTo(expected);

@@ -14,7 +14,7 @@ import type { Annotation, Column, Door, EntourageItem, Floor, FurnitureItem, Mea
 export function fields<T>() {
   return <C extends keyof T = never, A extends keyof T = never, K extends keyof T = never>(
     lists: { copied: readonly C[]; alike?: readonly A[]; kept: readonly K[] },
-    ...unlisted: [Exclude<keyof T, C | A | K>] extends [never] ? [] : [unlisted: Exclude<keyof T, C | A | K>]
+    ..._unlisted: [Exclude<keyof T, C | A | K>] extends [never] ? [] : [unlisted: Exclude<keyof T, C | A | K>]
   ) => ({ copied: lists.copied as readonly string[], alike: (lists.alike ?? []) as readonly string[], kept: lists.kept as readonly string[] });
 }
 

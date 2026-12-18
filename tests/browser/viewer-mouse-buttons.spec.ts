@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { resolve } from 'node:path';
 
 // Issue #161: Settings > Appearance > Navigation > "Swap the mouse buttons in 3D" makes a left-drag

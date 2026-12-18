@@ -76,8 +76,6 @@ function seededRandom(seed: number) {
   };
 }
 
-function clamp(v: number, lo: number, hi: number) { return Math.max(lo, Math.min(hi, v)); }
-
 // ── BRICK ──────────────────────────────────────────────────────
 
 export function generateBrickTexture(baseColor: string = '#8B4513', variant: 'standard' | 'exposed' = 'standard'): HTMLCanvasElement {

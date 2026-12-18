@@ -2,13 +2,6 @@ import * as THREE from 'three';
 import type { FurnitureDef } from './furnitureCatalog';
 import { proceduralMountOffset } from './furnitureElevation';
 
-// Helper to darken/lighten colors
-function adjustColor(color: string, factor: number): number {
-  const tempColor = new THREE.Color(color);
-  tempColor.multiplyScalar(factor);
-  return tempColor.getHex();
-}
-
 // Helper to create standard material
 function createMaterial(color: string, roughness = 0.7, metalness = 0.1): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({
@@ -705,7 +698,7 @@ function createDishwasher(group: THREE.Group, w: number, d: number, h: number, c
 }
 
 // Bathroom furniture
-function createToilet(group: THREE.Group, w: number, d: number, h: number, color: string): void {
+function createToilet(group: THREE.Group, w: number, d: number, h: number, _color: string): void {
   const toiletColor = createMaterial('#f8fafc', 0.2, 0.1);
 
   // Bowl (elliptical)
@@ -729,7 +722,7 @@ function createToilet(group: THREE.Group, w: number, d: number, h: number, color
   group.add(seatMesh);
 }
 
-function createBathtub(group: THREE.Group, w: number, d: number, h: number, color: string): void {
+function createBathtub(group: THREE.Group, w: number, d: number, h: number, _color: string): void {
   const tubColor = createMaterial('#f8fafc', 0.2, 0.1);
 
   // Outer shell
@@ -746,7 +739,7 @@ function createBathtub(group: THREE.Group, w: number, d: number, h: number, colo
   group.add(innerMesh);
 }
 
-function createShower(group: THREE.Group, w: number, d: number, h: number, color: string): void {
+function createShower(group: THREE.Group, w: number, d: number, h: number, _color: string): void {
   const glassColor = createMaterial('#bfdbfe', 0.1, 0.0);
   glassColor.transparent = true;
   glassColor.opacity = 0.3;
@@ -771,7 +764,7 @@ function createShower(group: THREE.Group, w: number, d: number, h: number, color
   group.add(headMesh);
 }
 
-function createBathroomSink(group: THREE.Group, w: number, d: number, h: number, color: string): void {
+function createBathroomSink(group: THREE.Group, w: number, d: number, h: number, _color: string): void {
   const sinkColor = createMaterial('#f8fafc', 0.2, 0.1);
 
   // Pedestal
@@ -979,8 +972,7 @@ function createFireplace(group: THREE.Group, w: number, d: number, h: number, co
   group.add(light);
 }
 
-function createTelevision(group: THREE.Group, w: number, d: number, h: number, color: string): void {
-  const screenColor = createMaterial(color, 0.1, 0.8);
+function createTelevision(group: THREE.Group, w: number, d: number, h: number, _color: string): void {
   const bezelColor = createMaterial('#111', 0.3, 0.5);
 
   // Screen panel
@@ -1166,7 +1158,7 @@ function createWallArt(group: THREE.Group, w: number, d: number, h: number, colo
   group.add(canvasMesh);
 }
 
-function createMirror(group: THREE.Group, w: number, d: number, h: number, color: string): void {
+function createMirror(group: THREE.Group, w: number, d: number, h: number, _color: string): void {
   const frameMat = createMaterial('#555', 0.5, 0.3);
   const frameGeo = new THREE.BoxGeometry(w, h, d);
   const frameMesh = new THREE.Mesh(frameGeo, frameMat);
@@ -1620,7 +1612,7 @@ function createPool(group: THREE.Group, w: number, d: number, h: number, color: 
   const rimMat = createMaterial('#d6d3d1', 0.9, 0.0);
   const rimH = 8;
   if (type === 'pool_round' || type === 'pool_kidney') {
-    const rx = w / 2, rz = d / 2;
+    const rx = w / 2;
     const water = new THREE.Mesh(new THREE.CylinderGeometry(rx, rx, h, 32), waterMat);
     water.position.y = h / 2;
     group.add(water);

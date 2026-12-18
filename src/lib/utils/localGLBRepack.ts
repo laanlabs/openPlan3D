@@ -26,7 +26,7 @@ export function repackLocalGLBGeometry(container: ReturnType<typeof readLocalGLB
   });
   const document = structuredClone(container.document);
   document.bufferViews ??= [];
-  document.buffers = [{ ...(document.buffers?.[0] || {}), byteLength: length }];
+  document.buffers = [{ ...document.buffers?.[0], byteLength: length }];
   const binary = new Uint8Array(length);
   if (container.binary) binary.set(container.binary.subarray(0, originalLength));
   const view = new DataView(binary.buffer);

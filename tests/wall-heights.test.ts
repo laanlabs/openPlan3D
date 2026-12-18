@@ -290,9 +290,6 @@ describe('Variable Height Wall Unit Tests', () => {
 
       const hw = width / 2;
       const ht = thickness / 2;
-      const yb = bottomY;
-      const ytl = topYLeft;
-      const ytr = topYRight;
 
       const geo = createSlopedBoxGeometry(width, thickness, bottomY, topYLeft, topYRight);
       const positions = geo.getAttribute('position').array;

@@ -2,7 +2,6 @@
 // ThreeViewer.svelte unchanged; the scene group and the project's floors are parameters.
 import * as THREE from 'three';
 import type { Floor } from '$lib/models/types';
-import { getWallStartHeight, getWallEndHeight } from '$lib/models/types';
 import { createRoomSlabGeometry } from '$lib/utils/roomSlabGeometry';
 import { roomHoles } from '$lib/utils/roomNesting';
 import { createSlopedBoxGeometry } from '$lib/utils/slopedWallGeometry';
@@ -123,8 +122,6 @@ export function buildFloorIntoGroup(floor: Floor, group: THREE.Group, yOffset: n
       const len = Math.hypot(dx, dy);
       if (len < 1) continue;
 
-      const startH = getWallStartHeight(wall);
-      const endH = getWallEndHeight(wall);
       const t = Math.max(wall.thickness, WALL_THICKNESS);
       const angle = Math.atan2(dy, dx);
       const cx = (wall.start.x + wall.end.x) / 2;

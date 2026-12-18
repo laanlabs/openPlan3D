@@ -171,7 +171,7 @@ function changedFields(source: any, before: any, after: any): any {
   const result = structuredClone(source ?? before);
   for (const field of Object.keys(after)) if (!equal(before[field], after[field])) {
     if (field === 'details') {
-      result.details = { ...(result.details ?? {}) };
+      result.details = { ...result.details };
       for (const key of Object.keys(after.details)) if (!equal(before.details?.[key], after.details[key])) result.details[key] = structuredClone(after.details[key]);
     } else result[field] = structuredClone(after[field]);
   }

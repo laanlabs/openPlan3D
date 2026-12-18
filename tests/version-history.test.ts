@@ -5,9 +5,8 @@ import { currentProject, loadProject, updateWall, undo, redo, undoHistoryStore }
 import { getSnapshots, saveSnapshot, restoreSnapshot, refreshSnapshots, snapshotError, snapshotsStore, initVersionHistory, stopVersionHistory } from '$lib/stores/versionHistory';
 import { roomProject } from './fixtures/project';
 
-let data: Map<string, string>;
 beforeEach(async () => {
-  data = mockStorage();
+  mockStorage();
   loadProject(roomProject()); await refreshSnapshots();
 });
 const state = () => JSON.stringify(get(currentProject));
