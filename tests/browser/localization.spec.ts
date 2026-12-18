@@ -32,8 +32,8 @@ test('Portuguese settings edit floor values and configure a provider', async ({ 
   await page.goto('/editor');
   await page.getByRole('button', { name: 'Configurações', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Configurações', exact: true });
-  const floors = dialog.getByRole('region', { name: 'Elevações dos pisos' });
-  const elevation = floors.getByRole('spinbutton', { name: /^Elevação de / }).first();
+  const floors = dialog.getByRole('region', { name: 'Alturas', exact: true });
+  const elevation = floors.getByRole('spinbutton', { name: 'Nível do piso (cm)', exact: true }).first();
   await elevation.fill('125.5');
   await elevation.press('Tab');
   await expect(elevation).toHaveValue('125.5');
@@ -49,5 +49,5 @@ test('Portuguese settings edit floor values and configure a provider', async ({ 
   await provider.getByRole('button', { name: 'Remover configurações OpenAI' }).click();
   await expect(provider.getByRole('status').filter({ hasText: 'Configurações OpenAI removidas.' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Projeto', exact: true }).click();
-  await expect(floors.getByRole('spinbutton', { name: /^Elevação de / }).first()).toHaveValue('125.5');
+  await expect(floors.getByRole('spinbutton', { name: 'Nível do piso (cm)', exact: true }).first()).toHaveValue('125.5');
 });

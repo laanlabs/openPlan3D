@@ -38,6 +38,7 @@ for (const [name, edit] of Object.entries({
   'furniture size': (p: Project) => { p.floors[0].furniture[0].width = 110; },
   'room label': (p: Project) => { p.floors[0].rooms[0].name = 'Kitchen'; },
   'room finish': (p: Project) => { p.floors[0].rooms[0].floorTexture = 'wood'; },
+  'room wall colour': (p: Project) => { p.floors[0].rooms[0].wallColor = '#d4e2d4'; },
   'column': (p: Project) => { p.floors[0].columns.push({ id: 'column', shape: 'round', position: { x: 0, y: 0 }, rotation: 0, diameter: 30, height: 280, color: '#aaa' }); },
   'future render field': (p: Project) => { Object.assign(p.floors[0].walls[0], { futureRenderField: true }); },
 })) it(`invalidates ${name}`, () => {

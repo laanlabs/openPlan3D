@@ -42,7 +42,7 @@ test('stacked floors offer translucent or solid other floors and keep the choice
 
   // The choice survives switching floors and turning stacking off and on again.
   await page.getByRole('combobox', { name: 'Current floor', exact: true }).selectOption(project.floors[1].id);
-  await expect(viewer.getByText('Level 2 · 300 cm elevation', { exact: true })).toBeVisible();
+  await expect(viewer.getByText('Level 2 · floor level 300 cm', { exact: true })).toBeVisible();
   await expect(solid).toHaveAttribute('aria-pressed', 'true');
   await viewer.getByRole('button', { name: 'Active Floor Only', exact: true }).click();
   await expect(otherFloors).toHaveCount(0);

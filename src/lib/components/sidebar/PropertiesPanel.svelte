@@ -45,6 +45,7 @@
   import { viewOnly } from '$lib/stores/viewOnly';
   import { northArrowSelected } from '$lib/stores/northArrow';
   import NorthControls from './NorthControls.svelte';
+  import RoomWallColor from './RoomWallColor.svelte';
 
   let floor = $state<Floor | null>(null);
   let selId: string | null = $state(null);
@@ -485,16 +486,15 @@
       <div class="grid grid-cols-2 gap-2">
         <label class="block">
           <span class="text-xs text-gray-500">{$t('wallProperties.startHeight')} ({unitLabel()})</span>
-          <input type="number" value={displayValue(getWallStartHeight(selectedWall))} min="0" step="any" oninput={onWallStartHeight} onblur={onWallStartHeight} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+          <input type="number" aria-describedby="wall-heights-help" value={displayValue(getWallStartHeight(selectedWall))} min="0" step="any" oninput={onWallStartHeight} onblur={onWallStartHeight} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
         </label>
         <label class="block">
           <span class="text-xs text-gray-500">{$t('wallProperties.endHeight')} ({unitLabel()})</span>
-          <input type="number" value={displayValue(getWallEndHeight(selectedWall))} min="0" step="any" oninput={onWallEndHeight} onblur={onWallEndHeight} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+          <input type="number" aria-describedby="wall-heights-help" value={displayValue(getWallEndHeight(selectedWall))} min="0" step="any" oninput={onWallEndHeight} onblur={onWallEndHeight} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
         </label>
       </div>
-      {#if clippedOpenings}
-        <p role="status" class="text-xs text-amber-800 bg-amber-50 rounded p-2">{$t('wallProperties.clipped')}</p>
-      {/if}
+      <p id="wall-heights-help" class="text-xs text-gray-500">{$t('wallProperties.heightsHelp')}</p>
+      {#if clippedOpenings}<p role="status" class="text-xs text-amber-800 bg-amber-50 rounded p-2">{$t('wallProperties.clipped')}</p>{/if}
       <div class="flex items-center gap-2">
         {#if getWallStartHeight(selectedWall) !== getWallEndHeight(selectedWall)}
           <button
@@ -988,7 +988,6 @@
           <p role="status" class="text-xs text-gray-600" class:hidden={!roomSizeAnnouncement}>{roomSizeAnnouncement}</p>
         </div>
       {/if}
-      <!-- Room Color -->
       <label class="flex items-center gap-2 text-sm text-gray-700">
         <input type="checkbox" checked={selectedRoom.floorOpening ?? false}
           onchange={(e) => { if (selectedRoom) updateRoom(selectedRoom.id, { floorOpening: e.currentTarget.checked }); }} />
@@ -1012,6 +1011,7 @@
           <input type="color" aria-label={$t('furnitureProperties.customColor')} value={selectedRoom.color ?? '#ffffff'} oninput={(e) => onRoomColor((e.target as HTMLInputElement).value)} class="w-8 h-6 rounded border border-gray-200 cursor-pointer" />
         </div>
       </div>
+      <RoomWallColor room={selectedRoom} />
       <div data-room-floor-materials role="group" aria-label={$t('roomProperties.floorMaterial')}>
         <div class="flex items-center gap-1 mb-2">
           <span class="text-xs text-gray-500">{$t('roomProperties.floorMaterial')}</span>

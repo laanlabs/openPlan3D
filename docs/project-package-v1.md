@@ -311,6 +311,14 @@ Web wall `locked` (boolean, absent = unlocked; the web editor refuses to move, r
 reshape or delete such a wall) has no native slot either. It stays in `web.json`; a
 wall moved on iPhone still returns with its new geometry and its lock.
 
+Web room `wallColor` (`#rgb` or `#rrggbb`, absent = none) has no native slot either. In
+the web editor's 3D view it paints the sides of the room's walls that face the room; a
+wall side with a colour or texture of its own keeps it. It stays in `web.json` and
+survives package returns, also for a room renamed on iPhone. `plan.json` carries only
+the room colour (`colorHex`, the web `color`, which tints the room on the plan), and the
+iPhone app does not show wall colours. Text in the field that is not a hex colour is
+kept and paints nothing.
+
 Web project `north` (`{ angle, showArrow?, position? }`: the north direction in degrees
 clockwise from the plan's up direction, 0 ≤ angle < 360, whether its arrow is shown
 (absent = shown) and where the arrow is in plan centimetres (absent = automatic)) has no

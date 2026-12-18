@@ -16,6 +16,7 @@ import { getOuterWalls } from '$lib/utils/outerWalls';
 import { defaultProjectName } from '$lib/utils/defaultNames';
 import { nextFloorLevel, floorLevelBelow, defaultFloorName, floorElevations, validFloorElevation, orderedFloors, DEFAULT_FLOOR_SPACING, MAX_FLOOR_NAME_LENGTH } from '$lib/utils/floors';
 import { getWallStartHeight, getWallEndHeight, getWallHeightAt, validWallHeight } from '$lib/models/types';
+import { levelWalls, newWallHeight } from '$lib/utils/floorHeights';
 import type { DetailTarget, ItemDetails } from '$lib/models/types';
 import { detailItem, itemDetails, validateItemDetails } from '$lib/utils/itemDetails';
 import { readProject } from '$lib/utils/projectValidation';
@@ -430,11 +431,11 @@ function settleProjectStacks(project: Project, before: Project) {
   if (changed) currentProject.set({ ...project });
 }
 
-/** Apply `fn` to the active floor as one Undo step. An edit that changes nothing leaves history, Redo and updatedAt alone. */
-function mutate(fn: (floor: Floor) => void, description?: string, coalesceKey?: string) {
+/** Apply `fn` to the active floor (or the floor `floorId`) as one Undo step. An edit that changes nothing leaves history, Redo and updatedAt alone. */
+function mutate(fn: (floor: Floor) => void, description?: string, coalesceKey?: string, floorId?: string) {
   if (refusedInLook()) return;
   const p = get(currentProject);
-  const floor = p?.floors.find((f) => f.id === p.activeFloorId);
+  const floor = p?.floors.find((f) => f.id === (floorId ?? p.activeFloorId));
   if (!p || !floor) return;
   const before = JSON.stringify(p);
   // Inside an undo group the group's end settles stacks once, against the state it began from.
@@ -454,11 +455,10 @@ export function addWall(start: Point, end: Point): string {
   mutate((f) => {
     // Copy the coordinates: the canvas passes magnet-snap results (with snappedTo* flags) and
     // reuses one point for the next wall's start; the model keeps plain, independent points.
-    f.walls.push({ id, start: { x: start.x, y: start.y }, end: { x: end.x, y: end.y }, thickness: 15, height: 280, startHeight: 280, endHeight: 280, color: '#444444' });
+    const height = newWallHeight(f.walls); // as high as the walls of its floor; 280 cm on a floor without walls
+    f.walls.push({ id, start: { x: start.x, y: start.y }, end: { x: end.x, y: end.y }, thickness: 15, height, startHeight: height, endHeight: height, color: '#444444' });
   }, 'Added wall');
-  if (typeof window !== 'undefined') {
-    import('$lib/stores/onboarding.svelte').then(m => m.triggerTip('first-wall', end.x > 400 ? 300 : end.x + 20, 120)).catch(() => {});
-  }
+  if (typeof window !== 'undefined') import('$lib/stores/onboarding.svelte').then(m => m.triggerTip('first-wall', end.x > 400 ? 300 : end.x + 20, 120)).catch(() => {});
   return id;
 }
 
@@ -1131,7 +1131,7 @@ export function updateItemDetails(target: DetailTarget, patch: ItemDetails) {
   commitItemDetails(project, next, 'Changed item details', coalesceKeyFor(`details:${target.floorId}:${target.kind}`, target.id, { ...patch }));
 }
 
-export function updateRoom(id: string, updates: Partial<{ details: import('$lib/models/types').ItemDetails; name: string; floorTexture: string; floorOpening: boolean; color: string; roomType: import('$lib/models/types').RoomCategory; labelOffset: import('$lib/models/types').Point | undefined }>) {
+export function updateRoom(id: string, updates: Partial<{ details: import('$lib/models/types').ItemDetails; name: string; floorTexture: string; floorOpening: boolean; color: string; wallColor: string | undefined; roomType: import('$lib/models/types').RoomCategory; labelOffset: import('$lib/models/types').Point | undefined }>) {
   const floor = get(activeFloor);
   if (!floor || Object.keys(updates).length === 0) return;
   const saved = floor.rooms.find(room => room.id === id);
@@ -1149,10 +1149,7 @@ export function updateRoom(id: string, updates: Partial<{ details: import('$lib/
     } else {
       // Room not in floor.rooms yet (dynamically detected) — add it so changes persist on save
       const detected = get(detectedRoomsStore).find((r) => r.id === id);
-      if (detected) {
-        const newRoom = { ...detected, ...updates };
-        f.rooms.push(newRoom);
-      }
+      if (detected) f.rooms.push({ ...detected, ...updates });
     }
   }, undefined, coalesceKeyFor('room', id, updates));
 }
@@ -1260,7 +1257,7 @@ export function updateFloorElevation(floorId: string, elevation?: number) {
   if (!p || (elevation !== undefined && !validFloorElevation(elevation))) return;
   const entry = floorElevations(p.floors).find(entry => entry.floor.id === floorId);
   if (!entry || (elevation === undefined ? entry.floor.elevation === undefined : entry.elevation === elevation)) return;
-  snapshot('Changed floor elevation', `floor-elevation:${floorId}`);
+  snapshot('Changed floor level', `floor-elevation:${floorId}`);
   if (elevation === undefined) delete entry.floor.elevation;
   else entry.floor.elevation = elevation;
   p.updatedAt = new Date();
@@ -1280,6 +1277,9 @@ export function updateFloorSlabThickness(floorId: string, thickness?: number) {
   p.updatedAt = new Date();
   currentProject.set({ ...p });
 }
+
+/** Settings → Project → Heights: every wall of the floor gets this height at both ends, as one Undo step. */
+export const setFloorWallHeight = (floorId: string, height: number) => mutate(floor => { levelWalls(floor.walls, height); }, 'Changed wall heights', undefined, floorId);
 
 /** Every history entry restores the whole project, so a rename must be a step of its own. */
 export function updateProjectName(name: string) {

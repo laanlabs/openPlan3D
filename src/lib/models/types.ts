@@ -76,6 +76,9 @@ export interface Room {
   floorTexture: string;
   area: number;
   color?: string;
+  /** Web editor only: hex colour that, in 3D, paints the sides of this room's walls that face the room.
+   *  A wall face with a colour or material of its own keeps it. Absent = none. See utils/roomWallColors.ts. */
+  wallColor?: string;
   roomType?: RoomCategory;
   /** Custom label position offset from centroid (in world units) */
   labelOffset?: Point;

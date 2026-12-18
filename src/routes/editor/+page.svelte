@@ -38,7 +38,7 @@
   import OnboardingTooltip from '$lib/components/OnboardingTooltip.svelte';
   import LookHint from '$lib/components/editor/LookHint.svelte';
   import { viewOnly, startEditorMode } from '$lib/stores/viewOnly';
-  import { closeTip } from '$lib/stores/onboarding.svelte';
+  import { closeTip, triggerTip } from '$lib/stores/onboarding.svelte';
 
   let commandPaletteOpen = $state(false);
   let printOpen = $state(false);
@@ -221,12 +221,21 @@
     });
     // A hint belongs to the view it opened in: changing between 2D and 3D, to another floor or project, or
     // into or out of an elevation takes it away. It is not counted as read, so it can return when it fits.
-    let view = '';
+    // Plan and Elevation each say what they are for when the user changes to them (never at page load, and
+    // not in Look, where nothing is drawn or set): under their switch in the top bar, clear of the wall's header.
+    let view = '', elevation = false;
     const closeHintOnViewChange = () => {
-      const project = get(currentProject);
-      const next = `${get(viewMode)}|${project?.id}|${project?.activeFloorId}|${get(elevationWallId) ?? ''}`;
-      if (view && next !== view) closeTip();
+      const project = get(currentProject), wallId = get(elevationWallId), shown = get(viewMode);
+      const next = `${shown}|${project?.id}|${project?.activeFloorId}|${wallId ?? ''}`;
+      if (view && next !== view) {
+        closeTip();
+        if (shown === '2d' && !!wallId !== elevation && !get(viewOnly)) {
+          const pair = document.querySelector('[data-view-switch]')?.getBoundingClientRect();
+          triggerTip(wallId ? 'elevation-view' : 'plan-view', pair?.width ? pair.left : 16, wallId ? 96 : 56);
+        }
+      }
       view = next;
+      elevation = !!wallId;
     };
     const stopHintWatch = [viewMode, currentProject, elevationWallId].map(store => store.subscribe(closeHintOnViewChange));
     const onBeforeUnload = (event: BeforeUnloadEvent) => {

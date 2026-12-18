@@ -154,6 +154,7 @@ describe('the project store in Look', () => {
       ['rename a floor', () => store.renameFloor(ids.ground, 'Cellar')],
       ['remove a floor', () => store.removeFloor(ids.upstairs)],
       ['floor height', () => store.updateFloorElevation(ids.ground, 50)],
+      ['the wall height of a floor', () => store.setFloorWallHeight(ids.ground, 300)],
       ['rename the project', () => store.updateProjectName('Other')],
       ['describe the project', () => store.updateProjectDescription('Text')],
       ['north', () => store.setNorthAngle(30)],

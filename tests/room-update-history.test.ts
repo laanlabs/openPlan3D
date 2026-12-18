@@ -70,3 +70,31 @@ it.each([true, false])('restores grouped label drags without resurrecting previe
     expect(resolveRooms(get(currentProject)!.floors[0], resolved)[0].labelOffset).toEqual(offset);
   }
 });
+
+it('sets and clears a room wall colour as Undo steps, on a saved room and on one only detected so far', () => {
+  const floor = () => get(currentProject)!.floors[0];
+  const saved = floor().rooms[0], before = structuredClone(floor());
+  updateRoom(saved.id, { wallColor: '#d4e2d4' });
+  expect(floor().rooms[0].wallColor).toBe('#d4e2d4');
+  expect(floor().rooms[0]).toEqual({ ...before.rooms[0], wallColor: '#d4e2d4' });
+  // The same colour again is no edit.
+  updateRoom(saved.id, { wallColor: '#d4e2d4' });
+  undo();
+  expect(floor()).toEqual(before);
+  redo();
+  // None: the colour is gone from what is saved.
+  updateRoom(saved.id, { wallColor: undefined });
+  expect(JSON.parse(JSON.stringify(floor().rooms[0]))).toEqual(JSON.parse(JSON.stringify(before.rooms[0])));
+  undo();
+  expect(floor().rooms[0].wallColor).toBe('#d4e2d4');
+
+  // A room the editor has only detected is stored with its colour, and Undo removes it again.
+  const project = get(currentProject)!;
+  project.floors[0].rooms = [];
+  currentProject.set(project);
+  detectedRoomsStore.set([saved]);
+  updateRoom(saved.id, { wallColor: '#fffdd0' });
+  expect(floor().rooms).toEqual([{ ...saved, wallColor: '#fffdd0' }]);
+  undo();
+  expect(floor().rooms).toEqual([]);
+});
