@@ -213,6 +213,13 @@ sync conflicts in the two largest files. This is the first step; no behaviour ch
   branches still merge). In `.svelte` files Oxlint reads the script blocks only: not the markup,
   and no unused-variable reports there. Type-aware linting works (about 1 s) but is off: it needs
   a second package and its roughly 210 extra findings are almost all in tests.
+  - **December 17:** the warnings are cleared, and the three rules they came from
+    (`no-unused-vars`, `no-useless-escape`, `unicorn/no-useless-fallback-in-spread`) are errors
+    now, so a new one fails CI; no rule is set to "warn". There were 89 that day: 30 unused
+    names, 57 needless backslashes (56 of them `\ ` in the regular expressions of browser specs)
+    and 2 needless spread fallbacks. No behaviour changed. This removed the three unread
+    variables noted below; the 3D television still ignores the item's colour, it only no longer
+    builds a material that was never used.
 - **`ThreeViewer.svelte`: 2,941 → 1,782 lines.** The parts that build the scene moved to plain
   modules in `src/lib/utils/viewer3d/`, with the function bodies unchanged and component state
   passed in as parameters:

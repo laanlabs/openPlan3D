@@ -47,6 +47,7 @@ Run focused tests while developing, for example:
 ```sh
 npm test -- tests/rooms.test.ts
 npm run check
+npm run lint
 npm run build
 npx playwright install --with-deps chromium firefox webkit
 npm run test:browser -- tests/browser/selection-clipboard.spec.ts --project=chromium
@@ -68,6 +69,12 @@ SvelteKit's generated types live in `node_modules/$app`. `npm install <package>`
 `npm uninstall` and `npm prune` delete that folder. `npm run check`, `npm test`,
 `npm run dev` and `npm run build` recreate it; before anything else that reads
 `tsconfig.json` (an editor, `npx vitest run <file>`), run `npx svelte-kit sync`.
+
+`npm run lint` runs Oxlint with correctness rules only ([.oxlintrc.json](.oxlintrc.json)):
+no style rules and no formatting. It reports nothing on `main`, and every finding is an
+error that fails CI, including an unused import, variable or parameter and a needless
+backslash. Fix the code rather than the rule; turning a rule off or down needs a one-line
+reason in the config.
 
 Before review, report the checks appropriate to the change and any failures,
 skips or untested environments. Documentation-only changes normally need link

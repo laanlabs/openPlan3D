@@ -10,7 +10,7 @@ people. This page lists what agents most often get wrong.
 npm ci                             # Node 24 (.nvmrc)
 npm run dev                        # local editor; no account or Firebase credentials needed
 npm run check                      # svelte-check
-npm run lint                       # Oxlint; errors fail, warnings do not
+npm run lint                       # Oxlint; reports nothing on main, every finding fails CI
 npm test                           # Vitest
 NODE_ENV=production npm run build  # production build; a build without NODE_ENV=production fails
 npm run test:browser -- tests/browser/<name>.spec.ts --project=chromium
@@ -33,9 +33,12 @@ npm run test:browser -- tests/browser/<name>.spec.ts --project=chromium
   New files stay under it; the larger files listed in `tooling/file-size-baseline.json` may shrink
   but not grow, so put new logic in a new file under `src/lib/utils/` and call it. CI warns, it does not fail.
 - `npm run lint` runs Oxlint with correctness rules only (`.oxlintrc.json`): no style rules, no
-  formatting. An error fails CI; fix the code. Warnings (unused names, needless escapes) are a
-  list of old leftovers, and a new one is not a failure. Do not tidy them in bulk in files you are not
-  otherwise changing. Turning a rule off or down needs a one-line reason in the config. In `.svelte`
+  formatting. It reports nothing on `main`, and every finding is an error that fails CI; no rule
+  is set to warn. That includes an unused import, variable, function, parameter or
+  `catch (error)`, a needless backslash and a needless `?? {}` in a spread, so run it before you
+  commit. Fix the code: delete what is unused (`catch {` needs no name), and start a last
+  parameter that has to stay because callers pass it with `_`.
+  Turning a rule off or down needs a one-line reason in the config. In `.svelte`
   files Oxlint reads the `<script>` blocks only, not the markup, and reports no unused variables
   there; `npm run check` remains the check for components.
 - CI fails on a high or critical `npm audit` advisory (`npm run audit:gate`). Do not add an
