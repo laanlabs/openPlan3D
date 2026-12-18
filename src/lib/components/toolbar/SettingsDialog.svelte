@@ -11,7 +11,7 @@
   import { getGeminiKey, setGeminiKey } from '$lib/stores/aiKeys';
   import { embedUi } from '$lib/embed/session';
   import OpenAISettings from '$lib/components/ai/OpenAISettings.svelte';
-  import FloorElevations from './FloorElevations.svelte';
+  import FloorHeights from './FloorHeights.svelte';
   import { viewOnly } from '$lib/stores/viewOnly';
 
   let { open = $bindable(false) }: { open: boolean } = $props();
@@ -168,7 +168,7 @@
                 placeholder={$t('settings.descriptionPlaceholder')}
               ></textarea>
             </label>
-            <FloorElevations />
+            <FloorHeights />
             <section aria-labelledby="settings-north-heading" class="pt-3 border-t border-gray-200 dark:border-gray-700">
               <h3 id="settings-north-heading" class="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">{$t('north.heading')}</h3>
               <NorthControls idPrefix="settings-north" />
