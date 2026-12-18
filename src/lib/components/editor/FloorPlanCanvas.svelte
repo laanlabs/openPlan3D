@@ -989,6 +989,163 @@
       }
     }
 
+    drawObjectDistances(floor);
+
+    // Wall snap indicator — highlight the target wall
+    if (wallSnapInfo && currentFloor) {
+      const snapWall = currentFloor.walls.find(w => w.id === wallSnapInfo!.wallId);
+      if (snapWall) {
+        const s = worldToScreen(snapWall.start.x, snapWall.start.y);
+        const e = worldToScreen(snapWall.end.x, snapWall.end.y);
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 3]);
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(e.x, e.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    drawSnapFaces(getCS(), stairSnapFaces);
+
+    // Stairs
+    if (otherFloorStairs) drawArrivingStairs(getCS(), otherFloorStairs);
+    if (showStairs && floor.stairs) {
+      for (const stair of floor.stairs) {
+        drawStair(stair, isSelected(stair.id));
+      }
+    }
+
+    // Columns
+    if (layerVis.columns && floor.columns) {
+      for (const col of floor.columns) {
+        drawColumn(col, isSelected(col.id));
+      }
+    }
+
+    // Column placement preview
+    if (isPlacingColumn) {
+      ctx.save();
+      ctx.globalAlpha = 0.5;
+      const preview: Column = { id: 'preview', position: mousePos, rotation: 0, shape: placingColShape, diameter: 30, height: 280, color: '#cccccc' };
+      drawColumn(preview, false);
+      ctx.restore();
+    }
+
+    // Stair placement preview
+    if (isPlacingStair) {
+      ctx.save();
+      ctx.globalAlpha = 0.5;
+      const preview: Stair = { id: 'preview', position: mousePos, rotation: 0, width: 100, depth: 300, riserCount: 14, direction: 'up', stairType: 'straight' };
+      drawStair(preview, false);
+      ctx.restore();
+    }
+
+    // Entourage placement ghost
+    if (currentEntourageDefId) {
+      const ghostW = getEntourageDef(currentEntourageDefId)?.width ?? 100;
+      _drawEntourageGhost(getCS(), currentEntourageDefId, customEntourageDefs, mousePos, ghostW);
+    }
+
+    // Fit to plan: points picked so far, and where the next plan point would snap
+    if (isCalibrating) {
+      const next = calPoints.length >= 2 ? magneticSnap(ed, mousePos) : null;
+      drawFitMarkers(ctx, calPoints.map(p => worldToScreen(p.x, p.y)), palette.background, next && worldToScreen(next.x, next.y));
+    }
+
+    // Furniture placement preview
+    if (currentPlacingId && currentTool === 'furniture') drawFurniturePreview();
+
+    // Door/window placement preview
+    if (placementPreview) drawPlacementPreview();
+
+    drawWallInProgress();
+
+    // Marquee selection rectangle
+    if (marqueeStart && marqueeEnd) {
+      const s = worldToScreen(marqueeStart.x, marqueeStart.y);
+      const e = worldToScreen(marqueeEnd.x, marqueeEnd.y);
+      const rx = Math.min(s.x, e.x), ry = Math.min(s.y, e.y);
+      const rw = Math.abs(e.x - s.x), rh = Math.abs(e.y - s.y);
+      if (rw > 2 || rh > 2) {
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.08)';
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeRect(rx, ry, rw, rh);
+        ctx.setLineDash([]);
+      }
+    }
+
+    drawMultiSelectBox();
+
+    // Persisted measurements
+    if (layerVis.measurements && floor) drawPersistedMeasurements(floor);
+    // Active measurement
+    if (measureStart && measuring) drawMeasurement();
+    // Annotations
+    if (layerVis.annotations && floor) drawAnnotations(floor);
+    // Annotation preview
+    if (annotating && annotationStart) drawAnnotationPreview();
+    // Text annotations
+    if (layerVis.textAnnotations && floor) drawTextAnnotations(floor);
+    if (floor === currentFloor) drawNorthArrow(getCS(), northPlacement(), { selected: northSelected, showAngle: northDrag?.kind === 'rotate' && northDrag.started });
+
+    // Rotation angle tooltip while dragging rotation handle
+    if (draggingHandle === 'rotate' && currentSelectedId && currentFloor) {
+      const fi = currentFloor.furniture.find(f => f.id === currentSelectedId);
+      if (fi) {
+        const sp = worldToScreen(fi.position.x, fi.position.y);
+        const rotAngle = Math.round(fi.rotation);
+        const label = `${rotAngle}°`;
+        const fontSize = 13;
+        ctx.font = `bold ${fontSize}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const tw = ctx.measureText(label).width;
+        const pw = tw + 14;
+        const ph = fontSize + 10;
+        const tx = sp.x;
+        const ty = sp.y - 50;
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.roundRect(tx - pw / 2, ty - ph / 2, pw, ph, 4);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(label, tx, ty);
+      }
+    }
+
+    // Drag preview ghost
+    if (dragPreview) {
+      const dp = dragPreview;
+      const s = worldToScreen(dp.x - dp.width / 2, dp.y - dp.depth / 2);
+      const e2 = worldToScreen(dp.x + dp.width / 2, dp.y + dp.depth / 2);
+      ctx.save();
+      ctx.globalAlpha = 0.3;
+      ctx.fillStyle = '#3b82f6';
+      ctx.fillRect(s.x, s.y, e2.x - s.x, e2.y - s.y);
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeRect(s.x, s.y, e2.x - s.x, e2.y - s.y);
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    // Rulers (drawn last, on top of everything)
+    drawKeyCursor(ed);
+    drawRulers(ed);
+
+    // Mini-map
+    drawMinimap();
+
+  }
+
+  function drawObjectDistances(floor: Floor) {
     // Object distance dimensions (from selected furniture to room boundaries)
     if (showDimensions && dimSettings.showObjectDistance && currentSelectedId && showFurniture) {
       const selFurniture = floor.furniture.find(f => f.id === currentSelectedId);
@@ -1164,77 +1321,9 @@
         }
       }
     }
+  }
 
-    // Wall snap indicator — highlight the target wall
-    if (wallSnapInfo && currentFloor) {
-      const snapWall = currentFloor.walls.find(w => w.id === wallSnapInfo!.wallId);
-      if (snapWall) {
-        const s = worldToScreen(snapWall.start.x, snapWall.start.y);
-        const e = worldToScreen(snapWall.end.x, snapWall.end.y);
-        ctx.strokeStyle = '#3b82f6';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([6, 3]);
-        ctx.beginPath();
-        ctx.moveTo(s.x, s.y);
-        ctx.lineTo(e.x, e.y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-    }
-
-    drawSnapFaces(getCS(), stairSnapFaces);
-
-    // Stairs
-    if (otherFloorStairs) drawArrivingStairs(getCS(), otherFloorStairs);
-    if (showStairs && floor.stairs) {
-      for (const stair of floor.stairs) {
-        drawStair(stair, isSelected(stair.id));
-      }
-    }
-
-    // Columns
-    if (layerVis.columns && floor.columns) {
-      for (const col of floor.columns) {
-        drawColumn(col, isSelected(col.id));
-      }
-    }
-
-    // Column placement preview
-    if (isPlacingColumn) {
-      ctx.save();
-      ctx.globalAlpha = 0.5;
-      const preview: Column = { id: 'preview', position: mousePos, rotation: 0, shape: placingColShape, diameter: 30, height: 280, color: '#cccccc' };
-      drawColumn(preview, false);
-      ctx.restore();
-    }
-
-    // Stair placement preview
-    if (isPlacingStair) {
-      ctx.save();
-      ctx.globalAlpha = 0.5;
-      const preview: Stair = { id: 'preview', position: mousePos, rotation: 0, width: 100, depth: 300, riserCount: 14, direction: 'up', stairType: 'straight' };
-      drawStair(preview, false);
-      ctx.restore();
-    }
-
-    // Entourage placement ghost
-    if (currentEntourageDefId) {
-      const ghostW = getEntourageDef(currentEntourageDefId)?.width ?? 100;
-      _drawEntourageGhost(getCS(), currentEntourageDefId, customEntourageDefs, mousePos, ghostW);
-    }
-
-    // Fit to plan: points picked so far, and where the next plan point would snap
-    if (isCalibrating) {
-      const next = calPoints.length >= 2 ? magneticSnap(ed, mousePos) : null;
-      drawFitMarkers(ctx, calPoints.map(p => worldToScreen(p.x, p.y)), palette.background, next && worldToScreen(next.x, next.y));
-    }
-
-    // Furniture placement preview
-    if (currentPlacingId && currentTool === 'furniture') drawFurniturePreview();
-
-    // Door/window placement preview
-    if (placementPreview) drawPlacementPreview();
-
+  function drawWallInProgress() {
     // Wall in progress — draw close indicator at first point
     if (wallSequenceFirst && wallStart && currentTool === 'wall' && (wallStart.x !== wallSequenceFirst.x || wallStart.y !== wallSequenceFirst.y)) {
       const fp = worldToScreen(wallSequenceFirst.x, wallSequenceFirst.y);
@@ -1368,24 +1457,9 @@
         ctx.fillText(extText, e.x, e.y + 22);
       }
     }
+  }
 
-    // Marquee selection rectangle
-    if (marqueeStart && marqueeEnd) {
-      const s = worldToScreen(marqueeStart.x, marqueeStart.y);
-      const e = worldToScreen(marqueeEnd.x, marqueeEnd.y);
-      const rx = Math.min(s.x, e.x), ry = Math.min(s.y, e.y);
-      const rw = Math.abs(e.x - s.x), rh = Math.abs(e.y - s.y);
-      if (rw > 2 || rh > 2) {
-        ctx.fillStyle = 'rgba(59, 130, 246, 0.08)';
-        ctx.fillRect(rx, ry, rw, rh);
-        ctx.strokeStyle = '#3b82f6';
-        ctx.lineWidth = 1;
-        ctx.setLineDash([4, 3]);
-        ctx.strokeRect(rx, ry, rw, rh);
-        ctx.setLineDash([]);
-      }
-    }
-
+  function drawMultiSelectBox() {
     // Multi-select bounding box
     {
       const bbox = getMultiSelectBBox();
@@ -1440,68 +1514,6 @@
         ctx.restore();
       }
     }
-
-    // Persisted measurements
-    if (layerVis.measurements && floor) drawPersistedMeasurements(floor);
-    // Active measurement
-    if (measureStart && measuring) drawMeasurement();
-    // Annotations
-    if (layerVis.annotations && floor) drawAnnotations(floor);
-    // Annotation preview
-    if (annotating && annotationStart) drawAnnotationPreview();
-    // Text annotations
-    if (layerVis.textAnnotations && floor) drawTextAnnotations(floor);
-    if (floor === currentFloor) drawNorthArrow(getCS(), northPlacement(), { selected: northSelected, showAngle: northDrag?.kind === 'rotate' && northDrag.started });
-
-    // Rotation angle tooltip while dragging rotation handle
-    if (draggingHandle === 'rotate' && currentSelectedId && currentFloor) {
-      const fi = currentFloor.furniture.find(f => f.id === currentSelectedId);
-      if (fi) {
-        const sp = worldToScreen(fi.position.x, fi.position.y);
-        const rotAngle = Math.round(fi.rotation);
-        const label = `${rotAngle}°`;
-        const fontSize = 13;
-        ctx.font = `bold ${fontSize}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        const tw = ctx.measureText(label).width;
-        const pw = tw + 14;
-        const ph = fontSize + 10;
-        const tx = sp.x;
-        const ty = sp.y - 50;
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath();
-        ctx.roundRect(tx - pw / 2, ty - ph / 2, pw, ph, 4);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(label, tx, ty);
-      }
-    }
-
-    // Drag preview ghost
-    if (dragPreview) {
-      const dp = dragPreview;
-      const s = worldToScreen(dp.x - dp.width / 2, dp.y - dp.depth / 2);
-      const e2 = worldToScreen(dp.x + dp.width / 2, dp.y + dp.depth / 2);
-      ctx.save();
-      ctx.globalAlpha = 0.3;
-      ctx.fillStyle = '#3b82f6';
-      ctx.fillRect(s.x, s.y, e2.x - s.x, e2.y - s.y);
-      ctx.strokeStyle = '#3b82f6';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([4, 4]);
-      ctx.strokeRect(s.x, s.y, e2.x - s.x, e2.y - s.y);
-      ctx.setLineDash([]);
-      ctx.restore();
-    }
-
-    // Rulers (drawn last, on top of everything)
-    drawKeyCursor(ed);
-    drawRulers(ed);
-
-    // Mini-map
-    drawMinimap();
-
   }
 
   /** True while the integrated elevation view covers the canvas area */
