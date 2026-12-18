@@ -32,7 +32,6 @@
   import { detectOuterWalls } from '$lib/utils/outerWalls';
   import { getMaterial } from '$lib/utils/materials';
   import { getCatalogItem, getFurnitureSize } from '$lib/utils/furnitureCatalog';
-  import { drawFurnitureIcon } from '$lib/utils/furnitureIcons';
   import { handleGlobalShortcut, isEditingField, isControlKey } from '$lib/utils/shortcuts';
   import { hasOpenModal } from '$lib/utils/modalDialog';
   import { viewOnly, beforeLook } from '$lib/stores/viewOnly';
@@ -51,7 +50,6 @@
   import MoveToFloorMenu from './MoveToFloorMenu.svelte';
   import { getWallTextureCanvas, getFloorTextureCanvas, setTextureLoadCallback } from '$lib/utils/textureGenerator';
   import { projectSettings, formatLength, formatArea } from '$lib/stores/settings';
-  import { drawnWallStatedLength } from '$lib/utils/wallClearSpan';
   import { keepsPlanView } from '$lib/utils/floorViewKeeping';
   import type { ProjectSettings } from '$lib/stores/settings';
   import { angleSnapWithin, resizeFurnitureFromHandle, snap as _snap, type CanvasState } from '$lib/utils/canvasInteraction';
@@ -69,12 +67,13 @@
   import type { DimensionLine, Editor2D, HandleType } from '$lib/utils/editor2d/context';
   import { findRoomAt, findColumnAt, findStairAt, findFurnitureAt, findDoorAt, findWindowAt, findWallAt, findRoomLabelAt, hitTestMeasurement, hitTestTextAnnotation, hitTestAnnotation, findHandleAt } from '$lib/utils/editor2d/hitTest';
   import * as drop from '$lib/utils/editor2d/dragDrop';
-  import { wallPointAt, wallTangentAt } from '$lib/utils/editor2d/wallPoints';
+  import { wallPointAt } from '$lib/utils/editor2d/wallPoints';
   import { snapFurnitureToWall, magneticSnap, applyTypedWallLength, snapWallEndPoint, typedWallLengthCm, closingWallOverlaps, findConnectedEndpoints, MAGNETIC_SNAP } from '$lib/utils/editor2d/snapping';
   import { openKeyboardContextMenu } from '$lib/utils/editor2d/contextMenu';
   import * as menu from '$lib/utils/editor2d/contextMenu';
   import { RULER_SIZE, drawGrid, drawRulers } from '$lib/utils/editor2d/drawRulers';
   import { drawKeyCursor, NUDGE_KEEPS_OUT, keyCursorKey, keyCursorFollow } from '$lib/utils/editor2d/keyCursor';
+  import { drawAlignmentGuides, drawFurniturePreview, drawPlacementPreview, drawWallInProgress, drawMeasurement, drawAnnotationPreview } from '$lib/utils/editor2d/drawPreviews';
 
   let canvas: HTMLCanvasElement;
   let ctx: CanvasRenderingContext2D;
@@ -515,213 +514,6 @@
   // Track wall snap during placement preview
   let placementWallSnap: { position: Point; rotation: number; wallId: string } | null = $state(null);
 
-  function drawFurniturePreview() {
-    if (!currentPlacingId) return;
-    const cat = getCatalogItem(currentPlacingId);
-    if (!cat) return;
-
-    const wallSnap = snapFurnitureToWall(ed, mousePos, cat);
-    placementWallSnap = wallSnap;
-
-    const pos = wallSnap ? wallSnap.position : mousePos;
-    const rot = wallSnap ? wallSnap.rotation : currentPlacingRotation;
-
-    const s = worldToScreen(pos.x, pos.y);
-    const w = cat.width * zoom;
-    const d = cat.depth * zoom;
-    const angle = (rot * Math.PI) / 180;
-
-    if (wallSnap && currentFloor) {
-      const snapWall = currentFloor.walls.find(wl => wl.id === wallSnap.wallId);
-      if (snapWall) {
-        const ws = worldToScreen(snapWall.start.x, snapWall.start.y);
-        const we = worldToScreen(snapWall.end.x, snapWall.end.y);
-        ctx.strokeStyle = '#3b82f6';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([6, 3]);
-        ctx.beginPath();
-        ctx.moveTo(ws.x, ws.y);
-        ctx.lineTo(we.x, we.y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-    }
-
-    ctx.save();
-    ctx.translate(s.x, s.y);
-    ctx.rotate(angle);
-    ctx.globalAlpha = 0.5;
-    drawFurnitureIcon(ctx, currentPlacingId, w, d, palette.legible(cat.color), palette.legible(cat.color), palette.paper);
-    ctx.globalAlpha = 1;
-    ctx.restore();
-  }
-
-  function drawPlacementPreview() {
-    if (!placementPreview || !currentFloor) return;
-    const wall = currentFloor.walls.find(w => w.id === placementPreview!.wallId);
-    if (!wall) return;
-    const t = placementPreview.position;
-    const wpt = wallPointAt(wall, t);
-    const s = worldToScreen(wpt.x, wpt.y);
-    const tan = wallTangentAt(wall, t);
-    const ux = tan.x, uy = tan.y;
-    const nx = -uy, ny = ux;
-    const isDoor = placementPreview.type === 'door';
-    const doorWidths: Record<string, number> = {
-      single: 90, double: 150, sliding: 180, french: 150,
-      pocket: 90, bifold: 180, opening: 100, garage: 240,
-    };
-    const itemWidth = isDoor ? (doorWidths[currentDoorType] ?? 90) : 120;
-    const halfW = (itemWidth / 2) * zoom;
-    const thickness = Math.max(wall.thickness * zoom, 4);
-
-    ctx.save();
-    ctx.globalAlpha = 0.5;
-
-    ctx.fillStyle = palette.gap;
-    const gux = ux * halfW, guy = uy * halfW;
-    const gnx = nx * (thickness / 2 + 1), gny = ny * (thickness / 2 + 1);
-    ctx.beginPath();
-    ctx.moveTo(s.x - gux + gnx, s.y - guy + gny);
-    ctx.lineTo(s.x + gux + gnx, s.y + guy + gny);
-    ctx.lineTo(s.x + gux - gnx, s.y + guy - gny);
-    ctx.lineTo(s.x - gux - gnx, s.y - guy - gny);
-    ctx.closePath();
-    ctx.fill();
-
-    if (isDoor) {
-      // Openings and garage doors have no swing — show the gap and a panel line
-      const noSwing = currentDoorType === 'opening' || currentDoorType === 'garage';
-      if (!noSwing) {
-        const wallAngle = Math.atan2(uy, ux);
-        const r = itemWidth * zoom;
-        const hingeX = s.x - ux * halfW;
-        const hingeY = s.y - uy * halfW;
-        const startAngle = wallAngle + Math.PI;
-        const endAngle = startAngle + Math.PI / 2;
-        ctx.strokeStyle = '#3b82f6';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(hingeX, hingeY, r, Math.min(startAngle, endAngle), Math.max(startAngle, endAngle));
-        ctx.stroke();
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(hingeX, hingeY);
-        ctx.lineTo(hingeX + r * Math.cos(endAngle), hingeY + r * Math.sin(endAngle));
-        ctx.stroke();
-      } else if (currentDoorType === 'garage') {
-        ctx.strokeStyle = '#3b82f6';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(s.x - ux * halfW, s.y - uy * halfW);
-        ctx.lineTo(s.x + ux * halfW, s.y + uy * halfW);
-        ctx.stroke();
-      }
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = '#3b82f6';
-      const jamb = thickness / 2 + 2;
-      for (const sign of [-1, 1]) {
-        const jx = s.x + ux * halfW * sign;
-        const jy = s.y + uy * halfW * sign;
-        ctx.beginPath();
-        ctx.moveTo(jx + nx * jamb, jy + ny * jamb);
-        ctx.lineTo(jx - nx * jamb, jy - ny * jamb);
-        ctx.stroke();
-      }
-    } else {
-      ctx.strokeStyle = '#3b82f6';
-      ctx.lineWidth = 2;
-      for (const off of [-2, 0, 2]) {
-        const ox = nx * off, oy = ny * off;
-        ctx.beginPath();
-        ctx.moveTo(s.x - ux * halfW + ox, s.y - uy * halfW + oy);
-        ctx.lineTo(s.x + ux * halfW + ox, s.y + uy * halfW + oy);
-        ctx.stroke();
-      }
-    }
-
-    ctx.globalAlpha = 1;
-
-    ctx.font = 'bold 11px system-ui, sans-serif';
-    const text = translate(get(locale), isDoor ? 'canvasHints.placeDoor' : 'canvasHints.placeWindow');
-    const tm = ctx.measureText(text);
-    const tx = s.x, ty = s.y - thickness / 2 - 24;
-    const pw = tm.width + 12, ph = 20;
-    ctx.fillStyle = '#1e293b';
-    ctx.beginPath();
-    ctx.roundRect(tx - pw / 2, ty - ph / 2, pw, ph, 4);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(tx - 5, ty + ph / 2);
-    ctx.lineTo(tx + 5, ty + ph / 2);
-    ctx.lineTo(tx, ty + ph / 2 + 5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, tx, ty);
-
-    ctx.restore();
-
-    const ws = worldToScreen(wall.start.x, wall.start.y);
-    const we = worldToScreen(wall.end.x, wall.end.y);
-    ctx.strokeStyle = '#3b82f680';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 3]);
-    ctx.beginPath();
-    ctx.moveTo(ws.x, ws.y);
-    ctx.lineTo(we.x, we.y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  function drawAlignmentGuides(item: FurnitureItem) {
-    if (!currentFloor) return;
-    const threshold = 5;
-    for (const other of currentFloor.furniture) {
-      if (other.id === item.id) continue;
-      const s1 = worldToScreen(item.position.x, item.position.y);
-      const s2 = worldToScreen(other.position.x, other.position.y);
-      ctx.strokeStyle = '#ef4444';
-      ctx.lineWidth = 0.5;
-      ctx.setLineDash([4, 4]);
-      if (Math.abs(item.position.x - other.position.x) < threshold) {
-        ctx.beginPath(); ctx.moveTo(s1.x, 0); ctx.lineTo(s1.x, height); ctx.stroke();
-      }
-      if (Math.abs(item.position.y - other.position.y) < threshold) {
-        ctx.beginPath(); ctx.moveTo(0, s1.y); ctx.lineTo(width, s1.y); ctx.stroke();
-      }
-      ctx.setLineDash([]);
-    }
-  }
-
-  function drawMeasurement() {
-    if (!measureStart) return;
-    const end = measureEnd ?? mousePos;
-    const s = worldToScreen(measureStart.x, measureStart.y);
-    const e = worldToScreen(end.x, end.y);
-    ctx.strokeStyle = '#ef4444';
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([6, 3]);
-    ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(e.x, e.y); ctx.stroke();
-    ctx.setLineDash([]);
-
-    for (const p of [s, e]) {
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
-    }
-
-    const dist = Math.hypot(end.x - measureStart.x, end.y - measureStart.y);
-    const mx = (s.x + e.x) / 2;
-    const my = (s.y + e.y) / 2;
-    ctx.fillStyle = '#ef4444';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText(formatLength(dist, dimSettings.units), mx, my - 6);
-  }
-
   function drawPersistedMeasurements(floor: Floor) {
     _drawPersistedMeasurements(getCS(), floor, selectedMeasurementId, dimSettings);
   }
@@ -732,61 +524,6 @@
 
   function drawAnnotations(floor: Floor) {
     _drawAnnotations(getCS(), floor, selectedAnnotationId, dimSettings);
-  }
-
-  function drawAnnotationPreview() {
-    if (!annotationStart) return;
-    const end = mousePos;
-    const offset = 40;
-    const dx = end.x - annotationStart.x, dy = end.y - annotationStart.y;
-    const len = Math.hypot(dx, dy);
-    if (len < 1) return;
-
-    const ux = dx / len, uy = dy / len;
-    const nx = -uy, ny = ux;
-
-    const d1x = annotationStart.x + nx * offset, d1y = annotationStart.y + ny * offset;
-    const d2x = end.x + nx * offset, d2y = end.y + ny * offset;
-
-    const s1 = worldToScreen(annotationStart.x, annotationStart.y);
-    const s2 = worldToScreen(end.x, end.y);
-    const sd1 = worldToScreen(d1x, d1y);
-    const sd2 = worldToScreen(d2x, d2y);
-
-    const color = '#6366f180';
-
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 0.75;
-    ctx.beginPath();
-    ctx.moveTo(s1.x, s1.y);
-    ctx.lineTo(sd1.x, sd1.y);
-    ctx.moveTo(s2.x, s2.y);
-    ctx.lineTo(sd2.x, sd2.y);
-    ctx.stroke();
-
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(sd1.x, sd1.y);
-    ctx.lineTo(sd2.x, sd2.y);
-    ctx.stroke();
-
-    const dist = Math.hypot(end.x - annotationStart.x, end.y - annotationStart.y);
-    const dimMx = (sd1.x + sd2.x) / 2;
-    const dimMy = (sd1.y + sd2.y) / 2;
-    ctx.fillStyle = '#6366f1';
-    const fontSize = Math.max(10, 11 * zoom);
-    ctx.font = `${fontSize}px sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(formatLength(dist, dimSettings.units), dimMx, dimMy - 8);
-
-    for (const p of [s1, s2]) {
-      ctx.fillStyle = '#6366f1';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
-      ctx.fill();
-    }
   }
 
   function drawTextAnnotations(floor: Floor) {
@@ -805,21 +542,6 @@
   function drawRooms() {
     if (!currentFloor) return;
     _drawRooms(getCS(), currentFloor, shownRooms(), currentSelectedRoomId, showRoomLabels, showDimensions, dimSettings, roomPolygons);
-  }
-
-  function drawAngleGuides(start: Point) {
-    const s = worldToScreen(start.x, start.y);
-    ctx.strokeStyle = '#3b82f640';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([4, 4]);
-    const guideLen = 200;
-    const angles = [0, Math.PI / 4, Math.PI / 2, 3 * Math.PI / 4, Math.PI, -3 * Math.PI / 4, -Math.PI / 2, -Math.PI / 4];
-    for (const a of angles) {
-      ctx.beginPath(); ctx.moveTo(s.x, s.y);
-      ctx.lineTo(s.x + guideLen * Math.cos(a), s.y + guideLen * Math.sin(a));
-      ctx.stroke();
-    }
-    ctx.setLineDash([]);
   }
 
   /** Envelope wall ids for the ghost underlay, recomputed only when its geometry changes. */
@@ -984,7 +706,7 @@
     if (showFurniture) {
       for (const fi of byElevation(floor.furniture)) {
         const selected = isSelected(fi.id);
-        if (selected && draggingFurnitureId === fi.id) drawAlignmentGuides(fi);
+        if (selected && draggingFurnitureId === fi.id) drawAlignmentGuides(ed, fi);
         drawFurniture(fi, selected);
       }
     }
@@ -1056,12 +778,12 @@
     }
 
     // Furniture placement preview
-    if (currentPlacingId && currentTool === 'furniture') drawFurniturePreview();
+    if (currentPlacingId && currentTool === 'furniture') drawFurniturePreview(ed);
 
     // Door/window placement preview
-    if (placementPreview) drawPlacementPreview();
+    if (placementPreview) drawPlacementPreview(ed);
 
-    drawWallInProgress();
+    drawWallInProgress(ed);
 
     // Marquee selection rectangle
     if (marqueeStart && marqueeEnd) {
@@ -1085,11 +807,11 @@
     // Persisted measurements
     if (layerVis.measurements && floor) drawPersistedMeasurements(floor);
     // Active measurement
-    if (measureStart && measuring) drawMeasurement();
+    if (measureStart && measuring) drawMeasurement(ed);
     // Annotations
     if (layerVis.annotations && floor) drawAnnotations(floor);
     // Annotation preview
-    if (annotating && annotationStart) drawAnnotationPreview();
+    if (annotating && annotationStart) drawAnnotationPreview(ed);
     // Text annotations
     if (layerVis.textAnnotations && floor) drawTextAnnotations(floor);
     if (floor === currentFloor) drawNorthArrow(getCS(), northPlacement(), { selected: northSelected, showAngle: northDrag?.kind === 'rotate' && northDrag.started });
@@ -1319,142 +1041,6 @@
             ctx.fillText(d.label, mx, my);
           }
         }
-      }
-    }
-  }
-
-  function drawWallInProgress() {
-    // Wall in progress — draw close indicator at first point
-    if (wallSequenceFirst && wallStart && currentTool === 'wall' && (wallStart.x !== wallSequenceFirst.x || wallStart.y !== wallSequenceFirst.y)) {
-      const fp = worldToScreen(wallSequenceFirst.x, wallSequenceFirst.y);
-      const distToFirst = Math.hypot(mousePos.x - wallSequenceFirst.x, mousePos.y - wallSequenceFirst.y);
-      const isNear = distToFirst < 20;
-      ctx.beginPath();
-      ctx.arc(fp.x, fp.y, isNear ? 8 : 5, 0, Math.PI * 2);
-      ctx.strokeStyle = isNear ? '#3b82f6' : '#64748b';
-      ctx.lineWidth = isNear ? 2.5 : 1.5;
-      ctx.stroke();
-      if (isNear) {
-        ctx.fillStyle = 'rgba(34, 197, 94, 0.2)';
-        ctx.fill();
-      }
-    }
-    if (wallStart && currentTool === 'wall') {
-      drawAngleGuides(wallStart);
-      const endPt = applyTypedWallLength(ed, snapWallEndPoint(ed, mousePos));
-      const s = worldToScreen(wallStart.x, wallStart.y);
-      const e = worldToScreen(endPt.x, endPt.y);
-      const dx = e.x - s.x, dy = e.y - s.y;
-      const len = Math.hypot(dx, dy);
-      if (len > 1) {
-        const thickness = Math.max(20 * zoom, 4);
-        const nx = (-dy / len) * thickness / 2;
-        const ny = (dx / len) * thickness / 2;
-        ctx.fillStyle = '#3b82f620';
-        ctx.strokeStyle = '#3b82f6';
-        ctx.lineWidth = 1;
-        ctx.setLineDash([6, 4]);
-        ctx.beginPath();
-        ctx.moveTo(s.x + nx, s.y + ny); ctx.lineTo(e.x + nx, e.y + ny);
-        ctx.lineTo(e.x - nx, e.y - ny); ctx.lineTo(s.x - nx, s.y - ny);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      // Dimension label on the wall preview (pill style)
-      // The length the wall's dimension line will state once placed: the clear span in Edge to edge mode (#121).
-      const plen = drawnWallStatedLength(wallStart, endPt, currentFloor?.walls ?? [], dimSettings.wallMeasureMode);
-      const angle = Math.atan2(endPt.y - wallStart.y, endPt.x - wallStart.x) * 180 / Math.PI;
-      const displayAngle = ((angle % 360) + 360) % 360;
-      const dimMidX = (s.x + e.x) / 2;
-      const dimMidY = (s.y + e.y) / 2;
-      const typedActive = typedWallLengthCm(ed) !== null;
-      const dimText = typedActive
-        ? `${formatLength(plen, dimSettings.units)} ⏎`
-        : formatLength(plen, dimSettings.units);
-      const angleText = shiftDown ? `${Math.round(displayAngle)}° ⇧` : `${Math.round(displayAngle)}°`;
-
-      // Dimension pill (on the wall) — amber while an exact length is being typed
-      ctx.font = 'bold 11px system-ui, sans-serif';
-      const dimTW = ctx.measureText(dimText).width;
-      const dimPW = dimTW + 12;
-      const dimPH = 18;
-      ctx.fillStyle = typedActive ? '#b45309' : '#1e293b';
-      ctx.beginPath();
-      ctx.roundRect(dimMidX - dimPW / 2, dimMidY - dimPH / 2 - 12, dimPW, dimPH, dimPH / 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(dimText, dimMidX, dimMidY - 12);
-
-      // Angle indicator near cursor
-      const angleTW = ctx.measureText(angleText).width;
-      const anglePW = angleTW + 12;
-      const anglePH = 18;
-      const angleX = e.x + 20;
-      const angleY = e.y - 20;
-      ctx.fillStyle = shiftDown ? '#7c3aed' : '#3b82f6';
-      ctx.beginPath();
-      ctx.roundRect(angleX - anglePW / 2, angleY - anglePH / 2, anglePW, anglePH, anglePH / 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(angleText, angleX, angleY);
-
-      // Snap indicator — green ring when snapping to existing endpoint
-      if ((endPt as any).snappedToEndpoint) {
-        ctx.strokeStyle = '#22c55e';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(e.x, e.y, 8, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = '#22c55e40';
-        ctx.fill();
-      }
-
-      // Wall extension snap indicator — magenta ring + highlight target wall when snapping to wall segment
-      if ((endPt as any).snappedToWall && (endPt as any).snappedWallId && currentFloor) {
-        // Draw snap point indicator
-        ctx.strokeStyle = '#ec4899';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(e.x, e.y, 8, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = '#ec489940';
-        ctx.fill();
-        // Draw crosshair at snap point
-        ctx.strokeStyle = '#ec4899';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(e.x - 12, e.y); ctx.lineTo(e.x + 12, e.y);
-        ctx.moveTo(e.x, e.y - 12); ctx.lineTo(e.x, e.y + 12);
-        ctx.stroke();
-        // Highlight the target wall
-        const targetWall = currentFloor.walls.find(w => w.id === (endPt as any).snappedWallId);
-        if (targetWall) {
-          const tw1 = worldToScreen(targetWall.start.x, targetWall.start.y);
-          const tw2 = worldToScreen(targetWall.end.x, targetWall.end.y);
-          ctx.strokeStyle = '#ec4899';
-          ctx.lineWidth = 2;
-          ctx.setLineDash([6, 3]);
-          ctx.beginPath();
-          ctx.moveTo(tw1.x, tw1.y);
-          ctx.lineTo(tw2.x, tw2.y);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-        // "Extend to wall" tooltip
-        ctx.font = 'bold 10px system-ui, sans-serif';
-        const extText = translate(get(locale), 'canvasHints.snapWall');
-        const extTW = ctx.measureText(extText).width;
-        ctx.fillStyle = '#ec4899';
-        ctx.beginPath();
-        ctx.roundRect(e.x - extTW / 2 - 6, e.y + 14, extTW + 12, 16, 8);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(extText, e.x, e.y + 22);
       }
     }
   }
