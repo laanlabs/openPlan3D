@@ -6,7 +6,7 @@
 // used. A function that moved out of the component takes the context as its first parameter and
 // says `ed.zoom` where it used to say `zoom`; nothing else about it changed.
 import type { Writable } from 'svelte/store';
-import type { CustomEntourageDef, Door, Floor, FurnitureItem, Point, Room, Wall, Window as Win } from '$lib/models/types';
+import type { Annotation, CustomEntourageDef, Door, Floor, FurnitureItem, Measurement, Point, Room, Wall, Window as Win } from '$lib/models/types';
 import type { layerVisibility } from '$lib/stores/project';
 import type { ProjectSettings } from '$lib/stores/settings';
 import type { TranslationKey } from '$lib/i18n';
@@ -246,4 +246,14 @@ export interface Editor2D {
   snap(v: number): number;
   screenToWorld(sx: number, sy: number): Point;
   worldToScreen(wx: number, wy: number): { x: number; y: number };
+  zoomToFit(selectionOnly?: boolean): void;
+  trySplitWall(id: string, t: number): string | null;
+  clearAuxiliarySelection(): void;
+  selectAuxiliary(kind: 'guide' | 'measurement' | 'annotation' | 'text', id: string): void;
+  selectAllPlanElements(): void;
+  /** The one measurement or dimension that is selected on its own, if its layer is shown. */
+  selectedDimension(): { kind: 'measurement'; item: Measurement } | { kind: 'annotation'; item: Annotation } | null;
+  editDimensionLabel(id: string): void;
+  placeMeasurementPoint(point: Point): void;
+  pasteTarget(wallId?: string | null, point?: Point | null): { wallId: string | null; pointer: Point | null };
 }

@@ -8,14 +8,13 @@
   import { dimensionAnchor, dimensionOffsetAt, lineEndAt, lineToolbarAnchor, moveLineEnd, translateLine, type LineEnd } from '$lib/utils/dimensionEditing';
   import { furnitureCaption } from '$lib/i18n/furnitureNames';
   import { multiSelectionBounds } from '$lib/utils/multiSelectionBounds';
-  import { onMount, onDestroy, tick } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
   import { get } from 'svelte/store';
-  import { removeRoom, reorderFurniture } from '$lib/stores/project';
   import { selectionContentBounds } from '$lib/utils/selectionContentBounds';
   import { planContentBounds, hasPlanContent } from '$lib/utils/planContentBounds';
   import { createDrawScheduler } from '$lib/utils/drawScheduler';
   import { setNorthAngle, moveNorthArrow, setNorthArrowShown } from '$lib/stores/project';
-  import { activeFloor, selectedTool, selectedElementId, selectedElementIds, selectedRoomId, addWall, addDoor, addWindow, updateWall, moveWallEndpoint, moveWallGeometryDuringDrag, updateDoor, updateWindow, addFurniture, moveFurniture, transformFurnitureDuringDrag, rotateFurniture, rotateSelection, setFurnitureRotation, scaleFurniture, removeElement, placingFurnitureId, placingRotation, placingDoorType, placingWindowType, detectedRoomsStore, duplicateDoor, duplicateWindow, duplicateFurniture, duplicateSelection, pasteSelection, moveWallParallel, splitWall, wallSplitIntersectsOpening, snapEnabled, placingStair, addStair, moveStair, transformStairDuringDrag, updateStair, placingColumn, placingColumnShape, addColumn, moveColumn, updateColumn, calibrationMode, calibrationPoints, updateBackgroundImage, moveBackgroundImage, setBackgroundImage, canvasZoom, canvasMinimumZoom, canvasCamX, canvasCamY, panMode, showFurnitureStore, addGuide, moveGuide, removeGuide, beginUndoGroup, endUndoGroup, layerVisibility, updateRoom, addMeasurement, updateMeasurement, removeMeasurement, addAnnotation, removeAnnotation, updateAnnotation, addTextAnnotation, removeTextAnnotation, updateTextAnnotation, moveTextAnnotation, toggleFurnitureLock, toggleSelectionLock, createGroup, ungroupElements, findGroupForElement, placingEntourageId, addEntourageItem, moveEntourage, resizeEntourage, currentProject, elevationWallId, elevationPickMode, doorJoinMode, joinScanDoors, nudgeSelection, setOuterWallsLocked, type Tool } from '$lib/stores/project';
+  import { activeFloor, selectedTool, selectedElementId, selectedElementIds, selectedRoomId, addWall, addDoor, addWindow, updateWall, moveWallEndpoint, moveWallGeometryDuringDrag, updateDoor, updateWindow, addFurniture, moveFurniture, transformFurnitureDuringDrag, rotateFurniture, rotateSelection, setFurnitureRotation, removeElement, placingFurnitureId, placingRotation, placingDoorType, placingWindowType, detectedRoomsStore, duplicateDoor, duplicateWindow, duplicateSelection, pasteSelection, moveWallParallel, splitWall, wallSplitIntersectsOpening, snapEnabled, placingStair, addStair, moveStair, transformStairDuringDrag, updateStair, placingColumn, placingColumnShape, addColumn, moveColumn, updateColumn, calibrationMode, calibrationPoints, updateBackgroundImage, moveBackgroundImage, setBackgroundImage, canvasZoom, canvasMinimumZoom, canvasCamX, canvasCamY, panMode, showFurnitureStore, addGuide, moveGuide, removeGuide, beginUndoGroup, endUndoGroup, layerVisibility, updateRoom, addMeasurement, updateMeasurement, removeMeasurement, addAnnotation, removeAnnotation, updateAnnotation, addTextAnnotation, removeTextAnnotation, updateTextAnnotation, moveTextAnnotation, toggleSelectionLock, createGroup, ungroupElements, findGroupForElement, placingEntourageId, addEntourageItem, moveEntourage, resizeEntourage, currentProject, elevationWallId, elevationPickMode, doorJoinMode, joinScanDoors, nudgeSelection, type Tool } from '$lib/stores/project';
   import { northArrowSelected } from '$lib/stores/northArrow';
   import { drawNorthArrow, hitTestNorthArrow, northAngleToward, northArrowBounds, northArrowPlacement } from '$lib/utils/northArrow';
   import type { Point, Wall, Door, Window as Win, FurnitureItem, Stair, Column, GuideLine, Measurement, Annotation, TextAnnotation, CustomEntourageDef } from '$lib/models/types';
@@ -70,10 +69,12 @@
   import BackgroundFitBar from './BackgroundFitBar.svelte';
   import { positionOnWall, findEntourageAt } from '$lib/utils/hitTesting';
   import type { DimensionLine, Editor2D, HandleType } from '$lib/utils/editor2d/context';
-  import { findRoomAt, findColumnAt, findStairAt, findFurnitureAt, findDoorAt, findWindowAt, findWallAt, findRoomLabelAt, hitTestMeasurement, hitTestTextAnnotation, hitTestAnnotation, findHandleAt, auxiliaryAt } from '$lib/utils/editor2d/hitTest';
+  import { findRoomAt, findColumnAt, findStairAt, findFurnitureAt, findDoorAt, findWindowAt, findWallAt, findRoomLabelAt, hitTestMeasurement, hitTestTextAnnotation, hitTestAnnotation, findHandleAt } from '$lib/utils/editor2d/hitTest';
   import * as drop from '$lib/utils/editor2d/dragDrop';
   import { wallPointAt, wallTangentAt } from '$lib/utils/editor2d/wallPoints';
   import { snapFurnitureToWall, magneticSnap, applyTypedWallLength, snapWallEndPoint, typedWallLengthCm, closingWallOverlaps, findConnectedEndpoints, MAGNETIC_SNAP } from '$lib/utils/editor2d/snapping';
+  import { openKeyboardContextMenu } from '$lib/utils/editor2d/contextMenu';
+  import * as menu from '$lib/utils/editor2d/contextMenu';
 
   let canvas: HTMLCanvasElement;
   let ctx: CanvasRenderingContext2D;
@@ -3633,7 +3634,7 @@
     }
     if (!$viewOnly && e.target === canvas && (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) {
       e.preventDefault();
-      openKeyboardContextMenu();
+      openKeyboardContextMenu(ed);
       return;
     }
     // This listener is on window, so field keystrokes reach it too. Keep every
@@ -3885,301 +3886,6 @@
     markDirty();
   }
 
-  function openKeyboardContextMenu() {
-    const floor = currentFloor;
-    if (!floor) return;
-    ctxMenuTargetType = 'canvas';
-    ctxMenuTargetId = null;
-    ctxMenuFurniture = null;
-    ctxMenuWall = null;
-    ctxMenuRoom = null;
-    ctxMenuPoint = null;
-    let anchor: Point | null = null;
-    // Use the selected element, not whatever happens to be under the pointer.
-    if (currentSelectedIds.size <= 1) {
-      const id = currentSelectedId ?? [...currentSelectedIds][0];
-      const furniture = floor.furniture.find(item => item.id === id);
-      const wall = floor.walls.find(item => item.id === id);
-      const door = floor.doors.find(item => item.id === id);
-      const win = floor.windows.find(item => item.id === id);
-      const room = detectedRooms.find(item => item.id === currentSelectedRoomId);
-      const dimension = selectedDimension();
-      const note = floor.textAnnotations?.find(item => item.id === selectedTextAnnotationId);
-      if (dimension) {
-        ctxMenuTargetType = dimension.kind === 'annotation' ? 'dimension' : 'measurement'; ctxMenuTargetId = dimension.item.id;
-        anchor = dimension.kind === 'annotation' ? dimensionAnchor(dimension.item) : lineToolbarAnchor(dimension.item);
-      } else if (note) {
-        ctxMenuTargetType = 'note'; ctxMenuTargetId = note.id; anchor = { x: note.x, y: note.y };
-      } else if (furniture) {
-        ctxMenuTargetType = 'furniture'; ctxMenuTargetId = furniture.id;
-        ctxMenuFurniture = furniture; anchor = furniture.position;
-      } else if (wall) {
-        ctxMenuTargetType = 'wall'; ctxMenuTargetId = wall.id;
-        ctxMenuWall = wall; anchor = wallPointAt(wall, .5);
-      } else if (door || win) {
-        const opening = (door ?? win)!;
-        ctxMenuTargetType = door ? 'door' : 'window'; ctxMenuTargetId = opening.id;
-        const owner = floor.walls.find(item => item.id === opening.wallId);
-        if (owner) anchor = wallPointAt(owner, opening.position);
-      } else if (room) {
-        ctxMenuTargetType = 'room'; ctxMenuTargetId = room.id; ctxMenuRoom = room;
-        anchor = roomLabelPosition(room, roomPolygons.get(room.id) ?? [], roomHolePolygons.get(room.id));
-      }
-    }
-    const rect = canvas.getBoundingClientRect();
-    const point = anchor ? worldToScreen(anchor.x, anchor.y) : { x: rect.width / 2, y: rect.height / 2 };
-    ctxMenuX = rect.left + Math.max(8, Math.min(rect.width - 8, point.x));
-    ctxMenuY = rect.top + Math.max(8, Math.min(rect.height - 8, point.y));
-    ctxMenuVisible = true;
-  }
-
-  function onContextMenu(e: MouseEvent) {
-    e.preventDefault();
-    if ($viewOnly) return;
-
-    // Keep right-click measurement available alongside clicks and taps.
-    if (measuring) {
-      const rect = canvas.getBoundingClientRect();
-      placeMeasurementPoint(screenToWorld(e.clientX - rect.left, e.clientY - rect.top));
-      return;
-    }
-
-    // Show context menu
-    const rect = canvas.getBoundingClientRect();
-    const wp = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
-    ctxMenuPoint = wp;
-
-    // Measurements, notes and dimensions lie over rooms and walls; like a click, a right-click
-    // picks them first. Otherwise it would open the room's menu, whose only Delete is Delete Room.
-    const aux = auxiliaryAt(ed, wp);
-    if (aux && !(currentSelectedIds.size >= 2 && currentSelectedIds.has(aux.id))) {
-      selectAuxiliary(aux.kind, aux.id);
-      ctxMenuTargetType = aux.kind === 'text' ? 'note' : aux.kind === 'annotation' ? 'dimension' : 'measurement';
-      ctxMenuTargetId = aux.id;
-      ctxMenuFurniture = null;
-      ctxMenuWall = null;
-      ctxMenuRoom = null;
-      ctxMenuX = e.clientX;
-      ctxMenuY = e.clientY;
-      ctxMenuVisible = true;
-      return;
-    }
-
-    // Hit-test in priority order: furniture > door > window > wall > room > canvas
-    const fi = findFurnitureAt(ed, wp);
-    if (fi) {
-      selectedElementId.set(fi.id);
-      ctxMenuTargetType = 'furniture';
-      ctxMenuTargetId = fi.id;
-      ctxMenuFurniture = fi;
-      ctxMenuWall = null;
-      ctxMenuRoom = null;
-    } else {
-      const door = findDoorAt(ed, wp);
-      if (door) {
-        selectedElementId.set(door.id);
-        ctxMenuTargetType = 'door';
-        ctxMenuTargetId = door.id;
-        ctxMenuFurniture = null;
-        ctxMenuWall = null;
-        ctxMenuRoom = null;
-      } else {
-        const win = findWindowAt(ed, wp);
-        if (win) {
-          selectedElementId.set(win.id);
-          ctxMenuTargetType = 'window';
-          ctxMenuTargetId = win.id;
-          ctxMenuFurniture = null;
-          ctxMenuWall = null;
-          ctxMenuRoom = null;
-        } else {
-          const wall = findWallAt(ed, wp);
-          if (wall) {
-            selectedElementId.set(wall.id);
-            ctxMenuTargetType = 'wall';
-            ctxMenuTargetId = wall.id;
-            ctxMenuWall = wall;
-            ctxMenuFurniture = null;
-            ctxMenuRoom = null;
-          } else {
-            const room = findRoomLabelAt(ed, wp) ?? findRoomAt(ed, wp);
-            if (room) {
-              selectedRoomId.set(room.id);
-              ctxMenuTargetType = 'room';
-              ctxMenuTargetId = room.id;
-              ctxMenuRoom = room;
-              ctxMenuWall = null;
-              ctxMenuFurniture = null;
-            } else {
-              ctxMenuTargetType = 'canvas';
-              ctxMenuTargetId = null;
-              ctxMenuWall = null;
-              ctxMenuFurniture = null;
-              ctxMenuRoom = null;
-            }
-          }
-        }
-      }
-    }
-
-    ctxMenuX = e.clientX;
-    ctxMenuY = e.clientY;
-    ctxMenuVisible = true;
-  }
-
-  function handleContextMenuAction(action: string, _data?: any) {
-    if (!currentFloor) return;
-    const id = ctxMenuTargetId;
-
-    switch (action) {
-      // Furniture actions
-      case 'duplicate-furniture':
-        if (id) { const newId = duplicateFurniture(id); if (newId) selectedElementId.set(newId); }
-        break;
-      case 'rotate-furniture-90':
-        if (id) rotateFurniture(id, 90);
-        break;
-      case 'flip-horizontal':
-        if (id) {
-          const fi = currentFloor.furniture.find(f => f.id === id);
-          if (fi) scaleFurniture(id, { x: -(fi.scale?.x ?? 1), y: fi.scale?.y ?? 1 });
-        }
-        break;
-      case 'bring-to-front':
-        if (id) reorderFurniture(id, 'front');
-        break;
-      case 'send-to-back':
-        if (id) reorderFurniture(id, 'back');
-        break;
-
-      // Wall actions
-      case 'split-wall':
-        if (id) { const newId = trySplitWall(id, 0.5); if (newId) selectedElementId.set(null); }
-        break;
-      case 'toggle-curve':
-        if (id && ctxMenuWall) {
-          if (ctxMenuWall.curvePoint) {
-            updateWall(id, { curvePoint: undefined } as any);
-          } else {
-            const mx = (ctxMenuWall.start.x + ctxMenuWall.end.x) / 2;
-            const my = (ctxMenuWall.start.y + ctxMenuWall.end.y) / 2;
-            const dx = ctxMenuWall.end.x - ctxMenuWall.start.x;
-            const dy = ctxMenuWall.end.y - ctxMenuWall.start.y;
-            const len = Math.hypot(dx, dy) || 1;
-            updateWall(id, { curvePoint: { x: mx + (-dy / len) * 50, y: my + (dx / len) * 50 } });
-          }
-        }
-        break;
-
-      // Room actions
-      case 'reset-room-label':
-        if (ctxMenuRoom) {
-          updateRoom(ctxMenuRoom.id, { labelOffset: undefined });
-          detectedRoomsStore.update(rooms => rooms.map(room => room.id === ctxMenuRoom!.id ? { ...room, labelOffset: undefined } : room));
-        }
-        break;
-      case 'rename-room':
-        if (ctxMenuRoom) {
-          // Trigger inline rename via existing mechanism
-          const poly = (roomPolygons.get(ctxMenuRoom.id) ?? []);
-          const centroid = roomLabelPosition(ctxMenuRoom, poly, roomHolePolygons.get(ctxMenuRoom.id));
-          const sp = worldToScreen(centroid.x, centroid.y);
-          editingRoomId = ctxMenuRoom.id;
-          editingRoomName = ctxMenuRoom.name;
-          editingRoomPos = { x: sp.x, y: sp.y };
-        }
-        break;
-      case 'change-floor-texture':
-        if (ctxMenuRoom) {
-          const roomId = ctxMenuRoom.id;
-          selectedElementId.set(null);
-          selectedElementIds.set(new Set());
-          selectedRoomId.set(roomId);
-          void tick().then(() => {
-            if (!canvas.isConnected || get(selectedRoomId) !== roomId) return;
-            const materials = document.querySelector('[data-plan-properties]:not(.hidden) [data-room-floor-materials]');
-            const choice = materials?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')
-              ?? materials?.querySelector<HTMLButtonElement>('button');
-            choice?.focus();
-          });
-        }
-        break;
-      case 'delete-room':
-        if (ctxMenuRoom) {
-          removeRoom(ctxMenuRoom.id);
-          selectedRoomId.set(null);
-        }
-        break;
-
-      // Canvas actions
-      case 'paste':
-        pastePlanClipboard(pasteTarget(undefined, ctxMenuPoint));
-        break;
-      case 'paste-on-wall':
-        if (id) pastePlanClipboard(pasteTarget(id, ctxMenuPoint));
-        break;
-      case 'paste-properties':
-        pasteClipboardProperties(_data ?? []);
-        break;
-      case 'select-all':
-        selectAllPlanElements();
-        break;
-      case 'add-wall':
-        selectedTool.set('wall');
-        break;
-      case 'zoom-to-fit':
-        zoomToFit();
-        break;
-
-      // Lock/Unlock
-      case 'toggle-lock':
-        // Right-clicking one of several selected items locks them all, like Ctrl+L.
-        if (id && ctxMenuTargetType === 'wall') toggleSelectionLock(currentSelectedIds.has(id) ? currentSelectedIds : new Set([id]));
-        else if (id) toggleFurnitureLock(id);
-        break;
-      case 'lock-outer-walls': setOuterWallsLocked(true); break;
-      case 'unlock-outer-walls': setOuterWallsLocked(false); break;
-
-      // Group/Ungroup
-      case 'group':
-        if (currentFloor && currentSelectedIds.size >= 2) {
-          createGroup([...currentSelectedIds]);
-        }
-        break;
-      case 'ungroup':
-        if (currentFloor) {
-          const idsToUngroup = currentSelectedIds.size > 0 ? [...currentSelectedIds] : (id ? [id] : []);
-          if (idsToUngroup.length > 0) ungroupElements(idsToUngroup);
-        }
-        break;
-
-      // Door actions
-      case 'join-door':
-        if (id) doorJoinMode.set({ firstDoorId: id });
-        break;
-
-      // Shared actions
-      case 'delete':
-        if (id) { removeElement(id); selectedElementId.set(null); clearAuxiliarySelection(); }
-        break;
-      case 'edit-dimension-label':
-        if (id) editDimensionLabel(id);
-        break;
-      case 'properties':
-        if (id) {
-          selectedElementId.set(id);
-          void tick().then(() => {
-            if (!canvas.isConnected || get(selectedElementId) !== id) return;
-            const panel = document.querySelector('[data-plan-properties]:not(.hidden)');
-            panel?.querySelector<HTMLElement>(
-              'input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), button:not(:disabled)'
-            )?.focus();
-          });
-        }
-        break;
-    }
-  }
-
   // What the modules in src/lib/utils/editor2d/ see of this component (Editor2D in editor2d/context.ts).
   // Each property reads or writes the variable of the same name at the moment it is used, never a copy:
   // the modules always see the current state, and an effect that runs them still tracks what they read.
@@ -4356,7 +4062,7 @@
     get panMode() { return $panMode; },
     get t() { return $t; },
     // ── What the component still does itself ──
-    markDirty, getCS, snap, screenToWorld, worldToScreen,
+    markDirty, getCS, snap, screenToWorld, worldToScreen, zoomToFit, trySplitWall, clearAuxiliarySelection, selectAuxiliary, selectAllPlanElements, selectedDimension, editDimensionLabel, placeMeasurementPoint, pasteTarget,
   };
 
   // The handlers the markup, the window and onMount listen with: the moved functions, given the context.
@@ -4364,6 +4070,8 @@
   const onDragOver = (e: DragEvent) => drop.onDragOver(ed, e);
   const onDragLeave = (e: DragEvent) => drop.onDragLeave(ed, e);
   const onDrop = (e: DragEvent) => drop.onDrop(ed, e);
+  const onContextMenu = (e: MouseEvent) => menu.onContextMenu(ed, e);
+  const handleContextMenuAction = (action: string, data?: any) => menu.handleContextMenuAction(ed, action, data);
 
   let cursorStyle = $derived(
     spaceDown || isPanning || $panMode || ($viewOnly && !pickingElevation) || (shiftDown && currentTool === 'select') ? 'grab' :
