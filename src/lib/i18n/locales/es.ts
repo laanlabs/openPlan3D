@@ -358,6 +358,7 @@ export const es = {
   "areaSummary.noRooms": "Aún no hay habitaciones detectadas.",
   "areaSummary.drawWalls": "Dibuja paredes para crear habitaciones.",
   "areaSummary.title": "Resumen de superficies",
+  "areaSummary.short": "Superficies",
   "areaSummary.close": "Cerrar resumen de superficies",
   "areaSummary.uncategorized": "Sin categoría",
   "areaSummary.openingCounts": "{doors} P / {windows} V",

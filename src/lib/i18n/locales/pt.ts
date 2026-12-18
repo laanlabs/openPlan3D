@@ -358,6 +358,7 @@ export const pt = {
   "areaSummary.noRooms": "Nenhum cômodo detectado ainda.",
   "areaSummary.drawWalls": "Desenhe paredes para criar cômodos.",
   "areaSummary.title": "Resumo de áreas",
+  "areaSummary.short": "Áreas",
   "areaSummary.close": "Fechar resumo de áreas",
   "areaSummary.uncategorized": "Sem categoria",
   "areaSummary.openingCounts": "{doors}P / {windows}J",

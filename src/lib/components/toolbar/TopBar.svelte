@@ -22,6 +22,7 @@
   import { orderedFloors } from '$lib/utils/floors';
   import type { FloorPosition, FloorSeed } from '$lib/stores/project';
   import LookEditSwitch from './LookEditSwitch.svelte';
+  import BarWordButton from './BarWordButton.svelte';
   import BuildingSwitcher from './BuildingSwitcher.svelte';
   import { floorsOfBuilding } from '$lib/utils/buildings';
   import { buildingSwitcher } from '$lib/stores/buildings';
@@ -402,10 +403,11 @@
      (File menu, Save, versions, areas), Settings and Help, and the save state at the right end.
      The full row is used from 1280 px. Below 1600 px Plan and Elevation show icons only, and below
      1440 px so do Projects and File (names kept for tooltips and screen readers). Spacing is tighter
-     below 1600 px and on phones: fonts on Linux and Windows run wider than on a Mac, and the project
-     name is what gets squeezed. Labels never wrap: a
+     below 1680 px and on phones: fonts on Linux and Windows run wider than on a Mac, and the project
+     name is what gets squeezed. From 1280 to 1679 px the gaps are 2 px, as on a phone: that is the room
+     the words under Area Summary and Settings take in German, Spanish and French. Labels never wrap: a
      squeezed Japanese, Korean or Chinese label would otherwise break into two lines taller than the bar. -->
-<div data-testid="top-bar" class="h-12 bg-gradient-to-r from-slate-800 to-slate-700 flex items-center px-4 gap-1.5 xl:max-[1599px]:gap-1 max-xl:px-2 max-xl:gap-1 max-sm:px-1 max-sm:gap-0.5 shrink-0 shadow-sm whitespace-nowrap">
+<div data-testid="top-bar" class="h-12 bg-gradient-to-r from-slate-800 to-slate-700 flex items-center px-4 gap-1.5 xl:max-[1680px]:gap-0.5 max-xl:px-2 max-xl:gap-1 max-sm:px-1 max-sm:gap-0.5 shrink-0 shadow-sm whitespace-nowrap">
   <!-- Back to Projects (an embedded editor has no library: docs/embedding-v1.md) -->
   {#if !$embedUi.active}<a
     href={resolve('/')}
@@ -558,7 +560,7 @@
   {#if onToggleHistory}
     <button
       onclick={(event) => onToggleHistory?.(event.currentTarget)}
-      class="max-md:hidden -ml-1 max-xl:ml-0 px-0.5 py-1.5 rounded transition-colors {historyOpen ? 'text-white bg-white/20' : 'text-white/60 hover:text-white hover:bg-white/10'}"
+      class="max-md:hidden -ml-1 xl:max-[1680px]:-ml-0.5 max-xl:ml-0 px-0.5 py-1.5 rounded transition-colors {historyOpen ? 'text-white bg-white/20' : 'text-white/60 hover:text-white hover:bg-white/10'}"
       title={$t('undoHistory.title')}
       aria-label={$t('editorPanels.history')}
       aria-expanded={historyOpen}
@@ -606,7 +608,7 @@
   </button>
   <button
     onclick={toggleSnapStep}
-    class="-ml-1 min-w-11 px-1.5 py-1 text-center text-xs tabular-nums rounded transition-colors max-xl:hidden {$snapEnabled ? 'text-white/90 hover:text-white hover:bg-white/10' : 'text-white/40 hover:text-white/70 hover:bg-white/10'}"
+    class="-ml-1 xl:max-[1680px]:-ml-0.5 min-w-11 px-1.5 py-1 text-center text-xs tabular-nums rounded transition-colors max-xl:hidden {$snapEnabled ? 'text-white/90 hover:text-white hover:bg-white/10' : 'text-white/40 hover:text-white/70 hover:bg-white/10'}"
     title={snapControl.title}
     aria-label={snapControl.label}
     aria-pressed={snapControl.pressed}
@@ -800,24 +802,9 @@
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
   </button>
 
-  <!-- Area summary button -->
-  <button
-    onclick={() => areaOpen = true}
-    class="px-2 py-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors max-xl:hidden"
-    title={$t('areaSummary.title')}
-    aria-label={$t('areaSummary.title')}
-  >
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 3v18"/></svg>
-  </button>
-  <!-- Settings button -->
-  <button
-    onclick={() => settingsOpen = true}
-    class="px-2 py-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors max-xl:hidden"
-    title={$t('settings.title')}
-    aria-label={$t('settings.title')}
-  >
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-  </button>
+  <!-- Area summary and Settings say what they are in a word under the icon: a tablet has no hover (BarWordButton). -->
+  <BarWordButton name={$t('areaSummary.title')} word={$t('areaSummary.short')} onclick={() => areaOpen = true}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 3v18"/></svg></BarWordButton>
+  <BarWordButton name={$t('settings.title')} onclick={() => settingsOpen = true}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></BarWordButton>
   <!-- Help (?) beside Settings: keyboard shortcuts, with the link to the user guide -->
   {#if onHelp}
     <button

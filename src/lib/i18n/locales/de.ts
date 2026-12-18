@@ -358,6 +358,7 @@ export const de = {
   "areaSummary.noRooms": "Noch keine Räume erkannt.",
   "areaSummary.drawWalls": "Zeichnen Sie Wände, um Räume zu bilden.",
   "areaSummary.title": "Flächenübersicht",
+  "areaSummary.short": "Flächen",
   "areaSummary.close": "Flächenübersicht schließen",
   "areaSummary.uncategorized": "Ohne Kategorie",
   "areaSummary.openingCounts": "{doors} T / {windows} F",

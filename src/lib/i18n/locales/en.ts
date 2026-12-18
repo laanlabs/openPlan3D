@@ -358,6 +358,7 @@ export const en = {
   "areaSummary.noRooms": "No rooms detected yet.",
   "areaSummary.drawWalls": "Draw walls to create rooms.",
   "areaSummary.title": "Area Summary",
+  "areaSummary.short": "Area",
   "areaSummary.close": "Close area summary",
   "areaSummary.uncategorized": "Uncategorized",
   "areaSummary.openingCounts": "{doors}D / {windows}W",

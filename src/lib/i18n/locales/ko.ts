@@ -358,6 +358,7 @@ export const ko = {
   "areaSummary.noRooms": "아직 감지된 방이 없습니다.",
   "areaSummary.drawWalls": "벽을 그려 방을 만드세요.",
   "areaSummary.title": "면적 요약",
+  "areaSummary.short": "면적",
   "areaSummary.close": "면적 요약 닫기",
   "areaSummary.uncategorized": "미분류",
   "areaSummary.openingCounts": "문 {doors} / 창 {windows}",

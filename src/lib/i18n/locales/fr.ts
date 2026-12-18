@@ -358,6 +358,7 @@ export const fr = {
   "areaSummary.noRooms": "Aucune pièce détectée pour l’instant.",
   "areaSummary.drawWalls": "Dessinez des murs pour créer des pièces.",
   "areaSummary.title": "Récapitulatif des surfaces",
+  "areaSummary.short": "Surfaces",
   "areaSummary.close": "Fermer le récapitulatif des surfaces",
   "areaSummary.uncategorized": "Sans catégorie",
   "areaSummary.openingCounts": "{doors} P / {windows} F",

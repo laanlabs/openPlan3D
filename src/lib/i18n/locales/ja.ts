@@ -358,6 +358,7 @@ export const ja = {
   "areaSummary.noRooms": "まだ部屋が検出されていません。",
   "areaSummary.drawWalls": "壁を描くと部屋が作成されます。",
   "areaSummary.title": "面積の集計",
+  "areaSummary.short": "面積",
   "areaSummary.close": "面積の集計を閉じる",
   "areaSummary.uncategorized": "未分類",
   "areaSummary.openingCounts": "ドア{doors} / 窓{windows}",

@@ -358,6 +358,7 @@ export const zh = {
   "areaSummary.noRooms": "尚未检测到房间。",
   "areaSummary.drawWalls": "绘制墙体以围成房间。",
   "areaSummary.title": "面积汇总",
+  "areaSummary.short": "面积",
   "areaSummary.close": "关闭面积汇总",
   "areaSummary.uncategorized": "未分类",
   "areaSummary.openingCounts": "{doors}门/{windows}窗",
