@@ -339,6 +339,71 @@ Reported from a hallway tablet and a phone: looking around a plan moved a wall b
   notice.
 - **Existing specs changed:** `top-bar-tasks` lists the new control (English and German).
 
+## One place per fact, in plain words (#174, point 3) — December 17
+
+On branch `feat/174-plain-words`, not merged. The first part of the point, one room type, is live
+(#192). Reported in German on a 1280 px tablet and a laptop: the room colour only coloured the
+floor, heights were spread over several places, "Elevation" read like a height, the gear and the
+area summary were icons only, and it was not clear what Plan and Elevation are for.
+
+- **A wall colour for the room.** Room Properties has **Wall Color** (the plain wall colours, a
+  custom colour, **None**), stored as `rooms[].wallColor` (optional hex). In 3D it paints the
+  wall faces that look into the room; a wall side with a colour or texture of its own keeps it.
+  The room colour was not reused: it tints the room on the plan, often strongly, and would have
+  repainted the walls of existing projects. `src/lib/utils/roomWallColors.ts` looks up the room
+  a little beyond each wall face, stretch by stretch between the room-outline corners that lie
+  on the wall, so a wall between two rooms gets both colours and a wall along several rooms is
+  painted room by room. Only the two long faces of a wall piece are divided where the colour
+  changes (`createSlopedBoxGeometry` takes the cut positions), so a wall stays one mesh and
+  its outside shows no seam; a floor without a wall colour skips the lookup and builds the
+  same geometry as before. Web editor only, like `walls[].locked`: in project JSON and the package's `web.json`,
+  not in `plan.json` or the handoff file.
+- **Heights in one place.** Settings → Project → **Heights** replaces "Floor elevations". Each
+  floor is a group of three fields with a line of help each: **Floor level** (the file's
+  `elevation`; English, Portuguese, Spanish, Japanese and Korean no longer use the wall view's
+  word or a word for height), **Wall height** (the height all walls share, or "The walls of
+  this floor differ: 240–280 cm."; a value sets both ends of every wall of that floor in one
+  Undo step, `setFloorWallHeight`) and **Slab thickness**. A new wall takes the height most
+  level walls of its floor have, 280 cm without one (`src/lib/utils/floorHeights.ts`); no field
+  was added to the file for it. Wall Properties says under its height fields where all heights
+  are set.
+- **Words on Area Summary and Settings.** Both carry a word under their icon (10 px; "Area" and
+  "Settings", "Flächen" and "Einstellungen"), in every language from 1280 px. The word is part
+  of the button's name, so what is seen is what a screen reader says and voice control hears.
+  `BarWordButton.svelte` holds the markup; `TopBar.svelte` shrank by 13 lines.
+- **Where the room for the words comes from.** In German the two words need 47 px more than
+  the two icons did (Spanish 67, French 42), and at 1280 px the German bar had none to spare.
+  The gaps between the bar's controls are therefore 2 px instead of 4 px from 1280 to 1679 px,
+  as they already were on a phone; from 1680 px they are 6 px, as they were from 1600 px.
+  Measured here at 1280 px in German, the project name keeps 137 of the 142 px it needs (134
+  before the change); at 1440 px 141 (138 before); at 1600 px it is whole (about 119 before,
+  worked out from the width of the two buttons). With a
+  wide font standing in for the CI runners' (Verdana), the name box is never under 116 px at
+  the widths `top-bar-fit` checks (its limit is 48 px) and no control is cut off or overlaps.
+  With the building switcher in the bar (`buildings.spec.ts`, German, 1280 to 1920 px) the
+  name box is at least 107 px wide here and 90 px on the wide font; the tightest widths are
+  1280 and 1760 px.
+  One place got 2 px worse: Spanish at exactly 1440 px, where "Proyecto sin título" now ends
+  in an ellipsis on a Mac.
+- **What each setting is for.** Every setting in the Settings dialog has one line under it
+  (13 new lines; the wall-snap tooltip became a visible line). The lines belong to the control
+  (`aria-describedby`) and are not part of its name.
+- **Plan and Elevation.** Each says in one line what it is for, as a tip of the existing hint
+  mechanism under the switch: Elevation when a wall's elevation first opens, Plan when the user
+  first comes back. Closed by a change of view it is not counted as read; **Got it** or eight
+  seconds settle it. Not shown at page load or in Look.
+- **Existing specs changed:** the Heights fields are found by floor group and field name
+  (`editor`, `project-package`, `room-slabs`, `localization`), and the 3D floor caption reads
+  "floor level" (`editor`, `stacked-floors-style`).
+- **Open:** the plan and the Elevation view do not show the wall colour, nor do the other
+  floors of the stacked 3D view. A wall's own colour cannot be taken away in the interface, so
+  a wall that was coloured once stays out of its room's colour. Walls of a project that came
+  from an iPhone project package carry a grey of their own (`#8e8e93`) and are not painted.
+  The three Heights fields are in centimetres whatever the unit setting, as the two old ones
+  were. The room ceiling height in Item details is still a separate note for the iPhone app.
+  The new texts in the seven other languages were written with this change and await a
+  native-level review.
+
 ## Top bar by task, calmer feedback (#174, points 1 and 2) — December 7
 
 The owner said to merge it on December 8.

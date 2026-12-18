@@ -89,7 +89,9 @@ them as copies. **Restore a library backup** also takes a project from
   snap step beside it, **Toggle Furniture** and **Element List (L)**. *File:*
   the **File** menu (open, back up, print and export), **Save**, **Version
   History** and **Area Summary**, then **Settings** and **Keyboard Shortcuts**
-  (**?**). The save state is the grey text at the right end: "Saving…",
+  (**?**). Area Summary and Settings carry a word under their icon ("Area",
+  "Settings"), so they can be told apart on a tablet, where there is no
+  tooltip. The save state is the grey text at the right end: "Saving…",
   "Unsaved •" or "Saved ✓" with the time of the last save. It is not a
   button, and it turns to a warning colour ("Not saved") only when a save
   failed. Between 1280 and 1600 px wide some labels are shown as icons only;
@@ -128,7 +130,8 @@ them as copies. **Restore a library backup** also takes a project from
   where the guide says double-click.
 
 Short one-time tips appear the first time you draw a wall, place a door or
-furniture, open 3D or export ("Got it" dismisses them).
+furniture, open 3D or export, and the first time you open the Elevation view
+and come back to the Plan ("Got it" dismisses them).
 
 ### Look and Edit
 
@@ -275,6 +278,9 @@ Press **V** (Select) and click a wall. The **Wall Properties** panel shows:
   mean 1.2 or 1200: write `1.2` or `1200`.
 - **Thickness**, **Start Height** and **End Height** (a sloping wall has
   different heights; **Equalize** makes them the same), **Reverse direction**.
+  The two heights are "For this wall alone. Settings → Project → Heights sets
+  the height of all walls of a floor." A wall you draw starts as high as most
+  walls of its floor already are (280 cm on a floor without walls).
 - **Curved wall** (◆ On / ◇ Off).
 - **Interior** / **Exterior** tabs with a colour and a **Texture** (None, Red
   Brick, Exposed Brick, Stone, Wood Panel, Concrete Block, Subway Tile) for the
@@ -317,7 +323,14 @@ On the canvas, with a wall selected:
 
 ### Elevation view
 
-The **Plan** / **Elevation** switch in the top bar shows one wall face-on.
+The 2D editor has two views, chosen with the **Plan** / **Elevation** switch
+in the top bar. **Plan** is the floor from above: draw walls and place doors,
+windows and furniture here. **Elevation** is one wall seen from the front: set
+the heights of its doors and windows here. The first time you open the
+Elevation, and the first time you come back to the Plan, a short tip under the
+switch says so; it closes by itself after a few seconds, with **Got it**, or
+when you change the view.
+
 With a wall selected, **Elevation** opens that wall; otherwise it asks you to
 "Click a wall to view its elevation — Esc to cancel". In the elevation you can
 "Drag openings to move · drag windows up/down for sill · Esc for plan", and step
@@ -474,11 +487,22 @@ Bay 200×150cm).
     floor already has the walls (it was added with **Exterior walls** or **All
     walls**), copy the doors, windows and objects without the walls; pasting
     the walls too would put a second set on top of the first.
-- **Settings → Project → Floor elevations** sets each floor's "elevation (cm)"
-  ("Set each floor's height above ground for stacked 3D. Use negative values
-  for basements. Wall heights and other floors stay unchanged. Defaults are 300
-  cm apart.") and "slab thickness (cm)" ("Extends below the floor surface in
-  enclosed rooms.").
+- **Settings → Project → Heights** is the one place for the heights of a
+  floor. Each floor is listed with three fields, in centimetres:
+  - **Floor level**: "How high this floor's surface is above the ground: 0 for
+    the ground floor, negative for a basement." It decides where the floor
+    stands in the stacked 3D view and how far stairs climb. **Use default**
+    puts it back to 300 cm per storey.
+  - **Wall height**: "How high the walls of this floor are. A value entered
+    here applies to all of them." The field shows the height all walls share.
+    When they differ it is empty and a line says how ("The walls of this floor
+    differ: 240–280 cm."). Type a height and press Enter or leave the field:
+    every wall of that floor gets it at both ends, so sloped walls become
+    level, in one Undo step. A floor without walls has nothing to set ("This
+    floor has no walls yet."). A single wall can still be changed in its own
+    properties.
+  - **Slab thickness**: "How thick the floor under each room is. It reaches
+    down from the floor surface." **Use default** puts it back to 5 cm.
 - **Floor Below** under **Also show** in the **Element List** (**L**) shows the
   floor below as a ghost while you draw the floor above.
 - In 3D, **Show All Floors Stacked** / **Active Floor Only** switches between
@@ -515,7 +539,7 @@ below appears in it.
   top floor or below its lowest. **Remove current floor** needs a second floor
   in that building. **Floor Below**, and the levels a scan is added to with
   **Import RoomPlan**, stay inside the building too.
-- **Move to floor** and **Settings → Project → Floor elevations** list the
+- **Move to floor** and **Settings → Project → Heights** list the
   floors of every building, each with its building's name ("Garage · Ground
   Floor").
 - 3D shows the floor of the building you are looking at. **Show All Floors
@@ -888,7 +912,7 @@ it. **Settings → Appearance → Navigation → Swap the mouse buttons in 3D** 
 a left-drag pan and a right-drag orbit instead. Switching floors in 3D rebuilds the scene for that floor and fits the view
 to it; with **Keep the view when changing floors** (Settings → Appearance →
 Navigation) the camera stays where it is instead and, with all floors stacked,
-rises or falls by the difference in floor elevation, so you look at the same
+rises or falls by the difference in floor level, so you look at the same
 spot one storey up or down.
 
 The toolbar at the top right has:
@@ -976,16 +1000,27 @@ the browser and that no extension blocks WebGL; the 2D plan keeps working.
 
 ## 9. Settings
 
-The **Settings** dialog (gear icon in the top bar, or Settings in the More
-menu) has four tabs:
+The **Settings** dialog (the gear with the word **Settings** in the top bar,
+or Settings in the More menu) has four tabs. Every setting has one line under
+it that says what it is for.
 
-- **Project**: **Project Name**, **Description** (printed in the PDF title
-  block), **Floor elevations** (see section 5) and **North arrow** (see
+- **Project**: **Project Name** ("The name of this plan in your project list,
+  on printed sheets and in exported file names."), **Description** ("A note
+  about this plan. It is saved with the project and printed on the PDF under
+  the name."), **Heights** (floor level, wall height and slab thickness of
+  each floor; see [section 5](#5-floors)) and **North arrow** (see
   [section 7](#north-arrow)). These are saved with the project.
-- **Dimensions**: **Wall snapping**; **Metrics unit** — **m, cm** or
-  **ft, inch**; **Measure walls** — **Centerline** or **Edge to edge**; the
-  **Dimensions**, **External Dimensions**, **Internal Dimensions**, **Extension
-  Lines** and **Object Distance** switches; **Line Color**. These settings are
+- **Dimensions**: **Wall snapping** ("Furniture turns its back to a nearby
+  wall; a dragged stair stands flush against it."); **Metrics unit** — **m,
+  cm** or **ft, inch**; **Measure walls** — **Centerline** or **Edge to edge**
+  ("Whether a wall's length runs to the middle of the walls it meets
+  (Centerline) or only to their faces (Edge to edge)."); the switches
+  **Dimensions** (all measurements on the plan), **External Dimensions** ("The
+  length of each wall, on a line beside it."), **Internal Dimensions** ("The
+  width and depth of each room, under its name."), **Extension Lines** ("The
+  thin lines from the ends of a wall to its dimension line.") and **Object
+  Distance** ("The distances from the selected object to the walls and objects
+  around it."); **Line Color**. These settings are
   stored in the browser, not in the project, so they apply to every project
   you open in this browser and are not included in JSON files. **Measure
   walls** also decides the wall lengths printed by the PNG, SVG, DXF and PDF
@@ -1323,8 +1358,8 @@ file. Under the **Other planners** caption of the File menu:
 The file carries walls, doors, windows, furniture, room names and colours and
 floor names, in metres. It does not carry stairs, columns, dimension or text
 notes, measurements, guides, entourage, background images, wall colours and
-textures, Item details, **Open to floor below** or floor elevations and slab
-thicknesses (a plan that comes back through the file has a slab in every room
+textures, a room's **Wall Color**, Item details, **Open to floor below** or
+floor levels and slab thicknesses (a plan that comes back through the file has a slab in every room
 and floors 300 cm apart on 5 cm slabs). A curved wall travels as its straight
 chord, a sloping wall at its taller height, and door types other than single,
 double and sliding become the nearest of those. Anything a sibling planner
