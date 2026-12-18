@@ -6,7 +6,7 @@
 // used. A function that moved out of the component takes the context as its first parameter and
 // says `ed.zoom` where it used to say `zoom`; nothing else about it changed.
 import type { Writable } from 'svelte/store';
-import type { Annotation, CustomEntourageDef, Door, Floor, FurnitureItem, Measurement, Point, Room, Wall, Window as Win } from '$lib/models/types';
+import type { Annotation, CustomEntourageDef, Door, Floor, FurnitureItem, Measurement, Point, Room, Stair, Wall, Window as Win } from '$lib/models/types';
 import type { layerVisibility } from '$lib/stores/project';
 import type { ProjectSettings } from '$lib/stores/settings';
 import type { TranslationKey } from '$lib/i18n';
@@ -14,9 +14,11 @@ import type { CanvasState } from '$lib/utils/canvasInteraction';
 import type { CanvasPalette } from '$lib/utils/canvasPalette';
 import type { LineEnd } from '$lib/utils/dimensionEditing';
 import type { WallSpot } from '$lib/utils/keyboardCursor';
+import type { NorthArrowPlacement } from '$lib/utils/northArrow';
 import type { NudgeKey } from '$lib/utils/nudge';
 import type { OtherBuildingsUnderlay } from '$lib/utils/otherBuildingsPlan';
 import type { StairGrip } from '$lib/utils/stairHandles';
+import type { StairOpening } from '$lib/utils/stairOpenings';
 import type { SnapFace } from '$lib/utils/stairSnap';
 import type { WallGeometry } from '$lib/utils/wallTranslation';
 
@@ -247,6 +249,18 @@ export interface Editor2D {
   screenToWorld(sx: number, sy: number): Point;
   worldToScreen(wx: number, wy: number): { x: number; y: number };
   zoomToFit(selectionOnly?: boolean): void;
+  updateZoomControlsPosition(): void;
+  /** Detects the rooms again if the walls, the room data or the language changed. */
+  updateDetectedRooms(): void;
+  /** The rooms as labelled (areas between wall faces in edge-to-edge mode, stair openings left out). */
+  shownRooms(): Room[];
+  /** What stairs of other floors show on this one: openings they cut here, and Down stairs landing here. */
+  stairsOfOtherFloors(): { voids: StairOpening[]; arriving: Stair[] };
+  /** Envelope wall ids of the floor below, for its underlay. */
+  getFloorBelowOuterIds(floor: Floor): Set<string>;
+  getWorldBBox(): { minX: number; minY: number; maxX: number; maxY: number } | null;
+  getMultiSelectBBox(): { minX: number; minY: number; maxX: number; maxY: number } | null;
+  northPlacement(): NorthArrowPlacement | null;
   /** The canvas height left free by the properties sheet that covers its lower part on a phone. */
   visibleCanvasHeight(): number;
   onMouseDown(e: MouseEvent): void;
