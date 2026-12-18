@@ -30,7 +30,8 @@ test('Portuguese room properties retain names, geometry and material IDs', async
   await name.fill('Meu {name} ambiente'); await name.press('Tab');
   await panel.getByRole('combobox', { name: 'Categoria', exact: true }).selectOption('outdoor');
   await panel.getByRole('button', { name: 'Carvalho claro', exact: true }).click();
-  await panel.getByRole('button', { name: 'Verde sálvia', exact: true }).click();
+  // The room colour and the wall colour offer swatches with the same names; each set is a named group.
+  await panel.getByRole('group', { name: 'Cor do ambiente', exact: true }).getByRole('button', { name: 'Verde sálvia', exact: true }).click();
   await panel.getByRole('checkbox', { name: 'Aberto para o andar inferior', exact: true }).check();
   const edited = await exported();
   const room = edited.rooms.find((room: any) => room.id === original.rooms[0].id);

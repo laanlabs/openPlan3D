@@ -994,8 +994,8 @@
         {$t('roomProperties.opening')}
       </label>
       <p class="text-xs text-gray-500">{$t('roomProperties.openingHelp')}</p>
-      <div>
-        <span class="text-xs text-gray-500 mb-1.5 block">{$t(selectedRoom.floorTexture === 'none' ? 'roomProperties.colorAsFloor' : 'roomProperties.color')}</span>
+      <div role="group" aria-labelledby="room-color-label">
+        <span id="room-color-label" class="text-xs text-gray-500 mb-1.5 block">{$t(selectedRoom.floorTexture === 'none' ? 'roomProperties.colorAsFloor' : 'roomProperties.color')}</span>
         <div class="grid grid-cols-5 gap-1.5 mb-2">
           {#each roomColorPresets as preset}
             <button
