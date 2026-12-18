@@ -40,7 +40,9 @@ npm run test:browser -- tests/browser/<name>.spec.ts --project=chromium
   parameter that has to stay because callers pass it with `_`.
   Turning a rule off or down needs a one-line reason in the config. In `.svelte`
   files Oxlint reads the `<script>` blocks only, not the markup, and reports no unused variables
-  there; `npm run check` remains the check for components.
+  there; `npm run check` remains the check for components. Rules that need type information
+  (`oxlint --type-aware`) are off on purpose: they need a second package, and it does not check
+  `.svelte` files at all. Do not add it without asking.
 - CI fails on a high or critical `npm audit` advisory (`npm run audit:gate`). Do not add an
   exception to `tooling/audit-exceptions.json`; that is the maintainers' decision.
 

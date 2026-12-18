@@ -5,6 +5,11 @@
   // so a new finding is a new problem. No rule is set to "warn": a warning fails nothing and piles up.
   // In .svelte files Oxlint reads the <script> blocks only. It does not check the markup, and it
   // does not report unused variables there, because it cannot see what the markup uses.
+  // Rules that need type information (`oxlint --type-aware`, for example
+  // typescript/no-floating-promises) are not used. They need a second package with its own
+  // TypeScript 7 (oxlint-tsgolint or tsrs), and Oxlint never gives that package the .svelte
+  // files, so it would check modules and tests but no component. Tried on 2026-12-17 with
+  // Oxlint 1.97.0; the numbers are in NEXT.md under "Smaller files and a linter".
   "plugins": ["unicorn", "typescript", "oxc"],
   "categories": { "correctness": "error" },
   "rules": {
