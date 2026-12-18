@@ -75,6 +75,7 @@
   import { snapFurnitureToWall, magneticSnap, applyTypedWallLength, snapWallEndPoint, typedWallLengthCm, closingWallOverlaps, findConnectedEndpoints, MAGNETIC_SNAP } from '$lib/utils/editor2d/snapping';
   import { openKeyboardContextMenu } from '$lib/utils/editor2d/contextMenu';
   import * as menu from '$lib/utils/editor2d/contextMenu';
+  import { RULER_SIZE, drawGrid, drawRulers } from '$lib/utils/editor2d/drawRulers';
 
   let canvas: HTMLCanvasElement;
   let ctx: CanvasRenderingContext2D;
@@ -262,7 +263,6 @@
   let showStairs = $derived(layerVis.stairs);
   let showMinimap = $state(true);
   let minimapCanvas = $state<HTMLCanvasElement>();
-  const RULER_SIZE = 24;
 
   // These local display controls also change outside canvas pointer handlers.
   $effect(() => {
@@ -288,7 +288,6 @@
   // Other buildings on this level (utils/buildings.ts): a grey underlay that cannot be selected or edited.
   let otherBuildings: OtherBuildingsUnderlay = $state.raw(otherBuildingsUnderlay(null));
 
-  const GRID = 20;
   // Store subscriptions
   let currentFloor: Floor | null = $state(null);
   let currentSelectedId: string | null = $state(null);
@@ -464,39 +463,6 @@
       canvas.height = height;
     }
     markDirty();
-  }
-
-  function drawGrid() {
-    if (!ctx || !showGrid) return;
-    const step = (currentSnapToGrid ? currentGridSize : GRID) * zoom;
-    if (step < 4) return;
-
-    // Minor grid
-    ctx.strokeStyle = palette.gridMinor;
-    ctx.lineWidth = 0.5;
-    const offX = (width / 2 - camX * zoom) % step;
-    const offY = (height / 2 - camY * zoom) % step;
-    for (let x = offX; x < width; x += step) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
-    }
-    for (let y = offY; y < height; y += step) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
-    }
-
-    // Major grid (every 100cm / 1m)
-    const majorStep = 100 * zoom;
-    if (majorStep >= 20) {
-      ctx.strokeStyle = palette.gridMajor;
-      ctx.lineWidth = 0.8;
-      const mOffX = (width / 2 - camX * zoom) % majorStep;
-      const mOffY = (height / 2 - camY * zoom) % majorStep;
-      for (let x = mOffX; x < width; x += majorStep) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
-      }
-      for (let y = mOffY; y < height; y += majorStep) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
-      }
-    }
   }
 
 
@@ -933,208 +899,6 @@
     _drawColumn(getCS(), col, selected);
   }
 
-  function rulerLabel(worldCm: number, tickStep: number, isImperial: boolean): string {
-    if (isImperial) {
-      const inches = worldCm / 2.54;
-      const ft = inches / 12;
-      if (tickStep / 2.54 >= 12) {
-        // Show feet
-        return `${ft % 1 === 0 ? ft.toFixed(0) : ft.toFixed(1)}'`;
-      }
-      return `${Math.round(inches)}"`;
-    }
-    // Metric
-    if (tickStep >= 100) {
-      const m = worldCm / 100;
-      return `${worldCm % 100 === 0 ? m.toFixed(0) : m.toFixed(1)}m`;
-    }
-    return `${Math.round(worldCm)}`;
-  }
-
-  function drawRulers() {
-    if (!ctx || !showRulers) return;
-    const R = RULER_SIZE;
-    const fontSize = 9;
-    const isImperial = dimSettings.units === 'imperial';
-    ctx.save();
-
-    // Determine tick spacing based on zoom
-    // For imperial: use inch-friendly steps (in cm equivalents)
-    // For metric: use cm-friendly steps
-    let tickStep: number;
-    let minorDiv: number;
-    let minorStep: number;
-
-    if (isImperial) {
-      // Nice steps in inches, stored as cm: 1in, 2in, 6in, 1ft, 2ft, 5ft, 10ft, 20ft, 50ft, 100ft
-      const inchCm = 2.54;
-      const niceInchSteps = [1, 2, 6, 12, 24, 60, 120, 240, 600, 1200, 2400];
-      const niceStepsCm = niceInchSteps.map(i => i * inchCm);
-      tickStep = niceStepsCm[niceStepsCm.length - 1];
-      for (const s of niceStepsCm) {
-        if (s * zoom >= 40) { tickStep = s; break; }
-      }
-      const tickInches = tickStep / inchCm;
-      // Minor divisions: if >= 1ft, divide by 6 (every 2in); else divide by 2
-      minorDiv = tickInches >= 12 ? 6 : tickInches >= 6 ? 3 : 2;
-      minorStep = tickStep / minorDiv;
-    } else {
-      const niceSteps = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000];
-      tickStep = niceSteps[niceSteps.length - 1];
-      for (const s of niceSteps) {
-        if (s * zoom >= 40) { tickStep = s; break; }
-      }
-      minorDiv = tickStep >= 100 ? 5 : tickStep >= 10 ? 5 : 2;
-      minorStep = tickStep / minorDiv;
-    }
-
-    // Extend the largest preset at low fitted zooms, keeping tick counts bounded.
-    if (tickStep * zoom < 40) {
-      tickStep *= 10 ** Math.ceil(Math.log10(40 / (tickStep * zoom)));
-      minorStep = tickStep / minorDiv;
-    }
-
-    // --- Horizontal ruler (top) ---
-    ctx.fillStyle = palette.rulerFill;
-    ctx.fillRect(R, 0, width - R, R);
-    ctx.strokeStyle = palette.rulerLine;
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(R, R); ctx.lineTo(width, R); ctx.stroke();
-
-    // Ticks
-    const worldLeft = screenToWorld(R, 0).x;
-    const worldRight = screenToWorld(width, 0).x;
-    const startTick = Math.floor(worldLeft / minorStep) * minorStep;
-
-    ctx.fillStyle = palette.rulerText;
-    ctx.font = `${fontSize}px sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-
-    for (let wx = startTick; wx <= worldRight; wx += minorStep) {
-      const sx = worldToScreen(wx, 0).x;
-      if (sx < R) continue;
-      const isMajor = Math.abs(wx % tickStep) < 0.01;
-      const isMid = !isMajor && Math.abs(wx % (tickStep / 2)) < 0.01 && minorDiv >= 4;
-      const tickH = isMajor ? R * 0.7 : isMid ? R * 0.45 : R * 0.25;
-
-      // Highlight origin tick
-      const isOrigin = Math.abs(wx) < 0.01;
-      ctx.strokeStyle = isOrigin ? '#ef4444' : isMajor ? palette.rulerTick : palette.rulerLine;
-      ctx.lineWidth = isOrigin ? 1.5 : isMajor ? 1 : 0.5;
-      ctx.beginPath();
-      ctx.moveTo(sx, R);
-      ctx.lineTo(sx, R - tickH);
-      ctx.stroke();
-
-      if (isMajor) {
-        ctx.fillStyle = isOrigin ? '#ef4444' : palette.rulerText;
-        const label = isOrigin ? '0' : rulerLabel(wx, tickStep, isImperial);
-        ctx.fillText(label, sx, 2);
-        ctx.fillStyle = palette.rulerText;
-      }
-    }
-
-    // --- Vertical ruler (left) ---
-    ctx.fillStyle = palette.rulerFill;
-    ctx.fillRect(0, R, R, height - R);
-    ctx.strokeStyle = palette.rulerLine;
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(R, R); ctx.lineTo(R, height); ctx.stroke();
-
-    const worldTop = screenToWorld(0, R).y;
-    const worldBottom = screenToWorld(0, height).y;
-    const startTickY = Math.floor(worldTop / minorStep) * minorStep;
-
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'middle';
-
-    for (let wy = startTickY; wy <= worldBottom; wy += minorStep) {
-      const sy = worldToScreen(0, wy).y;
-      if (sy < R) continue;
-      const isMajor = Math.abs(wy % tickStep) < 0.01;
-      const isMid = !isMajor && Math.abs(wy % (tickStep / 2)) < 0.01 && minorDiv >= 4;
-      const tickH = isMajor ? R * 0.7 : isMid ? R * 0.45 : R * 0.25;
-
-      const isOrigin = Math.abs(wy) < 0.01;
-      ctx.strokeStyle = isOrigin ? '#ef4444' : isMajor ? palette.rulerTick : palette.rulerLine;
-      ctx.lineWidth = isOrigin ? 1.5 : isMajor ? 1 : 0.5;
-      ctx.beginPath();
-      ctx.moveTo(R, sy);
-      ctx.lineTo(R - tickH, sy);
-      ctx.stroke();
-
-      if (isMajor) {
-        const label = isOrigin ? '0' : rulerLabel(wy, tickStep, isImperial);
-        ctx.save();
-        ctx.translate(R - 3, sy);
-        ctx.rotate(-Math.PI / 2);
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'bottom';
-        ctx.fillStyle = isOrigin ? '#ef4444' : palette.rulerText;
-        ctx.font = `${fontSize}px sans-serif`;
-        ctx.fillText(label, 0, 0);
-        ctx.restore();
-      }
-    }
-
-    // Corner square with origin marker
-    ctx.fillStyle = palette.rulerCorner;
-    ctx.fillRect(0, 0, R, R);
-    ctx.strokeStyle = palette.rulerLine;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(0, 0, R, R);
-    // Origin crosshair in corner
-    ctx.strokeStyle = '#ef4444';
-    ctx.lineWidth = 1;
-    const cx = R / 2, cy = R / 2;
-    ctx.beginPath();
-    ctx.moveTo(cx - 4, cy); ctx.lineTo(cx + 4, cy);
-    ctx.moveTo(cx, cy - 4); ctx.lineTo(cx, cy + 4);
-    ctx.stroke();
-
-    // Mouse position indicators on rulers — thin line + triangle
-    const mScreen = worldToScreen(mousePos.x, mousePos.y);
-
-    // Horizontal: thin tracking line spanning ruler height
-    if (mScreen.x > R) {
-      ctx.strokeStyle = 'rgba(59,130,246,0.5)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(mScreen.x, 0);
-      ctx.lineTo(mScreen.x, R);
-      ctx.stroke();
-      // Triangle indicator
-      ctx.fillStyle = '#3b82f6';
-      ctx.beginPath();
-      ctx.moveTo(mScreen.x, R);
-      ctx.lineTo(mScreen.x - 3, R - 6);
-      ctx.lineTo(mScreen.x + 3, R - 6);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Vertical: thin tracking line spanning ruler width
-    if (mScreen.y > R) {
-      ctx.strokeStyle = 'rgba(59,130,246,0.5)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, mScreen.y);
-      ctx.lineTo(R, mScreen.y);
-      ctx.stroke();
-      // Triangle indicator
-      ctx.fillStyle = '#3b82f6';
-      ctx.beginPath();
-      ctx.moveTo(R, mScreen.y);
-      ctx.lineTo(R - 6, mScreen.y - 3);
-      ctx.lineTo(R - 6, mScreen.y + 3);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    ctx.restore();
-  }
-
   function drawBackgroundImage() {
     if (!bgImage || !currentFloor?.backgroundImage) return;
     const bg = currentFloor.backgroundImage;
@@ -1156,7 +920,7 @@
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, width, height);
-    drawGrid();
+    drawGrid(ed);
     if (layerVis.guides) drawGuides();
     drawBackgroundImage();
 
@@ -1734,7 +1498,7 @@
 
     // Rulers (drawn last, on top of everything)
     drawKeyCursor();
-    drawRulers();
+    drawRulers(ed);
 
     // Mini-map
     drawMinimap();
