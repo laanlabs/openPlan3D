@@ -51,7 +51,7 @@
     <!-- With several buildings every floor is listed with its building: "Garage · Ground Floor". -->
     {@const name = label(floor)}
     {@const walls = floorWallHeights(floor.walls)}
-    <fieldset class="m-0 min-w-0 space-y-1 border-0 p-0">
+    <fieldset class="m-0 min-w-0 space-y-1 border-0 p-0 [&+fieldset]:pt-2">
       <legend class="mb-1 p-0 text-sm font-medium text-gray-800 dark:text-gray-200">{name}</legend>
       <label class="block text-sm text-gray-700 dark:text-gray-300">
         {$t('floors.elevation')}
