@@ -40,13 +40,19 @@ npm run test:browser -- tests/browser/<name>.spec.ts --project=chromium
   there; `npm run check` remains the check for components.
 - CI fails on a high or critical `npm audit` advisory (`npm run audit:gate`). Do not add an
   exception to `tooling/audit-exceptions.json`; that is the maintainers' decision.
+- The 2D editor's state lives in `FloorPlanCanvas.svelte`. The modules in `src/lib/utils/editor2d/`
+  reach it through one object, `ed` (type `Editor2D`, `editor2d/context.ts`): a function there takes
+  `ed` first and reads `ed.zoom`, never a copy taken earlier. New state is declared in the component,
+  added to `Editor2D` (`readonly` unless a module assigns it) and to the `ed` object;
+  `tests/editor2d-context.test.ts` fails if the three disagree. Do not keep state in a module-level
+  `let` there: it would outlive the editor and be shared by the next one.
 
 ## Where things are
 
 | Area | Files |
 |---|---|
 | Plan data model | `src/lib/models/types.ts`; every change to it goes through `src/lib/stores/project.ts` |
-| 2D editor | `src/lib/components/editor/FloorPlanCanvas.svelte`, helpers in `src/lib/utils/` |
+| 2D editor | `src/lib/components/editor/FloorPlanCanvas.svelte` holds the state, the store subscriptions and the markup; drawing, hit tests, pointer, touch, keyboard, context menu and drop handling are in `src/lib/utils/editor2d/`; other helpers in `src/lib/utils/` |
 | 3D viewer | `src/lib/components/viewer3d/ThreeViewer.svelte`; scene builders in `src/lib/utils/viewer3d/` |
 | Sidebar and properties | `src/lib/components/sidebar/` |
 | Opening and validating files | `src/lib/utils/projectValidation.ts`, `roomplanImport.ts`, `projectPackageBridge.ts` |
