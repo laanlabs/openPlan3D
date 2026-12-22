@@ -93,7 +93,7 @@ test('an object from a set is placed, drawn with a preview picture and saved und
   // The preview is the drawn shape, not a colour swatch.
   await expect(belt.locator('img')).toHaveAttribute('src', /^data:image\/png/);
   await belt.click();
-  const canvas = page.getByLabel('Floor plan editing area', { exact: true });
+  const canvas = page.getByLabel('Floor plan editor canvas', { exact: true });
   await canvas.click({ position: { x: 420, y: 320 } });
   await page.keyboard.press('Escape');
   const saved = await exported(page);
@@ -104,4 +104,29 @@ test('an object from a set is placed, drawn with a preview picture and saved und
   // It is among the recent objects whatever set is shown, and My items lists it.
   await page.getByRole('radiogroup', { name: 'Object set', exact: true }).getByRole('radio', { name: 'General', exact: true }).click();
   await expect(page.locator('section[aria-labelledby="objects-recent"]').getByRole('button', { name: /^Belt Conveyor/ })).toHaveCount(1);
+});
+
+test('the 3D picker offers the same sets', async ({ page }) => {
+  await openObjects(page);
+  await page.getByRole('button', { name: '3D', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit Mode', exact: true }).click();
+  await page.getByRole('button', { name: 'Place Furniture', exact: true }).click();
+  const picker = page.locator('[data-furniture-picker]');
+  const sets = picker.getByRole('group', { name: 'Object set', exact: true });
+  await expect(sets.getByRole('button', { name: 'General', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(picker.getByRole('button', { name: 'Living Room', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(picker.getByRole('button', { name: /Sofa.*200×90/ })).toHaveCount(1);
+  await expect(picker.getByRole('button', { name: 'Machine Tools', exact: true })).toHaveCount(0);
+
+  await sets.getByRole('button', { name: 'Scientific', exact: true }).click();
+  await expect(picker.getByRole('button', { name: 'Living Room', exact: true })).toHaveCount(0);
+  await picker.getByRole('button', { name: 'Astronomy', exact: true }).click();
+  const dish = picker.getByRole('button', { name: /Radio Telescope Dish.*300×300/ });
+  await dish.click();
+  await expect(dish).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Click floor to place Radio Telescope Dish', { exact: false })).toBeVisible();
+
+  // The picker reopens where it was left.
+  await picker.getByRole('button', { name: 'Close furniture picker', exact: true }).click();
+  await expect(picker).toHaveCount(0);
 });
