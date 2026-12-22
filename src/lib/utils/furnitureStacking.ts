@@ -37,6 +37,12 @@ const NOT_A_SURFACE = new Set([...SEATING, ...BEDS, ...RUGS, 'curtain', 'sheer_c
   'tent', 'umbrella', 'pergola', 'gazebo', 'shed', 'greenhouse', 'greenhouse_small', 'arbor', 'trellis', 'string_lights',
   'car_sedan', 'car_suv', 'hedge_row', 'garage_door_single', 'garage_door_double']);
 
+/** Shop, workshop and lab equipment stands on the floor, except what its catalog entry marks as carried to a bench or a rack. */
+function staysOnFloor(catalogId: string): boolean {
+  const catalog = getCatalogItem(catalogId);
+  return STAYS_ON_FLOOR.has(catalogId) || (!!catalog?.set && !catalog.loose);
+}
+
 type Stackable = Pick<FurnitureItem, 'id' | 'catalogId' | 'customModelId' | 'position' | 'rotation' | 'scale' | 'width' | 'depth' | 'height' | 'elevation'>;
 
 /** Plan-only symbols and wall or ceiling items (default height above 0) take no part in stacking. */
@@ -51,11 +57,11 @@ function takesPart(item: Stackable): boolean {
 const isPlatform = (item: Stackable) => !item.customModelId && PLATFORMS.has(item.catalogId);
 /** Whether stacking can ever lift the item: onto a platform at least. */
 export const canRest = (item: Stackable) => takesPart(item) && !isPlatform(item);
-export const canHold = (item: Stackable) => takesPart(item) && (!!item.customModelId || !NOT_A_SURFACE.has(item.catalogId));
+export const canHold = (item: Stackable) => takesPart(item) && (!!item.customModelId || !(NOT_A_SURFACE.has(item.catalogId) || getCatalogItem(item.catalogId)?.noTop));
 /** Whether `item` may rest on `base`: anything that stands on the floor stands on a platform; a furniture top takes only loose items. */
 export function canRestOn(item: Stackable, base: Stackable): boolean {
   if (!canRest(item) || !canHold(base)) return false;
-  return isPlatform(base) || !!item.customModelId || !STAYS_ON_FLOOR.has(item.catalogId);
+  return isPlatform(base) || !!item.customModelId || !staysOnFloor(item.catalogId);
 }
 
 const area = (item: Stackable) => { const s = getFurnitureSize(item as FurnitureItem); return s.width * s.depth; };

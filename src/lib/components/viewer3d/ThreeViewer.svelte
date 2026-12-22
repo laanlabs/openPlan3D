@@ -2,7 +2,6 @@
   import { stairFloors } from '$lib/utils/stairFloors';
   import { t, locale, type TranslationKey } from '$lib/i18n';
   import { furnitureName } from '$lib/i18n/furnitureNames';
-  import { catalogCategoryLabels } from '$lib/i18n/catalogCategories';
   import { aiRenderLabels } from '$lib/i18n/aiRenderLabels';
   import { aiRenderMessage } from '$lib/i18n/aiRenderMessages';
   import { hasOpenModal } from '$lib/utils/modalDialog';
@@ -38,8 +37,7 @@
   import { WalkthroughMotion } from '$lib/utils/walkthroughMotion';
   import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
   import { PointerLockControls } from 'three/examples/jsm/controls/PointerLockControls.js';
-  import { getCatalogItem, furnitureCatalog, furnitureCategories } from '$lib/utils/furnitureCatalog';
-  import type { FurnitureDef } from '$lib/utils/furnitureCatalog';
+  import { getCatalogItem } from '$lib/utils/furnitureCatalog';
   import { createWallHighlight } from '$lib/utils/wallHighlight';
   import { applyWallXray } from '$lib/utils/wallXray';
   import { disposeModel } from '$lib/utils/furnitureModelResources';
@@ -55,6 +53,7 @@
   import EditOverlay, { type EditOverlayMode, type EditViewer } from './EditOverlay.svelte';
   import { pickedElement, type PickTag } from '$lib/utils/viewerPicking';
   import SavedViewsPanel from './SavedViewsPanel.svelte';
+  import FurniturePicker from './FurniturePicker.svelte';
   import RoofToggle from './RoofToggle.svelte'; import { buildPlotScene } from '$lib/utils/viewer3d/scenePlot';
   import type { SavedViewHost } from '$lib/utils/viewer3d/savedViewCamera';
 
@@ -471,7 +470,6 @@
   let furniturePlacementMode = $state(false);
   let furniturePickerOpen = $state(false);
   let selectedCatalogId = $state<string | null>(null);
-  let furniturePickerCategory = $state<string>('Living Room');
   let ghostGroup: THREE.Group | null = null;
   let floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0); // y=0 plane
   let ghostIntersection = new THREE.Vector3();
@@ -1743,35 +1741,7 @@
 
     <!-- Furniture Picker Panel -->
     {#if furniturePlacementMode && furniturePickerOpen}
-      <div class="absolute top-4 left-4 z-50 bg-black/85 text-white rounded-lg backdrop-blur-sm w-56 max-h-[70vh] flex flex-col overflow-hidden select-none">
-        <div class="p-2 border-b border-white/10 flex items-center justify-between">
-          <span class="font-semibold text-sm">{$t('viewerFurniture.title')}</span>
-          <button onclick={() => { furniturePickerOpen = false; }} aria-label={$t('viewerFurniture.close')} class="text-white/50 hover:text-white text-lg leading-none">&times;</button>
-        </div>
-        <!-- Category tabs -->
-        <div class="flex flex-wrap gap-1 p-2 border-b border-white/10">
-          {#each furnitureCategories.filter(c => c !== 'Electrical' && c !== 'Plumbing') as cat}
-            <button
-              onclick={() => { furniturePickerCategory = cat; }}
-              aria-pressed={furniturePickerCategory === cat}
-              class="px-2 py-0.5 rounded text-[10px] transition-colors {furniturePickerCategory === cat ? 'bg-green-600 text-white' : 'bg-white/10 hover:bg-white/20 text-white/70'}"
-            >{catalogCategoryLabels[cat] ? $t(catalogCategoryLabels[cat]) : cat}</button>
-          {/each}
-        </div>
-        <!-- Items -->
-        <div class="overflow-y-auto p-1 flex-1">
-          {#each furnitureCatalog.filter(f => f.category === furniturePickerCategory && !f.symbol) as item}
-            <button
-              onclick={() => { selectedCatalogId = item.id; removeGhostPreview(); }}
-              class="w-full text-left px-2 py-1.5 rounded text-xs flex items-center gap-2 transition-colors {selectedCatalogId === item.id ? 'bg-green-600/80 text-white' : 'hover:bg-white/10 text-white/80'}"
-            >
-              <span class="text-base">{item.icon}</span>
-              <span>{furnitureName(item.id, $locale)}</span>
-              <span class="ml-auto text-[10px] text-white/40">{item.width}×{item.depth}</span>
-            </button>
-          {/each}
-        </div>
-      </div>
+      <FurniturePicker selected={selectedCatalogId} onpick={(id) => { selectedCatalogId = id; removeGhostPreview(); }} onclose={() => { furniturePickerOpen = false; }} />
     {/if}
   {/if}
 

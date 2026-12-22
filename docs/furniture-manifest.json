@@ -2777,6 +2777,864 @@
       "dimensionStatus": "catalog-defaults-not-product-measurements",
       "webRepresentation": "2d-symbol",
       "model": null
+    },
+    {
+      "id": "checkout_lane",
+      "name": "Checkout Lane",
+      "category": "Counters & Kiosks",
+      "dimensionsCm": {
+        "width": 250,
+        "depth": 110,
+        "height": 90
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "self_checkout",
+      "name": "Self Checkout",
+      "category": "Counters & Kiosks",
+      "dimensionsCm": {
+        "width": 120,
+        "depth": 70,
+        "height": 150
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "ticket_kiosk",
+      "name": "Ticket Kiosk",
+      "category": "Counters & Kiosks",
+      "dimensionsCm": {
+        "width": 60,
+        "depth": 50,
+        "height": 160
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "reception_desk",
+      "name": "Reception Desk",
+      "category": "Counters & Kiosks",
+      "dimensionsCm": {
+        "width": 220,
+        "depth": 90,
+        "height": 110
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "gondola_shelving",
+      "name": "Gondola Shelving",
+      "category": "Racks & Displays",
+      "dimensionsCm": {
+        "width": 120,
+        "depth": 90,
+        "height": 160
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "glass_display_case",
+      "name": "Glass Display Case",
+      "category": "Racks & Displays",
+      "dimensionsCm": {
+        "width": 150,
+        "depth": 60,
+        "height": 100
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "garment_rack",
+      "name": "Garment Rack",
+      "category": "Racks & Displays",
+      "dimensionsCm": {
+        "width": 150,
+        "depth": 55,
+        "height": 160
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "refrigerated_display",
+      "name": "Refrigerated Display",
+      "category": "Racks & Displays",
+      "dimensionsCm": {
+        "width": 190,
+        "depth": 90,
+        "height": 200
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "pallet_rack",
+      "name": "Pallet Rack",
+      "category": "Racks & Displays",
+      "dimensionsCm": {
+        "width": 280,
+        "depth": 110,
+        "height": 400
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "server_rack",
+      "name": "Server Rack",
+      "category": "Racks & Displays",
+      "dimensionsCm": {
+        "width": 60,
+        "depth": 110,
+        "height": 200
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "open_frame_server_rack",
+      "name": "Open-Frame Server Rack",
+      "category": "Racks & Displays",
+      "dimensionsCm": {
+        "width": 55,
+        "depth": 80,
+        "height": 200
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "belt_conveyor",
+      "name": "Belt Conveyor",
+      "category": "Material Handling",
+      "dimensionsCm": {
+        "width": 300,
+        "depth": 70,
+        "height": 90
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "roller_conveyor",
+      "name": "Roller Conveyor",
+      "category": "Material Handling",
+      "dimensionsCm": {
+        "width": 300,
+        "depth": 70,
+        "height": 80
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "pallet_jack",
+      "name": "Pallet Jack",
+      "category": "Material Handling",
+      "dimensionsCm": {
+        "width": 55,
+        "depth": 155,
+        "height": 120
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "shipping_pallet",
+      "name": "Shipping Pallet",
+      "category": "Material Handling",
+      "dimensionsCm": {
+        "width": 120,
+        "depth": 80,
+        "height": 15
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "lift_table",
+      "name": "Lift Table",
+      "category": "Material Handling",
+      "dimensionsCm": {
+        "width": 130,
+        "depth": 80,
+        "height": 90
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "rolling_tool_cart",
+      "name": "Rolling Tool Cart",
+      "category": "Material Handling",
+      "dimensionsCm": {
+        "width": 85,
+        "depth": 50,
+        "height": 95
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "shopping_cart",
+      "name": "Shopping Cart",
+      "category": "Material Handling",
+      "dimensionsCm": {
+        "width": 60,
+        "depth": 100,
+        "height": 105
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "packing_station",
+      "name": "Packing Station",
+      "category": "Material Handling",
+      "dimensionsCm": {
+        "width": 180,
+        "depth": 80,
+        "height": 200
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "stainless_prep_table",
+      "name": "Stainless Prep Table",
+      "category": "Food Equipment",
+      "dimensionsCm": {
+        "width": 150,
+        "depth": 70,
+        "height": 90
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "six_burner_range",
+      "name": "Six-Burner Range",
+      "category": "Food Equipment",
+      "dimensionsCm": {
+        "width": 90,
+        "depth": 85,
+        "height": 95
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "deck_oven",
+      "name": "Deck Oven",
+      "category": "Food Equipment",
+      "dimensionsCm": {
+        "width": 130,
+        "depth": 100,
+        "height": 170
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "three_bay_sink",
+      "name": "Three-Bay Sink",
+      "category": "Food Equipment",
+      "dimensionsCm": {
+        "width": 190,
+        "depth": 70,
+        "height": 110
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "espresso_machine",
+      "name": "Espresso Machine",
+      "category": "Food Equipment",
+      "dimensionsCm": {
+        "width": 75,
+        "depth": 55,
+        "height": 50
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "cnc_mill",
+      "name": "CNC Mill",
+      "category": "Machine Tools",
+      "dimensionsCm": {
+        "width": 250,
+        "depth": 220,
+        "height": 260
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "metal_lathe",
+      "name": "Metal Lathe",
+      "category": "Machine Tools",
+      "dimensionsCm": {
+        "width": 220,
+        "depth": 90,
+        "height": 140
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "drill_press",
+      "name": "Drill Press",
+      "category": "Machine Tools",
+      "dimensionsCm": {
+        "width": 50,
+        "depth": 75,
+        "height": 170
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "table_saw",
+      "name": "Table Saw",
+      "category": "Machine Tools",
+      "dimensionsCm": {
+        "width": 160,
+        "depth": 110,
+        "height": 90
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "tool_table_drawers",
+      "name": "Tool Table with Drawers",
+      "category": "Tool Tables",
+      "dimensionsCm": {
+        "width": 180,
+        "depth": 75,
+        "height": 90
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "tool_table_side_cabinet",
+      "name": "Tool Table with Side Cabinet",
+      "category": "Tool Tables",
+      "dimensionsCm": {
+        "width": 180,
+        "depth": 75,
+        "height": 90
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "photocopier",
+      "name": "Photocopier",
+      "category": "Office Equipment",
+      "dimensionsCm": {
+        "width": 65,
+        "depth": 70,
+        "height": 115
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "wide_format_plotter",
+      "name": "Wide-Format Plotter",
+      "category": "Office Equipment",
+      "dimensionsCm": {
+        "width": 190,
+        "depth": 70,
+        "height": 115
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "waiting_seats",
+      "name": "Waiting Seats",
+      "category": "Office Equipment",
+      "dimensionsCm": {
+        "width": 180,
+        "depth": 65,
+        "height": 85
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "lab_bench",
+      "name": "Lab Bench",
+      "category": "Benches & Tables",
+      "dimensionsCm": {
+        "width": 180,
+        "depth": 75,
+        "height": 90
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "lab_island_shelves",
+      "name": "Lab Island with Shelves",
+      "category": "Benches & Tables",
+      "dimensionsCm": {
+        "width": 300,
+        "depth": 150,
+        "height": 180
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "optical_table",
+      "name": "Optical Table",
+      "category": "Benches & Tables",
+      "dimensionsCm": {
+        "width": 240,
+        "depth": 120,
+        "height": 80
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "electronics_workbench",
+      "name": "Electronics Workbench",
+      "category": "Benches & Tables",
+      "dimensionsCm": {
+        "width": 180,
+        "depth": 80,
+        "height": 90
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "esd_bench",
+      "name": "ESD Bench",
+      "category": "Benches & Tables",
+      "dimensionsCm": {
+        "width": 150,
+        "depth": 75,
+        "height": 90
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "esd_bench_shelves",
+      "name": "ESD Bench with Shelves",
+      "category": "Benches & Tables",
+      "dimensionsCm": {
+        "width": 150,
+        "depth": 75,
+        "height": 180
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "soldering_bench_shelves",
+      "name": "Soldering Bench with Shelves",
+      "category": "Benches & Tables",
+      "dimensionsCm": {
+        "width": 150,
+        "depth": 75,
+        "height": 180
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "granite_surface_plate",
+      "name": "Granite Surface Plate",
+      "category": "Benches & Tables",
+      "dimensionsCm": {
+        "width": 120,
+        "depth": 80,
+        "height": 95
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "vibration_table",
+      "name": "Vibration Table",
+      "category": "Benches & Tables",
+      "dimensionsCm": {
+        "width": 90,
+        "depth": 75,
+        "height": 80
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "lab_trolley",
+      "name": "Lab Trolley",
+      "category": "Lab Furnishings",
+      "dimensionsCm": {
+        "width": 80,
+        "depth": 50,
+        "height": 90
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "lab_stool",
+      "name": "Lab Stool",
+      "category": "Lab Furnishings",
+      "dimensionsCm": {
+        "width": 40,
+        "depth": 40,
+        "height": 65
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "dry_storage_cabinet",
+      "name": "Dry Storage Cabinet",
+      "category": "Lab Furnishings",
+      "dimensionsCm": {
+        "width": 90,
+        "depth": 60,
+        "height": 180
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "lab_sink",
+      "name": "Lab Sink",
+      "category": "Lab Furnishings",
+      "dimensionsCm": {
+        "width": 120,
+        "depth": 65,
+        "height": 90
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "instrument_rack",
+      "name": "Instrument Rack",
+      "category": "Lab Furnishings",
+      "dimensionsCm": {
+        "width": 60,
+        "depth": 80,
+        "height": 200
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "control_console",
+      "name": "Control Console",
+      "category": "Lab Furnishings",
+      "dimensionsCm": {
+        "width": 180,
+        "depth": 100,
+        "height": 120
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "microscope",
+      "name": "Microscope",
+      "category": "Optics",
+      "dimensionsCm": {
+        "width": 25,
+        "depth": 35,
+        "height": 40
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "optical_rail",
+      "name": "Optical Rail",
+      "category": "Optics",
+      "dimensionsCm": {
+        "width": 120,
+        "depth": 10,
+        "height": 10
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "laser_head",
+      "name": "Laser Head",
+      "category": "Optics",
+      "dimensionsCm": {
+        "width": 45,
+        "depth": 15,
+        "height": 15
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "optical_screen",
+      "name": "Optical Screen",
+      "category": "Optics",
+      "dimensionsCm": {
+        "width": 40,
+        "depth": 20,
+        "height": 50
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "spectrometer",
+      "name": "Spectrometer",
+      "category": "Optics",
+      "dimensionsCm": {
+        "width": 50,
+        "depth": 40,
+        "height": 25
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "oscilloscope",
+      "name": "Oscilloscope",
+      "category": "Instruments",
+      "dimensionsCm": {
+        "width": 38,
+        "depth": 18,
+        "height": 22
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "bench_power_supply",
+      "name": "Bench Power Supply",
+      "category": "Instruments",
+      "dimensionsCm": {
+        "width": 25,
+        "depth": 32,
+        "height": 16
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "soldering_station",
+      "name": "Soldering Station",
+      "category": "Instruments",
+      "dimensionsCm": {
+        "width": 28,
+        "depth": 20,
+        "height": 14
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "probe_station",
+      "name": "Probe Station",
+      "category": "Instruments",
+      "dimensionsCm": {
+        "width": 90,
+        "depth": 80,
+        "height": 70
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "precision_balance",
+      "name": "Precision Balance",
+      "category": "Instruments",
+      "dimensionsCm": {
+        "width": 22,
+        "depth": 35,
+        "height": 30
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "tensile_test_frame",
+      "name": "Tensile Test Frame",
+      "category": "Test Equipment",
+      "dimensionsCm": {
+        "width": 100,
+        "depth": 70,
+        "height": 220
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "environmental_test_chamber",
+      "name": "Environmental Test Chamber",
+      "category": "Test Equipment",
+      "dimensionsCm": {
+        "width": 110,
+        "depth": 140,
+        "height": 200
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "hardness_tester",
+      "name": "Hardness Tester",
+      "category": "Test Equipment",
+      "dimensionsCm": {
+        "width": 30,
+        "depth": 55,
+        "height": 80
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "reflecting_telescope",
+      "name": "Reflecting Telescope",
+      "category": "Astronomy",
+      "dimensionsCm": {
+        "width": 100,
+        "depth": 100,
+        "height": 170
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "refracting_telescope",
+      "name": "Refracting Telescope",
+      "category": "Astronomy",
+      "dimensionsCm": {
+        "width": 100,
+        "depth": 100,
+        "height": 160
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "radio_telescope_dish",
+      "name": "Radio Telescope Dish",
+      "category": "Astronomy",
+      "dimensionsCm": {
+        "width": 300,
+        "depth": 300,
+        "height": 350
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "telescope_pier",
+      "name": "Telescope Pier",
+      "category": "Astronomy",
+      "dimensionsCm": {
+        "width": 40,
+        "depth": 40,
+        "height": 110
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "all_sky_camera",
+      "name": "All-Sky Camera",
+      "category": "Astronomy",
+      "dimensionsCm": {
+        "width": 25,
+        "depth": 25,
+        "height": 30
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
     }
   ],
   "models": {

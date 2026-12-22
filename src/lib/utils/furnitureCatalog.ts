@@ -1,6 +1,7 @@
 import type { FurnitureItem } from '$lib/models/types';
-import { commercialCatalog } from './furnitureCatalogCommercial';
-import { scientificCatalog } from './furnitureCatalogScientific';
+// With the extension: tooling/catalog-manifest.mjs loads this file in plain Node.
+import { commercialCatalog } from './furnitureCatalogCommercial.ts';
+import { scientificCatalog } from './furnitureCatalogScientific.ts';
 import type { ObjectSetId } from './objectSets';
 
 export interface FurnitureDef {
