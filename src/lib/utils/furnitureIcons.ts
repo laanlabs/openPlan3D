@@ -4,6 +4,7 @@
  * where w = width*zoom, d = depth*zoom. Context is already translated & rotated.
  */
 import { figureIconDrawers } from './peopleFigures';
+import { setIconDrawers } from './setObjects/icons';
 type DrawFn = (ctx: CanvasRenderingContext2D, w: number, d: number, color: string) => void;
 
 // Opaque backing of symbol plates. White everywhere except the editor's dark canvas; set on every drawFurnitureIcon call.
@@ -1004,11 +1005,10 @@ export function drawFurnitureIcon(
   ctx.fillStyle = color + '60';
   ctx.strokeStyle = strokeColor;
   ctx.lineWidth = 1;
-  const drawer = iconDrawers[catalogId] ?? figureIconDrawers[catalogId];
+  const drawer: (typeof setIconDrawers)[string] | undefined = iconDrawers[catalogId] ?? figureIconDrawers[catalogId] ?? setIconDrawers[catalogId];
   if (drawer) {
-    drawer(ctx, w, d, color);
+    drawer(ctx, w, d, color, paper);
   } else {
-    // Fallback: simple rect
     roundRect(ctx, -w/2, -d/2, w, d, 2);
     ctx.fill();
     ctx.stroke();
