@@ -16,6 +16,7 @@ import { planOpening } from './planOpening';
 import { planWallOutlines } from './planWallOutline';
 import Drawing from 'dxf-writer';
 import { drawFurnitureDxf } from './furnitureDxf';
+import { wallLengthText } from './planExportMarks';
 import { wallDimensionLabel } from './wallDimensionLabel';
 import type { Project } from '$lib/models/types';
 import { getCatalogItem, getFurnitureSize } from '$lib/utils/furnitureCatalog';
@@ -121,8 +122,10 @@ export function exportDXF(project: Project, language: Locale = 'en', visibility:
     const { length: len, point: midpoint } = wallDimensionLabel(w, floor.walls, get(projectSettings).wallMeasureMode);
     const mx = midpoint.x;
     const my = -midpoint.y;
-    const angle = Math.atan2(-(w.end.y - w.start.y), w.end.x - w.start.x) * (180 / Math.PI);
-    d.drawText(mx, my, 5, angle, `${len} cm`, 'center', 'bottom');
+    let angle = Math.atan2(-(w.end.y - w.start.y), w.end.x - w.start.x) * (180 / Math.PI);
+    // Readable from below and from the right, whichever way the wall was drawn.
+    if (angle > 90) angle -= 180; else if (angle <= -90) angle += 180;
+    d.drawText(mx, my, 5, angle, wallLengthText(len, get(projectSettings).units), 'center', 'bottom');
   }
 
   for (const note of floor.annotations ?? []) {

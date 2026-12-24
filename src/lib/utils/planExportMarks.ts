@@ -1,3 +1,4 @@
+import { formatLength } from '$lib/stores/settings';
 import { pointInPolygon } from './hitTesting';
 import { wallDimensionLabel } from './wallDimensionLabel';
 import type { Floor, Point, Room, Wall } from '$lib/models/types';
@@ -14,6 +15,11 @@ export function exportRoomColor(room: Pick<Room, 'color'>, index: number): strin
 
 export interface WallLengthLabel { text: string; x: number; y: number; /** degrees, text reads along the wall */ angle: number }
 
+/** A wall length as the exports print it: whole centimetres, or feet and inches when the project uses imperial units. */
+export function wallLengthText(length: number, units: 'metric' | 'imperial'): string {
+  return units === 'imperial' ? formatLength(length, units) : `${length} cm`;
+}
+
 /** Distance from the wall face to the middle of the text. */
 const LABEL_GAP = 9;
 
@@ -22,9 +28,9 @@ const LABEL_GAP = 9;
  * wall has a room on one side only (door swings open into rooms), otherwise above or left of it.
  * Curved walls keep their own outside point and stay level.
  */
-export function wallLengthLabels(floor: Floor, walls: Wall[], mode: 'centerline' | 'edge', roomPolygons: Point[][]): WallLengthLabel[] {
+export function wallLengthLabels(floor: Floor, walls: Wall[], mode: 'centerline' | 'edge', roomPolygons: Point[][], units: 'metric' | 'imperial' = 'metric'): WallLengthLabel[] {
   return walls.map(wall => {
-    const { length, point } = wallDimensionLabel(wall, floor.walls, mode), text = `${length} cm`;
+    const { length, point } = wallDimensionLabel(wall, floor.walls, mode), text = wallLengthText(length, units);
     const dx = wall.end.x - wall.start.x, dy = wall.end.y - wall.start.y, run = Math.hypot(dx, dy);
     if (wall.curvePoint || !run) return { text, x: point.x, y: point.y, angle: 0 };
     // wallDimensionLabel lifts a straight wall's point 8 above the middle of the measured span.

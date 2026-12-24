@@ -117,3 +117,42 @@ it('writes the edge-mode SVG label at the clear-span midpoint of the wall', asyn
   expect(svg).toContain(`<text data-wall-length="" x="${Number(x1) + 196.25}" y="${Number(y1) - 16.5}"`);
   expect(svg).toContain('>393 cm</text>');
 });
+
+/** Text and rotation of every TEXT entity in a DXF. */
+function dxfTexts(dxf: string) {
+  const lines = dxf.split(/\r?\n/).map(line => line.trim()), texts: { text: string; rotation: number }[] = [];
+  lines.forEach((line, i) => {
+    if (line !== 'TEXT' || lines[i - 1] !== '0') return;
+    const codes = new Map<string, string>();
+    for (let j = i + 1; j < lines.length && lines[j] !== '0'; j += 2) codes.set(lines[j], lines[j + 1]);
+    texts.push({ text: codes.get('1') ?? '', rotation: Number(codes.get('50') ?? 0) });
+  });
+  return texts;
+}
+
+it('prints wall lengths in feet and inches in every export when the project uses imperial units', async () => {
+  projectSettings.update(s => ({ ...s, units: 'imperial', wallMeasureMode: 'centerline' }));
+  const project = roomProject(), feet = [`13'1"`, `13'1"`, `9'10"`, `9'10"`];
+  const lengths = (texts: string[]) => texts.filter(text => /^\d+'(\d+")?$/.test(text)).sort();
+  exportAsSVG(project);
+  const svg = await downloaded.at(-1)!.text();
+  expect([...svg.matchAll(/<text data-wall-length=""[^>]*>([^<]+)<\/text>/g)].map(m => m[1]).sort()).toEqual(feet);
+  for (const run of [() => exportAsPNG(canvas, project), () => exportPDF(project)]) {
+    canvasText.mockClear(); await run();
+    expect(lengths(canvasText.mock.calls.map(c => String(c[0])))).toEqual(feet);
+    expect(canvasLabels()).toEqual([]);
+  }
+  exportDXF(project);
+  expect(lengths(dxfTexts(await downloaded.at(-1)!.text()).map(t => t.text))).toEqual(feet);
+});
+
+it('keeps DXF wall lengths readable whichever way a wall was drawn', async () => {
+  projectSettings.update(s => ({ ...s, wallMeasureMode: 'centerline' }));
+  const project = roomProject(), floor = project.floors[0], [wall] = floor.walls;
+  const ends = [[100, 0], [100, 100], [0, 100], [-100, 100], [-100, 0], [-100, -100], [0, -100], [100, -100]];
+  floor.rooms = []; floor.doors = []; floor.windows = [];
+  floor.walls = ends.map(([x, y], i) => ({ ...wall, id: `w${i}`, start: { x: i * 1000, y: 0 }, end: { x: i * 1000 + x, y } }));
+  exportDXF(project);
+  const rotations = dxfTexts(await downloaded.at(-1)!.text()).filter(t => / cm$/.test(t.text)).map(t => t.rotation + 0);
+  expect(rotations).toEqual([0, -45, 90, 45, 0, -45, 90, 45]);
+});
