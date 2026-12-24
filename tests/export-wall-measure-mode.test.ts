@@ -113,6 +113,7 @@ it('writes the edge-mode SVG label at the clear-span midpoint of the wall', asyn
   exportAsSVG(project);
   const svg = await downloaded.at(-1)!.text();
   const [, x1, y1] = svg.match(/<line x1="(\S+)" y1="(\S+)" x2="\S+" y2="\S+" stroke="#333" stroke-width="15"/)!;
-  expect(svg).toContain(`<text x="${Number(x1) + 196.25}" y="${Number(y1) - 8}"`);
+  // Beside the wall since issue #196: half the 15 cm wall and a 9 cm gap above its centreline.
+  expect(svg).toContain(`<text data-wall-length="" x="${Number(x1) + 196.25}" y="${Number(y1) - 16.5}"`);
   expect(svg).toContain('>393 cm</text>');
 });
