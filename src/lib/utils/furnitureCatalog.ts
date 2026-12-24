@@ -1,4 +1,8 @@
 import type { FurnitureItem } from '$lib/models/types';
+// With the extension: tooling/catalog-manifest.mjs loads this file in plain Node.
+import { commercialCatalog } from './furnitureCatalogCommercial.ts';
+import { scientificCatalog } from './furnitureCatalogScientific.ts';
+import type { ObjectSetId } from './objectSets';
 
 export interface FurnitureDef {
   id: string;
@@ -12,9 +16,15 @@ export interface FurnitureDef {
   height: number;
   /** If set, this is a 2D-only architectural symbol (not rendered in 3D) */
   symbol?: boolean;
+  /** The set of objects it is offered in (objectSets.ts). Absent = General, the home catalog. */
+  set?: Exclude<ObjectSetId, 'general'>;
+  /** In a set: carried to a bench or a rack, so it may rest on one (furnitureStacking.ts). */
+  loose?: boolean;
+  /** In a set: nothing rests on it. */
+  noTop?: boolean;
 }
 
-export const furnitureCatalog: FurnitureDef[] = [
+const generalCatalog: FurnitureDef[] = [
   // Living Room
   { id: 'sofa', name: 'Sofa', category: 'Living Room', icon: '🛋️', color: '#a78bfa', width: 200, depth: 90, height: 80 },
   { id: 'loveseat', name: 'Loveseat', category: 'Living Room', icon: '🛋️', color: '#8b5cf6', width: 140, depth: 85, height: 80 },
@@ -256,15 +266,23 @@ export const furnitureCatalog: FurnitureDef[] = [
   { id: 'sym_gas_line', name: 'Gas Line', category: 'Plumbing', icon: '⛽', color: '#f59e0b', width: 15, depth: 15, height: 0, symbol: true },
 ];
 
+/** Everything that can be placed: the General (home) catalog, then the other sets. */
+export const furnitureCatalog: FurnitureDef[] = [...generalCatalog, ...commercialCatalog, ...scientificCatalog];
+
 // Import previews stay out of the placement catalog and need no model downloads.
 const importPreviews: FurnitureDef[] = [
   { id: 'imported_object', name: 'Unrecognized item', category: 'Imported', icon: '📦', color: '#94a3b8', width: 50, depth: 50, height: 50 },
   { id: 'stairs', name: 'Imported stairs', category: 'Imported', icon: '🪜', color: '#78716c', width: 90, depth: 300, height: 200 },
 ];
 
+const catalogById = new Map([...furnitureCatalog, ...importPreviews].map(item => [item.id, item]));
+
 export function getCatalogItem(id: string): FurnitureDef | undefined {
-  return furnitureCatalog.find(f => f.id === id) ?? importPreviews.find(f => f.id === id);
+  return catalogById.get(id);
 }
+
+/** Whether the object belongs to a set other than General; such objects are drawn by the app (setObjects/). */
+export const isSetObject = (id: string) => !!catalogById.get(id)?.set;
 
 /**
  * Effective footprint of a placed item in cm — per-item overrides applied over the

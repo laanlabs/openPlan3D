@@ -1,6 +1,8 @@
 import type { TranslationKey } from '$lib/i18n';
 import { entourageCatalog, type EntourageDef } from './entourageCatalog';
 import { furnitureCatalog, type FurnitureDef } from './furnitureCatalog';
+import type { ObjectSetId } from './objectSets';
+import { commercialKinds, commercialRooms, scientificKinds, scientificRooms } from './objectTaxonomySets';
 
 /**
  * How the Objects panel groups what can be placed. Presentation only: the ids are the existing
@@ -11,6 +13,9 @@ import { furnitureCatalog, type FurnitureDef } from './furnitureCatalog';
  * `objectRooms` answers "what goes in a …": every physical item has a room or outdoor area; the
  * 2D-only electrical, plumbing and entourage symbols and the people belong to no room and are found by kind.
  * tests/object-taxonomy.test.ts enforces this, so a new catalog item fails the build until it is placed.
+ *
+ * `objectKinds` and `objectRooms` are the General set. The other sets (objectSets.ts) have headings of their
+ * own in objectTaxonomySets.ts; `objectSetHeadings` holds them all, and the panel shows one set at a time.
  */
 export interface ObjectHeading {
   id: string;
@@ -88,6 +93,12 @@ export const objectRooms: readonly ObjectHeading[] = [
 
 export const objectHeadings: Record<ObjectGrouping, readonly ObjectHeading[]> = { kind: objectKinds, room: objectRooms };
 
+export const objectSetHeadings: Record<ObjectSetId, Record<ObjectGrouping, readonly ObjectHeading[]>> = {
+  general: objectHeadings,
+  commercial: { kind: commercialKinds, room: commercialRooms },
+  scientific: { kind: scientificKinds, room: scientificRooms },
+};
+
 const furnitureById = new Map(furnitureCatalog.map(item => [item.id, item]));
 const symbolsById = new Map(entourageCatalog.map(def => [def.id, def]));
 
@@ -101,11 +112,11 @@ export function headingSymbols(heading: ObjectHeading): EntourageDef[] {
 }
 
 const headingsByFurniture = new Map<string, ObjectHeading[]>();
-for (const heading of [...objectKinds, ...objectRooms]) for (const id of heading.furniture) {
+for (const heading of Object.values(objectSetHeadings).flatMap(set => [...set.kind, ...set.room])) for (const id of heading.furniture) {
   headingsByFurniture.set(id, [...headingsByFurniture.get(id) ?? [], heading]);
 }
 
-/** Every kind and room that lists the catalog item, so a search for a heading's name finds it. */
+/** Every kind and room that lists the catalog item, in any set, so a search for a heading's name finds it. */
 export function headingsOfFurniture(id: string): readonly ObjectHeading[] {
   return headingsByFurniture.get(id) ?? [];
 }

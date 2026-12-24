@@ -1,10 +1,14 @@
 <script module lang="ts">
+  import type { ObjectSetId } from '$lib/utils/objectSets';
   import type { ObjectGrouping } from '$lib/utils/objectTaxonomy';
 
   type View = ObjectGrouping | 'mine';
+  const noHeading = (): Record<ObjectGrouping, string | null> => ({ kind: null, room: null });
 
   // Shared by every mount, so the panel reopens where it was after a visit to the Build or Rooms tab.
-  const session = $state({ query: '', view: 'kind' as View, heading: { kind: null, room: null } as Record<ObjectGrouping, string | null> });
+  // Each set remembers its own type and room, so a search or a look at another set returns to them.
+  const session = $state({ query: '', view: 'kind' as View, set: 'general' as ObjectSetId,
+    heading: { general: noHeading(), commercial: noHeading(), scientific: noHeading() } as Record<ObjectSetId, Record<ObjectGrouping, string | null>> });
 </script>
 
 <script lang="ts">
@@ -22,7 +26,8 @@
   import { furnitureCatalog, type FurnitureDef } from '$lib/utils/furnitureCatalog';
   import { gridNeighbor, isGridKey } from '$lib/utils/gridNavigation';
   import { searchObjects, type SearchFields } from '$lib/utils/objectSearch';
-  import { headingFurniture, headingSymbols, headingsOfFurniture, objectHeadings } from '$lib/utils/objectTaxonomy';
+  import { objectSetIds, objectSetLabels } from '$lib/utils/objectSets';
+  import { headingFurniture, headingSymbols, headingsOfFurniture, objectSetHeadings } from '$lib/utils/objectTaxonomy';
   import CustomModelPanel from '../CustomModelPanel.svelte';
   import FurnitureThumbnail from '../FurnitureThumbnail.svelte';
   import ObjectCard from './ObjectCard.svelte';
@@ -49,8 +54,8 @@
   const customModels = $derived($currentProject?.customModels ?? []);
 
   const grouping = $derived(session.view === 'mine' ? null : session.view);
-  const headings = $derived(grouping ? objectHeadings[grouping] : []);
-  const heading = $derived(grouping ? session.heading[grouping] : null);
+  const headings = $derived(grouping ? objectSetHeadings[session.set][grouping] : []);
+  const heading = $derived(grouping ? session.heading[session.set][grouping] : null);
   const shownHeadings = $derived(heading ? headings.filter(entry => entry.id === heading) : headings);
 
   function place(item: FurnitureDef) {
@@ -150,6 +155,16 @@
     panel.addEventListener('keydown', onKeydown);
     return () => panel.removeEventListener('keydown', onKeydown);
   });
+
+  function onSetKeydown(e: KeyboardEvent, index: number) {
+    const count = objectSetIds.length;
+    const next = e.key === 'ArrowRight' ? (index + 1) % count : e.key === 'ArrowLeft' ? (index + count - 1) % count
+      : e.key === 'Home' ? 0 : e.key === 'End' ? count - 1 : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    session.set = objectSetIds[next];
+    document.getElementById(`objects-set-${objectSetIds[next]}`)?.focus();
+  }
 
   function onViewKeydown(e: KeyboardEvent, index: number) {
     const next = e.key === 'ArrowRight' ? (index + 1) % views.length : e.key === 'ArrowLeft' ? (index + views.length - 1) % views.length
@@ -256,6 +271,18 @@
       {/if}
     </div>
     {#if !results}
+      <!-- Which set of objects the two catalog views list. A search looks through every set. -->
+      <div role="radiogroup" aria-label={$t('objectSets.label')} class="flex gap-1 {session.view === 'mine' ? 'opacity-50' : ''}">
+        {#each objectSetIds as id, index (id)}
+          <button
+            type="button" role="radio" id="objects-set-{id}" aria-checked={session.set === id} tabindex={session.set === id ? 0 : -1}
+            class="flex-auto px-1 py-1 rounded-md border text-[11px] font-semibold leading-none whitespace-nowrap {session.set === id
+              ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-100'}"
+            onclick={() => { session.set = id; if (session.view === 'mine') session.view = 'kind'; }}
+            onkeydown={(e) => onSetKeydown(e, index)}
+          >{$t(objectSetLabels[id])}</button>
+        {/each}
+      </div>
       <div role="tablist" aria-label={$t('objectBrowse.views')} class="flex gap-0.5 rounded-lg bg-gray-200 p-0.5">
         {#each views as view, index (view.id)}
           <button
@@ -323,10 +350,10 @@
     <div id="objects-browse" role="tabpanel" aria-labelledby="objects-view-{session.view}" class="space-y-3">
       {#if grouping}
         <div role="group" aria-label={$t(grouping === 'kind' ? 'objectBrowse.filterKind' : 'objectBrowse.filterRoom')} class="flex flex-wrap gap-1">
-          <button type="button" class={chip(!heading)} aria-pressed={!heading} onclick={() => session.heading[grouping] = null}>{$t('objectControls.all')}</button>
+          <button type="button" class={chip(!heading)} aria-pressed={!heading} onclick={() => session.heading[session.set][grouping] = null}>{$t('objectControls.all')}</button>
           {#each headings as entry (entry.id)}
             <button type="button" class={chip(heading === entry.id)} aria-pressed={heading === entry.id}
-              onclick={() => session.heading[grouping] = heading === entry.id ? null : entry.id}>{$t(entry.label)}</button>
+              onclick={() => session.heading[session.set][grouping] = heading === entry.id ? null : entry.id}>{$t(entry.label)}</button>
           {/each}
         </div>
 

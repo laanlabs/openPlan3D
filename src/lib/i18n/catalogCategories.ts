@@ -22,7 +22,20 @@ export const catalogCategoryLabels: Record<string, TranslationKey> = {
   "Outdoor Lighting": "catalogCategories.outdoorLighting",
   "Paths & Lawns": "catalogCategories.pathsLawns",
   "Pool & Spa": "catalogCategories.poolSpa",
-  "People": "catalogCategories.people"
+  "People": "catalogCategories.people",
+  "Counters & Kiosks": "catalogCategories.countersKiosks",
+  "Racks & Displays": "catalogCategories.racksDisplays",
+  "Material Handling": "catalogCategories.materialHandling",
+  "Food Equipment": "catalogCategories.foodEquipment",
+  "Machine Tools": "catalogCategories.machineTools",
+  "Tool Tables": "catalogCategories.toolTables",
+  "Office Equipment": "catalogCategories.officeEquipment",
+  "Benches & Tables": "catalogCategories.benchesTables",
+  "Lab Furnishings": "catalogCategories.labFurnishings",
+  "Optics": "catalogCategories.optics",
+  "Instruments": "catalogCategories.instruments",
+  "Test Equipment": "catalogCategories.testEquipment",
+  "Astronomy": "catalogCategories.astronomy"
 };
 
 export function normalizeCatalogSearch(value: string): string {
