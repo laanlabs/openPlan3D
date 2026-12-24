@@ -1,5 +1,6 @@
 {
   "sofa": "Canapé",
+  "sofa_l": "Canapé en L",
   "loveseat": "Canapé deux places",
   "chair": "Fauteuil",
   "coffee_table": "Table basse",
@@ -18,6 +19,7 @@
   "dishwasher": "Lave-vaisselle",
   "oven": "Four",
   "toilet": "WC",
+  "bidet": "Bidet",
   "bathtub": "Baignoire",
   "shower": "Douche",
   "sink_b": "Lavabo",

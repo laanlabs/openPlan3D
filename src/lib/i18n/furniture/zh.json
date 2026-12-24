@@ -1,5 +1,6 @@
 {
  "sofa": "沙发",
+ "sofa_l": "L形沙发",
  "loveseat": "双人沙发",
  "chair": "扶手椅",
  "coffee_table": "茶几",
@@ -18,6 +19,7 @@
  "dishwasher": "洗碗机",
  "oven": "烤箱",
  "toilet": "马桶",
+ "bidet": "坐浴盆",
  "bathtub": "浴缸",
  "shower": "淋浴",
  "sink_b": "洗手盆",

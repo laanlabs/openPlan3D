@@ -45,6 +45,9 @@ export function createFurnitureModel(catalogId: string, def: FurnitureDef): THRE
     case 'sofa':
       createSofa(group, w, d, h, color);
       break;
+    case 'sofa_l':
+      createLShapedSofa(group, w, d, h, color);
+      break;
     case 'loveseat':
       createLoveseat(group, w, d, h, color);
       break;
@@ -98,6 +101,9 @@ export function createFurnitureModel(catalogId: string, def: FurnitureDef): THRE
       break;
     case 'toilet':
       createToilet(group, w, d, h, color);
+      break;
+    case 'bidet':
+      createBidet(group, w, d, h, color);
       break;
     case 'bathtub':
       createBathtub(group, w, d, h, color);
@@ -336,6 +342,47 @@ function createSofa(group: THREE.Group, w: number, d: number, h: number, color: 
   const rightArm = new THREE.Mesh(armGeo, darkColor);
   rightArm.position.set(w * 0.425, h * 0.4, 0);
   group.add(rightArm);
+}
+
+function createLShapedSofa(group: THREE.Group, w: number, d: number, h: number, color: string): void {
+  const baseColor = createMaterial(color);
+  const darkColor = createMaterial(color, 0.7, 0.1);
+  darkColor.color.multiplyScalar(0.9);
+
+  // Local frame matches both the 2D symbol and the official Kenney loungeSofaCorner model:
+  // back along the north (-Z) and east (+X) edges, chaise extending south on the east side.
+  const seatD = Math.min(d * 0.55, w * 0.45);
+  const backT = Math.min(d * 0.16, seatD * 0.35);
+  const armT = Math.min(w * 0.09, seatD * 0.35);
+
+  // North seat run
+  const northSeat = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.42, seatD), baseColor);
+  northSeat.position.set(0, h * 0.21, -d / 2 + seatD / 2);
+  group.add(northSeat);
+
+  // East chaise run
+  const eastSeat = new THREE.Mesh(new THREE.BoxGeometry(seatD, h * 0.42, d - seatD), baseColor);
+  eastSeat.position.set(w / 2 - seatD / 2, h * 0.21, seatD / 2);
+  group.add(eastSeat);
+
+  // Backrest along the north edge
+  const northBack = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.7, backT), darkColor);
+  northBack.position.set(0, h * 0.55, -d / 2 + backT / 2);
+  group.add(northBack);
+
+  // Backrest along the east edge
+  const eastBack = new THREE.Mesh(new THREE.BoxGeometry(backT, h * 0.7, d), darkColor);
+  eastBack.position.set(w / 2 - backT / 2, h * 0.55, 0);
+  group.add(eastBack);
+
+  // Armrests close the west end of the north run and the south end of the chaise
+  const westArm = new THREE.Mesh(new THREE.BoxGeometry(armT, h * 0.68, seatD), darkColor);
+  westArm.position.set(-w / 2 + armT / 2, h * 0.34, -d / 2 + seatD / 2);
+  group.add(westArm);
+
+  const southArm = new THREE.Mesh(new THREE.BoxGeometry(seatD, h * 0.68, armT), darkColor);
+  southArm.position.set(w / 2 - seatD / 2, h * 0.34, d / 2 - armT / 2);
+  group.add(southArm);
 }
 
 function createLoveseat(group: THREE.Group, w: number, d: number, h: number, color: string): void {
@@ -721,6 +768,64 @@ function createToilet(group: THREE.Group, w: number, d: number, h: number, _colo
   seatMesh.rotation.x = -Math.PI / 2;
   group.add(seatMesh);
 }
+
+function createBidet(group: THREE.Group, w: number, d: number, h: number, _color: string): void {
+  const sx = w / 40, sy = h / 45, sz = d / 60;
+  // Same matte palette and flat-shaded low-poly look as the Kenney kit toilet.
+  const kitMaterial = (hex: string) => {
+    const material = createMaterial(hex, 1, 0);
+    material.flatShading = true;
+    return material;
+  };
+  const carpetWhite = kitMaterial('#fcffff');
+  const metalLight = kitMaterial('#f8fdfa');
+  const metalDark = kitMaterial('#96a7a7');
+  const defaultMat = kitMaterial('#ffffff');
+
+  const add = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => {
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(x * sx, y * sy, z * sz);
+    mesh.scale.set(sx, sy, sz);
+    group.add(mesh);
+  };
+  const addLathe = (profile: [number, number][], mat: THREE.Material) => {
+    const geo = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 8);
+    geo.scale(20, 1, 30);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.scale.set(sx, sy, sz);
+    group.add(mesh);
+  };
+
+  // Chunky faceted ceramic body with the basin recessed into it.
+  addLathe([
+    [0.00, 0.0], [0.55, 0.0], [0.60, 3.0], [0.50, 3.6], [0.50, 10.5], [0.72, 14.0],
+    [0.97, 17.5], [0.98, 20.0], [0.98, 34.5], [0.95, 38.0], [0.88, 39.0], [0.78, 39.0],
+    [0.78, 35.5], [0.70, 34.0], [0.40, 32.8], [0.00, 32.5],
+  ], carpetWhite);
+  // Thick rim slab, pure white like the kit's seat covers.
+  addLathe([
+    [1.00, 38.4], [1.00, 39.5], [0.96, 40.0], [0.82, 40.0], [0.78, 39.5], [0.78, 38.4], [1.00, 38.4],
+  ], defaultMat);
+
+  // Chunky low-segment tap on the back deck (back is -z).
+  add(new THREE.CylinderGeometry(1.9, 2.0, 0.7, 8), metalLight, 0, 40.35, -26.5);
+  add(new THREE.CylinderGeometry(1.25, 1.4, 3.2, 6), metalDark, 0, 42.3, -26.5);
+  add(new THREE.CylinderGeometry(1.5, 1.5, 0.5, 6), metalDark, 0, 44.15, -26.5);
+  const spout = new THREE.CylinderGeometry(0.65, 0.65, 6.4, 6);
+  spout.rotateX(Math.PI / 2);
+  add(spout, metalDark, 0, 42.7, -23.4);
+  add(new THREE.CylinderGeometry(0.85, 0.85, 1.2, 6), metalDark, 0, 41.9, -20.3);
+  const lever = new THREE.BoxGeometry(1.1, 0.6, 3.6);
+  lever.rotateY(0.22);
+  add(lever, metalDark, 0.25, 44.7, -26.2);
+
+  // Drain and overflow.
+  add(new THREE.CylinderGeometry(1.9, 1.9, 0.35, 8), metalDark, 0, 32.7, 8);
+  const overflow = new THREE.CylinderGeometry(0.8, 0.8, 0.3, 8);
+  overflow.rotateX(Math.PI / 2);
+  add(overflow, metalDark, 0, 37.4, -23.3);
+}
+
 
 function createBathtub(group: THREE.Group, w: number, d: number, h: number, _color: string): void {
   const tubColor = createMaterial('#f8fafc', 0.2, 0.1);

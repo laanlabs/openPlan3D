@@ -55,6 +55,36 @@ const drawSofa: DrawFn = (ctx, w, d, color) => {
   ctx.stroke();
 };
 
+const drawLShapeSofa: DrawFn = (ctx, w, d, color) => {
+  const seatD = Math.min(d * 0.55, w * 0.45);
+  const backD = Math.min(d * 0.12, seatD * 0.3);
+  // Back along north (top) and east (right), chaise running south on the right,
+  // matching the bundled Kenney loungeSofaCorner model.
+  ctx.fillStyle = color + '40';
+  roundRect(ctx, -w / 2, -d / 2, w, seatD, 2);
+  ctx.fill(); ctx.stroke();
+  roundRect(ctx, w / 2 - seatD, -d / 2 + seatD, seatD, d - seatD, 2);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = color + '90';
+  roundRect(ctx, -w / 2, -d / 2, w, backD, 2);
+  ctx.fill(); ctx.stroke();
+  roundRect(ctx, w / 2 - backD, -d / 2, backD, d, 2);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = color + '70';
+  roundRect(ctx, -w / 2, -d / 2 + backD, backD * 1.2, seatD - backD, 2);
+  ctx.fill(); ctx.stroke();
+  roundRect(ctx, w / 2 - seatD, d / 2 - backD * 1.2, seatD - backD, backD * 1.2, 2);
+  ctx.fill(); ctx.stroke();
+  // Seat cushion split lines
+  ctx.beginPath();
+  ctx.moveTo(w / 2 - seatD, -d / 2 + backD);
+  ctx.lineTo(w / 2 - seatD, -d / 2 + seatD);
+  ctx.lineTo(-w / 2 + backD * 1.2, -d / 2 + seatD);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 0.5;
+  ctx.stroke();
+};
+
 const drawLoveseat: DrawFn = (ctx, w, d, color) => {
   // Same as sofa but 2 cushions
   const armW = w * 0.14;
@@ -200,7 +230,30 @@ const drawToilet: DrawFn = (ctx, w, d) => {
   ctx.stroke();
 };
 
-const drawBathtub: DrawFn = (ctx, w, d) => {
+const drawBidet: DrawFn = (ctx, w, d, color) => {
+  // Rounded basin body (no tank, back deck along the north edge)
+  roundRect(ctx, -w / 2, -d / 2, w, d, Math.min(w, d) * 0.28);
+  ctx.fill(); ctx.stroke();
+  // Recessed oval basin toward the front
+  const bowlCy = -d / 2 + d * 0.58;
+  const bowlRx = w * 0.34;
+  const bowlRy = d * 0.32;
+  ctx.beginPath();
+  ctx.ellipse(0, bowlCy, bowlRx, bowlRy, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff90';
+  ctx.fill(); ctx.stroke();
+  // Tap on the back deck
+  ctx.fillStyle = '#64748b';
+  ctx.beginPath();
+  ctx.arc(0, -d / 2 + d * 0.16, Math.min(w, d) * 0.08, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  // Drain
+  ctx.beginPath();
+  ctx.arc(0, bowlCy + bowlRy * 0.4, Math.min(w, d) * 0.06, 0, Math.PI * 2);
+  ctx.stroke();
+};
+
+const drawBathtub: DrawFn = (ctx, w, d, color) => {
   // Outer
   roundRect(ctx, -w/2, -d/2, w, d, 6);
   ctx.fill(); ctx.stroke();
@@ -919,6 +972,7 @@ const iconDrawers: Record<string, DrawFn> = {
     ctx.stroke();
   },
   sofa: drawSofa,
+  sofa_l: drawLShapeSofa,
   loveseat: drawLoveseat,
   chair: drawChair,
   coffee_table: drawTable,
@@ -937,6 +991,7 @@ const iconDrawers: Record<string, DrawFn> = {
   dishwasher: drawDishwasher,
   oven: drawOven,
   toilet: drawToilet,
+  bidet: drawBidet,
   bathtub: drawBathtub,
   shower: drawShower,
   sink_b: drawSink,

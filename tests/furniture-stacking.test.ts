@@ -46,12 +46,13 @@ it('rests on the highest surface under the centre and adds the surface’s own h
 
 it('keeps seating, beds and rugs on the floor and never stacks on them', () => {
   const table = item('table', 'dining_table');
-  for (const id of ['dining_chair', 'office_chair', 'sofa', 'rug', 'round_rug']) {
+  for (const id of ['dining_chair', 'office_chair', 'sofa', 'sofa_l', 'rug', 'round_rug']) {
     expect(settleStacks([table], [table, item('x', id)]).size, id).toBe(0);
   }
   const rug = item('rug', 'rug'), sofa = item('sofa', 'sofa');
   expect(restingElevation(item('table', 'coffee_table'), [rug])).toBeNull();
   expect(restingElevation(item('lamp', 'table_lamp'), [sofa])).toBeNull();
+  expect(restingElevation(item('lamp', 'table_lamp'), [item('sectional', 'sofa_l')])).toBeNull();
   expect(restingElevation(item('lamp', 'table_lamp'), [item('bed', 'bed_queen')])).toBeNull();
 });
 
@@ -134,7 +135,7 @@ it('keeps fixtures and appliances on the floor inside a counter run or a scanned
   const counter = item('counter', 'counter', 100, 100, { width: 240 }); // 240 x 60, 85 high
   const cabinet = item('cabinet', 'storage', 100, 100, { width: 200, depth: 60, height: 90 });
   for (const base of [counter, cabinet]) {
-    for (const id of ['sink_k', 'sink_b', 'stove', 'oven', 'dishwasher', 'fridge', 'washer_dryer', 'toilet', 'counter', 'storage']) {
+    for (const id of ['sink_k', 'sink_b', 'stove', 'oven', 'dishwasher', 'fridge', 'washer_dryer', 'toilet', 'bidet', 'counter', 'storage']) {
       expect(settleStacks([base], [base, item('x', id, 110, 100, { width: 60, depth: 45 })]).size, `${id} on ${base.catalogId}`).toBe(0);
     }
     // Loose things still stand on them.

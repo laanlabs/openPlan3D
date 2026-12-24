@@ -244,6 +244,19 @@
       "model": "loungeDesignSofa"
     },
     {
+      "id": "sofa_l",
+      "name": "L-Shaped Sofa",
+      "category": "Living Room",
+      "dimensionsCm": {
+        "width": 240,
+        "depth": 160,
+        "height": 80
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "glb-with-procedural-fallback",
+      "model": "loungeSofaCorner"
+    },
+    {
       "id": "loveseat",
       "name": "Loveseat",
       "category": "Living Room",
@@ -476,6 +489,19 @@
       "dimensionStatus": "catalog-defaults-not-product-measurements",
       "webRepresentation": "glb-with-procedural-fallback",
       "model": "toilet"
+    },
+    {
+      "id": "bidet",
+      "name": "Bidet",
+      "category": "Bathroom",
+      "dimensionsCm": {
+        "width": 40,
+        "depth": 60,
+        "height": 45
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "glb-with-procedural-fallback",
+      "model": "bidet"
     },
     {
       "id": "bathtub",
@@ -3776,6 +3802,18 @@
       "sourcePack": "furniture-kit",
       "catalogIds": []
     },
+    "bidet": {
+      "path": "static/models/bidet.glb",
+      "bytes": 60368,
+      "sha256": "2eb5ca39ab2d24ab18897bfbf016a1b654ec04877d64a02f00e6caf6541030d2",
+      "embeddedGenerator": "THREE.GLTFExporter r182",
+      "embeddedCopyright": null,
+      "provenanceStatus": "unverified",
+      "sourcePack": null,
+      "catalogIds": [
+        "bidet"
+      ]
+    },
     "bookcaseClosed": {
       "path": "static/models/bookcaseClosed.glb",
       "bytes": 23132,
@@ -4517,7 +4555,9 @@
       "embeddedCopyright": null,
       "provenanceStatus": "official-archive-byte-match",
       "sourcePack": "furniture-kit",
-      "catalogIds": []
+      "catalogIds": [
+        "sofa_l"
+      ]
     },
     "loungeSofaLong": {
       "path": "static/models/loungeSofaLong.glb",

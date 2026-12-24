@@ -1,5 +1,6 @@
 {
   "sofa": "ソファ",
+  "sofa_l": "L字ソファ",
   "loveseat": "2人掛けソファ",
   "chair": "アームチェア",
   "coffee_table": "ローテーブル",
@@ -18,6 +19,7 @@
   "dishwasher": "食器洗い機",
   "oven": "オーブン",
   "toilet": "トイレ",
+  "bidet": "ビデ",
   "bathtub": "浴槽",
   "shower": "シャワー",
   "sink_b": "洗面台",

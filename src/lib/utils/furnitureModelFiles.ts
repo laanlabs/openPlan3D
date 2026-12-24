@@ -1,5 +1,6 @@
 const MODEL_FILES: Record<string, string> = {
   sofa: 'loungeDesignSofa',
+  sofa_l: 'loungeSofaCorner',
   loveseat: 'loungeDesignSofa',
   chair: 'loungeChair',
   coffee_table: 'tableCoffee',
@@ -22,6 +23,7 @@ const MODEL_FILES: Record<string, string> = {
   dishwasher: 'kitchenCabinetDrawer',
   oven: 'kitchenStoveElectric',
   toilet: 'toilet',
+  bidet: 'bidet',
   bathtub: 'bathtub',
   shower: 'shower',
   sink_b: 'bathroomSink',

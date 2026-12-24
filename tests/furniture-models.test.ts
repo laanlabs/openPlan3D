@@ -4,6 +4,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { existsSync } from 'node:fs';
 import { furnitureCatalog, getCatalogItem } from '$lib/utils/furnitureCatalog';
 import { getModelFile } from '$lib/utils/furnitureModelFiles';
+import { createFurnitureModel } from '$lib/utils/furnitureModels3d';
+import { disposeModel } from '$lib/utils/furnitureModelResources';
 
 beforeEach(() => vi.resetModules());
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -110,6 +112,22 @@ it('does not retry failed assets on every scene edit', async () => {
   const { createFurnitureModelWithGLB } = await import('$lib/utils/furnitureModelLoader');
   for (let i = 0; i < 3; i++) { const model = createFurnitureModelWithGLB('chair', getCatalogItem('chair')!); await settle(); expect(model.children).toHaveLength(1); }
   expect(load).toHaveBeenCalledTimes(1);
+});
+
+it('adds the L-shaped sofa and bidet with their models and bespoke procedural fallbacks', () => {
+  const cases = [
+    { id: 'sofa_l', model: 'loungeSofaCorner', size: [240, 160, 80] },
+    { id: 'bidet', model: 'bidet', size: [40, 60, 45] },
+  ] as const;
+  for (const { id, model, size } of cases) {
+    const item = getCatalogItem(id);
+    expect(item, id).toBeDefined();
+    expect([item!.width, item!.depth, item!.height], id).toEqual([...size]);
+    expect(getModelFile(id), id).toBe(model);
+    const fallback = createFurnitureModel(id, item!);
+    expect(fallback.children.length, id).toBeGreaterThan(1);
+    disposeModel(fallback);
+  }
 });
 
 it('uses existing shared catalog mappings and a procedural fireplace instead of a toaster', async () => {
