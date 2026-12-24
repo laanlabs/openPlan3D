@@ -13,7 +13,7 @@
   import { roomPresets, placePreset } from '$lib/utils/roomPresets';
   import { roomTemplates, placeRoomTemplate } from '$lib/utils/roomTemplates';
   import ObjectsPanel from './objects/ObjectsPanel.svelte';
-  import { createProjectFromRoomPlan, extractRoomJsonFromZip, importRoomPlanFloors, interchangeStateFromRoomPlan, roomPlanImportOptions, roomPlanStoryIndices, validateRoomPlan, ORTHO_VERSION } from '$lib/utils/roomplanImport';
+  import { DEFAULT_ROOMPLAN_OPTIONS, createProjectFromRoomPlan, extractRoomJsonFromZip, importRoomPlanFloors, interchangeStateFromRoomPlan, roomPlanImportOptions, roomPlanStoryIndices, validateRoomPlan, ORTHO_VERSION } from '$lib/utils/roomplanImport';
   import { addRoomPlanFloorToFloor, addRoomPlanFloorsToProject, currentProject, selectImportedElements } from '$lib/stores/project';
   import { orderedFloors } from '$lib/utils/floors';
   import { floorsOfBuilding } from '$lib/utils/buildings';
@@ -36,9 +36,9 @@
   let importFileName = $state('');
   // Raw, not deep state: the import structured-clones parts of the scan, and a reactive proxy cannot be cloned.
   let importJsonData: any = $state.raw(null);
-  let optStraighten = $state(true);
-  let optOrthogonal = $state(true);
-  let optMergeDistance = $state(15);
+  let optStraighten = $state(DEFAULT_ROOMPLAN_OPTIONS.straighten);
+  let optOrthogonal = $state(DEFAULT_ROOMPLAN_OPTIONS.orthogonal);
+  let optMergeDistance = $state(DEFAULT_ROOMPLAN_OPTIONS.mergeDistance);
   /** 'add' stitches the scan into the open plan (issue #103); 'new' opens it as its own project. */
   let importTarget = $state<'new' | 'add'>(isEmbedded() ? 'add' : 'new'); // embedded: the host's plan is the only one
   /** Floors in the capture: a single-storey scan goes onto the floor picked here, several go onto their matching levels. */
@@ -171,9 +171,9 @@
         }
         validateRoomPlan(jsonData);
         const options = roomPlanImportOptions(jsonData);
-        optStraighten = options.straighten ?? true;
-        optOrthogonal = options.orthogonal ?? true;
-        optMergeDistance = options.mergeDistance ?? 15;
+        optStraighten = options.straighten ?? DEFAULT_ROOMPLAN_OPTIONS.straighten;
+        optOrthogonal = options.orthogonal ?? DEFAULT_ROOMPLAN_OPTIONS.orthogonal;
+        optMergeDistance = options.mergeDistance ?? DEFAULT_ROOMPLAN_OPTIONS.mergeDistance;
         importJsonData = jsonData;
         importStoreyCount = roomPlanStoryIndices(jsonData).length;
         importFloorId = get(currentProject)?.activeFloorId ?? '';
@@ -190,7 +190,7 @@
     if (!importJsonData) return;
     const input = importJsonData;
     importError = null;
-    const options = { straighten: optStraighten, orthogonal: optOrthogonal, mergeDistance: optMergeDistance };
+    const options = { ...roomPlanImportOptions(input), straighten: optStraighten, orthogonal: optOrthogonal, mergeDistance: optMergeDistance };
     let added: AddedContent[] = [];
     try {
       if (importTarget === 'add') {

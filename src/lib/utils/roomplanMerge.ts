@@ -72,6 +72,7 @@ export function floorContentBounds(floor: Floor): ContentBounds | null {
 export function offsetFloor(floor: Floor, dx: number, dy: number): Floor {
   const copy = structuredClone(floor);
   const move = (p: Point) => { p.x += dx; p.y += dy; };
+  for (const polygon of copy.scanFloorPolygons ?? []) polygon.points.forEach(move);
   for (const wall of copy.walls) { move(wall.start); move(wall.end); if (wall.curvePoint) move(wall.curvePoint); }
   for (const item of [...copy.furniture, ...copy.stairs ?? [], ...copy.columns ?? [], ...copy.entourage ?? []]) move(item.position);
   for (const item of copy.textAnnotations ?? []) { item.x += dx; item.y += dy; }
@@ -115,6 +116,9 @@ function emptyFloor(id: string, name: string, level: number): Floor {
 function appendContent(target: Floor, source: Floor): number {
   // Each list has its own item type; the cast lets one loop append all of them.
   const lists = target as unknown as Record<ContentList, unknown[] | undefined>;
+  if (source.scanFloorPolygons?.length) {
+    target.scanFloorPolygons = [...target.scanFloorPolygons ?? [], ...source.scanFloorPolygons];
+  }
   let count = 0;
   for (const key of CONTENT_LISTS) {
     const items = source[key];

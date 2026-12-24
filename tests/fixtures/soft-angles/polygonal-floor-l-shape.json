@@ -1,0 +1,352 @@
+{
+  "walls": [
+    {
+      "identifier": "A0000000-0000-4000-8000-000000000012",
+      "parentIdentifier": null,
+      "category": {
+        "wall": {}
+      },
+      "confidence": {
+        "high": {}
+      },
+      "completedEdges": [],
+      "dimensions": [
+        5,
+        2.44,
+        0
+      ],
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        2.5,
+        1.22,
+        0,
+        1
+      ],
+      "curve": null,
+      "polygonCorners": [
+        [
+          -2.5,
+          -1.22,
+          0
+        ],
+        [
+          2.5,
+          -1.22,
+          0
+        ],
+        [
+          2.5,
+          1.98,
+          0
+        ],
+        [
+          -2.5,
+          1.22,
+          0
+        ]
+      ],
+      "story": 0
+    },
+    {
+      "identifier": "A0000000-0000-4000-8000-000000000013",
+      "parentIdentifier": null,
+      "category": {
+        "wall": {}
+      },
+      "confidence": {
+        "high": {}
+      },
+      "completedEdges": [],
+      "dimensions": [
+        2.5,
+        2.44,
+        0
+      ],
+      "transform": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        5,
+        1.22,
+        1.25,
+        1
+      ],
+      "curve": null,
+      "polygonCorners": [],
+      "story": 0
+    },
+    {
+      "identifier": "A0000000-0000-4000-8000-000000000014",
+      "parentIdentifier": null,
+      "category": {
+        "wall": {}
+      },
+      "confidence": {
+        "high": {}
+      },
+      "completedEdges": [],
+      "dimensions": [
+        2,
+        2.44,
+        0
+      ],
+      "transform": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        4,
+        1.22,
+        2.5,
+        1
+      ],
+      "curve": null,
+      "polygonCorners": [],
+      "story": 0
+    },
+    {
+      "identifier": "A0000000-0000-4000-8000-000000000015",
+      "parentIdentifier": null,
+      "category": {
+        "wall": {}
+      },
+      "confidence": {
+        "high": {}
+      },
+      "completedEdges": [],
+      "dimensions": [
+        2,
+        2.44,
+        0
+      ],
+      "transform": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        3,
+        1.22,
+        3.5,
+        1
+      ],
+      "curve": null,
+      "polygonCorners": [],
+      "story": 0
+    },
+    {
+      "identifier": "A0000000-0000-4000-8000-000000000016",
+      "parentIdentifier": null,
+      "category": {
+        "wall": {}
+      },
+      "confidence": {
+        "high": {}
+      },
+      "completedEdges": [],
+      "dimensions": [
+        3,
+        2.44,
+        0
+      ],
+      "transform": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        1.5,
+        1.22,
+        4.5,
+        1
+      ],
+      "curve": null,
+      "polygonCorners": [],
+      "story": 0
+    },
+    {
+      "identifier": "A0000000-0000-4000-8000-000000000017",
+      "parentIdentifier": null,
+      "category": {
+        "wall": {}
+      },
+      "confidence": {
+        "high": {}
+      },
+      "completedEdges": [],
+      "dimensions": [
+        4.5,
+        2.44,
+        0
+      ],
+      "transform": [
+        0,
+        0,
+        -1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1.22,
+        2.25,
+        1
+      ],
+      "curve": null,
+      "polygonCorners": [],
+      "story": 0
+    }
+  ],
+  "doors": [],
+  "windows": [],
+  "openings": [],
+  "objects": [],
+  "floors": [
+    {
+      "identifier": "A0000000-0000-4000-8000-000000000018",
+      "parentIdentifier": null,
+      "category": {
+        "floor": {}
+      },
+      "confidence": {
+        "high": {}
+      },
+      "completedEdges": [],
+      "dimensions": [
+        5,
+        4.5,
+        0
+      ],
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        2.5,
+        0,
+        2.25,
+        1
+      ],
+      "curve": null,
+      "polygonCorners": [
+        [
+          -2.5,
+          -2.25,
+          0
+        ],
+        [
+          2.5,
+          -2.25,
+          0
+        ],
+        [
+          2.5,
+          0.25,
+          0
+        ],
+        [
+          0.5,
+          0.25,
+          0
+        ],
+        [
+          0.5,
+          2.25,
+          0
+        ],
+        [
+          -2.5,
+          2.25,
+          0
+        ]
+      ],
+      "story": 0
+    }
+  ],
+  "sections": [
+    {
+      "center": [
+        1.5,
+        1.22,
+        2
+      ],
+      "label": "livingRoom",
+      "story": 0
+    }
+  ],
+  "story": 0,
+  "version": 2,
+  "referenceOriginTransform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1
+  ]
+}

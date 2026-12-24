@@ -21,6 +21,10 @@ export interface ProjectPackageState {
 }
 
 export interface Wall {
+  /** Original wall-local centimetres, X toward end, Y up from the surface centre. */
+  scanOutline?: Point[];
+  /** Original capture coordinates, independent of subsequent plan edits. */
+  scanTilt?: { tiltDeg: number; pitchDeg: number; rollDeg: number; up: [number, number, number] };
   details?: ItemDetails;
   id: string;
   start: Point;
@@ -234,6 +238,8 @@ export interface CustomEntourageDef {
 }
 
 export interface Floor {
+  /** Scan footprints in plan centimetres at placement, independent of detected rooms. */
+  scanFloorPolygons?: { identifier: string; points: Point[] }[];
   id: string;
   name: string;
   level: number;

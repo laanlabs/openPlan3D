@@ -6,6 +6,8 @@
  * Our coordinate system: 2D XY in centimeters (roomplan X→our X, roomplan Z→our Y)
  */
 
+import { floorPolygons, floorSurfaces, wallSurface } from './roomplanSurfaces';
+import { mergeEndpoints } from './roomplanCorners';
 import { defaultFloorName } from './floors';
 import { roomPlanImportName, roomTypeName } from './defaultNames';
 import { isRoomTypeKey } from '$lib/i18n/roomTypeNames';
@@ -161,7 +163,7 @@ function projectOntoWall(wall: Wall, pt: Point): number {
  * Straighten walls: snap near-horizontal/vertical walls to axis-aligned,
  * then merge nearby endpoints so corners meet cleanly.
  */
-function straightenWalls(walls: Wall[], angleTolerance = 5, mergeDistance = 15): void {
+function straightenWalls(walls: Wall[], angleTolerance = DEFAULT_ROOMPLAN_OPTIONS.angleTolerance, mergeDistance = 15): void {
   const tolRad = (angleTolerance * Math.PI) / 180;
 
   // Pass 1: Snap walls that are nearly axis-aligned
@@ -174,7 +176,7 @@ function straightenWalls(walls: Wall[], angleTolerance = 5, mergeDistance = 15):
 
     // Check if near 0°, 90°, 180°, 270°
     const snappedAngle = [0, Math.PI / 2, Math.PI, -Math.PI / 2, -Math.PI].find(
-      a => angleDiff(angle, a) < tolRad
+      a => angleDiff(angle, a) <= tolRad
     );
 
     if (snappedAngle !== undefined) {
@@ -192,7 +194,7 @@ function straightenWalls(walls: Wall[], angleTolerance = 5, mergeDistance = 15):
   }
 
   // Pass 2: Merge nearby endpoints
-  mergeEndpoints(walls, mergeDistance);
+  mergeEndpoints(walls, mergeDistance, true);
 }
 
 /** Normalize angle to [-π, π) */
@@ -501,47 +503,6 @@ function enforceOrthogonal(walls: Wall[], mergeDistance = 15, furniture?: Furnit
   mergeEndpoints(walls, mergeDistance);
 }
 
-/** Merge nearby wall endpoints to cluster average */
-function mergeEndpoints(walls: Wall[], mergeDistance: number): void {
-  const endpoints: { wall: Wall; which: 'start' | 'end' }[] = [];
-  for (const wall of walls) {
-    endpoints.push({ wall, which: 'start' });
-    endpoints.push({ wall, which: 'end' });
-  }
-
-  const merged = new Set<number>();
-  for (let i = 0; i < endpoints.length; i++) {
-    if (merged.has(i)) continue;
-    const pi = endpoints[i].which === 'start' ? endpoints[i].wall.start : endpoints[i].wall.end;
-    const cluster = [i];
-
-    for (let j = i + 1; j < endpoints.length; j++) {
-      if (merged.has(j)) continue;
-      const pj = endpoints[j].which === 'start' ? endpoints[j].wall.start : endpoints[j].wall.end;
-      if (Math.hypot(pi.x - pj.x, pi.y - pj.y) < mergeDistance) {
-        cluster.push(j);
-      }
-    }
-
-    if (cluster.length > 1) {
-      let ax = 0, ay = 0;
-      for (const idx of cluster) {
-        const p = endpoints[idx].which === 'start' ? endpoints[idx].wall.start : endpoints[idx].wall.end;
-        ax += p.x; ay += p.y;
-      }
-      ax = Math.round(ax / cluster.length);
-      ay = Math.round(ay / cluster.length);
-
-      for (const idx of cluster) {
-        const ep = endpoints[idx];
-        if (ep.which === 'start') { ep.wall.start.x = ax; ep.wall.start.y = ay; }
-        else { ep.wall.end.x = ax; ep.wall.end.y = ay; }
-        merged.add(idx);
-      }
-    }
-  }
-}
-
 /**
  * Corner merging pulls both endpoints of a wall shorter than the merge distance
  * into one cluster, leaving start === end. Such a wall adds nothing to the plan
@@ -568,7 +529,7 @@ function dropCollapsedWalls(walls: Wall[], openings: (Door | Window)[][]): void 
 export interface RoomPlanImportOptions {
   straighten?: boolean;
   orthogonal?: boolean;
-  angleTolerance?: number;   // degrees, default 5
+  angleTolerance?: number;   // degrees, default 2.5
   mergeDistance?: number;     // cm, default 15
 }
 
@@ -576,7 +537,9 @@ export interface RoomPlanImportOptions {
 export function roomPlanImportOptions(data: any): RoomPlanImportOptions {
   const sent = data?.openplanImportOptions;
   if (sent) return { straighten: sent.straighten, orthogonal: sent.orthogonal,
-    mergeDistance: sent.straighten || sent.orthogonal ? 15 : 0 };
+    ...(Number.isFinite(sent.angleTolerance) && sent.angleTolerance >= 0 ? { angleTolerance: sent.angleTolerance } : {}),
+    mergeDistance: Number.isFinite(sent.mergeDistance) && sent.mergeDistance >= 0 ? sent.mergeDistance :
+      sent.straighten || sent.orthogonal ? DEFAULT_ROOMPLAN_OPTIONS.mergeDistance : 0 };
   return data?.openplanPrepared
     ? { straighten: false, orthogonal: false, mergeDistance: 0 }
     : { ...DEFAULT_ROOMPLAN_OPTIONS };
@@ -643,6 +606,7 @@ export function importRoomPlan(jsonData: any, options: RoomPlanImportOptions = r
       height,
       startHeight: height,
       endHeight: height,
+      ...wallSurface(rw),
       color: '#444444',
     });
   }
@@ -741,11 +705,12 @@ export function importRoomPlan(jsonData: any, options: RoomPlanImportOptions = r
   );
 
   // Post-process walls (after doors/windows/furniture so projections use original positions)
-  const md = options.mergeDistance ?? 15;
+  const scanFloorPolygons = floorPolygons(jsonData);
+  const md = options.mergeDistance ?? DEFAULT_ROOMPLAN_OPTIONS.mergeDistance;
   if (options.orthogonal) {
-    enforceOrthogonal(walls, md, furniture, sectionAnchors);
+    enforceOrthogonal(walls, md, furniture, [...sectionAnchors, ...scanFloorPolygons.flatMap(p => p.points)]);
   } else if (options.straighten !== false) {
-    straightenWalls(walls, options.angleTolerance ?? 5, md);
+    straightenWalls(walls, options.angleTolerance, md);
   }
   if (options.orthogonal || options.straighten !== false) dropCollapsedWalls(walls, [doors, windows]);
 
@@ -810,6 +775,7 @@ export function importRoomPlan(jsonData: any, options: RoomPlanImportOptions = r
 
   return {
     id: floorId,
+    ...(scanFloorPolygons.length ? { scanFloorPolygons } : {}),
     name: defaultFloorName(0),
     level: 0,
     walls,
@@ -846,9 +812,10 @@ export async function extractRoomJsonFromZip(zipFile: File): Promise<any> {
 }
 
 /** Default import options — same defaults the import options dialog starts with */
-export const DEFAULT_ROOMPLAN_OPTIONS: RoomPlanImportOptions = {
+export const DEFAULT_ROOMPLAN_OPTIONS = {
   straighten: true,
-  orthogonal: true,
+  orthogonal: false,
+  angleTolerance: 2.5,
   mergeDistance: 15,
 };
 
@@ -867,6 +834,7 @@ function storyName(index: number, stories: RPStory[]): string {
 /** The storey indices a capture holds, ascending; a capture without any is the ground floor alone. */
 export function roomPlanStoryIndices(jsonData: any): number[] {
   const tagged: { story?: number }[] = [
+    ...floorSurfaces(jsonData),
     ...(jsonData.walls ?? []),
     ...(jsonData.doors ?? []),
     ...(jsonData.openings ?? []),
@@ -899,6 +867,7 @@ export function importRoomPlanFloors(
       // detection and corner merging never mix geometry across levels.
       const subset = sorted.length === 1 ? jsonData : {
         ...jsonData,
+        floors: floorSurfaces(jsonData).filter(f => storyOf(f) === index),
         walls: (jsonData.walls ?? []).filter((w: any) => storyOf(w) === index),
         doors: (jsonData.doors ?? []).filter((d: any) => storyOf(d) === index),
         openings: (jsonData.openings ?? []).filter((d: any) => storyOf(d) === index),
@@ -955,6 +924,7 @@ export function createProjectFromRoomPlan(
   project.floors = floors.map(floor => {
     const target = createDefaultFloor(floor.level);
     target.name = floor.name;
+    if (floor.scanFloorPolygons) target.scanFloorPolygons = floor.scanFloorPolygons;
     target.walls = floor.walls;
     target.rooms = floor.rooms;
     target.doors = floor.doors;

@@ -50,7 +50,13 @@ The iPhone exporter sends resolved opening styles and orientation, including the
 defaults. Older prepared exports omitted the default hinge: the importer treats
 that as the iOS wall-start hinge. Raw Apple captures without orientation extensions
 retain the existing default. `openplanPrepared: true` disables automatic geometry
-straightening by default; explicit `openplanImportOptions` or dialog choices win.
+straightening by default. Explicit `openplanImportOptions` or dialog choices win.
+
+Raw captures default to snapping walls within 2.5° of a plan axis and joining
+corners within 15 cm. Enforcing orthogonal walls is opt-in. The web importer
+keeps floor polygons, local wall outlines and lean above 0.5° as scan metadata
+and uses the outline's end heights for sloped walls. Prepared interchange
+exports omit scan metadata and use the taller end for a sloped wall.
 
 Photos, tracing images, per-object notes, costs, wall materials and room ceiling
 overrides are not imported into equivalent editable web fields in this batch.

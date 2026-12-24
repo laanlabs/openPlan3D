@@ -66,6 +66,12 @@ Shared edits include wall endpoints, thickness and uniform height; door/window g
 
 New web exports mark `baseline.json` with `openplanItemDetailsVersion: 1`. For legacy exports without that marker, the current native metadata overrides stale detail fields retained by older web clients. Unknown marker versions are rejected before persistence.
 
+RoomPlan scan metadata lives in `web.json`. Optional `floor.scanFloorPolygons`
+entries hold a source `identifier` and plan `points` in centimetres at placement.
+Optional `wall.scanOutline` points are local centimetres from the wall centre
+(+X toward the end, +Y up). `wall.scanTilt` holds the capture's unit up vector
+and tilt, pitch and roll in degrees. These fields do not alter native geometry.
+
 Web returns compare the current native projection with its saved baseline and apply only changed shared properties to `web.json`. Unchanged web fields therefore survive, including floor elevations, curves, sloped wall heights, textures, stairs (with a custom height, a flip, a closed opening `closedAbove`, or the type `winder` and its `winders` count), columns, dimensions, groups, custom imagery, mirrored/scaled furniture and unknown extensions. A changed native wall height sets both endpoint heights on return. Furniture dimension changes account for existing web scale/mirroring on all three axes. Unknown native materials/styles and other fields remain in the native source. Unchanged native defaults and pin-vs-styled-label choices remain unchanged on web return exports.
 
 The catalogs and feature sets are not yet identical. iPhone displays straight, uniform-height walls and simplified furniture; it does not edit web floor elevations, wall curves/slopes, arbitrary web opening styles or web-only annotations. Unsupported furniture uses a basic web preview while retaining its original native category. Room labels without a detected enclosure remain preserved, though the web cannot draw an enclosed room fill for them. Photos, per-item notes, furniture/opening prices, room ceiling overrides/classification and wall construction materials are editable in the web Item details panel and on iPhone. Rooms can be selected from Layers, including retained native labels without a detected enclosure. Construction material and room ceiling metadata travel to iPhone; web wall colors, textures and endpoint heights remain separately editable. The import previews disclose these limits. Use the current web release to edit these fields; older releases retain them but do not provide their editing controls.

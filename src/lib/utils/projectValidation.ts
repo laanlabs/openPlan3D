@@ -31,6 +31,10 @@ export function readProject(value: unknown): Project {
   const point = (value: any, path: string) => {
     record(value, path); number(value.x, `${path}.x`); number(value.y, `${path}.y`);
   };
+  const polygon = (value: any, path: string) => {
+    if (!Array.isArray(value) || value.length < 3) fail(path, 'must contain at least three points');
+    value.forEach((p: unknown, i: number) => point(p, `${path}[${i}]`));
+  };
   const list = (owner: Record<string, any>, key: string, path: string, optional = true): any[] => {
     if (owner[key] === undefined && optional) owner[key] = [];
     if (!Array.isArray(owner[key])) fail(`${path}.${key}`, 'must be an array');
@@ -100,6 +104,14 @@ export function readProject(value: unknown): Project {
     if (!Number.isSafeInteger(floor.level)) fail(`${path}.level`, 'must be an integer');
     if (floor.elevation !== undefined) number(floor.elevation, `${path}.elevation`);
     if (floor.slabThickness !== undefined) positive(floor.slabThickness, `${path}.slabThickness`);
+    if (floor.scanFloorPolygons !== undefined) {
+      for (const [i, surface] of list(floor, 'scanFloorPolygons', path).entries()) {
+        const key = `${path}.scanFloorPolygons[${i}]`;
+        record(surface, key);
+        text(surface.identifier, `${key}.identifier`);
+        polygon(surface.points, `${key}.points`);
+      }
+    }
     const seen = new Set<string>();
     const elements = (key: string, validate: (item: Record<string, any>, path: string) => void, optional = true) => {
       for (const [i, item] of list(floor, key, path, optional).entries()) {
@@ -119,6 +131,13 @@ export function readProject(value: unknown): Project {
       for (const key of ['startHeight', 'endHeight']) if (wall[key] !== undefined) number(wall[key], `${path}.${key}`, 0);
       defaults(wall, { height: Math.max(wall.startHeight ?? 280, wall.endHeight ?? 280), color: '#444444' });
       number(wall.height, `${path}.height`, 0);
+      if (wall.scanOutline !== undefined) polygon(wall.scanOutline, `${path}.scanOutline`);
+      if (wall.scanTilt !== undefined) {
+        const tilt = record(wall.scanTilt, `${path}.scanTilt`);
+        for (const key of ['tiltDeg', 'pitchDeg', 'rollDeg']) number(tilt[key], `${path}.scanTilt.${key}`);
+        if (!Array.isArray(tilt.up) || tilt.up.length !== 3) fail(`${path}.scanTilt.up`, 'must have three components');
+        for (const component of tilt.up) number(component, `${path}.scanTilt.up`);
+      }
       if (wall.curvePoint !== undefined) point(wall.curvePoint, `${path}.curvePoint`);
       strings(wall, ['color', 'texture', 'interiorColor', 'interiorTexture', 'exteriorColor', 'exteriorTexture'], path);
       booleans(wall, ['locked'], path);
