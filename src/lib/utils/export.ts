@@ -19,7 +19,7 @@ import { canvasPNG } from './canvasPNG';
 import { doorSymbol } from './doorSymbol';
 import { planOpening } from './planOpening';
 import { wallPlanBounds } from './wallPlanGeometry';
-import { wallDimensionLabel } from './wallDimensionLabel';
+import { drawWallLengthLabels, exportRoomColor, wallLengthLabels, wallLengthLabelsSvg } from './planExportMarks';
 import type { Project, Floor, FurnitureItem } from '$lib/models/types';
 import { getCatalogItem, getFurnitureSize } from '$lib/utils/furnitureCatalog';
 import { getRoomPolygon, roomLabelPosition } from '$lib/utils/roomDetection';
@@ -260,7 +260,6 @@ export async function exportAsPNG(canvas: HTMLCanvasElement | null, project?: Pr
       ctx.fillRect(0, 0, w, h);
 
       // Draw room fills
-      const ROOM_COLORS = ['#bfdbfe', '#fde68a', '#bbf7d0', '#fecaca', '#ddd6fe', '#a5f3fc', '#fed7aa'];
       const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode, [], openingOutlinesOn(floor));
       const polygons = rooms.map(room => getRoomPolygon(room, floor.walls));
       const holes = roomHoles(polygons);
@@ -268,7 +267,7 @@ export async function exportAsPNG(canvas: HTMLCanvasElement | null, project?: Pr
         const room = rooms[ri];
         const poly = polygons[ri];
         if (poly.length < 3) continue;
-        ctx.fillStyle = ROOM_COLORS[ri % ROOM_COLORS.length];
+        ctx.fillStyle = exportRoomColor(room, ri);
         ctx.globalAlpha = 0.4;
         traceRoomRings(ctx, poly, holes[ri], p => ({x:p.x-minX+pad,y:p.y-minY+pad}));
         if (!room.floorOpening) ctx.fill('evenodd');
@@ -298,15 +297,6 @@ export async function exportAsPNG(canvas: HTMLCanvasElement | null, project?: Pr
         if (wall.curvePoint) ctx.quadraticCurveTo(wall.curvePoint.x - minX + pad, wall.curvePoint.y - minY + pad, wall.end.x - minX + pad, wall.end.y - minY + pad);
         else ctx.lineTo(wall.end.x - minX + pad, wall.end.y - minY + pad);
         ctx.stroke();
-        if (!visibility.wallDimensions) continue;
-        // Dimension label
-        const { length: len, point: midpoint } = wallDimensionLabel(wall, floor.walls, get(projectSettings).wallMeasureMode);
-        const mx = midpoint.x - minX + pad;
-        const my = midpoint.y - minY + pad;
-        ctx.fillStyle = '#666';
-        ctx.font = '11px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${len} cm`, mx, my);
       }
 
       // Entourage images are ready before the export is drawn.
@@ -330,6 +320,8 @@ export async function exportAsPNG(canvas: HTMLCanvasElement | null, project?: Pr
       drawAnnotations({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, floor, null, get(projectSettings));
       drawTextAnnotations({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, floor, null, null);
       drawNorthArrow({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, north);
+      // Wall lengths go on last, beside the walls, so doors, windows and furniture cannot cover them.
+      if (visibility.walls && visibility.wallDimensions) drawWallLengthLabels(ctx, wallLengthLabels(floor, floor.walls, get(projectSettings).wallMeasureMode, polygons), pad - minX, pad - minY, 11);
 
       // Title
       ctx.fillStyle = '#222';
@@ -399,7 +391,6 @@ export function exportAsSVG(project: Project, language: Locale = 'en', visibilit
   let paths = '';
 
   // Room fills
-  const ROOM_COLORS_SVG = ['#bfdbfe', '#fde68a', '#bbf7d0', '#fecaca', '#ddd6fe', '#a5f3fc', '#fed7aa'];
   const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode, [], openingOutlinesOn(floor));
   const polygons = rooms.map(room => getRoomPolygon(room, floor.walls));
   const holes = roomHoles(polygons);
@@ -408,7 +399,7 @@ export function exportAsSVG(project: Project, language: Locale = 'en', visibilit
     const poly = polygons[ri];
     if (poly.length < 3) continue;
     const pts = poly.map(p => `${p.x - minX + pad},${p.y - minY + pad}`).join(' ');
-    const color = room.floorOpening ? 'none' : ROOM_COLORS_SVG[ri % ROOM_COLORS_SVG.length];
+    const color = room.floorOpening ? 'none' : exportRoomColor(room, ri);
     if (holes[ri].length) {
       const d = [poly,...holes[ri]].map(ring => `M ${ring.map(p=>`${p.x-minX+pad},${p.y-minY+pad}`).join(' L ')} Z`).join(' ');
       paths += `  <path d="${d}" fill="${color}" fill-rule="evenodd" fill-opacity="0.4" stroke="none"/>\n`;
@@ -431,12 +422,6 @@ export function exportAsSVG(project: Project, language: Locale = 'en', visibilit
     const y2 = w.end.y - minY + pad;
     if (w.curvePoint) paths += `  <path d="M ${x1} ${y1} Q ${w.curvePoint.x - minX + pad} ${w.curvePoint.y - minY + pad} ${x2} ${y2}" fill="none" stroke="#333" stroke-width="${w.thickness}" stroke-linecap="round"/>\n`;
     else paths += `  <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#333" stroke-width="${w.thickness}" stroke-linecap="round"/>\n`;
-    if (!visibility.wallDimensions) continue;
-    // dimension label
-    const { length: len, point: midpoint } = wallDimensionLabel(w, floor.walls, get(projectSettings).wallMeasureMode);
-    const mx = midpoint.x - minX + pad;
-    const my = midpoint.y - minY + pad;
-    paths += `  <text x="${mx}" y="${my}" text-anchor="middle" font-size="11" fill="#666" font-family="sans-serif">${len} cm</text>\n`;
   }
 
   for (const {item,def,custom,aspect} of entourage) {
@@ -625,6 +610,8 @@ export function exportAsSVG(project: Project, language: Locale = 'en', visibilit
   }
 
   paths += northArrowSvg(north, pad - minX, pad - minY);
+  // Wall lengths go on last, beside the walls, so doors, windows and furniture cannot cover them.
+  if (visibility.walls && visibility.wallDimensions) paths += wallLengthLabelsSvg(wallLengthLabels(floor, floor.walls, get(projectSettings).wallMeasureMode, polygons), pad - minX, pad - minY);
 
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${vh}" width="${vw}" height="${vh}">
@@ -776,7 +763,6 @@ function renderPDF(project: Project, preparedImages: ReadonlyMap<string,HTMLImag
   ctx.fillRect(0, 0, planW, planH);
 
   // Room fills
-  const ROOM_COLORS = ['#bfdbfe', '#fde68a', '#bbf7d0', '#fecaca', '#ddd6fe', '#a5f3fc', '#fed7aa'];
   const rooms = statedRooms(floor, get(projectSettings).wallMeasureMode, [], openingOutlinesOn(floor));
   const polygons = rooms.map(room => getRoomPolygon(room, floor.walls));
   const holes = roomHoles(polygons);
@@ -784,7 +770,7 @@ function renderPDF(project: Project, preparedImages: ReadonlyMap<string,HTMLImag
     const room = rooms[ri];
     const poly = polygons[ri];
     if (poly.length < 3) continue;
-    ctx.fillStyle = ROOM_COLORS[ri % ROOM_COLORS.length];
+    ctx.fillStyle = exportRoomColor(room, ri);
     ctx.globalAlpha = 0.4;
     traceRoomRings(ctx, poly, holes[ri], p => ({x:p.x-minX+pad,y:p.y-minY+pad}));
     if (!room.floorOpening) ctx.fill('evenodd');
@@ -813,14 +799,6 @@ function renderPDF(project: Project, preparedImages: ReadonlyMap<string,HTMLImag
     if (wall.curvePoint) ctx.quadraticCurveTo(wall.curvePoint.x - minX + pad, wall.curvePoint.y - minY + pad, wall.end.x - minX + pad, wall.end.y - minY + pad);
         else ctx.lineTo(wall.end.x - minX + pad, wall.end.y - minY + pad);
     ctx.stroke();
-    if (!visibility.wallDimensions) continue;
-    const { length: len, point: midpoint } = wallDimensionLabel(wall, floor.walls, settings.wallMeasureMode);
-    const mx = midpoint.x - minX + pad;
-    const my = midpoint.y - minY + pad;
-    ctx.fillStyle = '#666';
-    ctx.font = '10px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`${len} cm`, mx, my);
   }
 
   // Entourage symbols
@@ -844,6 +822,7 @@ function renderPDF(project: Project, preparedImages: ReadonlyMap<string,HTMLImag
   drawAnnotations({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, floor, null, get(projectSettings));
   drawTextAnnotations({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, floor, null, null);
   drawNorthArrow({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, north);
+  if (visibility.walls && visibility.wallDimensions) drawWallLengthLabels(ctx, wallLengthLabels(floor, floor.walls, settings.wallMeasureMode, polygons), pad - minX, pad - minY, 10);
 
   // Embed rendered plan into PDF
   const imgData = offscreen.toDataURL('image/png');
