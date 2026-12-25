@@ -1,5 +1,6 @@
 import { pointInPolygon } from './hitTesting';
 import { wallDimensionLabel } from './wallDimensionLabel';
+import { formatLength } from '$lib/stores/settings';
 import type { Floor, Point, Room, Wall } from '$lib/models/types';
 
 /** Room fills and wall length labels shared by the PNG, SVG and PDF plan exports (issue #196). */
@@ -12,6 +13,19 @@ export function exportRoomColor(room: Pick<Room, 'color'>, index: number): strin
   return room.color && HEX_COLOR.test(room.color) ? room.color : ROOM_COLORS[index % ROOM_COLORS.length];
 }
 
+/** A wall length as the exports print it: whole centimetres, or feet and inches for imperial plans (issue #200). */
+export function wallLengthText(length: number, units: 'metric' | 'imperial' = 'metric'): string {
+  return units === 'imperial' ? formatLength(length, 'imperial') : `${length} cm`;
+}
+
+/** Turn a text angle (degrees) so it reads from below or from the right of the sheet: above -90 and up to 90. */
+export function readableTextAngle(angle: number): number {
+  let turned = angle % 360;
+  if (turned > 90) turned -= 180; else if (turned <= -90) turned += 180;
+  if (turned > 90) turned -= 180; else if (turned <= -90) turned += 180;
+  return Math.abs(turned) < 1e-6 ? 0 : turned;
+}
+
 export interface WallLengthLabel { text: string; x: number; y: number; /** degrees, text reads along the wall */ angle: number }
 
 /** Distance from the wall face to the middle of the text. */
@@ -22,9 +36,9 @@ const LABEL_GAP = 9;
  * wall has a room on one side only (door swings open into rooms), otherwise above or left of it.
  * Curved walls keep their own outside point and stay level.
  */
-export function wallLengthLabels(floor: Floor, walls: Wall[], mode: 'centerline' | 'edge', roomPolygons: Point[][]): WallLengthLabel[] {
+export function wallLengthLabels(floor: Floor, walls: Wall[], mode: 'centerline' | 'edge', roomPolygons: Point[][], units: 'metric' | 'imperial' = 'metric'): WallLengthLabel[] {
   return walls.map(wall => {
-    const { length, point } = wallDimensionLabel(wall, floor.walls, mode), text = `${length} cm`;
+    const { length, point } = wallDimensionLabel(wall, floor.walls, mode), text = wallLengthText(length, units);
     const dx = wall.end.x - wall.start.x, dy = wall.end.y - wall.start.y, run = Math.hypot(dx, dy);
     if (wall.curvePoint || !run) return { text, x: point.x, y: point.y, angle: 0 };
     // wallDimensionLabel lifts a straight wall's point 8 above the middle of the measured span.
