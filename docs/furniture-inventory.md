@@ -22,7 +22,7 @@ fallback. Native visual support is not inferred from a web mapping.
 
 The [provenance record](furniture-provenance.json) now maps all 204 bundled
 GLBs to exact byte matches in official Kenney archives: 140 Furniture Kit models
-and 64 Nature Kit models. Of these, 93 are currently mapped to catalog entries. It records source/download URLs, archive hashes,
+and 64 Nature Kit models. Of these, 94 are currently mapped to catalog entries. It records source/download URLs, archive hashes,
 member paths and per-model hashes. Both official pack pages list CC0:
 [Furniture Kit](https://kenney.nl/assets/furniture-kit) and
 [Nature Kit](https://kenney.nl/assets/nature-kit). The downloaded notices are

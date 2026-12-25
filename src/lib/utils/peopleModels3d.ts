@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type { FurnitureDef } from './furnitureCatalog';
 import { createFurnitureModel } from './furnitureModels3d';
 import { figureBuilds, WHEELCHAIR, type FigureBuild } from './peopleFigures';
+import { createHomeModel, hasHomeModel } from './homeObjects/models';
 import { createSetModel, hasSetModel } from './setObjects/models';
 
 const SEGMENTS = 20;
@@ -139,8 +140,9 @@ export function createFigureModel(catalogId: string, def: FurnitureDef): THREE.G
   return group;
 }
 
-/** The app-drawn model of any catalog item: a scale figure, or the furniture builder's model. */
+/** The app-drawn model of any catalog item: a set object, a home object drawn in homeObjects/, a scale figure, or the furniture builder's model. */
 export function createProceduralModel(catalogId: string, def: FurnitureDef): THREE.Group {
   if (hasSetModel(catalogId)) return createSetModel(catalogId, def);
+  if (hasHomeModel(catalogId)) return createHomeModel(catalogId, def);
   return Object.hasOwn(figureBuilds, catalogId) ? createFigureModel(catalogId, def) : createFurnitureModel(catalogId, def);
 }

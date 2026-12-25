@@ -15,12 +15,12 @@ import { hasSetModel } from '$lib/utils/setObjects/models';
 const setObjects = [...commercialCatalog, ...scientificCatalog];
 
 describe('the Commercial and Scientific sets', () => {
-  it('add 33 objects each to the 196 of the General catalog', () => {
+  it('add 33 objects each to the 198 of the General catalog', () => {
     expect(commercialCatalog).toHaveLength(33);
     expect(scientificCatalog).toHaveLength(33);
-    expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(196);
-    expect(furnitureCatalog).toHaveLength(262);
-    expect(new Set(furnitureCatalog.map(item => item.id)).size).toBe(262);
+    expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(198);
+    expect(furnitureCatalog).toHaveLength(264);
+    expect(new Set(furnitureCatalog.map(item => item.id)).size).toBe(264);
     expect(commercialCatalog.every(item => item.set === 'commercial') && scientificCatalog.every(item => item.set === 'scientific')).toBe(true);
     expect(isSetObject('belt_conveyor')).toBe(true);
     expect(isSetObject('sofa')).toBe(false);

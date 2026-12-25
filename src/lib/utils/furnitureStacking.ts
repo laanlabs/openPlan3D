@@ -13,7 +13,7 @@ import { defaultFurnitureElevation, furnitureElevation, storedFurnitureElevation
  * its height.
  */
 
-const SEATING = ['sofa', 'loveseat', 'chair', 'office_chair', 'dining_chair', 'patio_chair', 'bench_outdoor', 'lounger', 'pool_lounge'];
+const SEATING = ['sofa', 'loveseat', 'sofa_l', 'chair', 'office_chair', 'dining_chair', 'patio_chair', 'bench_outdoor', 'lounger', 'pool_lounge'];
 const BEDS = ['bed_queen', 'bed_twin'];
 const RUGS = ['rug', 'round_rug', 'runner_rug'];
 /** Floor coverings outdoors; like rugs, things stand on the ground through them. */
@@ -23,7 +23,7 @@ const GROUND_COVER_CATEGORIES = new Set(['Paths & Lawns', 'Pool & Spa', 'Fencing
  * Built in or plumbed in. A sink, stove or fridge set into a run of counters, or a scanned sink
  * inside its scanned cabinet, is centred on a larger item without standing on top of it.
  */
-const FIXTURES = ['stove', 'fridge', 'sink_k', 'counter', 'dishwasher', 'oven', 'toilet', 'bathtub', 'shower', 'sink_b',
+const FIXTURES = ['stove', 'fridge', 'sink_k', 'counter', 'dishwasher', 'oven', 'toilet', 'bidet', 'bathtub', 'shower', 'sink_b',
   'washer_dryer', 'fireplace', 'wardrobe', 'storage'];
 /** Raised floors: whatever stands on one stands at its height, chairs and rugs included. */
 const PLATFORMS = new Set(['deck_patio']);
@@ -33,7 +33,7 @@ const STAYS_ON_FLOOR = new Set([...SEATING, ...BEDS, ...RUGS, ...FIXTURES, 'curt
   'garage_door_single', 'garage_door_double']);
 
 /** Nothing rests on these: their tops are cushions, mattresses, roofs, canopies or water. */
-const NOT_A_SURFACE = new Set([...SEATING, ...BEDS, ...RUGS, 'curtain', 'sheer_curtain', 'stairs', 'shower', 'bathtub',
+const NOT_A_SURFACE = new Set([...SEATING, ...BEDS, ...RUGS, 'curtain', 'sheer_curtain', 'stairs', 'shower', 'bathtub', 'bidet',
   'tent', 'umbrella', 'pergola', 'gazebo', 'shed', 'greenhouse', 'greenhouse_small', 'arbor', 'trellis', 'string_lights',
   'car_sedan', 'car_suv', 'hedge_row', 'garage_door_single', 'garage_door_double']);
 
