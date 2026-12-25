@@ -17,6 +17,7 @@ import { planWallOutlines } from './planWallOutline';
 import Drawing from 'dxf-writer';
 import { drawFurnitureDxf } from './furnitureDxf';
 import { wallDimensionLabel } from './wallDimensionLabel';
+import { readableTextAngle, wallLengthText } from './planExportMarks';
 import type { Project } from '$lib/models/types';
 import { getCatalogItem, getFurnitureSize } from '$lib/utils/furnitureCatalog';
 import { getRoomPolygon, roomLabelPosition } from '$lib/utils/roomDetection';
@@ -121,8 +122,9 @@ export function exportDXF(project: Project, language: Locale = 'en', visibility:
     const { length: len, point: midpoint } = wallDimensionLabel(w, floor.walls, get(projectSettings).wallMeasureMode);
     const mx = midpoint.x;
     const my = -midpoint.y;
-    const angle = Math.atan2(-(w.end.y - w.start.y), w.end.x - w.start.x) * (180 / Math.PI);
-    d.drawText(mx, my, 5, angle, `${len} cm`, 'center', 'bottom');
+    // Never upside down, whichever way the wall was drawn (issue #201).
+    const angle = readableTextAngle(Math.atan2(-(w.end.y - w.start.y), w.end.x - w.start.x) * (180 / Math.PI));
+    d.drawText(mx, my, 5, angle, cadText(wallLengthText(len, get(projectSettings).units)), 'center', 'bottom');
   }
 
   for (const note of floor.annotations ?? []) {

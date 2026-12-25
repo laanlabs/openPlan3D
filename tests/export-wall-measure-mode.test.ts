@@ -117,3 +117,54 @@ it('writes the edge-mode SVG label at the clear-span midpoint of the wall', asyn
   expect(svg).toContain(`<text data-wall-length="" x="${Number(x1) + 196.25}" y="${Number(y1) - 16.5}"`);
   expect(svg).toContain('>393 cm</text>');
 });
+
+/** The TEXT entities of a DXF: content (group 1) and rotation in degrees (group 50, 0 when absent). */
+function dxfTexts(dxf: string): { text: string; rotation: number }[] {
+  const lines = dxf.split(/\r?\n/).map(line => line.trim()), found: { text: string; rotation: number }[] = [];
+  for (let i = 0; i + 1 < lines.length; i += 2) {
+    if (lines[i] !== '0' || lines[i + 1] !== 'TEXT') continue;
+    let text = '', rotation = 0;
+    for (let j = i + 2; j + 1 < lines.length && lines[j] !== '0'; j += 2) {
+      if (lines[j] === '1') text = lines[j + 1];
+      if (lines[j] === '50') rotation = Number(lines[j + 1]);
+    }
+    found.push({ text, rotation });
+  }
+  return found;
+}
+
+it('prints wall lengths in feet and inches in every export of an imperial plan (issue #200)', async () => {
+  projectSettings.update(s => ({ ...s, wallMeasureMode: 'centerline', units: 'imperial' }));
+  const project = roomProject();
+  exportAsSVG(project);
+  const svg = await downloaded.at(-1)!.text();
+  const svgWalls = [...svg.matchAll(/<text data-wall-length=""[^>]*>([^<]*)<\/text>/g)].map(m => m[1]).sort();
+  // 400 cm is 157.48 in, 300 cm is 118.11 in
+  const imperial = [`13'1"`, `13'1"`, `9'10"`, `9'10"`];
+  expect(svgWalls).toEqual(imperial);
+  const drawn = () => canvasText.mock.calls.map(c => String(c[0]));
+  canvasText.mockClear(); await exportAsPNG(canvas, project);
+  expect(drawn().filter(s => imperial.includes(s)).sort()).toEqual(imperial);
+  expect(drawn().some(s => /^\d+ cm$/.test(s))).toBe(false);
+  canvasText.mockClear(); await exportPDF(project);
+  expect(drawn().filter(s => imperial.includes(s)).sort()).toEqual(imperial);
+  expect(drawn().some(s => /^\d+ cm$/.test(s))).toBe(false);
+  exportDXF(project);
+  const walls = dxfTexts(await downloaded.at(-1)!.text()).map(t => t.text);
+  expect(walls.filter(t => imperial.includes(t)).sort()).toEqual(imperial);
+  expect(walls.some(t => /^\d+ cm$/.test(t))).toBe(false);
+});
+
+it('keeps DXF wall lengths upright whichever way the wall was drawn (issue #201)', async () => {
+  projectSettings.update(s => ({ ...s, wallMeasureMode: 'centerline', units: 'metric' }));
+  // rectangleWalls runs clockwise on screen: the third wall goes right to left, the fourth bottom to top.
+  exportDXF(roomProject());
+  const lengths = dxfTexts(await downloaded.at(-1)!.text()).filter(t => /^\d+ cm$/.test(t.text));
+  expect(lengths.map(t => t.text).sort()).toEqual(['300 cm', '300 cm', '400 cm', '400 cm']);
+  for (const label of lengths) {
+    expect(label.rotation).toBeGreaterThan(-90);
+    expect(label.rotation).toBeLessThanOrEqual(90);
+  }
+  expect(lengths.filter(t => t.text === '400 cm').map(t => t.rotation)).toEqual([0, 0]);
+  expect(new Set(lengths.filter(t => t.text === '300 cm').map(t => t.rotation)).size).toBe(1);
+});
