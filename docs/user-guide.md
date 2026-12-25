@@ -281,6 +281,10 @@ Press **V** (Select) and click a wall. The **Wall Properties** panel shows:
   The two heights are "For this wall alone. Settings → Project → Heights sets
   the height of all walls of a floor." A wall you draw starts as high as most
   walls of its floor already are (280 cm on a floor without walls).
+  In 3D a room has a ceiling when its walls are level and equally high, or
+  when their tops lie in one sloped plane (a lean-to: low on one side, high on
+  the other, the two side walls rising between them). A room with a ridge, or
+  with walls that meet at different heights, stays open at the top.
 - **Curved wall** (◆ On / ◇ Off).
 - **Interior** / **Exterior** tabs with a colour and a **Texture** (None, Red
   Brick, Exposed Brick, Stone, Wood Panel, Concrete Block, Subway Tile) for the
