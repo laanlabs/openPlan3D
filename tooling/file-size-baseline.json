@@ -8,8 +8,8 @@
     "src/lib/components/editor/FloorPlanCanvas.svelte": 1494,
     "src/lib/components/sidebar/PropertiesPanel.svelte": 1277,
     "src/lib/utils/furnitureIcons.ts": 1016,
-    "src/lib/utils/roomplanImport.ts": 975,
     "src/lib/utils/export.ts": 955,
+    "src/lib/utils/roomplanImport.ts": 891,
     "src/lib/components/toolbar/TopBar.svelte": 876
   }
 }

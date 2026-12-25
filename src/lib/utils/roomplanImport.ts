@@ -17,6 +17,7 @@ import { COLLAPSED_WALL_LENGTH, validateRoomPlan } from './roomplanValidation';
 import { importedFurnitureCategory } from './furnitureCategories';
 import { isValidFurnitureElevation } from './furnitureElevation';
 import { openingDropTarget } from './openingDrop';
+import { angleDiff, mergeEndpoints, straightenWalls, type CornerJoin } from './roomplanStraighten';
 export { validateRoomPlan, isRoomPlanJson } from './roomplanValidation';
 
 function uid(): string {
@@ -155,57 +156,6 @@ function projectOntoWall(wall: Wall, pt: Point): number {
   if (lenSq === 0) return 0.5;
   const t = ((pt.x - wall.start.x) * dx + (pt.y - wall.start.y) * dy) / lenSq;
   return Math.max(0, Math.min(1, t));
-}
-
-/**
- * Straighten walls: snap near-horizontal/vertical walls to axis-aligned,
- * then merge nearby endpoints so corners meet cleanly.
- */
-function straightenWalls(walls: Wall[], angleTolerance = 5, mergeDistance = 15): void {
-  const tolRad = (angleTolerance * Math.PI) / 180;
-
-  // Pass 1: Snap walls that are nearly axis-aligned
-  for (const wall of walls) {
-    const dx = wall.end.x - wall.start.x;
-    const dy = wall.end.y - wall.start.y;
-    const angle = Math.atan2(dy, dx);
-    const len = Math.hypot(dx, dy);
-    if (len < 1) continue;
-
-    // Check if near 0°, 90°, 180°, 270°
-    const snappedAngle = [0, Math.PI / 2, Math.PI, -Math.PI / 2, -Math.PI].find(
-      a => angleDiff(angle, a) < tolRad
-    );
-
-    if (snappedAngle !== undefined) {
-      // Recalculate endpoints from midpoint + snapped angle
-      const mx = (wall.start.x + wall.end.x) / 2;
-      const my = (wall.start.y + wall.end.y) / 2;
-      const halfLen = len / 2;
-      const cdx = Math.cos(snappedAngle) * halfLen;
-      const cdy = Math.sin(snappedAngle) * halfLen;
-      wall.start.x = Math.round(mx - cdx);
-      wall.start.y = Math.round(my - cdy);
-      wall.end.x = Math.round(mx + cdx);
-      wall.end.y = Math.round(my + cdy);
-    }
-  }
-
-  // Pass 2: Merge nearby endpoints
-  mergeEndpoints(walls, mergeDistance);
-}
-
-/** Normalize angle to [-π, π) */
-function normalizeAngle(a: number): number {
-  a = a % (Math.PI * 2);
-  if (a > Math.PI) a -= Math.PI * 2;
-  if (a <= -Math.PI) a += Math.PI * 2;
-  return a;
-}
-
-/** Smallest absolute angular difference */
-function angleDiff(a: number, b: number): number {
-  return Math.abs(normalizeAngle(a - b));
 }
 
 /**
@@ -501,47 +451,6 @@ function enforceOrthogonal(walls: Wall[], mergeDistance = 15, furniture?: Furnit
   mergeEndpoints(walls, mergeDistance);
 }
 
-/** Merge nearby wall endpoints to cluster average */
-function mergeEndpoints(walls: Wall[], mergeDistance: number): void {
-  const endpoints: { wall: Wall; which: 'start' | 'end' }[] = [];
-  for (const wall of walls) {
-    endpoints.push({ wall, which: 'start' });
-    endpoints.push({ wall, which: 'end' });
-  }
-
-  const merged = new Set<number>();
-  for (let i = 0; i < endpoints.length; i++) {
-    if (merged.has(i)) continue;
-    const pi = endpoints[i].which === 'start' ? endpoints[i].wall.start : endpoints[i].wall.end;
-    const cluster = [i];
-
-    for (let j = i + 1; j < endpoints.length; j++) {
-      if (merged.has(j)) continue;
-      const pj = endpoints[j].which === 'start' ? endpoints[j].wall.start : endpoints[j].wall.end;
-      if (Math.hypot(pi.x - pj.x, pi.y - pj.y) < mergeDistance) {
-        cluster.push(j);
-      }
-    }
-
-    if (cluster.length > 1) {
-      let ax = 0, ay = 0;
-      for (const idx of cluster) {
-        const p = endpoints[idx].which === 'start' ? endpoints[idx].wall.start : endpoints[idx].wall.end;
-        ax += p.x; ay += p.y;
-      }
-      ax = Math.round(ax / cluster.length);
-      ay = Math.round(ay / cluster.length);
-
-      for (const idx of cluster) {
-        const ep = endpoints[idx];
-        if (ep.which === 'start') { ep.wall.start.x = ax; ep.wall.start.y = ay; }
-        else { ep.wall.end.x = ax; ep.wall.end.y = ay; }
-        merged.add(idx);
-      }
-    }
-  }
-}
-
 /**
  * Corner merging pulls both endpoints of a wall shorter than the merge distance
  * into one cluster, leaving start === end. Such a wall adds nothing to the plan
@@ -570,6 +479,8 @@ export interface RoomPlanImportOptions {
   orthogonal?: boolean;
   angleTolerance?: number;   // degrees, default 5
   mergeDistance?: number;     // cm, default 15
+  /** How straightening joins wall ends; default 'average'. See joinWallEnds in roomplanStraighten.ts. */
+  cornerJoin?: CornerJoin;
 }
 
 /** Shared defaults for file, ZIP and hosted capture imports. Explicit choices win. */
@@ -745,7 +656,7 @@ export function importRoomPlan(jsonData: any, options: RoomPlanImportOptions = r
   if (options.orthogonal) {
     enforceOrthogonal(walls, md, furniture, sectionAnchors);
   } else if (options.straighten !== false) {
-    straightenWalls(walls, options.angleTolerance ?? 5, md);
+    straightenWalls(walls, options.angleTolerance ?? 5, md, options.cornerJoin);
   }
   if (options.orthogonal || options.straighten !== false) dropCollapsedWalls(walls, [doors, windows]);
 
@@ -845,11 +756,16 @@ export async function extractRoomJsonFromZip(zipFile: File): Promise<any> {
   return JSON.parse(await captures[0].async('string'));
 }
 
-/** Default import options — same defaults the import options dialog starts with */
+/**
+ * Default options for a raw capture, which the import dialog starts with: walls within 2.5° of an
+ * axis snap to it, the others keep their scanned angle, and corners are joined without turning them.
+ */
 export const DEFAULT_ROOMPLAN_OPTIONS: RoomPlanImportOptions = {
   straighten: true,
-  orthogonal: true,
+  orthogonal: false,
+  angleTolerance: 2.5,
   mergeDistance: 15,
+  cornerJoin: 'intersection',
 };
 
 /**
