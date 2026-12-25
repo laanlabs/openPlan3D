@@ -1,6 +1,7 @@
 {
   "sofa": "Sofa",
   "loveseat": "Zweisitzer",
+  "sofa_l": "Ecksofa",
   "chair": "Sessel",
   "coffee_table": "Couchtisch",
   "tv_stand": "TV-Möbel",
@@ -18,6 +19,7 @@
   "dishwasher": "Geschirrspüler",
   "oven": "Backofen",
   "toilet": "WC",
+  "bidet": "Bidet",
   "bathtub": "Badewanne",
   "shower": "Dusche",
   "sink_b": "Waschbecken",

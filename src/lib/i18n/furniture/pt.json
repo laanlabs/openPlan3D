@@ -1,6 +1,7 @@
 {
   "sofa": "Sofá",
   "loveseat": "Sofá de dois lugares",
+  "sofa_l": "Sofá em L",
   "chair": "Poltrona",
   "coffee_table": "Mesa de centro",
   "tv_stand": "Rack para TV",
@@ -18,6 +19,7 @@
   "dishwasher": "Lava-louças",
   "oven": "Forno",
   "toilet": "Vaso sanitário",
+  "bidet": "Bidê",
   "bathtub": "Banheira",
   "shower": "Chuveiro",
   "sink_b": "Pia de banheiro",

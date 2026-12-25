@@ -2,6 +2,7 @@
   import { getModelFile } from '$lib/utils/furnitureModelFiles';
   import { isFigure } from '$lib/utils/peopleFigures';
   import { isSetObject } from '$lib/utils/furnitureCatalog';
+  import { isHomeDrawn } from '$lib/utils/homeObjects/icons';
   import { resolvedTheme } from '$lib/stores/theme';
   import { canvasPalette } from '$lib/utils/canvasPalette';
 
@@ -20,7 +21,7 @@
     const load = async () => {
       if (started) return;
       started = true;
-      const drawn = !file && (isFigure(catalogId) || isSetObject(catalogId));
+      const drawn = !file && (isFigure(catalogId) || isSetObject(catalogId) || isHomeDrawn(catalogId));
       if (!file && !drawn) return;
       try {
         // Three.js and model bytes are needed only for visible catalog previews.
