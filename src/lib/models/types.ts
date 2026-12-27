@@ -8,6 +8,8 @@ export interface ItemDetails {
   material?: string | null;
   roomType?: string | null;
   ceilingHeight?: number | null; // centimetres; metadata, not a wall-height edit
+  /** Where the item can be bought: an http(s) address (see itemLink.ts). Web-only; not written to the native plan. */
+  link?: string | null;
 }
 export type DetailKind = 'walls' | 'doors' | 'windows' | 'furniture' | 'rooms';
 export type DetailTarget = { floorId: string; kind: DetailKind; id: string };
