@@ -39,6 +39,8 @@ All three web-return files must occur together. Web exports always include them.
 
 Web elements can have a `details` object for shared item metadata. Explicit `null` values clear retained optional native values; an empty `photos` array detaches all item photos. `attachmentNames` on the project retains readable labels for web-added files. Native output uses the existing PlanDocument fields and photo filenames, so the package format remains version 1.
 
+`details.link` is an optional store link on any element that has details (walls, doors, windows, furniture, rooms): where the item can be bought. It must be an `http://` or `https://` address of at most 2048 characters with a host and without a user name or password; a file with any other value is refused when opened. It is web-only: it travels in project JSON and in the package's `web.json`, is never written to `plan.json`, and clients that do not know it keep it as an unknown field. The editor shows it as a link that opens in a new tab and never fetches the address itself.
+
 The web stores a flat `projectPackage` extension on the imported project containing the latest native source, identity map and base64 attachment bytes. Local project JSON and full-library backups retain it. The next package export removes this extension from `web.json`, preventing recursive snapshots. Native storage keeps retained files under the session's `.openplan-package` directory. Retained original attachments may include files no longer shown by the receiving editor; both export interfaces disclose this.
 
 ## Local custom models
