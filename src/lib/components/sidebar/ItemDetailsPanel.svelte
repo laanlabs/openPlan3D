@@ -2,13 +2,14 @@
   import { itemDetailMessages } from '$lib/i18n/itemDetailMessages';
   import { t } from '$lib/i18n';
   import { itemDetailLabels } from '$lib/i18n/itemDetailLabels';
-  import { onDestroy } from 'svelte';
+  import { onDestroy, tick } from 'svelte';
   import { get } from 'svelte/store';
   import type { DetailTarget, ItemDetails } from '$lib/models/types';
   import { currentProject, detectedRoomsStore, updateItemDetails, commitItemDetails } from '$lib/stores/project';
   import { projectSettings } from '$lib/stores/settings';
   import { getSnapshots } from '$lib/stores/versionHistory';
   import { itemDetails, ROOM_TYPES, WALL_MATERIALS } from '$lib/utils/itemDetails';
+  import { ITEM_LINK_ERROR, ITEM_LINK_MAX_LENGTH, itemLinkHref, normalizeItemLink } from '$lib/utils/itemLink';
   import { attachItemPhoto, checkPhotoStorage, deleteUnusedPhoto, downloadPhoto, photoPreview, prepareItemPhoto, usedPhotoNames } from '$lib/services/itemPhotos';
 
   let { target }: { target: DetailTarget } = $props();
@@ -34,6 +35,43 @@
     error = ''; status = '';
     if (Object.entries(patch).every(([key, value]) => JSON.stringify(details[key as keyof ItemDetails]) === JSON.stringify(value))) return;
     try { updateItemDetails(target, patch); } catch (e) { error = e instanceof Error ? e.message : 'Could not update item details.'; }
+  }
+  // Store link: shown as a link once set; "Edit link" (or no link yet) shows the input. The panel is created anew
+  // for each selected item, so another item never opens in edit mode.
+  let linkHref = $derived(itemLinkHref(details.link));
+  let linkEditing = $state(false);
+  let linkInput = $state<HTMLInputElement>(), linkEditButton = $state<HTMLButtonElement>();
+  async function editLink() {
+    error = ''; status = '';
+    linkEditing = true;
+    await tick();
+    linkInput?.focus(); linkInput?.select();
+  }
+  /** Enter or leaving the field confirms: one confirmation is one change, so one Undo step. */
+  function commitLink(event: Event) {
+    const field = event.currentTarget as HTMLInputElement, text = field.value.trim();
+    const link = text ? normalizeItemLink(text) : null;
+    if (text && !link) {
+      // refused: the previous link stays, in the project and in the field
+      field.value = details.link ?? '';
+      error = ITEM_LINK_ERROR; status = '';
+      return false;
+    }
+    save({ link });
+    if (error) return false;
+    linkEditing = false;
+    return true;
+  }
+  async function linkKey(event: KeyboardEvent) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (commitLink(event)) { await tick(); linkEditButton?.focus(); }
+    } else if (event.key === 'Escape' && linkHref) {
+      event.preventDefault(); event.stopPropagation();
+      (event.currentTarget as HTMLInputElement).value = details.link ?? '';
+      error = ''; linkEditing = false;
+      await tick(); linkEditButton?.focus();
+    }
   }
   function optionalNumber(event: Event, field: 'price' | 'ceilingHeight') {
     const input = event.currentTarget as HTMLInputElement;
@@ -112,6 +150,20 @@
     </label>
     <p class="text-xs text-gray-500">{$t('itemDetails.currencyHelp')}</p>
   {/if}
+  <div class="text-xs text-gray-600">
+    {#if linkEditing || !linkHref}
+      <label class="block">{$t('itemDetails.link')}
+        <input bind:this={linkInput} type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://" maxlength={ITEM_LINK_MAX_LENGTH} value={details.link ?? ''} onkeydown={linkKey} onblur={commitLink} class="mt-1 w-full rounded border border-gray-300 px-2 py-1.5 text-sm" />
+      </label>
+    {:else}
+      <span id="item-link-label">{$t('itemDetails.link')}</span>
+      <div class="mt-1 flex items-start gap-2">
+        <a href={linkHref} target="_blank" rel="noopener noreferrer" aria-describedby="item-link-label" data-item-link class="min-w-0 flex-1 break-all text-sm text-blue-700 underline">{linkHref}</a>
+        <button bind:this={linkEditButton} type="button" onclick={editLink} class="shrink-0 rounded border border-gray-300 px-2 py-1 text-xs text-gray-700">{$t('itemDetails.linkEdit')}</button>
+      </div>
+    {/if}
+    <p class="mt-1 text-xs text-gray-500">{$t('itemDetails.linkHelp')}</p>
+  </div>
   {#if target.kind === 'walls'}
     <label class="block text-xs text-gray-600">{$t('itemDetails.material')}
       <select value={details.material ?? ''} onchange={e => save({ material: e.currentTarget.value || null })} class="mt-1 w-full rounded border border-gray-300 px-2 py-1.5 text-sm">
