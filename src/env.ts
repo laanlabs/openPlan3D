@@ -14,5 +14,8 @@ export const variables = defineEnvVars({
 	ASSISTANT_SHARES_ENABLED: { schema: optional },
 	PUBLIC_ENABLE_ANALYTICS: { public: true, schema: optional },
 	// Embed mode (docs/embedding-v1.md): comma-separated origins that may frame the editor and hand it a plan.
-	PUBLIC_EMBED_ALLOWED_ORIGINS: { public: true, schema: optional }
+	PUBLIC_EMBED_ALLOWED_ORIGINS: { public: true, schema: optional },
+	// Agent bridge LAN mode (docs/agent-bridge.md): "1" lets machines on the private network use the bridge of a
+	// self-hosted server and makes the editor tab connect to it in a production build. Unset: loopback only.
+	PUBLIC_AGENT_BRIDGE_LAN: { public: true, schema: optional }
 });

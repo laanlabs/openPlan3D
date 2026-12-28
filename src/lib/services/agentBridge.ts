@@ -8,6 +8,7 @@ import { localStore } from '$lib/services/datastore';
 import { openProject } from '$lib/services/projectOpening';
 import { applyAgentOps, leanProject, listElements, summarizeProject } from '$lib/utils/agentOps';
 import { readProject } from '$lib/utils/projectValidation';
+import { tabConnectsToBridge } from '$lib/utils/agentBridgeAccess';
 
 export interface AgentRequest { requestId: string; kind: string; args: Record<string, any> }
 
@@ -79,10 +80,11 @@ export async function answerAgentRequest(req: Pick<AgentRequest, 'kind' | 'args'
 /**
  * Tab side of the local agent bridge (docs/agent-bridge.md). In `npm run dev` the editor connects to the dev server,
  * answers agent requests against the open project — reads, and edits applied as one Undo step each — and reports
- * completed saves (mirrored to a folder when the server has OPENPLAN3D_MIRROR_DIR). Inactive in production builds.
+ * completed saves (mirrored to a folder when the server has OPENPLAN3D_MIRROR_DIR). Inactive in production builds,
+ * unless the server's owner turned on LAN mode (`lanMode`: the value of PUBLIC_AGENT_BRIDGE_LAN, "1" is on).
  */
-export function startAgentBridge(): () => void {
-  if (!dev || typeof window === 'undefined' || typeof EventSource === 'undefined') return () => {};
+export function startAgentBridge(lanMode?: string): () => void {
+  if (!tabConnectsToBridge(dev, lanMode) || typeof window === 'undefined' || typeof EventSource === 'undefined') return () => {};
   const tab = (crypto.randomUUID?.() ?? `${Date.now()}${Math.random()}`).replace(/[^A-Za-z0-9]/g, '').slice(0, 32);
   const post = (path: 'reply' | 'saved', body: unknown) =>
     fetch(resolve(`/agent-bridge/${path}`), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {});

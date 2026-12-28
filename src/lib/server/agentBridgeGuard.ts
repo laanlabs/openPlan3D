@@ -1,5 +1,6 @@
 import { dev } from '$app/env';
 import { bridgeEnabled, isLocalClient } from './agentBridge';
+import { isPrivateNetworkAddress, lanBridgeOn, originHost } from '$lib/utils/agentBridgeAccess';
 
 export interface BridgeRequestEvent { request: Request; getClientAddress: () => string }
 
@@ -18,14 +19,26 @@ const forbidden = (reason: string) => new Response(`Agent bridge: ${reason}`, { 
  * - `Sec-Fetch-Site`, when sent, must be `same-origin` (or `none`, a typed address). It also covers requests that
  *   carry no Origin, such as a `<script src>` pointing at the events stream. Other local ports are `same-site`.
  * - A POST must be `Content-Type: application/json`, which no page can send cross-origin without a preflight.
+ *
+ * LAN mode (`lan`, off unless the server's owner sets PUBLIC_AGENT_BRIDGE_LAN=1) also admits clients on a private
+ * network, and only under the server's configured ORIGIN host: a rebound page still sends its own hostname, and a
+ * machine on the network cannot reach the bridge by a loopback name. Every other check is the same. There is no
+ * authentication: in LAN mode any device on that network can read and rewrite the open project.
  */
-export function checkBridgeRequest(event: BridgeRequestEvent, enabled: boolean): Response | null {
+export function checkBridgeRequest(event: BridgeRequestEvent, enabled: boolean, lan: BridgeLanAccess | null = null): Response | null {
   let address = '';
   try { address = event.getClientAddress(); } catch { /* adapters without an address */ }
-  if (!enabled || !isLocalClient(address)) return new Response('Not found', { status: 404 });
+  const local = isLocalClient(address);
+  if (!enabled || !(local || (lan !== null && isPrivateNetworkAddress(address)))) return new Response('Not found', { status: 404 });
   const headers = event.request.headers;
   const host = headers.get('host')?.toLowerCase() ?? '';
-  if (!LOOPBACK_HOST.test(host)) return forbidden('the Host header must be localhost, 127.0.0.1 or [::1].');
+  const namedByOrigin = lan !== null && lan.host !== null && host === lan.host;
+  if (!namedByOrigin && !(local && LOOPBACK_HOST.test(host))) {
+    if (lan === null) return forbidden('the Host header must be localhost, 127.0.0.1 or [::1].');
+    return forbidden(lan.host === null
+      ? 'LAN mode needs the server\'s ORIGIN to be set; until then only this machine may call it.'
+      : `the Host header must be ${lan.host}${local ? ', localhost, 127.0.0.1 or [::1]' : ''}.`);
+  }
   const origin = headers.get('origin');
   if (origin !== null && !sameHostOrigin(origin, host)) return forbidden('requests from other origins are refused.');
   const site = headers.get('sec-fetch-site');
@@ -36,7 +49,7 @@ export function checkBridgeRequest(event: BridgeRequestEvent, enabled: boolean):
   return null;
 }
 
-/** `Origin` names this server: same host and port as the (already loopback) `Host`. The scheme is not compared, since
+/** `Origin` names this server: same host and port as the (already checked) `Host`. The scheme is not compared, since
  *  adapters guess it (adapter-node assumes https without ORIGIN) and only one server listens on a loopback port. */
 function sameHostOrigin(origin: string, host: string): boolean {
   try {
@@ -52,5 +65,13 @@ function isJson(contentType: string | null): boolean {
 /** The agent bridge answers only in dev (or OPENPLAN3D_AGENT_BRIDGE=1), only to loopback clients (otherwise 404),
  *  and only to this server's own pages or to clients outside a browser (otherwise 403/415): see checkBridgeRequest. */
 export function bridgeGuard(event: BridgeRequestEvent): Response | null {
-  return checkBridgeRequest(event, bridgeEnabled(dev));
+  return checkBridgeRequest(event, bridgeEnabled(dev), bridgeLanAccess());
+}
+
+/** LAN mode: the Host that clients on the network must use (from ORIGIN; null while ORIGIN is unset or unusable). */
+export interface BridgeLanAccess { host: string | null }
+
+/** Null unless PUBLIC_AGENT_BRIDGE_LAN=1. Read on each request, like the bridge's own switch. */
+export function bridgeLanAccess(env: Record<string, string | undefined> = process.env): BridgeLanAccess | null {
+  return lanBridgeOn(env.PUBLIC_AGENT_BRIDGE_LAN) ? { host: originHost(env.ORIGIN) } : null;
 }
