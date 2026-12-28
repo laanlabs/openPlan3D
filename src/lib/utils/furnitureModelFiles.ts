@@ -1,6 +1,7 @@
 const MODEL_FILES: Record<string, string> = {
   sofa: 'loungeDesignSofa',
   loveseat: 'loungeDesignSofa',
+  sofa_l: 'loungeSofaCorner',
   chair: 'loungeChair',
   coffee_table: 'tableCoffee',
   tv_stand: 'cabinetTelevision',

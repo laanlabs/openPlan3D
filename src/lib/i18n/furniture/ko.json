@@ -1,6 +1,7 @@
 {
   "sofa": "소파",
   "loveseat": "2인용 소파",
+  "sofa_l": "ㄱ자 소파",
   "chair": "안락의자",
   "coffee_table": "커피 테이블",
   "tv_stand": "TV 거실장",
@@ -18,6 +19,7 @@
   "dishwasher": "식기세척기",
   "oven": "오븐",
   "toilet": "변기",
+  "bidet": "비데",
   "bathtub": "욕조",
   "shower": "샤워 부스",
   "sink_b": "세면대",
