@@ -1,6 +1,7 @@
 import { mkdir, writeFile, rename, readFile, readdir, stat } from 'node:fs/promises';
 import { watch } from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { applyAgentOps, leanProject, listElements, summarizeProject } from '$lib/utils/agentOps';
 import { readProject } from '$lib/utils/projectValidation';
 
@@ -17,12 +18,31 @@ import { readProject } from '$lib/utils/projectValidation';
  */
 export type BridgeKind = 'status' | 'summary' | 'get' | 'list' | 'apply' | 'replace' | 'library' | 'delete';
 interface Tab { id: string; send: (event: string, data: unknown) => void; projectId: string | null; seen: number }
-interface Pending { resolve: (value: unknown) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }
+interface Pending { tabId: string; resolve: (value: unknown) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }
 interface Hub { tabs: Map<string, Tab>; pending: Map<string, Pending>; seq: number; written: Map<string, string>; watching?: string }
 
 // one hub per server process; globalThis keeps it across dev-server module reloads
 const hub: Hub = ((globalThis as any).__openplanAgentBridge ??= { tabs: new Map(), pending: new Map(), seq: 0, written: new Map() });
 hub.written ??= new Map();
+
+/** Project ids whose last mirror write is remembered (to tell our own write from an edit on disk). */
+export const WRITTEN_MAX = 512;
+/** Project files a mirror folder may hold before saves of further, new projects are refused. */
+export const MIRROR_MAX_PROJECTS = 1000;
+const digest = (text: string) => createHash('sha256').update(text).digest('hex');
+/**
+ * Remember what this server last wrote for a project: a hash, not the text, and only for the WRITTEN_MAX most
+ * recently written ids, so the memory used does not grow with every project ever saved. A forgotten id costs one
+ * echo: its next change on disk is sent to the tabs, which ignore a project equal to the one they have.
+ */
+function rememberWrite(id: string, text: string) {
+  hub.written.delete(id);
+  hub.written.set(id, digest(text));
+  for (const oldest of hub.written.keys()) {
+    if (hub.written.size <= WRITTEN_MAX) break;
+    hub.written.delete(oldest);
+  }
+}
 
 export class BridgeError extends Error {}
 
@@ -51,13 +71,13 @@ function watchMirror() {
       timers.set(id, setTimeout(async () => {
         let text: string;
         try { text = await readFile(mirrorFile(dir, id), 'utf8'); } catch { return; }
-        if (hub.written.get(id) === text) return; // our own write echoing back
+        if (hub.written.get(id) === digest(text)) return; // our own write echoing back
         let project: any;
         try { project = readProject(JSON.parse(text)); } catch (error) {
           console.warn(`[agent bridge] ${name} changed on disk but is not a valid project; ignored:`, error instanceof Error ? error.message : error);
           return;
         }
-        hub.written.set(id, text);
+        rememberWrite(id, text);
         for (const tab of hub.tabs.values()) if (tab.projectId === id) tab.send('external', { project });
       }, 300));
     });
@@ -93,7 +113,7 @@ async function readMirror(dir: string, id: string): Promise<any | null> {
 async function writeMirror(dir: string, project: any) {
   await mkdir(dir, { recursive: true });
   const file = mirrorFile(dir, project.id), tmp = `${file}.tmp`, text = JSON.stringify(project, null, 1);
-  hub.written.set(project.id, text);
+  rememberWrite(project.id, text);
   await writeFile(tmp, text);
   await rename(tmp, file);
 }
@@ -168,16 +188,17 @@ export async function request(kind: BridgeKind, args: Record<string, unknown> = 
       hub.pending.delete(requestId);
       reject(new BridgeError('The editor tab did not answer in time (is it in the background, or showing a dialog?).'));
     }, timeoutMs);
-    hub.pending.set(requestId, { resolve, reject, timer });
+    hub.pending.set(requestId, { tabId: tab.id, resolve, reject, timer });
     tab.send('request', { requestId, kind, args });
   });
 }
 
+/** A tab answers a request. Only the tab the request was sent to may answer it; another tab's reply is dropped. */
 export function reply(tabId: string, requestId: string, ok: boolean, payload: unknown) {
+  const pending = hub.pending.get(requestId);
+  if (!pending || pending.tabId !== tabId) return false;
   const tab = hub.tabs.get(tabId);
   if (tab) tab.seen = Date.now();
-  const pending = hub.pending.get(requestId);
-  if (!pending) return false;
   hub.pending.delete(requestId);
   clearTimeout(pending.timer);
   if (ok) pending.resolve(payload);
@@ -190,14 +211,24 @@ export async function status() {
     mirrorDir: mirrorDir(), mirrored: await mirroredProjects() };
 }
 
-/** Write a saved project to the mirror directory (atomically), when configured. */
-export async function mirrorSave(tabId: string, project: { id?: unknown }, json: string, dir = process.env.OPENPLAN3D_MIRROR_DIR) {
+/**
+ * Write a saved project to the mirror directory (atomically), when configured. The project is validated like an
+ * import first, so the folder only holds files the watcher and the mirror-mode tools can read, and a folder that
+ * already holds `maxProjects` files takes no further new project (an existing one is still updated).
+ */
+export async function mirrorSave(tabId: string, project: { id?: unknown }, json: string, dir = process.env.OPENPLAN3D_MIRROR_DIR, maxProjects = MIRROR_MAX_PROJECTS) {
   const tab = hub.tabs.get(tabId);
   if (tab) { tab.seen = Date.now(); tab.projectId = typeof project.id === 'string' ? project.id : tab.projectId; }
-  if (!dir || typeof project.id !== 'string' || !/^[A-Za-z0-9_.-]{1,128}$/.test(project.id)) return null;
+  if (!dir || typeof project.id !== 'string' || !SAFE_ID.test(project.id)) return null;
+  try { readProject(project); }
+  catch (error) { throw new BridgeError(`Not mirrored: this is not a valid project (${error instanceof Error ? error.message : 'unreadable'}).`); }
   await mkdir(dir, { recursive: true });
-  const file = path.join(dir, `${project.id}.json`), tmp = `${file}.tmp`;
-  hub.written.set(project.id, json);
+  const file = mirrorFile(dir, project.id), tmp = `${file}.tmp`;
+  const isNew = await stat(file).then(() => false, () => true);
+  if (isNew && (await readdir(dir)).filter(name => name.endsWith('.json')).length >= maxProjects) {
+    throw new BridgeError(`Not mirrored: the mirror folder already holds ${maxProjects} projects. Remove files you no longer need from it.`);
+  }
+  rememberWrite(project.id, json);
   await writeFile(tmp, json);
   await rename(tmp, file);
   return file;

@@ -321,7 +321,7 @@ export async function exportAsPNG(canvas: HTMLCanvasElement | null, project?: Pr
       drawTextAnnotations({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, floor, null, null);
       drawNorthArrow({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, north);
       // Wall lengths go on last, beside the walls, so doors, windows and furniture cannot cover them.
-      if (visibility.walls && visibility.wallDimensions) drawWallLengthLabels(ctx, wallLengthLabels(floor, floor.walls, get(projectSettings).wallMeasureMode, polygons), pad - minX, pad - minY, 11);
+      if (visibility.walls && visibility.wallDimensions) drawWallLengthLabels(ctx, wallLengthLabels(floor, floor.walls, get(projectSettings).wallMeasureMode, polygons, get(projectSettings).units), pad - minX, pad - minY, 11);
 
       // Title
       ctx.fillStyle = '#222';
@@ -611,7 +611,7 @@ export function exportAsSVG(project: Project, language: Locale = 'en', visibilit
 
   paths += northArrowSvg(north, pad - minX, pad - minY);
   // Wall lengths go on last, beside the walls, so doors, windows and furniture cannot cover them.
-  if (visibility.walls && visibility.wallDimensions) paths += wallLengthLabelsSvg(wallLengthLabels(floor, floor.walls, get(projectSettings).wallMeasureMode, polygons), pad - minX, pad - minY);
+  if (visibility.walls && visibility.wallDimensions) paths += wallLengthLabelsSvg(wallLengthLabels(floor, floor.walls, get(projectSettings).wallMeasureMode, polygons, get(projectSettings).units), pad - minX, pad - minY);
 
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${vh}" width="${vw}" height="${vh}">
@@ -822,7 +822,7 @@ function renderPDF(project: Project, preparedImages: ReadonlyMap<string,HTMLImag
   drawAnnotations({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, floor, null, get(projectSettings));
   drawTextAnnotations({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, floor, null, null);
   drawNorthArrow({ ctx, width: pad * 2, height: pad * 2, zoom: 1, camX: minX, camY: minY }, north);
-  if (visibility.walls && visibility.wallDimensions) drawWallLengthLabels(ctx, wallLengthLabels(floor, floor.walls, settings.wallMeasureMode, polygons), pad - minX, pad - minY, 10);
+  if (visibility.walls && visibility.wallDimensions) drawWallLengthLabels(ctx, wallLengthLabels(floor, floor.walls, settings.wallMeasureMode, polygons, settings.units), pad - minX, pad - minY, 10);
 
   // Embed rendered plan into PDF
   const imgData = offscreen.toDataURL('image/png');

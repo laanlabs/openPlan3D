@@ -72,3 +72,16 @@ export function cutSlabGeometry(polygon: Point[], holes: Point[][], cuts: Point[
   }
   return mesh(quads);
 }
+
+/** Lifts a flat face laid out as above (`ShapeGeometry` of the room, or `cutSurfaceGeometry`) onto a sloped
+ *  plane: each vertex gets as z the plane's height over its plan point. The caller's quarter turn onto the
+ *  floor plane then makes that z the height, so the mesh stays at y = 0. Used for a sloped ceiling. */
+export function slopeSurfaceGeometry(geometry: THREE.BufferGeometry, heightAt: (x: number, y: number) => number): THREE.BufferGeometry {
+  const position = geometry.getAttribute('position');
+  for (let i = 0; i < position.count; i++) position.setZ(i, heightAt(position.getX(i), -position.getY(i)));
+  position.needsUpdate = true;
+  geometry.computeVertexNormals();
+  geometry.boundingBox = null;
+  geometry.boundingSphere = null;
+  return geometry;
+}
