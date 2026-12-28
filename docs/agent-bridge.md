@@ -10,6 +10,9 @@ answering **loopback clients only** (anything else gets 404), and only the edito
 browser (see [Who can call it](#who-can-call-it)). Production builds and the hosted app do not include it. Nothing
 leaves the machine.
 
+A self-hosted server can opt in to serving its private network as well: see
+[Other machines on your network](#other-machines-on-your-network). It is off unless you turn it on.
+
 ## How it works
 
 ```
@@ -70,6 +73,39 @@ hostname, so the hostname alone defeats rebinding, and the dev server may move t
 Vite's own `server.allowedHosts` check already answers most foreign hostnames with 403 before the bridge sees them;
 the bridge's check also covers a server started with `OPENPLAN3D_AGENT_BRIDGE=1`.
 
+## Other machines on your network
+
+For a self-hosted production build (for example on a NAS) whose bridge should be usable from another machine on the
+same network. **Off by default; the hosted app never sets it.** Start the server with all three:
+
+```sh
+OPENPLAN3D_AGENT_BRIDGE=1 PUBLIC_AGENT_BRIDGE_LAN=1 ORIGIN=http://nas.home:3000 node build
+```
+
+- `PUBLIC_AGENT_BRIDGE_LAN=1` does two things: the guard also admits clients whose address is on a private network
+  (10/8, 172.16/12, 192.168/16, 169.254/16, IPv6 `fc00::/7` and `fe80::/10`), and the editor tab connects to the
+  bridge in a production build, so saves reach the mirror folder and agents can edit the open project.
+- `ORIGIN` is the address people type to open the server. Network clients must use exactly that host and port; until
+  it is set, LAN mode admits nobody beyond this machine and the 403 says so.
+- Agents then point at `http://nas.home:3000/agent-bridge/mcp`.
+
+**There is no password or token.** With LAN mode on, any device on that network can read and rewrite the projects
+open in the editor and the files in the mirror folder. Turn it on only on a network where you trust every device,
+and never on a server that is reachable from the internet.
+
+What still applies, unchanged, to network clients:
+
+| Check | Answer |
+| --- | --- |
+| bridge off (`OPENPLAN3D_AGENT_BRIDGE` unset), or the client address is public | 404 |
+| `Host` is not the `ORIGIN` host (the bare IP, another port, a rebound hostname, a loopback name) | 403 |
+| `Origin` is sent and differs from `Host`, or `Sec-Fetch-Site` is not `same-origin`/`none` | 403 |
+| a POST without `Content-Type: application/json` | 415 |
+
+Behind a reverse proxy the server sees the proxy's address, not the client's: a proxy on the same machine makes
+every visitor look like a loopback client, with or without LAN mode. Set adapter-node's `ADDRESS_HEADER` (and
+`XFF_DEPTH`) so the real client address is used, and do not publish `/agent-bridge/*` through a public proxy.
+
 ## MCP endpoint
 
 Streamable HTTP, stateless: `POST http://localhost:5173/agent-bridge/mcp`. For Claude Code:
@@ -104,6 +140,7 @@ curl -s localhost:5173/agent-bridge/mcp -H 'Content-Type: application/json' \
 
 `src/lib/utils/agentOps.ts` (pure operations + summaries, unit-tested), `src/lib/server/agentBridge.ts` (tab hub,
 relay, mirror), `src/lib/server/agentBridgeMcp.ts` (MCP), `src/routes/agent-bridge/*` (SSE, reply, saved, sync, mcp),
-`src/lib/server/agentBridgeGuard.ts` (who may call), `src/lib/services/agentBridge.ts` (tab side, started by the editor
-page in dev). Tests: `tests/agent-ops.test.ts`, `tests/agent-bridge-mcp.test.ts`, `tests/agent-bridge-guard.test.ts`,
-`tests/agent-bridge-tab.test.ts`.
+`src/lib/server/agentBridgeGuard.ts` (who may call), `src/lib/utils/agentBridgeAccess.ts` (the LAN mode rules),
+`src/lib/services/agentBridge.ts` (tab side, started by the editor page in dev or in LAN mode). Tests:
+`tests/agent-ops.test.ts`, `tests/agent-bridge-mcp.test.ts`, `tests/agent-bridge-guard.test.ts`,
+`tests/agent-bridge-lan.test.ts`, `tests/agent-bridge-tab.test.ts`.

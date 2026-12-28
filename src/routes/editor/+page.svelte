@@ -16,6 +16,7 @@
   import { localStore, storageErrorMessage, downloadLibraryBackup } from '$lib/services/datastore';
   import { autoSave, markClean, saveState } from '$lib/stores/saveStatus';
   import { startAgentBridge } from '$lib/services/agentBridge';
+  import * as publicEnv from '$app/env/public';
   import { isEmbedded } from '$lib/embed/session';
   import { createProjectFromRoomPlan, isRoomPlanJson } from '$lib/utils/roomplanImport';
   import TopBar from '$lib/components/toolbar/TopBar.svelte';
@@ -207,8 +208,8 @@
     startEditorMode();
     const embedded = isEmbedded();
     const stopEmbedded = embedded ? startEmbedded() : (void initializeEditor(), () => {});
-    // Local agent bridge (dev server only): agents read and edit this project; see docs/agent-bridge.md.
-    const stopAgentBridge = startAgentBridge();
+    // Local agent bridge (dev server, or a self-hosted server in LAN mode): agents read and edit this project; see docs/agent-bridge.md.
+    const stopAgentBridge = startAgentBridge(publicEnv.PUBLIC_AGENT_BRIDGE_LAN);
     // Imports can replace the active project from either sidebar or toolbar.
     // Keep reloads pointed at that project once initial route loading is complete.
     const stopSyncProjectUrl = currentProject.subscribe((project) => {
