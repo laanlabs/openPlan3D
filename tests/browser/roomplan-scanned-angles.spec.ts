@@ -3,9 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { scannedCapture, scannedRoom } from '../fixtures/scannedRoom';
 
 // A raw RoomPlan capture keeps its scanned angles by default (the angle part of issue #203).
-// Synthetic five-wall room: corners of 100°, 120°, 135°, 92.5° and 92.5°, every corner left open.
-const CORNERS = [100, 120, 135, 92.5, 92.5];
-const capture = Buffer.from(JSON.stringify(scannedCapture(scannedRoom(20, CORNERS, [400, 300, 250], [4, -3, 5, 2, -4]).walls)));
+// Synthetic five-wall room: square corners with one cut off at 45°, scanned 42.74° off the room's walls, every
+// corner left open. The import turns it so the square walls lie on the axes and keeps the cut corner.
+const CORNERS = [90, 90, 135, 135, 90];
+const capture = Buffer.from(JSON.stringify(scannedCapture(scannedRoom(42.74, CORNERS, [500, 300, 350], [3, -2, 4, 2, -3]).walls)));
 
 async function openDialog(page: Page) {
   await page.goto('/editor');
@@ -28,7 +29,7 @@ async function importedWalls(page: Page) {
 const heading = (wall: { start: { x: number; y: number }; end: { x: number; y: number } }) =>
   Math.atan2(wall.end.y - wall.start.y, wall.end.x - wall.start.x) * 180 / Math.PI;
 
-test('a raw scan opens with Straighten on and Enforce orthogonal off, and imports with its scanned corners', async ({ page }) => {
+test('a raw scan opens with Straighten on and Enforce orthogonal off, and imports turned onto the axes with its scanned corners', async ({ page }) => {
   const dialog = await openDialog(page);
   await expect(dialog.getByRole('checkbox', { name: /Straighten walls/ })).toBeChecked();
   await expect(dialog.getByRole('checkbox', { name: /Enforce orthogonal/ })).not.toBeChecked();
@@ -44,6 +45,9 @@ test('a raw scan opens with Straighten on and Enforce orthogonal off, and import
     expect(Math.abs(180 - turn - CORNERS[i])).toBeLessThan(0.2);
     expect(Math.hypot(wall.end.x - next.start.x, wall.end.y - next.start.y)).toBeLessThan(1e-6);
   });
+  // Scanned 42.74° off, yet four walls are horizontal or vertical and the cut corner is at 45°.
+  const offAxis = walls.map(wall => { const h = ((heading(wall) % 90) + 90) % 90; return +Math.min(h, 90 - h).toFixed(3); });
+  expect(offAxis.sort((a, b) => a - b)).toEqual([0, 0, 0, 0, 45]);
 });
 
 test('checking Enforce orthogonal still squares the same scan', async ({ page }) => {

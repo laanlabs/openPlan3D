@@ -3,7 +3,7 @@
  * nearby wall ends into corners. Used by roomplanImport.ts.
  */
 
-import type { Point, Wall } from '$lib/models/types';
+import type { FurnitureItem, Point, Wall } from '$lib/models/types';
 
 /**
  * How nearby wall ends become one corner.
@@ -205,4 +205,127 @@ export function joinWallEnds(walls: Wall[], mergeDistance: number): void {
       joined.add(index);
     }
   }
+}
+
+/**
+ * Turn the whole layout as one rigid piece so its dominant wall direction (weighted by wall length, folded
+ * over 90°) lies on the nearest axis. Angles between walls do not change. Furniture and extra points (room
+ * label anchors) ride the same rotation, about the centre of the wall ends. Returns the rotation in radians.
+ */
+export function turnToDominantAxis(walls: Wall[], furniture?: FurnitureItem[], extraPoints?: Point[]): number {
+  let sinSum = 0, cosSum = 0, cx = 0, cy = 0;
+  for (const wall of walls) {
+    const dx = wall.end.x - wall.start.x, dy = wall.end.y - wall.start.y, len = Math.hypot(dx, dy);
+    cx += wall.start.x + wall.end.x;
+    cy += wall.start.y + wall.end.y;
+    if (len < 1) continue;
+    const angle = Math.atan2(dy, dx) * 4;
+    sinSum += Math.sin(angle) * len;
+    cosSum += Math.cos(angle) * len;
+  }
+  if (walls.length === 0) return 0;
+  cx /= walls.length * 2; cy /= walls.length * 2;
+  const dominantAngle = Math.atan2(sinSum, cosSum) / 4;
+
+  let bestAxis = 0, bestDiff = Infinity;
+  for (const axis of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+    const diff = angleDiff(dominantAngle, axis);
+    if (diff < bestDiff) { bestDiff = diff; bestAxis = axis; }
+  }
+  const rotationAngle = bestAxis - dominantAngle;
+  rotateLayout(rotationAngle, { x: cx, y: cy }, walls, furniture, extraPoints);
+  return rotationAngle;
+}
+
+function rotateLayout(rotationAngle: number, centre: Point, walls: Wall[], furniture?: FurnitureItem[], extraPoints?: Point[]): void {
+  const cosR = Math.cos(rotationAngle), sinR = Math.sin(rotationAngle);
+  const rotatePoint = (p: Point) => {
+    const dx = p.x - centre.x, dy = p.y - centre.y;
+    p.x = centre.x + dx * cosR - dy * sinR;
+    p.y = centre.y + dx * sinR + dy * cosR;
+  };
+  for (const wall of walls) { rotatePoint(wall.start); rotatePoint(wall.end); }
+  for (const item of furniture ?? []) {
+    rotatePoint(item.position);
+    item.rotation = (item.rotation ?? 0) + (rotationAngle * 180) / Math.PI;
+  }
+  for (const point of extraPoints ?? []) rotatePoint(point);
+}
+
+/** One wall's direction as an offset from its nearest axis, in radians within (-45°, 45°], and its length. */
+export interface WallDirection { offset: number; length: number }
+const QUARTER = Math.PI / 2;
+const fold = (angle: number) => angle - Math.round(angle / QUARTER) * QUARTER;
+export const wallDirection = (dx: number, dy: number): WallDirection => ({ offset: fold(Math.atan2(dy, dx)), length: Math.hypot(dx, dy) });
+
+/**
+ * Where the layout's main walls point, as an offset from the axes in radians: the middle of the group of walls
+ * that share a direction (parallel or at right angles, within `sameDirection` degrees) and have the greatest
+ * total length. Walls at other angles (a cut corner, a bay) have no say in it.
+ */
+export function mainWallOffset(dirs: WallDirection[], sameDirection = 2.5): number {
+  const same = (sameDirection * Math.PI) / 180;
+  if (dirs.length === 0) return 0;
+  let best = 0, bestLength = -1;
+  for (const candidate of dirs) {
+    let total = 0, weighted = 0;
+    for (const other of dirs) {
+      const apart = fold(other.offset - candidate.offset);
+      if (Math.abs(apart) <= same) { total += other.length; weighted += apart * other.length; }
+    }
+    // On a tie the group nearer an axis wins, so an already square layout stays where it is.
+    const offset = candidate.offset + weighted / total;
+    if (total > bestLength + 1e-6 || (Math.abs(total - bestLength) <= 1e-6 && Math.abs(offset) < Math.abs(best))) {
+      bestLength = total; best = offset;
+    }
+  }
+  // A scan often leaves the horizontal walls tilted one way and the vertical ones the other. Settle on the middle
+  // of everything near the main group (twice the tolerance), so both sets end up close enough to snap.
+  let total = 0, weighted = 0;
+  for (const dir of dirs) {
+    const apart = fold(dir.offset - best);
+    if (Math.abs(apart) <= same * 2) { total += dir.length; weighted += apart * dir.length; }
+  }
+  return best + weighted / total;
+}
+
+/** Walls further than this from the main walls' axes are meant to be at an angle; scan noise stays well below it. Degrees. */
+export const OBLIQUE_FROM = 10;
+/** Shorter walls than this, in metres, do not decide anything: door reveals, scan fragments. */
+const OBLIQUE_MIN_LENGTH_M = 0.25;
+
+/**
+ * Does this layout have a wall that is clearly neither parallel nor square to its main walls? Lengths are metres.
+ * Decides the import default for a raw scan: with such a wall the scanned angles are kept, without one every wall
+ * is forced to a right angle as before.
+ */
+export function hasObliqueWall(dirs: WallDirection[]): boolean {
+  const main = mainWallOffset(dirs), limit = (OBLIQUE_FROM * Math.PI) / 180;
+  return dirs.some(dir => dir.length >= OBLIQUE_MIN_LENGTH_M && Math.abs(fold(dir.offset - main)) > limit);
+}
+
+/**
+ * Turn the whole layout as one rigid piece so that its main walls lie exactly on an axis: the group of walls that
+ * share a direction (parallel or at right angles, within `sameDirection` degrees: the snap tolerance, so the group
+ * is the walls that straightening will then put on the axes) and have the greatest total length.
+ * Unlike turnToDominantAxis, walls at other angles (a cut corner, a bay) have no say in it, so the walls that were
+ * square to each other in the scan land on the axes and every other wall keeps its angle to them. A layout whose main walls are
+ * already within the tolerance of an axis is not touched. Returns the rotation in radians.
+ */
+export function turnMainWallsToAxis(walls: Wall[], furniture?: FurnitureItem[], extraPoints?: Point[], sameDirection = 2.5): number {
+  const same = (sameDirection * Math.PI) / 180;
+  const dirs: WallDirection[] = [];
+  let cx = 0, cy = 0;
+  for (const wall of walls) {
+    const dx = wall.end.x - wall.start.x, dy = wall.end.y - wall.start.y, length = Math.hypot(dx, dy);
+    cx += wall.start.x + wall.end.x;
+    cy += wall.start.y + wall.end.y;
+    if (length >= 1) dirs.push(wallDirection(dx, dy));
+  }
+  if (dirs.length === 0) return 0;
+  const best = mainWallOffset(dirs, sameDirection);
+  // Already within the snap tolerance of the axes: leave the scan where it is and let snapping do the rest.
+  if (Math.abs(best) <= same) return 0;
+  rotateLayout(-best, { x: cx / (walls.length * 2), y: cy / (walls.length * 2) }, walls, furniture, extraPoints);
+  return -best;
 }

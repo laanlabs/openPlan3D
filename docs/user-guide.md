@@ -1484,12 +1484,15 @@ RoomPlan** dialog:
 - **Corner merge distance (cm)**
 
 Plans prepared in the iPhone app keep their angles by default. A raw scan opens
-with **Straighten walls** on and **Enforce orthogonal** off: a wall within 2.5°
-of horizontal or vertical is snapped to it, every other wall keeps the angle it
-was scanned at, and wall ends within the merge distance are joined where the two
-walls' lines cross, so a diagonal wall is not turned. A scan taken at an angle to
-the room therefore arrives at that angle; check **Enforce orthogonal** to turn the
-whole plan onto the axes and force every wall to a right angle. A ZIP that already contains an edited iPhone plan is
+with **Straighten walls** on. If every wall is parallel or square to the others,
+**Enforce orthogonal** is on as well and every wall is forced to a right angle.
+If the scan has a wall clearly at an angle (a cut corner, a bay), **Enforce
+orthogonal** starts off, so that wall is kept: the scan is turned
+as one piece so the room's main walls run horizontal and vertical, however the
+phone was held. A wall within 2.5° of horizontal or vertical is then snapped to
+it, every other wall keeps the angle it was scanned at, and wall ends within the
+merge distance are joined where the two walls' lines cross, so a diagonal wall
+is not turned. Either way you can change **Enforce orthogonal** in the dialog before importing. A ZIP that already contains an edited iPhone plan is
 rejected: "This dataset contains an edited iPhone plan. On iPhone, choose Export
 Editable Plan (JSON) to import its edits; the room.json in this ZIP is the
 original scan."
