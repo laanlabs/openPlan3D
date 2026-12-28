@@ -6,6 +6,7 @@ export const itemDetailMessages: Record<string, TranslationKey> = {
   "Could not update item details.": "itemDetailMessage.update",
   "Enter a cost of zero or more, or clear the field.": "itemDetailMessage.cost",
   "Enter a positive ceiling height, or clear the field to use the default.": "itemDetailMessage.ceiling",
+  "Enter a web address that starts with http:// or https://, or clear the field.": "itemDetailMessage.link",
   "Photo attached. Save the project to keep it in this browser.": "itemDetailMessage.attached",
   "Could not add the photo. The project has not changed.": "itemDetailMessage.add",
   "Existing attachment reused.": "itemDetailMessage.reused",

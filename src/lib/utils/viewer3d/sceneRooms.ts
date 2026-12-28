@@ -1,12 +1,13 @@
-// Room floors, slabs, name labels and flat ceilings of the active floor in the 3D view. Moved out of
+// Room floors, slabs, name labels and ceilings of the active floor in the 3D view. Moved out of
 // ThreeViewer.svelte unchanged; the scene group and the two settings it reads are parameters.
 import * as THREE from 'three';
 import type { Floor, Point } from '$lib/models/types';
-import { cutSlabGeometry, cutSurfaceGeometry, cutsRoom } from './cutSlab';
+import { cutSlabGeometry, cutSurfaceGeometry, cutsRoom, slopeSurfaceGeometry } from './cutSlab';
 import { formatArea, type ProjectSettings } from '$lib/stores/settings';
 import { createRoomSlabGeometry } from '$lib/utils/roomSlabGeometry';
 import { roomHoles } from '$lib/utils/roomNesting';
 import { roomCeilingHeight } from '$lib/utils/wallProfiles';
+import { ceilingHeightAt, roomCeilingPlane } from '$lib/utils/roomCeilingPlane';
 import { statedRoomAreas } from '$lib/utils/statedRoomArea';
 import { resolveRoomGeometry, roomLabelPosition } from '$lib/utils/roomDetection';
 import { getMaterial } from '$lib/utils/materials';
@@ -15,7 +16,7 @@ import { getFloorTextureCanvas } from '$lib/utils/textureGenerator';
 import { ownColorCanvasTexture } from '$lib/utils/viewerTextures';
 import { roomPickId, type PickTag } from '$lib/utils/viewerPicking';
 
-/** Adds each room's slab, floor finish, floating label and (where its walls share one height) ceiling
+/** Adds each room's slab, floor finish, floating label and (where its wall tops share one plane) ceiling
  *  to `wallGroup`. A room that is open to the floor below gets a label and ceiling but no floor. `openings`
  *  are the holes stairs cut in this floor and in the ceiling over it (see stairOpenings). */
 export function buildRoomSurfaces(floor: Floor, wallGroup: THREE.Group, settings: Pick<ProjectSettings, 'wallMeasureMode' | 'units'>,
@@ -153,20 +154,23 @@ export function buildRoomSurfaces(floor: Floor, wallGroup: THREE.Group, settings
     sprite.scale.set(150, 40, 1);
     wallGroup.add(sprite);
 
-    // A flat ceiling is valid only when this room's boundary has one height.
+    // Walls of one height carry a flat ceiling; wall tops that share a sloped plane carry a sloped one
+    // (#207). Any other room (a ridge, heights that disagree at a corner) stays open.
     const ceilingHeight = roomCeilingHeight(room.walls, floor.walls);
-    if (ceilingHeight !== undefined) {
+    const ceilingPlane = ceilingHeight === undefined ? roomCeilingPlane(room.walls, floor.walls) : undefined;
+    if (ceilingHeight !== undefined || ceilingPlane) {
       const ceilMat = new THREE.MeshStandardMaterial({
         color: 0xf5f5f0,
         roughness: 0.95,
         side: THREE.BackSide // visible from below
       });
       const ceilGeo = ceilingCuts.length ? cutSurfaceGeometry(poly, holes[ri], ceilingCuts) : new THREE.ShapeGeometry(shape);
+      if (ceilingPlane) slopeSurfaceGeometry(ceilGeo, (x, y) => ceilingHeightAt(ceilingPlane, x, y));
       const ceilMesh = new THREE.Mesh(ceilGeo, ceilMat);
       ceilMesh.userData.renderExclude = true;
       ceilMesh.userData.xray = true;
       ceilMesh.rotation.x = -Math.PI / 2;
-      ceilMesh.position.y = ceilingHeight;
+      ceilMesh.position.y = ceilingHeight ?? 0;
       ceilMesh.receiveShadow = true;
       wallGroup.add(ceilMesh);
     }

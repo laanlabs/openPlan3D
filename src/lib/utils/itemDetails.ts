@@ -1,5 +1,6 @@
 import type { DetailKind, DetailTarget, ItemDetails, Project } from '$lib/models/types';
 import { safePackagePath } from './projectPackageZip';
+import { itemLinkHref } from './itemLink';
 
 export const WALL_MATERIALS = ['wood', 'brick', 'stone', 'drywall', 'concrete', 'glass'];
 export const ROOM_TYPES = ['livingRoom', 'bedroom', 'kitchen', 'bathroom', 'diningRoom', 'laundryRoom', 'office', 'hallway', 'garage', 'closet', 'pantry', 'entryway'];
@@ -21,6 +22,8 @@ export function validateItemDetails(value: unknown, kind: DetailKind): asserts v
       if (typeof v !== 'number' || !Number.isFinite(v) || (field === 'price' ? v < 0 : v <= 0 || v > 1_000_000)) fail();
     } else if (typeof v !== 'string' || field === 'roomType' && !ROOM_TYPES.includes(v)) fail();
   }
+  // every kind can carry a store link; it is web-only, so it is not in `fields` (those are projected to the native plan)
+  if (details.link != null && itemLinkHref(details.link) === null) throw new Error('Invalid item link. A store link must be an http or https web address without a user name or password.');
 }
 /** Canonical empty values let a baseline detect explicit native deletions. */
 export function nativeItemDetails(item: Record<string, any>, kind: DetailKind): ItemDetails {
