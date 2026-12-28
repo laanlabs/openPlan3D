@@ -13,7 +13,7 @@
   import { roomPresets, placePreset } from '$lib/utils/roomPresets';
   import { roomTemplates, placeRoomTemplate } from '$lib/utils/roomTemplates';
   import ObjectsPanel from './objects/ObjectsPanel.svelte';
-  import { createProjectFromRoomPlan, extractRoomJsonFromZip, importRoomPlanFloors, interchangeStateFromRoomPlan, roomPlanImportOptions, roomPlanStoryIndices, validateRoomPlan, ORTHO_VERSION } from '$lib/utils/roomplanImport';
+  import { createProjectFromRoomPlan, extractRoomJsonFromZip, importRoomPlanFloors, interchangeStateFromRoomPlan, roomPlanImportOptions, roomPlanStoryIndices, validateRoomPlan, ORTHO_VERSION, type RoomPlanImportOptions } from '$lib/utils/roomplanImport';
   import { addRoomPlanFloorToFloor, addRoomPlanFloorsToProject, currentProject, selectImportedElements } from '$lib/stores/project';
   import { orderedFloors } from '$lib/utils/floors';
   import { floorsOfBuilding } from '$lib/utils/buildings';
@@ -37,7 +37,9 @@
   // Raw, not deep state: the import structured-clones parts of the scan, and a reactive proxy cannot be cloned.
   let importJsonData: any = $state.raw(null);
   let optStraighten = $state(true);
-  let optOrthogonal = $state(true);
+  let optOrthogonal = $state(false);
+  // The rest of the file's import options (angle tolerance, corner join); the dialog edits the three above.
+  let importBaseOptions: RoomPlanImportOptions = {};
   let optMergeDistance = $state(15);
   /** 'add' stitches the scan into the open plan (issue #103); 'new' opens it as its own project. */
   let importTarget = $state<'new' | 'add'>(isEmbedded() ? 'add' : 'new'); // embedded: the host's plan is the only one
@@ -172,7 +174,8 @@
         validateRoomPlan(jsonData);
         const options = roomPlanImportOptions(jsonData);
         optStraighten = options.straighten ?? true;
-        optOrthogonal = options.orthogonal ?? true;
+        optOrthogonal = options.orthogonal ?? false;
+        importBaseOptions = options;
         optMergeDistance = options.mergeDistance ?? 15;
         importJsonData = jsonData;
         importStoreyCount = roomPlanStoryIndices(jsonData).length;
@@ -190,7 +193,7 @@
     if (!importJsonData) return;
     const input = importJsonData;
     importError = null;
-    const options = { straighten: optStraighten, orthogonal: optOrthogonal, mergeDistance: optMergeDistance };
+    const options = { ...importBaseOptions, straighten: optStraighten, orthogonal: optOrthogonal, mergeDistance: optMergeDistance };
     let added: AddedContent[] = [];
     try {
       if (importTarget === 'add') {

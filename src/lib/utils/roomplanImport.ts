@@ -17,6 +17,7 @@ import { COLLAPSED_WALL_LENGTH, validateRoomPlan } from './roomplanValidation';
 import { importedFurnitureCategory } from './furnitureCategories';
 import { isValidFurnitureElevation } from './furnitureElevation';
 import { openingDropTarget } from './openingDrop';
+import { hasObliqueWall, mergeEndpoints, straightenWalls, turnMainWallsToAxis, turnToDominantAxis, wallDirection, type CornerJoin } from './roomplanStraighten';
 export { validateRoomPlan, isRoomPlanJson } from './roomplanValidation';
 
 function uid(): string {
@@ -158,57 +159,6 @@ function projectOntoWall(wall: Wall, pt: Point): number {
 }
 
 /**
- * Straighten walls: snap near-horizontal/vertical walls to axis-aligned,
- * then merge nearby endpoints so corners meet cleanly.
- */
-function straightenWalls(walls: Wall[], angleTolerance = 5, mergeDistance = 15): void {
-  const tolRad = (angleTolerance * Math.PI) / 180;
-
-  // Pass 1: Snap walls that are nearly axis-aligned
-  for (const wall of walls) {
-    const dx = wall.end.x - wall.start.x;
-    const dy = wall.end.y - wall.start.y;
-    const angle = Math.atan2(dy, dx);
-    const len = Math.hypot(dx, dy);
-    if (len < 1) continue;
-
-    // Check if near 0°, 90°, 180°, 270°
-    const snappedAngle = [0, Math.PI / 2, Math.PI, -Math.PI / 2, -Math.PI].find(
-      a => angleDiff(angle, a) < tolRad
-    );
-
-    if (snappedAngle !== undefined) {
-      // Recalculate endpoints from midpoint + snapped angle
-      const mx = (wall.start.x + wall.end.x) / 2;
-      const my = (wall.start.y + wall.end.y) / 2;
-      const halfLen = len / 2;
-      const cdx = Math.cos(snappedAngle) * halfLen;
-      const cdy = Math.sin(snappedAngle) * halfLen;
-      wall.start.x = Math.round(mx - cdx);
-      wall.start.y = Math.round(my - cdy);
-      wall.end.x = Math.round(mx + cdx);
-      wall.end.y = Math.round(my + cdy);
-    }
-  }
-
-  // Pass 2: Merge nearby endpoints
-  mergeEndpoints(walls, mergeDistance);
-}
-
-/** Normalize angle to [-π, π) */
-function normalizeAngle(a: number): number {
-  a = a % (Math.PI * 2);
-  if (a > Math.PI) a -= Math.PI * 2;
-  if (a <= -Math.PI) a += Math.PI * 2;
-  return a;
-}
-
-/** Smallest absolute angular difference */
-function angleDiff(a: number, b: number): number {
-  return Math.abs(normalizeAngle(a - b));
-}
-
-/**
  * Enforce orthogonal: find the dominant rotation of the whole layout,
  * then rotate ALL points by its inverse so walls become axis-aligned.
  * This preserves topology (connected corners stay connected).
@@ -220,59 +170,7 @@ function enforceOrthogonal(walls: Wall[], mergeDistance = 15, furniture?: Furnit
   if (walls.length === 0) return;
 
   // ── Step 1: Global rotation to remove dominant angle ──
-  let sinSum = 0, cosSum = 0;
-  for (const wall of walls) {
-    const dx = wall.end.x - wall.start.x;
-    const dy = wall.end.y - wall.start.y;
-    const len = Math.hypot(dx, dy);
-    if (len < 1) continue;
-    const angle = Math.atan2(dy, dx) * 4;
-    sinSum += Math.sin(angle) * len;
-    cosSum += Math.cos(angle) * len;
-  }
-  const dominantAngle = Math.atan2(sinSum, cosSum) / 4;
-
-  const AXES = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
-  let bestAxis = 0;
-  let bestDiff = Infinity;
-  for (const a of AXES) {
-    const diff = angleDiff(dominantAngle, a);
-    if (diff < bestDiff) { bestDiff = diff; bestAxis = a; }
-  }
-  const rotationAngle = bestAxis - dominantAngle;
-
-  let cx = 0, cy = 0, n = 0;
-  for (const wall of walls) {
-    cx += wall.start.x + wall.end.x;
-    cy += wall.start.y + wall.end.y;
-    n += 2;
-  }
-  cx /= n; cy /= n;
-
-  const cosR = Math.cos(rotationAngle);
-  const sinR = Math.sin(rotationAngle);
-  function rotatePoint(p: { x: number; y: number }) {
-    const dx = p.x - cx;
-    const dy = p.y - cy;
-    p.x = cx + dx * cosR - dy * sinR;
-    p.y = cy + dx * sinR + dy * cosR;
-  }
-
-  for (const wall of walls) {
-    rotatePoint(wall.start);
-    rotatePoint(wall.end);
-  }
-  if (furniture) {
-    for (const f of furniture) {
-      rotatePoint(f.position);
-      f.rotation = (f.rotation ?? 0) + (rotationAngle * 180) / Math.PI;
-    }
-  }
-  // Room-label anchors must ride the same rotation as the walls, or they end
-  // up outside the room they name once the layout is squared up.
-  if (extraPoints) {
-    for (const p of extraPoints) rotatePoint(p);
-  }
+  turnToDominantAxis(walls, furniture, extraPoints);
 
   // ── Step 2: Classify each wall as H or V ──
   const wallOrientation = new Map<Wall, 'H' | 'V'>();
@@ -501,47 +399,6 @@ function enforceOrthogonal(walls: Wall[], mergeDistance = 15, furniture?: Furnit
   mergeEndpoints(walls, mergeDistance);
 }
 
-/** Merge nearby wall endpoints to cluster average */
-function mergeEndpoints(walls: Wall[], mergeDistance: number): void {
-  const endpoints: { wall: Wall; which: 'start' | 'end' }[] = [];
-  for (const wall of walls) {
-    endpoints.push({ wall, which: 'start' });
-    endpoints.push({ wall, which: 'end' });
-  }
-
-  const merged = new Set<number>();
-  for (let i = 0; i < endpoints.length; i++) {
-    if (merged.has(i)) continue;
-    const pi = endpoints[i].which === 'start' ? endpoints[i].wall.start : endpoints[i].wall.end;
-    const cluster = [i];
-
-    for (let j = i + 1; j < endpoints.length; j++) {
-      if (merged.has(j)) continue;
-      const pj = endpoints[j].which === 'start' ? endpoints[j].wall.start : endpoints[j].wall.end;
-      if (Math.hypot(pi.x - pj.x, pi.y - pj.y) < mergeDistance) {
-        cluster.push(j);
-      }
-    }
-
-    if (cluster.length > 1) {
-      let ax = 0, ay = 0;
-      for (const idx of cluster) {
-        const p = endpoints[idx].which === 'start' ? endpoints[idx].wall.start : endpoints[idx].wall.end;
-        ax += p.x; ay += p.y;
-      }
-      ax = Math.round(ax / cluster.length);
-      ay = Math.round(ay / cluster.length);
-
-      for (const idx of cluster) {
-        const ep = endpoints[idx];
-        if (ep.which === 'start') { ep.wall.start.x = ax; ep.wall.start.y = ay; }
-        else { ep.wall.end.x = ax; ep.wall.end.y = ay; }
-        merged.add(idx);
-      }
-    }
-  }
-}
-
 /**
  * Corner merging pulls both endpoints of a wall shorter than the merge distance
  * into one cluster, leaving start === end. Such a wall adds nothing to the plan
@@ -570,6 +427,11 @@ export interface RoomPlanImportOptions {
   orthogonal?: boolean;
   angleTolerance?: number;   // degrees, default 5
   mergeDistance?: number;     // cm, default 15
+  /** How straightening joins wall ends; default 'average'. See joinWallEnds in roomplanStraighten.ts. */
+  cornerJoin?: CornerJoin;
+  /** Before straightening, turn the whole scan as one piece so its main walls lie on an axis. Every angle
+   *  between walls is kept; only where the room points changes. See turnMainWallsToAxis. */
+  turnToAxes?: boolean;
 }
 
 /** Shared defaults for file, ZIP and hosted capture imports. Explicit choices win. */
@@ -577,9 +439,18 @@ export function roomPlanImportOptions(data: any): RoomPlanImportOptions {
   const sent = data?.openplanImportOptions;
   if (sent) return { straighten: sent.straighten, orthogonal: sent.orthogonal,
     mergeDistance: sent.straighten || sent.orthogonal ? 15 : 0 };
-  return data?.openplanPrepared
-    ? { straighten: false, orthogonal: false, mergeDistance: 0 }
-    : { ...DEFAULT_ROOMPLAN_OPTIONS };
+  if (data?.openplanPrepared) return { straighten: false, orthogonal: false, mergeDistance: 0 };
+  return { ...DEFAULT_ROOMPLAN_OPTIONS, orthogonal: !scanHasObliqueWall(data) };
+}
+
+/** A raw capture with a wall clearly at an angle to its main walls (hasObliqueWall): its scanned angles are kept. */
+export function scanHasObliqueWall(data: any): boolean {
+  const walls: any[] = Array.isArray(data?.walls) ? data.walls : [];
+  return hasObliqueWall(walls.flatMap(wall => {
+    const t = wall?.transform, length = wall?.dimensions?.[0];
+    if (!Array.isArray(t) || !Number.isFinite(t[0]) || !Number.isFinite(t[2]) || !(length > 0)) return [];
+    return [{ ...wallDirection(t[0], t[2]), length }];
+  }));
 }
 
 const centimetres = (metres: number) => Math.round(metres * 100 * 1e8) / 1e8;
@@ -745,7 +616,8 @@ export function importRoomPlan(jsonData: any, options: RoomPlanImportOptions = r
   if (options.orthogonal) {
     enforceOrthogonal(walls, md, furniture, sectionAnchors);
   } else if (options.straighten !== false) {
-    straightenWalls(walls, options.angleTolerance ?? 5, md);
+    if (options.turnToAxes) turnMainWallsToAxis(walls, furniture, sectionAnchors, options.angleTolerance ?? 5);
+    straightenWalls(walls, options.angleTolerance ?? 5, md, options.cornerJoin);
   }
   if (options.orthogonal || options.straighten !== false) dropCollapsedWalls(walls, [doors, windows]);
 
@@ -845,11 +717,19 @@ export async function extractRoomJsonFromZip(zipFile: File): Promise<any> {
   return JSON.parse(await captures[0].async('string'));
 }
 
-/** Default import options — same defaults the import options dialog starts with */
+/**
+ * Default options for a raw capture. Every wall is forced to a right angle ("Enforce orthogonal"), as it always
+ * was, unless the scan has a wall clearly at an angle to the others: roomPlanImportOptions then turns `orthogonal`
+ * off, and the rest applies. The scan is turned as one piece so its main walls lie on the axes, walls within 2.5°
+ * of an axis snap to it, the others keep their scanned angle, and corners are joined without turning them.
+ */
 export const DEFAULT_ROOMPLAN_OPTIONS: RoomPlanImportOptions = {
   straighten: true,
   orthogonal: true,
+  angleTolerance: 2.5,
   mergeDistance: 15,
+  cornerJoin: 'intersection',
+  turnToAxes: true,
 };
 
 /**
