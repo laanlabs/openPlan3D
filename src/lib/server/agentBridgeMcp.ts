@@ -83,3 +83,17 @@ export async function handleBridgeMcpMessage(message: any): Promise<Record<strin
   } else return { jsonrpc: '2.0', id, error: { code: -32601, message: `Method not found: ${method}` } };
   return { jsonrpc: '2.0', id, result };
 }
+
+/** Messages one POST may carry as a JSON-RPC batch. MCP clients send single messages; each batched message can be a
+ *  relay to the tab with its own timer, so an unbounded batch is thousands of them from one request. */
+export const BRIDGE_MCP_MAX_BATCH = 32;
+
+/** Answer a parsed POST body: one message or a batch. `body: null` means nothing to send back (202). */
+export async function handleBridgeMcpBody(body: unknown): Promise<{ status: number; body: unknown }> {
+  if (!Array.isArray(body)) return { status: 200, body: (await handleBridgeMcpMessage(body)) ?? null };
+  if (body.length > BRIDGE_MCP_MAX_BATCH) {
+    return { status: 400, body: { jsonrpc: '2.0', id: null, error: { code: -32600, message: `Batch too large: send at most ${BRIDGE_MCP_MAX_BATCH} messages in one request.` } } };
+  }
+  const responses = (await Promise.all(body.map(m => handleBridgeMcpMessage(m)))).filter(Boolean);
+  return { status: 200, body: responses.length ? responses : null };
+}

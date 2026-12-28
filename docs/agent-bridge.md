@@ -36,6 +36,20 @@ agent ──MCP/HTTP──▶ dev server /agent-bridge/mcp ──SSE──▶ ed
 - With `OPENPLAN3D_MIRROR_DIR=<dir>`, every completed save is also written to `<dir>/<project id>.json` (atomic
   rename), so tools can watch a file instead of polling.
 
+## Limits
+
+- A reply is accepted only from the tab the request was sent to. A second tab with the same project open cannot answer
+  for it.
+- One `POST /agent-bridge/mcp` carries at most 32 messages as a JSON-RPC batch; a larger batch is refused with 400 and
+  nothing in it runs.
+- `POST /agent-bridge/saved` validates the project like an import before it is mirrored; anything else is refused with
+  400 and no file is written.
+- The mirror folder takes at most 1000 project files. A save of a further, new project is refused (400) until files
+  are removed; projects already in the folder keep updating.
+- The server remembers a hash of its last write for the 512 most recently written projects, to tell its own write from
+  an edit on disk. For an older project the next change on disk is offered to the tabs once more; a tab ignores a
+  project equal to the one it has.
+
 ## Editing the mirrored file
 
 The mirror folder is also an input: when `<dir>/<project id>.json` is changed by something other than the server (a
