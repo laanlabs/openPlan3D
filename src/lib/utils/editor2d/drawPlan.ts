@@ -22,7 +22,7 @@ import { drawSnapFaces } from '$lib/utils/stairSnap';
 import { drawWallLockMarks } from '$lib/utils/wallLock';
 import { drawAlignmentGuides, drawFurniturePreview, drawPlacementPreview, drawWallInProgress, drawMeasurement, drawAnnotationPreview } from './drawPreviews';
 import { RULER_SIZE, drawGrid, drawRulers } from './drawRulers';
-import { drawOpeningBox, drawObjectDistances, drawMultiSelectBox } from './drawSelection';
+import { drawOpeningBox, drawObjectDistances, drawMultiSelectBox, drawLaserAnchorIndicator } from './drawSelection';
 import { drawKeyCursor } from './keyCursor';
 import { magneticSnap } from './snapping';
 
@@ -280,6 +280,7 @@ export function draw(ed: Editor2D) {
   }
 
   drawMultiSelectBox(ed);
+  drawLaserAnchorIndicator(ed, floor);
 
   // Persisted measurements
   if (ed.layerVis.measurements && floor) drawPersistedMeasurements(ed, floor);

@@ -28,6 +28,7 @@
 		"catalog:check": "node tooling/catalog-manifest.mjs --check",
 		"audit:gate": "node tooling/audit-gate.mjs",
 		"file-size": "node tooling/file-size.mjs",
+		"mcp:stdio": "node tooling/mcp-stdio.mjs",
 		"build:render-lab": "svelte-kit sync && vite build --config tooling/render-lab-site/vite.config.ts"
 	},
 	"devDependencies": {

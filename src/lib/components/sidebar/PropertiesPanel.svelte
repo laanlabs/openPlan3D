@@ -46,10 +46,9 @@
   import { northArrowSelected } from '$lib/stores/northArrow';
   import NorthControls from './NorthControls.svelte';
   import RoomWallColor from './RoomWallColor.svelte';
+  import LaserWallControl from './LaserWallControl.svelte';
 
-  let floor = $state<Floor | null>(null);
-  let selId: string | null = $state(null);
-  let selRoomId: string | null = $state(null);
+  let floor = $state<Floor | null>(null), selId: string | null = $state(null), selRoomId: string | null = $state(null);
   let detectedRooms: Room[] = $state([]);
 
   onDestroy(activeFloor.subscribe((f) => { floor = f; }));
@@ -479,6 +478,7 @@
       </label>
       <p class="text-xs text-gray-500">{$t('wallProperties.joinedHelp')}</p>
       {#if invalidWallLength || wallLengthError}<p role="alert" class="text-xs text-red-700">{invalidWallLength ? $t('wallProperties.minimum') : wallEditingMessage(wallLengthError ?? '', $locale)}</p>{/if}
+      <LaserWallControl wallId={selectedWall.id} {fixedEndpoint} disabled={!!selectedWall.locked} />
       <label class="block">
         <span class="text-xs text-gray-500">{$t('wallProperties.thickness')} ({unitLabel()})</span>
         <input type="number" value={displayValue(selectedWall.thickness)} disabled={!!selectedWall.locked} oninput={onWallThickness} onblur={onWallThickness} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />

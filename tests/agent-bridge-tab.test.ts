@@ -3,7 +3,7 @@ import { get } from 'svelte/store';
 import { answerAgentRequest, GESTURE_WAIT_MS } from '$lib/services/agentBridge';
 import { localStore } from '$lib/services/datastore';
 import {
-  applyExternalProject, beginUndoGroup, currentProject, endUndoGroup, loadProject, moveFurniture, undo, undoHistoryStore,
+  applyExternalProject, beginUndoGroup, currentProject, endUndoGroup, loadProject, moveFurniture, selectedElementId, undo, undoHistoryStore,
   updateProjectName,
 } from '$lib/stores/project';
 import { initAutoSave, markClean, saveState } from '$lib/stores/saveStatus';
@@ -131,5 +131,53 @@ describe('agent edits during a gesture', () => {
     beginUndoGroup();
     expect(() => applyExternalProject(next)).toThrow('undo group');
     endUndoGroup();
+  });
+});
+
+describe('high-level agent tab requests', () => {
+  it('selects an element, reads selection, and resizes the selected wall as one Undo step', async () => {
+    const selRes: any = await answerAgentRequest({ kind: 'select', args: { id: 'a-0' } });
+    expect(selRes).toMatchObject({ selectedElementId: 'a-0', collection: 'walls' });
+    expect(get(selectedElementId)).toBe('a-0');
+
+    const info: any = await answerAgentRequest({ kind: 'getSelection', args: {} });
+    expect(info.selectedLineTarget).toMatchObject({ kind: 'wall', id: 'a-0', currentLengthCm: 400 });
+
+    const resized: any = await answerAgentRequest({ kind: 'resizeWall', args: { lengthCm: 525, fixed: 'start' } });
+    expect(resized).toMatchObject({ applied: true, kind: 'wall', id: 'a-0', lengthCm: 525 });
+    expect(open().floors[0].walls[0].end).toEqual({ x: 525, y: 0 });
+    expect(open().floors[0].walls[1].start).toEqual({ x: 525, y: 0 });
+
+    undo();
+    expect(open().floors[0].walls[0].end).toEqual({ x: 400, y: 0 });
+  });
+
+  it('creates rooms, adds openings, and computes quantities', async () => {
+    const created: any = await answerAgentRequest({ kind: 'createRoom', args: { name: 'Study', x: 600, y: 0, widthCm: 300, depthCm: 250 } });
+    expect(created).toMatchObject({ applied: true, areaM2: 7.5 });
+
+    const opening: any = await answerAgentRequest({ kind: 'addOpening', args: { wallId: created.wallIds[0], kind: 'window', widthCm: 100, heightCm: 120 } });
+    expect(opening).toMatchObject({ applied: true, kind: 'window', width: 100, height: 120 });
+
+    const q: any = await answerAgentRequest({ kind: 'quantities', args: {} });
+    expect(q.totals.windowCount).toBe(1);
+    expect(q.totals.openingsAreaM2).toBe(1.2);
+  });
+
+  it('searches catalog, places furniture, audits plan, and reads laser state', async () => {
+    const cat: any = await answerAgentRequest({ kind: 'searchCatalog', args: { query: 'table', limit: 5 } });
+    expect(cat.count).toBeGreaterThan(0);
+
+    const placed: any = await answerAgentRequest({ kind: 'placeFurniture', args: { catalogId: 'sofa', x: 200, y: 150 } });
+    expect(placed).toMatchObject({ applied: true, catalogId: 'sofa' });
+    expect(open().floors[0].furniture.some((f) => f.id === placed.id)).toBe(true);
+
+    const audit: any = await answerAgentRequest({ kind: 'auditPlan', args: {} });
+    expect(typeof audit.score).toBe('number');
+    expect(audit.projectId).toBe(open().id);
+
+    const laser: any = await answerAgentRequest({ kind: 'getLaserState', args: {} });
+    expect(laser).toHaveProperty('mode');
+    expect(laser).toHaveProperty('autoAdvance');
   });
 });

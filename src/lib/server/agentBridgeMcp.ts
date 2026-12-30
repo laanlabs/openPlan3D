@@ -4,9 +4,10 @@ import { BridgeError, request, status, type BridgeKind } from './agentBridge';
 export const BRIDGE_MCP_SERVER_INFO = { name: 'openplan3d-local', version: '0.1.0' };
 export const BRIDGE_MCP_INSTRUCTIONS =
   'Edits the floor plan open in a local OpenPlan3D editor tab, live. Lengths are CENTIMETRES in plan coordinates (x right, ' +
-  'y down), angles degrees clockwise. Elements are addressed by id (list_elements / get_project). Each edit_project call is ' +
-  'one Undo step in the editor and is validated like an import; if anything is invalid nothing changes. Prefer small ' +
-  'targeted ops over replace_project.';
+  'y down), angles degrees clockwise. Elements are addressed by id (list_elements / get_project). Prefer high-level tools ' +
+  '(get_selection, select_element, resize_wall, create_room, add_opening, get_areas_and_quantities) for common actions; ' +
+  'use edit_project for targeted field ops and avoid replace_project unless regenerating the plan. Each mutating call is ' +
+  'one Undo step in the editor and is validated like an import; if anything is invalid nothing changes.';
 
 const opSchema = {
   type: 'object',
@@ -23,6 +24,28 @@ export function bridgeTools() {
       inputSchema: { type: 'object', properties: { full: { type: 'boolean' }, projectId } } },
     { name: 'list_elements', annotations: { readOnlyHint: true }, description: 'Elements of the open project, compact. Filter by floorId, collection (walls, doors, windows, furniture, stairs, columns, rooms, guides, measurements, annotations, textAnnotations, entourage) and query (matches id, catalogId, name, label).',
       inputSchema: { type: 'object', properties: { floorId: { type: 'string' }, collection: { type: 'string' }, query: { type: 'string' }, limit: { type: 'number' }, projectId } } },
+    { name: 'get_selection', annotations: { readOnlyHint: true }, description: 'Get the currently selected element/room/line, units, wall measure mode, and connected laser meter state in the open tab.',
+      inputSchema: { type: 'object', properties: { projectId } } },
+    { name: 'select_element', description: 'Select an element, room, multiple element ids, or clear the selection (id: null) in the open tab.',
+      inputSchema: { type: 'object', properties: { id: { type: ['string', 'null'] }, roomId: { type: ['string', 'null'] }, ids: { type: 'array', items: { type: 'string' } }, switchFloor: { type: 'boolean' }, projectId } } },
+    { name: 'resize_wall', description: 'Resize a wall (respecting joined corners and locks), measurement line, or dimension annotation as ONE Undo step. Omit wallId to resize the currently selected line.',
+      inputSchema: { type: 'object', properties: { wallId: { type: 'string' }, lengthCm: { type: 'number' }, fixed: { type: 'string', enum: ['start', 'end'] }, mode: { type: 'string', enum: ['auto', 'centerline', 'edge'] }, description: { type: 'string' }, projectId }, required: ['lengthCm'] } },
+    { name: 'create_room', description: 'Create a rectangular room with four connected walls at exact shared corners, as ONE Undo step.',
+      inputSchema: { type: 'object', properties: { floorId: { type: 'string' }, name: { type: 'string' }, x: { type: 'number' }, y: { type: 'number' }, widthCm: { type: 'number' }, depthCm: { type: 'number' }, thicknessCm: { type: 'number' }, heightCm: { type: 'number' }, floorTexture: { type: 'string' }, roomType: { type: 'string', enum: ['indoor', 'outdoor', 'garage', 'utility'] }, description: { type: 'string' }, projectId }, required: ['widthCm', 'depthCm'] } },
+    { name: 'add_opening', description: 'Add a door or window to an existing wall by ratio (position 0..1) or distanceFromStartCm, as ONE Undo step.',
+      inputSchema: { type: 'object', properties: { wallId: { type: 'string' }, kind: { type: 'string', enum: ['door', 'window'] }, position: { type: 'number' }, distanceFromStartCm: { type: 'number' }, widthCm: { type: 'number' }, heightCm: { type: 'number' }, sillHeightCm: { type: 'number' }, type: { type: 'string' }, swingDirection: { type: 'string', enum: ['left', 'right'] }, flipSide: { type: 'boolean' }, description: { type: 'string' }, projectId }, required: ['wallId', 'kind'] } },
+    { name: 'get_areas_and_quantities', annotations: { readOnlyHint: true }, description: 'Compute room areas, wall lengths/surfaces (gross and net), and door/window schedules.',
+      inputSchema: { type: 'object', properties: { floorId: { type: 'string' }, mode: { type: 'string', enum: ['centerline', 'edge'] }, projectId } } },
+    { name: 'search_catalog', annotations: { readOnlyHint: true }, description: 'Search the built-in furniture and architectural symbol catalog by query or category.',
+      inputSchema: { type: 'object', properties: { query: { type: 'string' }, category: { type: 'string' }, limit: { type: 'number' } } } },
+    { name: 'place_furniture', description: 'Place a furniture item or symbol from the catalog at (x, y) or centered in a room (roomId), as ONE Undo step.',
+      inputSchema: { type: 'object', properties: { floorId: { type: 'string' }, catalogId: { type: 'string' }, x: { type: 'number' }, y: { type: 'number' }, roomId: { type: 'string' }, rotation: { type: 'number' }, widthCm: { type: 'number' }, depthCm: { type: 'number' }, heightCm: { type: 'number' }, elevationCm: { type: 'number' }, color: { type: 'string' }, description: { type: 'string' }, projectId }, required: ['catalogId'] } },
+    { name: 'audit_plan', annotations: { readOnlyHint: true }, description: 'Run sanity checks on the floor plan: short walls, near-miss corner gaps, overlapping/oversized openings, rooms without doors, and overlapping furniture.',
+      inputSchema: { type: 'object', properties: { floorId: { type: 'string' }, projectId } } },
+    { name: 'capture_view', annotations: { readOnlyHint: true }, description: 'Capture the current 2D or 3D editor canvas as a PNG/JPEG image so the agent can visually inspect the plan (needs an open tab).',
+      inputSchema: { type: 'object', properties: { maxWidth: { type: 'number' }, format: { type: 'string', enum: ['png', 'jpeg'] }, projectId } } },
+    { name: 'get_laser_state', annotations: { readOnlyHint: true }, description: 'Read the connected laser distance meter state, active target settings, last reading, and recent measurement history (needs an open tab).',
+      inputSchema: { type: 'object', properties: { projectId } } },
     { name: 'edit_project', description: 'Apply operations to the open project as ONE Undo step (all or nothing). Returns the changed ids.',
       inputSchema: { type: 'object', properties: { ops: { type: 'array', items: opSchema }, description: { type: 'string', description: 'Undo history label' }, projectId }, required: ['ops'] } },
     { name: 'replace_project', description: 'Replace the open project with a full project JSON (same id), as one Undo step. With open=true a project with another id is opened instead, after the current plan is saved; an id the library already holds opens as a copy with a new id (see "opened"). Use for regenerated plans; prefer edit_project for changes.',
@@ -47,6 +70,28 @@ async function callTool(name: string, args: Record<string, any>) {
       return relay('delete', { ids: args.ids });
     case 'get_project': return relay(args.full ? 'get' : 'summary', { projectId: args.projectId });
     case 'list_elements': return relay('list', args);
+    case 'get_selection': return relay('getSelection', { projectId: args.projectId });
+    case 'select_element': return relay('select', args);
+    case 'resize_wall':
+      if (typeof args.lengthCm !== 'number' || !Number.isFinite(args.lengthCm)) throw new ToolError('"lengthCm" must be a finite number.');
+      return relay('resizeWall', args);
+    case 'create_room':
+      if (typeof args.widthCm !== 'number' || !Number.isFinite(args.widthCm) || typeof args.depthCm !== 'number' || !Number.isFinite(args.depthCm)) {
+        throw new ToolError('"widthCm" and "depthCm" must be finite numbers.');
+      }
+      return relay('createRoom', args);
+    case 'add_opening':
+      if (typeof args.wallId !== 'string' || !args.wallId.trim()) throw new ToolError('"wallId" must be a non-empty string.');
+      if (args.kind !== 'door' && args.kind !== 'window') throw new ToolError('"kind" must be "door" or "window".');
+      return relay('addOpening', args);
+    case 'get_areas_and_quantities': return relay('quantities', args);
+    case 'search_catalog': return relay('searchCatalog', args);
+    case 'place_furniture':
+      if (typeof args.catalogId !== 'string' || !args.catalogId.trim()) throw new ToolError('"catalogId" must be a non-empty string.');
+      return relay('placeFurniture', args);
+    case 'audit_plan': return relay('auditPlan', args);
+    case 'capture_view': return relay('captureView', args);
+    case 'get_laser_state': return relay('getLaserState', { projectId: args.projectId });
     case 'edit_project':
       if (!Array.isArray(args.ops)) throw new ToolError('"ops" must be an array.');
       return relay('apply', args);
@@ -74,8 +119,20 @@ export async function handleBridgeMcpMessage(message: any): Promise<Record<strin
   else if (method === 'tools/call') {
     try {
       const value = await callTool(String(params.name), params.arguments && typeof params.arguments === 'object' ? params.arguments : {});
-      const structured = Array.isArray(value) ? { items: value } : value; // structuredContent must be an object
-      result = { content: [{ type: 'text', text: JSON.stringify(value, null, 2) }], structuredContent: structured, isError: false };
+      if (value && typeof value === 'object' && '__mcpImage' in value) {
+        const img = (value as { __mcpImage: { data: string; mimeType: string; meta: Record<string, unknown> } }).__mcpImage;
+        result = {
+          content: [
+            { type: 'image', data: img.data, mimeType: img.mimeType },
+            { type: 'text', text: JSON.stringify(img.meta, null, 2) },
+          ],
+          structuredContent: img.meta,
+          isError: false,
+        };
+      } else {
+        const structured = Array.isArray(value) ? { items: value } : value; // structuredContent must be an object
+        result = { content: [{ type: 'text', text: JSON.stringify(value, null, 2) }], structuredContent: structured, isError: false };
+      }
     } catch (error) {
       if (error instanceof ToolError) result = { content: [{ type: 'text', text: error.message }], isError: true };
       else return { jsonrpc: '2.0', id, error: { code: -32603, message: error instanceof Error ? error.message : 'Internal error' } };

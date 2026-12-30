@@ -4,6 +4,8 @@
 // drawMultiSelectBox were blocks of draw().
 import type { Editor2D } from './context';
 import type { Wall, Door, Window as Win, Floor, Point } from '$lib/models/types';
+import { get } from 'svelte/store';
+import { laserFixedEndpoint, laserState } from '$lib/stores/laserMeter';
 import { formatLength } from '$lib/stores/settings';
 import { getCatalogItem } from '$lib/utils/furnitureCatalog';
 import { findRoomAt } from './hitTest';
@@ -261,4 +263,72 @@ export function drawMultiSelectBox(ed: Editor2D) {
       ed.ctx.restore();
     }
   }
+}
+
+/** Highlight the anchored endpoint (green pin) and moving direction (blue arrow) while the laser HUD is active. */
+export function drawLaserAnchorIndicator(ed: Editor2D, floor: Floor) {
+  const laser = get(laserState);
+  if (!laser.hudOpen && laser.mode === 'disconnected') return;
+
+  let start: Point | null = null;
+  let end: Point | null = null;
+  if (ed.currentSelectedId) {
+    const wall = floor.walls.find(w => w.id === ed.currentSelectedId);
+    if (wall) { start = wall.start; end = wall.end; }
+  }
+  if (!start && ed.selectedMeasurementId) {
+    const m = floor.measurements?.find(item => item.id === ed.selectedMeasurementId);
+    if (m) { start = { x: m.x1, y: m.y1 }; end = { x: m.x2, y: m.y2 }; }
+  }
+  if (!start && ed.selectedAnnotationId) {
+    const a = floor.annotations?.find(item => item.id === ed.selectedAnnotationId);
+    if (a) { start = { x: a.x1, y: a.y1 }; end = { x: a.x2, y: a.y2 }; }
+  }
+  if (!start || !end) return;
+
+  const fixed = get(laserFixedEndpoint);
+  const fixedPt = fixed === 'start' ? start : end;
+  const movingPt = fixed === 'start' ? end : start;
+  const sFixed = ed.worldToScreen(fixedPt.x, fixedPt.y);
+  const sMoving = ed.worldToScreen(movingPt.x, movingPt.y);
+
+  ed.ctx.save();
+  // Emerald anchor pin
+  ed.ctx.beginPath();
+  ed.ctx.arc(sFixed.x, sFixed.y, 10, 0, Math.PI * 2);
+  ed.ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+  ed.ctx.fill();
+  ed.ctx.beginPath();
+  ed.ctx.arc(sFixed.x, sFixed.y, 5.5, 0, Math.PI * 2);
+  ed.ctx.fillStyle = '#10b981';
+  ed.ctx.fill();
+  ed.ctx.strokeStyle = '#ffffff';
+  ed.ctx.lineWidth = 1.5;
+  ed.ctx.stroke();
+
+  // Blue directional arrow at moving end
+  const dx = sMoving.x - sFixed.x;
+  const dy = sMoving.y - sFixed.y;
+  const len = Math.hypot(dx, dy);
+  if (len > 16) {
+    const ux = dx / len;
+    const uy = dy / len;
+    const tipX = sMoving.x + ux * 16;
+    const tipY = sMoving.y + uy * 16;
+    ed.ctx.strokeStyle = '#2563eb';
+    ed.ctx.fillStyle = '#2563eb';
+    ed.ctx.lineWidth = 2.5;
+    ed.ctx.beginPath();
+    ed.ctx.moveTo(sMoving.x, sMoving.y);
+    ed.ctx.lineTo(tipX, tipY);
+    ed.ctx.stroke();
+    const head = 6;
+    ed.ctx.beginPath();
+    ed.ctx.moveTo(tipX, tipY);
+    ed.ctx.lineTo(tipX - ux * head - uy * (head * 0.65), tipY - uy * head + ux * (head * 0.65));
+    ed.ctx.lineTo(tipX - ux * head + uy * (head * 0.65), tipY - uy * head - ux * (head * 0.65));
+    ed.ctx.closePath();
+    ed.ctx.fill();
+  }
+  ed.ctx.restore();
 }
