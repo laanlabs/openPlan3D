@@ -4,6 +4,11 @@ import type { TranslationKey } from './index';
 export const catalogCategoryLabels: Record<string, TranslationKey> = {
   "Living Room": "catalogCategories.living",
   "Bedroom": "catalogCategories.bedroom",
+  "Nursery": "catalogCategories.nursery",
+  "Entry": "catalogCategories.entry",
+  "Laundry": "catalogCategories.laundry",
+  "Pets": "catalogCategories.pets",
+  "Safety & accessibility": "catalogCategories.safety",
   "Kitchen": "catalogCategories.kitchen",
   "Bathroom": "catalogCategories.bathroom",
   "Office": "catalogCategories.office",

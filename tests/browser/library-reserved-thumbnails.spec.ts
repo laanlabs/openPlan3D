@@ -7,10 +7,11 @@ for (const mode of ['missing', 'saved', 'read failure'] as const) {
     const ids = ['__proto__', 'constructor', 'toString', 'ordinary-project'];
     const preview = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="red"/></svg>');
     const imageRequests: string[] = [];
+    const appIcons = new Set(['favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']);
     page.on('request', request => {
-      // Firefox reports the document favicon as an image request too.
+      // Firefox reports the document favicon as an image request too; only project thumbnails count.
       if (request.resourceType() === 'image' && /^https?:/.test(request.url())
-        && request.url() !== 'http://127.0.0.1:4188/favicon.svg') imageRequests.push(request.url());
+        && !appIcons.has(new URL(request.url()).pathname.slice(1))) imageRequests.push(request.url());
     });
     await page.addInitScript(({ source, ids, preview, mode }) => {
       localStorage.setItem('hasSeenWelcome', 'true');

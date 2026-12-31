@@ -10,9 +10,11 @@
     <Product>OpenPlan3D Pro Installer</Product>
     <Version>0.9.0</Version>
     <AssemblyTitle>OpenPlan3D Pro Setup</AssemblyTitle>
+    <ApplicationIcon>app.ico</ApplicationIcon>
     <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="payload\app.zip" LogicalName="OpenPlan3DPro.app.zip" />
+    <Resource Include="app.ico" />
   </ItemGroup>
 </Project>

@@ -51,6 +51,19 @@ it('keeps wall and ceiling decor at the heights their models already used', () =
   // Wall radiators hang above the floor: the panel one low on the wall, the towel rail higher.
   expect(defaultFurnitureElevation(item({ catalogId: 'radiator_wall' }))).toBe(12);
   expect(defaultFurnitureElevation(item({ catalogId: 'towel_radiator' }))).toBe(20);
+  // The new wall-mounted kitchen, bathroom and climate objects.
+  expect(defaultFurnitureElevation(item({ catalogId: 'range_hood' }))).toBe(160);
+  expect(defaultFurnitureElevation(item({ catalogId: 'towel_rail' }))).toBe(120);
+  expect(defaultFurnitureElevation(item({ catalogId: 'air_conditioner_indoor' }))).toBe(205);
+  expect(defaultFurnitureElevation(item({ catalogId: 'boiler' }))).toBe(100);
+  expect(defaultFurnitureElevation(item({ catalogId: 'thermostat' }))).toBe(140);
+  expect(defaultFurnitureElevation(item({ catalogId: 'mirror_cabinet' }))).toBe(130);
+  expect(defaultFurnitureElevation(item({ catalogId: 'wall_shelf' }))).toBe(130);
+  expect(defaultFurnitureElevation(item({ catalogId: 'blinds' }))).toBe(80);
+  expect(defaultFurnitureElevation(item({ catalogId: 'whiteboard' }))).toBe(100);
+  expect(defaultFurnitureElevation(item({ catalogId: 'fire_extinguisher' }))).toBe(30);
+  expect(defaultFurnitureElevation(item({ catalogId: 'grab_bar' }))).toBe(90);
+  expect(defaultFurnitureElevation(item({ catalogId: 'vent_grille' }))).toBe(210);
   // The TV's bundled model stands on the floor, as it always rendered once loaded.
   for (const catalogId of ['television', 'sofa', 'potted_plant', 'imported_object']) expect(defaultFurnitureElevation(item({ catalogId }))).toBe(0);
   // A project model is fitted to the floor whatever its fallback catalog id.

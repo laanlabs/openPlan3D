@@ -294,6 +294,11 @@ public partial class MainWindow : Window
         shortcut.TargetPath = targetPath;
         shortcut.WorkingDirectory = workDir;
         shortcut.Description = description;
+        var iconPath = Path.Combine(workDir, "static", "favicon.ico");
+        if (File.Exists(iconPath))
+        {
+            shortcut.IconLocation = $"{iconPath},0";
+        }
         shortcut.Save();
     }
 
@@ -305,6 +310,8 @@ public partial class MainWindow : Window
         key.SetValue("Publisher", "OpenPlan3D Pro");
         key.SetValue("InstallLocation", targetDir);
         key.SetValue("UninstallString", $"\"{Path.Combine(targetDir, "Uninstall-OpenPlan3D-Pro.cmd")}\"");
+        var iconPath = Path.Combine(targetDir, "static", "favicon.ico");
+        if (File.Exists(iconPath)) key.SetValue("DisplayIcon", iconPath);
         key.SetValue("NoModify", 1);
         key.SetValue("NoRepair", 1);
     }

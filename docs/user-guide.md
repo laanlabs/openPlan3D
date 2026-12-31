@@ -587,12 +587,13 @@ made here is one building, and nothing below appears in it.
 **Objects** tab. Three views sit under the search box:
 
 - **By type** lists everything that can be placed, under Seating, Tables, Beds,
-  Storage, Appliances, Plumbing, Lighting, Electrical, HVAC & Climate, Decor,
-  Trees, Plants, Outdoor Furniture, Garden Features, Fencing, Structures,
-  Paths & Lawns, Pool & Spa, Vehicles and Entourage.
-- **By room** shows what goes in a Living Room, Bedroom, Kitchen, Dining Room,
-  Bathroom, Laundry, Office, Hallway & Entry, Garage, Patio & Deck, Garden,
-  Yard & Driveway or Pool & Spa. An object can appear in several rooms. The
+  Nursery, Storage, Entry, Laundry, Pets, Safety & accessibility, Appliances,
+  Plumbing, Lighting, Electrical, HVAC & Climate, Decor, Trees, Plants, Outdoor
+  Furniture, Garden Features, Fencing, Structures, Paths & Lawns, Pool & Spa,
+  Vehicles and Entourage.
+- **By room** shows what goes in a Living Room, Bedroom, Nursery, Kitchen,
+  Dining Room, Bathroom, Laundry, Office, Hallway & Entry, Garage, Patio & Deck,
+  Garden, Yard & Driveway or Pool & Spa. An object can appear in several rooms. The
   2D-only electrical, plumbing and entourage symbols are under **By type**.
 - **My items** holds your **Favorites**, your **Recent** objects (the last
   ten), **My 3D models** and **My symbols**.

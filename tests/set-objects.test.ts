@@ -20,9 +20,9 @@ describe('the Commercial, Scientific and Industrial sets', () => {
     expect(commercialCatalog).toHaveLength(33);
     expect(scientificCatalog).toHaveLength(33);
     expect(industrialCatalog).toHaveLength(30);
-    expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(240);
-    expect(furnitureCatalog).toHaveLength(336);
-    expect(new Set(furnitureCatalog.map(item => item.id)).size).toBe(336);
+    expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(281);
+    expect(furnitureCatalog).toHaveLength(377);
+    expect(new Set(furnitureCatalog.map(item => item.id)).size).toBe(377);
     expect(commercialCatalog.every(item => item.set === 'commercial') && scientificCatalog.every(item => item.set === 'scientific') && industrialCatalog.every(item => item.set === 'industrial')).toBe(true);
     expect(isSetObject('belt_conveyor')).toBe(true);
     expect(isSetObject('sofa')).toBe(false);

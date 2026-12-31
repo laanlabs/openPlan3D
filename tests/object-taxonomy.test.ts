@@ -28,9 +28,9 @@ describe('object taxonomy', () => {
     expect(furnitureCatalog.filter(item => item.category === 'People' && rooms.has(item.id))).toEqual([]);
   });
 
-  it('keeps the sets apart: General lists the 240 home objects, and each other set only its own', () => {
+  it('keeps the sets apart: General lists the 281 home objects, and each other set only its own', () => {
     expect(objectSetHeadings.general).toBe(objectHeadings);
-    expect(idsOf('general')).toHaveLength(240);
+    expect(idsOf('general')).toHaveLength(281);
     for (const set of objectSetIds) {
       const own = new Set(idsOf(set));
       for (const grouping of ['kind', 'room'] as const) {

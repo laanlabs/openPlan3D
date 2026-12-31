@@ -316,6 +316,35 @@ test('the panel fits a 360 px phone and gets out of the way once something is ar
   expect(floor.entourage).toMatchObject([{ defId: 'person' }]);
 });
 
+test('nursery, entry and climate objects are offered and can be placed', async ({ page }) => {
+  await openObjects(page);
+  const kinds = page.getByRole('group', { name: 'Show one type', exact: true });
+  await kinds.getByRole('button', { name: 'Nursery', exact: true }).click();
+  await expect(card(page, 'Crib', '125×70')).toHaveCount(1);
+  await expect(card(page, 'Changing Table', '90×55')).toHaveCount(1);
+  await kinds.getByRole('button', { name: 'Entry', exact: true }).click();
+  await expect(card(page, 'Coat Rack', '40×40')).toHaveCount(1);
+  await expect(card(page, 'Shoe Rack', '80×35')).toHaveCount(1);
+  await kinds.getByRole('button', { name: 'Laundry', exact: true }).click();
+  await expect(card(page, 'Dryer', '60×60')).toHaveCount(1);
+  await expect(card(page, 'Drying Rack', '120×50')).toHaveCount(1);
+  await kinds.getByRole('button', { name: 'Pets', exact: true }).click();
+  await expect(card(page, 'Pet Bed', '80×60')).toHaveCount(1);
+  await expect(card(page, 'Cat Tree', '60×60')).toHaveCount(1);
+  await kinds.getByRole('button', { name: 'Safety & accessibility', exact: true }).click();
+  await expect(card(page, 'Fire Extinguisher', '15×15')).toHaveCount(1);
+  await expect(card(page, 'Grab Bar', '60×8')).toHaveCount(1);
+
+  const search = page.getByRole('textbox', { name: 'Search furniture...', exact: true });
+  await search.fill('air conditioner');
+  await expect(card(page, 'Air Conditioner (Indoor)', '90×22')).toHaveCount(1);
+  await card(page, 'Air Conditioner (Indoor)', '90×22').click();
+  const canvas = page.getByLabel('Floor plan editor canvas', { exact: true });
+  await canvas.click({ position: { x: 320, y: 260 } });
+  await canvas.press('Escape');
+  expect((await exported(page)).floors[0].furniture[0]).toMatchObject({ catalogId: 'air_conditioner_indoor' });
+});
+
 test('wall radiators are offered as home objects and can be placed on the plan', async ({ page }) => {
   await openObjects(page);
   const search = page.getByRole('textbox', { name: 'Search furniture...', exact: true });

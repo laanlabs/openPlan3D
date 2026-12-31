@@ -203,6 +203,11 @@
   const categoryColors: Record<string, string> = {
     'Living Room': '#a78bfa',
     'Bedroom': '#60a5fa',
+    'Nursery': '#f472b6',
+    'Entry': '#f59e0b',
+    'Laundry': '#0d9488',
+    'Pets': '#d97706',
+    'Safety & accessibility': '#dc2626',
     'Kitchen': '#f87171',
     'Bathroom': '#93c5fd',
     'Office': '#34d399',

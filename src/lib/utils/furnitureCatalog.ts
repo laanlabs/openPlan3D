@@ -39,12 +39,23 @@ const generalCatalog: FurnitureDef[] = [
   // Heating (wall-mounted 3D objects)
   { id: 'radiator_wall', name: 'Wall Radiator', category: 'HVAC', icon: '♨️', color: '#cbd5e1', width: 90, depth: 12, height: 60 },
   { id: 'towel_radiator', name: 'Towel Radiator', category: 'HVAC', icon: '🧺', color: '#cbd5e1', width: 50, depth: 10, height: 120 },
+  // Climate (wall-mounted and outdoor 3D units)
+  { id: 'air_conditioner_indoor', name: 'Air Conditioner (Indoor)', category: 'HVAC', icon: '❄️', color: '#f8fafc', width: 90, depth: 22, height: 30 },
+  { id: 'air_conditioner_outdoor', name: 'Air Conditioner (Outdoor)', category: 'HVAC', icon: '🌀', color: '#e2e8f0', width: 80, depth: 36, height: 60 },
+  { id: 'boiler', name: 'Boiler / Water Heater', category: 'HVAC', icon: '🔥', color: '#e5e7eb', width: 45, depth: 35, height: 70 },
+  { id: 'thermostat', name: 'Thermostat', category: 'HVAC', icon: '🌡️', color: '#f8fafc', width: 12, depth: 4, height: 12 },
+  { id: 'vent_grille', name: 'Ventilation Grille', category: 'HVAC', icon: '🌬️', color: '#0891b2', width: 30, depth: 4, height: 18 },
   // Bedroom
   { id: 'bed_queen', name: 'Queen Bed', category: 'Bedroom', icon: '🛏️', color: '#60a5fa', width: 200, depth: 150, height: 50 },
   { id: 'bed_twin', name: 'Twin Bed', category: 'Bedroom', icon: '🛏️', color: '#93c5fd', width: 190, depth: 100, height: 50 },
   { id: 'nightstand', name: 'Nightstand', category: 'Bedroom', icon: '🛏️', color: '#a16207', width: 50, depth: 40, height: 55 },
   { id: 'dresser', name: 'Dresser', category: 'Bedroom', icon: '🗄️', color: '#92400e', width: 120, depth: 50, height: 80 },
   { id: 'wardrobe', name: 'Wardrobe', category: 'Bedroom', icon: '🗄️', color: '#a16207', width: 120, depth: 60, height: 200 },
+  // Nursery
+  { id: 'crib', name: 'Crib', category: 'Nursery', icon: '🛏️', color: '#93c5fd', width: 125, depth: 70, height: 95 },
+  { id: 'changing_table', name: 'Changing Table', category: 'Nursery', icon: '👶', color: '#fbcfe8', width: 90, depth: 55, height: 95 },
+  { id: 'bunk_bed', name: 'Bunk Bed', category: 'Nursery', icon: '🛏️', color: '#93c5fd', width: 200, depth: 100, height: 170 },
+  { id: 'high_chair', name: 'High Chair', category: 'Nursery', icon: '🍼', color: '#f59e0b', width: 55, depth: 60, height: 90 },
   // Kitchen
   { id: 'stove', name: 'Stove', category: 'Kitchen', icon: '🍳', color: '#f87171', width: 60, depth: 60, height: 85 },
   { id: 'fridge', name: 'Fridge', category: 'Kitchen', icon: '🧊', color: '#d1d5db', width: 70, depth: 70, height: 180 },
@@ -52,6 +63,15 @@ const generalCatalog: FurnitureDef[] = [
   { id: 'counter', name: 'Counter', category: 'Kitchen', icon: '🔲', color: '#78716c', width: 120, depth: 60, height: 85 },
   { id: 'dishwasher', name: 'Dishwasher', category: 'Kitchen', icon: '🫧', color: '#cbd5e1', width: 60, depth: 60, height: 85 },
   { id: 'oven', name: 'Oven', category: 'Kitchen', icon: '🔥', color: '#78716c', width: 60, depth: 60, height: 85 },
+  // Kitchen appliances
+  { id: 'microwave', name: 'Microwave', category: 'Kitchen', icon: '🍲', color: '#d1d5db', width: 55, depth: 40, height: 30 },
+  { id: 'range_hood', name: 'Range Hood', category: 'Kitchen', icon: '💨', color: '#64748b', width: 60, depth: 50, height: 14 },
+  // Kitchen storage and small appliances
+  { id: 'kitchen_island', name: 'Kitchen Island', category: 'Kitchen', icon: '🍳', color: '#78716c', width: 160, depth: 80, height: 90 },
+  { id: 'tall_cabinet', name: 'Tall Cabinet', category: 'Kitchen', icon: '🗄️', color: '#a16207', width: 60, depth: 40, height: 210 },
+  { id: 'coffee_maker', name: 'Coffee Maker', category: 'Kitchen', icon: '☕', color: '#334155', width: 30, depth: 35, height: 40 },
+  { id: 'kettle', name: 'Kettle', category: 'Kitchen', icon: '🫖', color: '#94a3b8', width: 22, depth: 20, height: 25 },
+  { id: 'toaster', name: 'Toaster', category: 'Kitchen', icon: '🍞', color: '#cbd5e1', width: 30, depth: 20, height: 20 },
   // Bathroom
   { id: 'toilet', name: 'Toilet', category: 'Bathroom', icon: '🚽', color: '#e5e7eb', width: 40, depth: 65, height: 40 },
   { id: 'bidet', name: 'Bidet', category: 'Bathroom', icon: '🚽', color: '#e5e7eb', width: 40, depth: 60, height: 45 },
@@ -59,9 +79,35 @@ const generalCatalog: FurnitureDef[] = [
   { id: 'shower', name: 'Shower', category: 'Bathroom', icon: '🚿', color: '#bae6fd', width: 90, depth: 90, height: 210 },
   { id: 'sink_b', name: 'Sink', category: 'Bathroom', icon: '🪥', color: '#cbd5e1', width: 60, depth: 45, height: 85 },
   { id: 'washer_dryer', name: 'Washer/Dryer', category: 'Bathroom', icon: '👕', color: '#e2e8f0', width: 60, depth: 65, height: 85 },
+  // Bathroom storage and wall accessories
+  { id: 'bathroom_vanity', name: 'Bathroom Vanity', category: 'Bathroom', icon: '🧴', color: '#a16207', width: 80, depth: 50, height: 88 },
+  { id: 'towel_rail', name: 'Towel Rail', category: 'Bathroom', icon: '🧺', color: '#94a3b8', width: 60, depth: 8, height: 10 },
+  { id: 'mirror_cabinet', name: 'Mirror Cabinet', category: 'Bathroom', icon: '🪞', color: '#94a3b8', width: 60, depth: 15, height: 70 },
+  { id: 'shower_screen', name: 'Shower Screen', category: 'Bathroom', icon: '🚿', color: '#bae6fd', width: 90, depth: 5, height: 200 },
+  // Entry
+  { id: 'coat_rack', name: 'Coat Rack', category: 'Entry', icon: '🧥', color: '#92400e', width: 40, depth: 40, height: 180 },
+  { id: 'shoe_rack', name: 'Shoe Rack', category: 'Entry', icon: '👟', color: '#a16207', width: 80, depth: 35, height: 50 },
+  { id: 'console_table', name: 'Console Table', category: 'Entry', icon: '🪑', color: '#92400e', width: 120, depth: 35, height: 80 },
+  { id: 'umbrella_stand', name: 'Umbrella Stand', category: 'Entry', icon: '☂️', color: '#334155', width: 30, depth: 30, height: 55 },
+  // Laundry
+  { id: 'dryer', name: 'Dryer', category: 'Laundry', icon: '🌀', color: '#e2e8f0', width: 60, depth: 60, height: 85 },
+  { id: 'laundry_sink', name: 'Laundry Sink', category: 'Laundry', icon: '🪣', color: '#cbd5e1', width: 60, depth: 50, height: 85 },
+  { id: 'drying_rack', name: 'Drying Rack', category: 'Laundry', icon: '🧺', color: '#94a3b8', width: 120, depth: 50, height: 100 },
+  { id: 'ironing_board', name: 'Ironing Board', category: 'Laundry', icon: '👕', color: '#94a3b8', width: 120, depth: 35, height: 90 },
   // Office
   { id: 'desk', name: 'Desk', category: 'Office', icon: '🖥️', color: '#34d399', width: 140, depth: 70, height: 75 },
   { id: 'office_chair', name: 'Office Chair', category: 'Office', icon: '🪑', color: '#6b7280', width: 45, depth: 45, height: 90 },
+  { id: 'filing_cabinet', name: 'Filing Cabinet', category: 'Office', icon: '🗃️', color: '#64748b', width: 45, depth: 60, height: 135 },
+  { id: 'printer', name: 'Printer', category: 'Office', icon: '🖨️', color: '#94a3b8', width: 45, depth: 40, height: 30 },
+  { id: 'whiteboard', name: 'Whiteboard', category: 'Office', icon: '📋', color: '#f8fafc', width: 120, depth: 5, height: 90 },
+  // Pets
+  { id: 'pet_bed', name: 'Pet Bed', category: 'Pets', icon: '🛏️', color: '#c2956b', width: 80, depth: 60, height: 20 },
+  { id: 'cat_tree', name: 'Cat Tree', category: 'Pets', icon: '🐈', color: '#a16207', width: 60, depth: 60, height: 150 },
+  { id: 'pet_carrier', name: 'Pet Carrier', category: 'Pets', icon: '🧳', color: '#64748b', width: 55, depth: 40, height: 40 },
+  // Safety & accessibility
+  { id: 'fire_extinguisher', name: 'Fire Extinguisher', category: 'Safety & accessibility', icon: '🧯', color: '#dc2626', width: 15, depth: 15, height: 50 },
+  { id: 'grab_bar', name: 'Grab Bar', category: 'Safety & accessibility', icon: '🤝', color: '#94a3b8', width: 60, depth: 8, height: 5 },
+  { id: 'safety_gate', name: 'Safety Gate', category: 'Safety & accessibility', icon: '🚧', color: '#f59e0b', width: 80, depth: 10, height: 90 },
   // Dining
   { id: 'dining_table', name: 'Dining Table', category: 'Dining', icon: '🍽️', color: '#f59e0b', width: 120, depth: 80, height: 75 },
   { id: 'dining_chair', name: 'Dining Chair', category: 'Dining', icon: '🪑', color: '#d97706', width: 45, depth: 45, height: 90 },
@@ -70,6 +116,7 @@ const generalCatalog: FurnitureDef[] = [
   { id: 'television', name: 'Television', category: 'Living Room', icon: '📺', color: '#1e293b', width: 120, depth: 8, height: 70 },
   { id: 'storage', name: 'Storage Cabinet', category: 'Living Room', icon: '🗄️', color: '#78716c', width: 100, depth: 50, height: 120 },
   { id: 'table', name: 'Table', category: 'Living Room', icon: '🪑', color: '#a16207', width: 100, depth: 60, height: 75 },
+  { id: 'sideboard', name: 'Sideboard', category: 'Living Room', icon: '🗄️', color: '#92400e', width: 160, depth: 45, height: 80 },
   // Decor
   { id: 'rug', name: 'Rug', category: 'Decor', icon: '🟫', color: '#c2956b', width: 200, depth: 300, height: 1 },
   { id: 'round_rug', name: 'Round Rug', category: 'Decor', icon: '⭕', color: '#b87d5e', width: 200, depth: 200, height: 1 },
@@ -82,6 +129,9 @@ const generalCatalog: FurnitureDef[] = [
   { id: 'wall_art', name: 'Wall Art', category: 'Decor', icon: '🖼️', color: '#f59e0b', width: 80, depth: 5, height: 60 },
   { id: 'mirror', name: 'Mirror', category: 'Decor', icon: '🪞', color: '#94a3b8', width: 60, depth: 5, height: 90 },
   { id: 'clock', name: 'Clock', category: 'Decor', icon: '🕐', color: '#1e293b', width: 30, depth: 5, height: 30 },
+  { id: 'wall_shelf', name: 'Wall Shelf', category: 'Decor', icon: '📚', color: '#a16207', width: 100, depth: 25, height: 30 },
+  { id: 'room_divider', name: 'Room Divider', category: 'Decor', icon: '🧱', color: '#92400e', width: 160, depth: 5, height: 180 },
+  { id: 'blinds', name: 'Blinds', category: 'Decor', icon: '🪟', color: '#e2c9a6', width: 120, depth: 5, height: 160 },
   // Lighting
   { id: 'ceiling_light', name: 'Ceiling Light', category: 'Lighting', icon: '💡', color: '#fef08a', width: 40, depth: 40, height: 15 },
   { id: 'chandelier', name: 'Chandelier', category: 'Lighting', icon: '✨', color: '#fcd34d', width: 60, depth: 60, height: 50 },

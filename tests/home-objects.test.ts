@@ -115,7 +115,13 @@ describe('the L-shaped sofa and the bidet', () => {
   });
 
   it('have a plan symbol and a 3D shape of their own, outside the sets', () => {
-    expect(Object.keys(homeIconDrawers).sort()).toEqual(['bidet', 'radiator_wall', 'sofa_l', 'towel_radiator']);
+    expect(Object.keys(homeIconDrawers).sort()).toEqual([
+      'air_conditioner_indoor', 'air_conditioner_outdoor', 'bathroom_vanity', 'bidet', 'blinds', 'boiler', 'bunk_bed', 'cat_tree',
+      'changing_table', 'coat_rack', 'coffee_maker', 'console_table', 'crib', 'dryer', 'drying_rack', 'filing_cabinet', 'fire_extinguisher',
+      'grab_bar', 'high_chair', 'ironing_board', 'kettle', 'kitchen_island', 'laundry_sink', 'microwave', 'mirror_cabinet', 'pet_bed', 'pet_carrier',
+      'printer', 'radiator_wall', 'range_hood', 'room_divider', 'safety_gate', 'shoe_rack', 'shower_screen', 'sideboard', 'sofa_l', 'tall_cabinet',
+      'thermostat', 'toaster', 'towel_radiator', 'towel_rail', 'umbrella_stand', 'vent_grille', 'wall_shelf', 'whiteboard',
+    ]);
     for (const id of ['sofa_l', 'bidet']) {
       expect(isHomeDrawn(id) && hasHomeModel(id), id).toBe(true);
       expect(Object.hasOwn(setIconDrawers, id), id).toBe(false);
@@ -159,6 +165,54 @@ describe('the L-shaped sofa and the bidet', () => {
     // Both hang on a wall, and both are found under climate and in the rooms where they belong.
     expect(headingsOfFurniture('radiator_wall').map(heading => heading.id)).toEqual(expect.arrayContaining(['hvac', 'living', 'bedroom']));
     expect(headingsOfFurniture('towel_radiator').map(heading => heading.id)).toEqual(expect.arrayContaining(['hvac', 'bathroom', 'laundry']));
+  });
+
+  it('adds the next home batch with floor-standing shapes that stay inside their catalog box', () => {
+    const ids = [
+      'microwave', 'range_hood', 'crib', 'changing_table', 'bathroom_vanity', 'towel_rail', 'coat_rack', 'shoe_rack',
+      'air_conditioner_indoor', 'air_conditioner_outdoor', 'boiler', 'thermostat',
+    ];
+    for (const id of ids) {
+      const item = getCatalogItem(id)!;
+      expect(item, id).toBeDefined();
+      expect(item.symbol, id).toBeUndefined();
+      expect(isHomeDrawn(id) && hasHomeModel(id), id).toBe(true);
+      expect(() => furnitureSvg(id, item.width, item.depth, '#336699'), id).not.toThrow();
+      const model = createProceduralModel(id, item);
+      const bounds = new THREE.Box3().setFromObject(model), size = bounds.getSize(new THREE.Vector3());
+      expect(bounds.min.y, id).toBeGreaterThanOrEqual(-0.01);
+      expect(bounds.max.y, id).toBeLessThanOrEqual(item.height * 1.01);
+      expect(size.x, id).toBeLessThanOrEqual(item.width * 1.01);
+      expect(size.z, id).toBeLessThanOrEqual(item.depth * 1.01);
+    }
+    expect(headingsOfFurniture('crib').map(heading => heading.id)).toEqual(expect.arrayContaining(['beds', 'nursery', 'bedroom', 'nursery-room']));
+    expect(headingsOfFurniture('coat_rack').map(heading => heading.id)).toEqual(expect.arrayContaining(['entry', 'storage', 'hallway']));
+    expect(headingsOfFurniture('air_conditioner_indoor').map(heading => heading.id)).toEqual(expect.arrayContaining(['hvac', 'kitchen']));
+  });
+
+  it('adds the remaining home objects with floor-standing shapes that stay inside their catalog box', () => {
+    const ids = [
+      'kitchen_island', 'tall_cabinet', 'coffee_maker', 'kettle', 'toaster', 'mirror_cabinet', 'shower_screen', 'bunk_bed',
+      'high_chair', 'console_table', 'umbrella_stand', 'dryer', 'laundry_sink', 'drying_rack', 'ironing_board', 'sideboard',
+      'wall_shelf', 'room_divider', 'blinds', 'filing_cabinet', 'printer', 'whiteboard', 'fire_extinguisher', 'grab_bar',
+      'safety_gate', 'pet_bed', 'cat_tree', 'pet_carrier', 'vent_grille',
+    ];
+    for (const id of ids) {
+      const item = getCatalogItem(id)!;
+      expect(item, id).toBeDefined();
+      expect(item.symbol, id).toBeUndefined();
+      expect(isHomeDrawn(id) && hasHomeModel(id), id).toBe(true);
+      expect(() => furnitureSvg(id, item.width, item.depth, '#336699'), id).not.toThrow();
+      const model = createProceduralModel(id, item);
+      const bounds = new THREE.Box3().setFromObject(model), size = bounds.getSize(new THREE.Vector3());
+      expect(bounds.min.y, id).toBeGreaterThanOrEqual(-0.01);
+      expect(bounds.max.y, id).toBeLessThanOrEqual(item.height * 1.01);
+      expect(size.x, id).toBeLessThanOrEqual(item.width * 1.01);
+      expect(size.z, id).toBeLessThanOrEqual(item.depth * 1.01);
+    }
+    expect(headingsOfFurniture('dryer').map(heading => heading.id)).toEqual(expect.arrayContaining(['laundry-items', 'appliances', 'laundry']));
+    expect(headingsOfFurniture('pet_bed').map(heading => heading.id)).toEqual(expect.arrayContaining(['pets', 'living']));
+    expect(headingsOfFurniture('safety_gate').map(heading => heading.id)).toEqual(expect.arrayContaining(['safety', 'hallway']));
   });
 
   it('lays the sofa out like its model: backs at the back and on the right, open floor at the front left', () => {
