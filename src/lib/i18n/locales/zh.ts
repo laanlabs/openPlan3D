@@ -1827,6 +1827,7 @@ export const zh = {
   "undoAction.distribute": "分布所选项",
   "undoAction.align": "对齐所选项",
   "undoAction.roomTemplate": "放置房间模板",
+  "undoAction.industrialHall": "已放置工业厂房",
   "undoAction.addDoor": "添加门：{type}",
   "undoAction.addCatalogItem": "添加{name}",
   "undoAction.addWindow": "添加窗：{type}",

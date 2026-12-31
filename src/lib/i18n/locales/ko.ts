@@ -1827,6 +1827,7 @@ export const ko = {
   "undoAction.distribute": "선택 항목 균등 분배",
   "undoAction.align": "선택 항목 정렬",
   "undoAction.roomTemplate": "방 템플릿 배치",
+  "undoAction.industrialHall": "산업용 홀 배치됨",
   "undoAction.addDoor": "문 추가: {type}",
   "undoAction.addCatalogItem": "{name} 추가",
   "undoAction.addWindow": "창문 추가: {type}",

@@ -1827,6 +1827,7 @@ export const fr = {
   "undoAction.distribute": "Sélection répartie",
   "undoAction.align": "Sélection alignée",
   "undoAction.roomTemplate": "Pièce meublée placée",
+  "undoAction.industrialHall": "Hangar industriel placé",
   "undoAction.addDoor": "Porte ajoutée : {type}",
   "undoAction.addCatalogItem": "Ajout : {name}",
   "undoAction.addWindow": "Fenêtre ajoutée : {type}",

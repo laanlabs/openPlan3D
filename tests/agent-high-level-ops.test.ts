@@ -12,6 +12,7 @@ import {
   buildMcpJsonConfig,
   buildStdioMcpConfig,
 } from '$lib/utils/mcpConfigSnippets';
+import { bridgeTools } from '$lib/server/agentBridgeMcp';
 import { roomProject } from './fixtures/project';
 
 describe('agentHighLevelOps', () => {
@@ -83,12 +84,12 @@ describe('agentHighLevelOps', () => {
 });
 
 describe('mcpConfigSnippets', () => {
-  it('builds Claude CLI, JSON, stdio, and curl snippets and lists all 18 tools', () => {
+  it('builds Claude CLI, JSON, stdio, and curl snippets and matches the local MCP server tool list', () => {
     const url = 'http://localhost:5173/agent-bridge/mcp';
     expect(buildClaudeCliCommand(url)).toContain(url);
     expect(JSON.parse(buildMcpJsonConfig(url)).mcpServers['openplan3d-local'].url).toBe(url);
     expect(JSON.parse(buildStdioMcpConfig(url)).mcpServers['openplan3d-local'].command).toBe('node');
     expect(buildCurlTestCommand(url)).toContain('tools/list');
-    expect(MCP_TOOL_CATALOG).toHaveLength(18);
+    expect(MCP_TOOL_CATALOG.map(tool => tool.name).sort()).toEqual(bridgeTools().map(tool => tool.name).sort());
   });
 });

@@ -1827,6 +1827,7 @@ export const es = {
   "undoAction.distribute": "Selección distribuida",
   "undoAction.align": "Selección alineada",
   "undoAction.roomTemplate": "Plantilla de habitación colocada",
+  "undoAction.industrialHall": "Nave industrial colocada",
   "undoAction.addDoor": "Puerta añadida: {type}",
   "undoAction.addCatalogItem": "Añadido: {name}",
   "undoAction.addWindow": "Ventana añadida: {type}",

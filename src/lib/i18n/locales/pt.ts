@@ -1827,6 +1827,7 @@ export const pt = {
   "undoAction.distribute": "Seleção distribuída",
   "undoAction.align": "Seleção alinhada",
   "undoAction.roomTemplate": "Modelo de ambiente posicionado",
+  "undoAction.industrialHall": "Galpão industrial adicionado",
   "undoAction.addDoor": "Porta adicionada: {type}",
   "undoAction.addCatalogItem": "Item adicionado: {name}",
   "undoAction.addWindow": "Janela adicionada: {type}",

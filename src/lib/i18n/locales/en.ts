@@ -1827,6 +1827,7 @@ export const en = {
   "undoAction.distribute": "Distributed selection",
   "undoAction.align": "Aligned selection",
   "undoAction.roomTemplate": "Placed room template",
+  "undoAction.industrialHall": "Placed industrial hall",
   "undoAction.addDoor": "Door added: {type}",
   "undoAction.addCatalogItem": "Added {name}",
   "undoAction.addWindow": "Window added: {type}",

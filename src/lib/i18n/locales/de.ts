@@ -1827,6 +1827,7 @@ export const de = {
   "undoAction.distribute": "Auswahl verteilt",
   "undoAction.align": "Auswahl ausgerichtet",
   "undoAction.roomTemplate": "Raumvorlage platziert",
+  "undoAction.industrialHall": "Industriehalle platziert",
   "undoAction.addDoor": "Tür hinzugefügt: {type}",
   "undoAction.addCatalogItem": "{name} hinzugefügt",
   "undoAction.addWindow": "Fenster hinzugefügt: {type}",

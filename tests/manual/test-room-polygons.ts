@@ -3,14 +3,14 @@
  * detect rooms (same path the 2D editor uses), and validate each room's
  * polygon from getRoomPolygon(): signed area vs detected area,
  * self-intersection, duplicate points, and closure against the wall loop.
- * Run with: npx tsx test-room-polygons.ts
+ * Run with: npm run test:manual -- tests/manual/test-room-polygons.ts
  */
-import { createProjectFromRoomPlan, DEFAULT_ROOMPLAN_OPTIONS } from './src/lib/utils/roomplanImport.js';
-import { detectRooms, getRoomPolygon } from './src/lib/utils/roomDetection.js';
-import type { Point } from './src/lib/models/types.js';
+import { createProjectFromRoomPlan, DEFAULT_ROOMPLAN_OPTIONS } from '../../src/lib/utils/roomplanImport.js';
+import { detectRooms, getRoomPolygon } from '../../src/lib/utils/roomDetection.js';
+import type { Point } from '../../src/lib/models/types.js';
 import { readFileSync, existsSync } from 'fs';
 
-const files = ['test-roomplan.json', 'static/test-roomplan-multiroom.json'].filter(f => existsSync(f));
+const files = ['tests/fixtures/test-roomplan.json', 'static/test-roomplan-multiroom.json'].filter(f => existsSync(f));
 
 function shoelace(pts: Point[]): number {
   let sum = 0;

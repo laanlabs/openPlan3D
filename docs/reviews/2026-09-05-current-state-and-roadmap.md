@@ -30,7 +30,7 @@ If the inbox needs a different retention policy from durable user files, isolate
 | --- | --- | --- |
 | Web | `abb5267581d4ca8d4df00f23c94fb55954de9d40`, also the current GitHub `main`; package version `0.9.0` | Clean starting checkout. Production build passes. |
 | Web diagnostics | Fresh `npm ci`, `npm run check`, `npm run build` | **6 errors and 25 warnings** from type/Svelte checks; build still succeeds. |
-| Existing web checks | `test-room-polygons.ts`, `test-orthogonal.ts`, `test-furniture-rotation.ts`, executed with Bun | All report passing. These are limited script checks, not a comprehensive regression suite. |
+| Existing web checks | `tests/manual/test-room-polygons.ts`, `tests/manual/test-orthogonal.ts`, `tests/manual/test-furniture-rotation.ts`, executed with Bun | All report passing. These are limited script checks, not a comprehensive regression suite. |
 | Web browser | Local development build; two-bedroom template, dimension activation, 2D and 3D | Template reports **7 rooms / 80.0 m²**. 3D loads. Sidebar Dimension fails to activate; keyboard `N` works. |
 | Additional web probes | Real source functions with disposable, in-memory storage and a stubbed SVG download | Confirmed destructive quota fallback, swallowed save failure, exported room-name loss, and closed issue #18's oversized hit region. No user projects were used. |
 | iOS | `40cf059`, latest local commit dated August 21 | `openPlan3d` simulator build passes with Xcode 26.6. Initial package resolution stalled; retry succeeded after caching the official Realm binary, verified against the manifest checksum. |

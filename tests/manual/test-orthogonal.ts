@@ -1,8 +1,8 @@
 /**
  * Test script: import roomplan JSON with orthogonal=true, verify all walls are axis-aligned.
- * Run with: npx tsx test-orthogonal.ts
+ * Run with: npm run test:manual -- tests/manual/test-orthogonal.ts
  */
-import { importRoomPlan, ORTHO_VERSION } from './src/lib/utils/roomplanImport.js';
+import { importRoomPlan, ORTHO_VERSION } from '../../src/lib/utils/roomplanImport.js';
 import { readFileSync } from 'fs';
 
 const files = [

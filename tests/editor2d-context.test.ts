@@ -8,7 +8,7 @@ import { expect, it } from 'vitest';
 // A slip of either kind would only show when that one code path runs, so it is checked here.
 
 const parse = (name: string, text: string) => ts.createSourceFile(name, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
-const component = readFileSync('src/lib/components/editor/FloorPlanCanvas.svelte', 'utf8');
+const component = readFileSync('src/lib/components/editor/FloorPlanCanvas.svelte', 'utf8').replace(/\r\n/g, '\n');
 const script = parse('FloorPlanCanvas.ts', /<script lang="ts">\n([\s\S]*?)\n<\/script>/.exec(component)![1]);
 const context = parse('context.ts', readFileSync('src/lib/utils/editor2d/context.ts', 'utf8'));
 

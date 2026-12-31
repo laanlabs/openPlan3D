@@ -21,6 +21,7 @@
 		"lint": "oxlint",
 		"test": "svelte-kit sync && vitest run",
 		"test:browser": "node tooling/browser-tests.mjs",
+		"test:manual": "node tooling/run-manual-test.mjs",
 		"test:watch": "svelte-kit sync && vitest",
 		"benchmark:viewer": "playwright test --config=playwright.benchmark.config.ts",
 		"benchmark:fixtures": "node tooling/render-fixtures.mjs",

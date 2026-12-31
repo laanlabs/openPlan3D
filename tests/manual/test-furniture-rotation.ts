@@ -13,15 +13,13 @@
  * the un-negated RoomPlan Y-rotation) would have produced, to document the
  * "every item tilted by 2× the scan tilt" bug.
  *
- * Run with: npx tsx test-furniture-rotation.ts
- *   (or bundle: npx esbuild test-furniture-rotation.ts --bundle --format=esm \
- *      --platform=node "--alias:\$lib=./src/lib" --outfile=/tmp/tfr.mjs && node /tmp/tfr.mjs)
+ * Run with: npm run test:manual -- tests/manual/test-furniture-rotation.ts
  */
-import { createProjectFromRoomPlan } from './src/lib/utils/roomplanImport.js';
-import type { Wall, FurnitureItem, Point } from './src/lib/models/types.js';
+import { createProjectFromRoomPlan } from '../../src/lib/utils/roomplanImport.js';
+import type { Wall, FurnitureItem, Point } from '../../src/lib/models/types.js';
 import { readFileSync } from 'fs';
 
-const FILE = 'test-roomplan.json';
+const FILE = 'tests/fixtures/test-roomplan.json';
 const ORTHO_TOL = 6;    // deg — per-wall H/V snapping can shift a wall a few degrees
 const EXACT_TOL = 0.01; // deg — with straighten/orthogonal off, nothing may move
 

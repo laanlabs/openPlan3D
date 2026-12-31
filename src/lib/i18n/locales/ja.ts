@@ -1827,6 +1827,7 @@ export const ja = {
   "undoAction.distribute": "選択項目を均等配置",
   "undoAction.align": "選択項目を整列",
   "undoAction.roomTemplate": "部屋テンプレートを配置",
+  "undoAction.industrialHall": "工業用ホールを配置",
   "undoAction.addDoor": "ドアを追加：{type}",
   "undoAction.addCatalogItem": "{name}を追加",
   "undoAction.addWindow": "窓を追加：{type}",
