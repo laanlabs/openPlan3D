@@ -163,13 +163,13 @@ NODE_ENV=production npm run build  # Production build
 
 ### Windows installer
 
-The WPF installer packages the app, creates shortcuts with the OpenPlan3D Pro icon and registers uninstall in Windows.
+The WPF installer is self-contained (no .NET required on the target machine): it packages the app, creates shortcuts with the OpenPlan3D Pro icon and registers uninstall. The installed app uses **Node.js 24**.
 
 ```powershell
 node tooling/build-installer.mjs
 ```
 
-It produces `dist/OpenPlan3D-Pro-Setup-v0.9.0.exe`. Requires **Node.js 24** and the **.NET 10 SDK**.
+It produces `dist/OpenPlan3D-Pro-Setup-v0.9.0.exe`. Building it requires **Node.js 24** and the **.NET 10 SDK**.
 
 ---
 

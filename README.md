@@ -163,13 +163,13 @@ NODE_ENV=production npm run build  # Compilación de producción
 
 ### Instalador Windows
 
-El instalador WPF empaqueta la aplicación, crea los accesos directos con el icono de OpenPlan3D Pro y registra la desinstalación en Windows.
+El instalador WPF es autocontenido (no necesita .NET en el equipo de destino): empaqueta la aplicación, crea los accesos directos con el icono de OpenPlan3D Pro y registra la desinstalación. La aplicación instalada usa **Node.js 24**.
 
 ```powershell
 node tooling/build-installer.mjs
 ```
 
-Genera `dist/OpenPlan3D-Pro-Setup-v0.9.0.exe`. Requiere **Node.js 24** y **.NET 10 SDK**.
+Genera `dist/OpenPlan3D-Pro-Setup-v0.9.0.exe`. Para compilarlo se requiere **Node.js 24** y **.NET 10 SDK**.
 
 ---
 

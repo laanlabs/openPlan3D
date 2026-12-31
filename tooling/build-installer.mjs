@@ -71,6 +71,17 @@ try {
       path.join(SETUP_DIR, 'OpenPlan3DProSetup.csproj'),
       '-c',
       'Release',
+      '-r',
+      'win-x64',
+      '--self-contained',
+      'true',
+      '-p:PublishSingleFile=true',
+      '-p:IncludeNativeLibrariesForSelfExtract=true',
+      '-p:EnableCompressionInSingleFile=true',
+      '-p:DebugType=None',
+      '-p:DebugSymbols=false',
+      '--source',
+      'https://api.nuget.org/v3/index.json',
       '-o',
       PUBLISH_DIR,
     ],
@@ -83,13 +94,10 @@ try {
     throw new Error(`Expected built executable at ${builtExe}`);
   }
   fs.copyFileSync(builtExe, FINAL_EXE);
-  const builtDll = path.join(PUBLISH_DIR, 'OpenPlan3D-Pro-Setup.dll');
-  const builtDeps = path.join(PUBLISH_DIR, 'OpenPlan3D-Pro-Setup.deps.json');
-  const builtRt = path.join(PUBLISH_DIR, 'OpenPlan3D-Pro-Setup.runtimeconfig.json');
-  for (const extra of [builtDll, builtDeps, builtRt]) {
-    if (fs.existsSync(extra)) {
-      fs.copyFileSync(extra, path.join(DIST_DIR, path.basename(extra)));
-    }
+  // Older framework-dependent builds left these beside the executable; the
+  // self-contained single-file installer needs none of them.
+  for (const stale of ['OpenPlan3D-Pro-Setup.dll', 'OpenPlan3D-Pro-Setup.deps.json', 'OpenPlan3D-Pro-Setup.runtimeconfig.json']) {
+    fs.rmSync(path.join(DIST_DIR, stale), { force: true });
   }
   fs.rmSync(PUBLISH_DIR, { recursive: true, force: true });
 
