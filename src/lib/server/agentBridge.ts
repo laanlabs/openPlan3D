@@ -4,6 +4,8 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { applyAgentOps, leanProject, listElements, summarizeProject } from '$lib/utils/agentOps';
 import { addOpeningOp, computeAreasAndQuantities, createRoomOp, placeFurnitureOp, resizeWallOp, searchCatalogOp } from '$lib/utils/agentHighLevelOps';
+import { autoFurnishRoomOp } from '$lib/utils/autoFurnish';
+import { searchBrandCatalog } from '$lib/utils/brandCatalog';
 import { auditProjectPlan } from '$lib/utils/planAudit';
 import { readProject } from '$lib/utils/projectValidation';
 
@@ -21,7 +23,7 @@ import { readProject } from '$lib/utils/projectValidation';
 export type BridgeKind =
   | 'status' | 'summary' | 'get' | 'list' | 'apply' | 'replace' | 'library' | 'delete'
   | 'getSelection' | 'select' | 'resizeWall' | 'createRoom' | 'addOpening' | 'quantities'
-  | 'searchCatalog' | 'placeFurniture' | 'auditPlan' | 'captureView' | 'getLaserState';
+  | 'searchCatalog' | 'searchBrandCatalog' | 'placeFurniture' | 'autoFurnish' | 'auditPlan' | 'captureView' | 'getLaserState';
 interface Tab { id: string; send: (event: string, data: unknown) => void; projectId: string | null; seen: number }
 interface Pending { tabId: string; resolve: (value: unknown) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }
 interface Hub { tabs: Map<string, Tab>; pending: Map<string, Pending>; seq: number; written: Map<string, string>; watching?: string }
@@ -141,6 +143,7 @@ async function viaMirror(kind: BridgeKind, args: Record<string, any>, dir: strin
   if (kind === 'captureView') throw new BridgeError('Capturing a 2D/3D image requires an open editor tab.');
   if (kind === 'getLaserState') throw new BridgeError('Laser meter state lives in the browser: open the editor tab for this.');
   if (kind === 'searchCatalog') return searchCatalogOp(args as Parameters<typeof searchCatalogOp>[0]);
+  if (kind === 'searchBrandCatalog') return searchBrandCatalog(args as Parameters<typeof searchBrandCatalog>[0]);
   if (kind === 'replace') {
     const next = readProject(args.project);
     if (!SAFE_ID.test(next.id)) throw new BridgeError('Project id is not usable as a file name.');
@@ -203,6 +206,16 @@ async function viaMirror(kind: BridgeKind, args: Record<string, any>, dir: strin
       const { project: _ignored, ...rest } = result;
       return { applied: true, ...rest, via: 'mirror' };
     }
+    case 'autoFurnish': {
+      const result = autoFurnishRoomOp(project, args as Parameters<typeof autoFurnishRoomOp>[1]);
+      if (result.applied) {
+        result.project.updatedAt = new Date();
+        await writeMirror(dir, result.project);
+        const { project: _ignored, ...rest } = result;
+        return { ...rest, via: 'mirror' };
+      }
+      return { ...result, via: 'mirror' };
+    }
   }
 }
 
@@ -224,6 +237,7 @@ export async function syncTab(tabId: string, projectId: string, updatedAt: strin
 
 export async function request(kind: BridgeKind, args: Record<string, unknown> = {}, timeoutMs = 15_000): Promise<unknown> {
   if (kind === 'searchCatalog') return searchCatalogOp(args as Parameters<typeof searchCatalogOp>[0]);
+  if (kind === 'searchBrandCatalog') return searchBrandCatalog(args as Parameters<typeof searchBrandCatalog>[0]);
   const wanted = typeof args.projectId === 'string' ? args.projectId : undefined;
   const dir = mirrorDir();
   const hasTab = [...hub.tabs.values()].some(t => !wanted || t.projectId === wanted);

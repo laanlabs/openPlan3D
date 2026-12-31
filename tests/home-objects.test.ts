@@ -17,6 +17,7 @@ import { furnitureNamesFor, locales } from '$lib/i18n';
 
 // Two home objects asked for in PR #199 and written here: an L-shaped sofa and a bidet.
 const sofa = getCatalogItem('sofa_l')!, bidet = getCatalogItem('bidet')!;
+const radiator = getCatalogItem('radiator_wall')!, towelRadiator = getCatalogItem('towel_radiator')!;
 const placed = (catalogId: string, x = 0, y = 0, extra: object = {}) => ({ id: catalogId, catalogId, position: { x, y }, rotation: 0, scale: { x: 1, y: 1, z: 1 }, ...extra });
 
 /** Share of the footprint (0 … 1 across, 0 … 1 from back to front) of every point, and where the footprint's quarters have none. */
@@ -114,7 +115,7 @@ describe('the L-shaped sofa and the bidet', () => {
   });
 
   it('have a plan symbol and a 3D shape of their own, outside the sets', () => {
-    expect(Object.keys(homeIconDrawers).sort()).toEqual(['bidet', 'sofa_l']);
+    expect(Object.keys(homeIconDrawers).sort()).toEqual(['bidet', 'radiator_wall', 'sofa_l', 'towel_radiator']);
     for (const id of ['sofa_l', 'bidet']) {
       expect(isHomeDrawn(id) && hasHomeModel(id), id).toBe(true);
       expect(Object.hasOwn(setIconDrawers, id), id).toBe(false);
@@ -142,6 +143,22 @@ describe('the L-shaped sofa and the bidet', () => {
       expect(meshes).toBeGreaterThan(4); // not the plain box of an object without a shape
       expect(shadowed).toBe(meshes);
     }
+  });
+
+  it('adds the wall radiators as home objects with their own plan symbol and 3D shape', () => {
+    for (const item of [radiator, towelRadiator]) {
+      expect(item.category).toBe('HVAC');
+      expect(item.symbol).toBeUndefined();
+      expect(isHomeDrawn(item.id) && hasHomeModel(item.id), item.id).toBe(true);
+      expect(Object.hasOwn(setIconDrawers, item.id), item.id).toBe(false);
+      const bounds = new THREE.Box3().setFromObject(createProceduralModel(item.id, item));
+      expect(bounds.min.y).toBeCloseTo(0, 6);
+      expect(bounds.max.y).toBeGreaterThanOrEqual(item.height * 0.99);
+      expect(bounds.max.y).toBeLessThanOrEqual(item.height + 1e-4);
+    }
+    // Both hang on a wall, and both are found under climate and in the rooms where they belong.
+    expect(headingsOfFurniture('radiator_wall').map(heading => heading.id)).toEqual(expect.arrayContaining(['hvac', 'living', 'bedroom']));
+    expect(headingsOfFurniture('towel_radiator').map(heading => heading.id)).toEqual(expect.arrayContaining(['hvac', 'bathroom', 'laundry']));
   });
 
   it('lays the sofa out like its model: backs at the back and on the right, open floor at the front left', () => {
@@ -227,9 +244,11 @@ describe('the L-shaped sofa and the bidet', () => {
   it('are named in every language', () => {
     for (const language of locales.filter(language => language !== 'en')) {
       const names = furnitureNamesFor(language) as Record<string, string>;
-      for (const id of ['sofa_l', 'bidet']) expect(names[id]?.trim(), `${language} ${id}`).toBeTruthy();
+      for (const id of ['sofa_l', 'bidet', 'radiator_wall', 'towel_radiator']) expect(names[id]?.trim(), `${language} ${id}`).toBeTruthy();
       expect(names.sofa_l, language).not.toBe(names.sofa);
       expect(names.bidet, language).not.toBe(names.toilet);
+      expect(names.radiator_wall, language).not.toBe(names.sym_radiator);
+      expect(names.towel_radiator, language).not.toBe(names.radiator_wall);
     }
     expect((furnitureNamesFor('pt') as Record<string, string>).sofa_l).toBe('Sofá em L');
   });

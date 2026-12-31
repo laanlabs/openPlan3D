@@ -5,7 +5,8 @@
   import { currentProject } from '$lib/stores/project';
   import { presentationDialogOpen } from '$lib/stores/presentationPlan';
   import { hasGeminiKey, hasOpenAIKey, openAISettings } from '$lib/stores/aiKeys';
-  import { AI_MODELS, runGeminiRender } from '$lib/utils/viewer3d/aiRender';
+  import { AI_MODELS, GeminiApiError, runGeminiRender } from '$lib/utils/viewer3d/aiRender';
+  import { aiRenderMessage } from '$lib/i18n/aiRenderMessages';
   import { generateOpenAIRenderImage } from '$lib/utils/openaiClient';
   import {
     buildPresentationAiPrompt,
@@ -20,12 +21,14 @@
     renderPresentationArtwork,
     renderPresentationSheet,
   } from '$lib/utils/presentationPlanRenderer';
+  import { exportPresentationAllFloorsPdf, type FloorSelection } from '$lib/utils/multiFloorLayout';
 
   let canvas = $state<HTMLCanvasElement>();
   let theme = $state<PresentationThemeId>('watercolor');
-  let paperSize = $state<'a4' | 'a3'>('a3');
+  let paperSize = $state<'a4' | 'a3' | 'a2' | 'a1' | 'a0'>('a3');
   let orientation = $state<'landscape' | 'portrait'>('landscape');
   let scale = $state<PresentationScale>('auto');
+  let floorSelection = $state<FloorSelection>('active');
   let title = $state('');
   let subtitle = $state('');
   let coordinates = $state('');
@@ -42,6 +45,8 @@
   let aiProvider = $state<'gemini' | 'openai'>('gemini');
   let aiRendering = $state(false);
   let aiError = $state('');
+  let aiErrorStatus = $state<number | null>(null);
+  let aiErrorDetail = $state<string | null>(null);
   let aiImage = $state.raw<HTMLImageElement | null>(null);
   let viewMode = $state<'vector' | 'ai'>('vector');
   let aiController: AbortController | null = null;
@@ -53,6 +58,7 @@
     if ($presentationDialogOpen && $currentProject) {
       if (!title) title = $currentProject.name;
       if (!sheetTitle) sheetTitle = $t('presentation.defaultSheetTitle');
+      if ($currentProject.floors.length > 1 && floorSelection === 'active') floorSelection = 'all';
       if (hasGeminiKey()) aiProvider = 'gemini';
       else if (hasOpenAIKey() || $openAISettings.baseUrl) aiProvider = 'openai';
     }
@@ -63,6 +69,7 @@
     paperSize,
     orientation,
     scale,
+    floorSelection,
     title,
     subtitle,
     coordinates,
@@ -107,6 +114,8 @@
   async function generateAiRender() {
     if (!$currentProject || aiRendering) return;
     aiError = '';
+    aiErrorStatus = null;
+    aiErrorDetail = null;
     aiRendering = true;
     const controller = new AbortController();
     aiController = controller;
@@ -125,7 +134,15 @@
       aiImage = await loadImage(dataUrl);
       viewMode = 'ai';
     } catch (error) {
-      aiError = error instanceof Error ? error.message : 'AI render failed.';
+      if (error instanceof GeminiApiError) {
+        aiError = error.message;
+        aiErrorStatus = error.status;
+        aiErrorDetail = error.detail;
+      } else {
+        aiError = error instanceof Error ? error.message : 'AI render failed.';
+        aiErrorStatus = null;
+        aiErrorDetail = null;
+      }
     } finally {
       if (aiController === controller) aiController = null;
       aiRendering = false;
@@ -150,12 +167,12 @@
 {#if $presentationDialogOpen}
   <dialog
     use:modalDialog
-    class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3"
+    class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 whitespace-normal text-left"
     aria-label={$t('presentation.title')}
     onclick={(e) => { if (e.target === e.currentTarget) close(); }}
     oncancel={(e) => { e.preventDefault(); close(); }}
   >
-    <div class="bg-white rounded-xl shadow-2xl w-[1240px] max-w-full h-[90vh] flex flex-col overflow-hidden">
+    <div class="bg-white rounded-xl shadow-2xl w-[1240px] max-w-[calc(100vw-2rem)] h-[90vh] flex flex-col overflow-hidden">
       <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-gray-200 bg-slate-900 text-white">
         <h2 class="text-sm font-semibold">{$t('presentation.title')}</h2>
         <div class="flex items-center gap-2">
@@ -167,12 +184,15 @@
           {/if}
           <button type="button" onclick={() => canvas && exportPresentationPng(canvas, title || $currentProject?.name || 'floorplan')} class="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-medium">{$t('presentation.downloadPng')}</button>
           <button type="button" onclick={() => canvas && exportPresentationPdf(canvas, { paperSize, orientation }, title || $currentProject?.name || 'floorplan')} class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold">{$t('presentation.downloadPdf')}</button>
+          {#if ($currentProject?.floors.length ?? 0) > 1}
+            <button type="button" onclick={() => $currentProject && exportPresentationAllFloorsPdf(renderPresentationSheet, $currentProject, options, $locale)} class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold">{$t('presentation.downloadAllFloorsPdf')}</button>
+          {/if}
           <button type="button" onclick={close} aria-label={$t('presentation.close')} class="px-2 py-0.5 text-white/70 hover:text-white text-xl leading-none">&times;</button>
         </div>
       </div>
 
       <div class="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
-        <aside class="w-full md:w-72 shrink-0 overflow-y-auto border-b md:border-b-0 md:border-r border-gray-200 p-3.5 space-y-4 text-xs bg-gray-50">
+        <aside class="w-full md:w-72 shrink-0 overflow-y-auto overflow-x-hidden border-b md:border-b-0 md:border-r border-gray-200 p-3.5 space-y-4 text-xs bg-gray-50">
           <div>
             <p class="font-semibold text-gray-800 mb-1.5">{$t('presentation.themeLabel')}</p>
             <div class="grid grid-cols-2 gap-1.5">
@@ -190,29 +210,44 @@
           </div>
 
           <div class="grid grid-cols-2 gap-2">
-            <label class="block">
-              <span class="text-[11px] text-gray-500">{$t('presentation.paperSize')}</span>
-              <select bind:value={paperSize} class="mt-0.5 w-full px-2 py-1 border border-gray-300 rounded bg-white">
+            <label class="block min-w-0">
+              <span class="block text-[11px] text-gray-500">{$t('presentation.paperSize')}</span>
+              <select bind:value={paperSize} class="mt-0.5 w-full min-w-0 px-2 py-1 border border-gray-300 rounded bg-white">
                 <option value="a4">A4</option>
                 <option value="a3">A3</option>
+                <option value="a2">A2</option>
+                <option value="a1">A1</option>
+                <option value="a0">A0</option>
               </select>
             </label>
-            <label class="block">
-              <span class="text-[11px] text-gray-500">{$t('presentation.orientation')}</span>
-              <select bind:value={orientation} class="mt-0.5 w-full px-2 py-1 border border-gray-300 rounded bg-white">
+            <label class="block min-w-0">
+              <span class="block text-[11px] text-gray-500">{$t('presentation.orientation')}</span>
+              <select bind:value={orientation} class="mt-0.5 w-full min-w-0 px-2 py-1 border border-gray-300 rounded bg-white">
                 <option value="landscape">{$t('presentation.landscape')}</option>
                 <option value="portrait">{$t('presentation.portrait')}</option>
               </select>
             </label>
-            <label class="block col-span-2">
-              <span class="text-[11px] text-gray-500">{$t('presentation.scale')}</span>
-              <select bind:value={scale} class="mt-0.5 w-full px-2 py-1 border border-gray-300 rounded bg-white">
+            <label class="block min-w-0 col-span-2">
+              <span class="block text-[11px] text-gray-500">{$t('presentation.scale')}</span>
+              <select bind:value={scale} class="mt-0.5 w-full min-w-0 px-2 py-1 border border-gray-300 rounded bg-white">
                 <option value="auto">{$t('presentation.scaleAuto')}</option>
                 {#each [50, 100, 200, 250] as s}
                   <option value={s}>1:{s}</option>
                 {/each}
               </select>
             </label>
+            {#if ($currentProject?.floors.length ?? 0) > 1}
+              <label class="block min-w-0 col-span-2">
+                <span class="block text-[11px] text-gray-500">{$t('presentation.floors')}</span>
+                <select bind:value={floorSelection} class="mt-0.5 w-full min-w-0 px-2 py-1 border border-gray-300 rounded bg-white">
+                  <option value="all">{$t('presentation.floorsAll')}</option>
+                  <option value="active">{$t('presentation.floorsActive')}</option>
+                  {#each $currentProject!.floors as fl (fl.id)}
+                    <option value={fl.id}>{fl.name}</option>
+                  {/each}
+                </select>
+              </label>
+            {/if}
           </div>
 
           <div class="grid grid-cols-2 gap-1.5 text-[11px] text-gray-700">
@@ -224,29 +259,29 @@
           </div>
 
           <div class="space-y-2 border-t border-gray-200 pt-3">
-            <label class="block">
-              <span class="text-[11px] text-gray-500">{$t('presentation.projectTitle')}</span>
-              <input type="text" bind:value={title} class="mt-0.5 w-full px-2 py-1 border border-gray-300 rounded bg-white" />
+            <label class="block min-w-0">
+              <span class="block text-[11px] text-gray-500">{$t('presentation.projectTitle')}</span>
+              <input type="text" bind:value={title} class="mt-0.5 w-full min-w-0 px-2 py-1 border border-gray-300 rounded bg-white" />
             </label>
-            <label class="block">
-              <span class="text-[11px] text-gray-500">{$t('presentation.subtitle')}</span>
-              <input type="text" bind:value={subtitle} placeholder="Calle / Ciudad" class="mt-0.5 w-full px-2 py-1 border border-gray-300 rounded bg-white" />
+            <label class="block min-w-0">
+              <span class="block text-[11px] text-gray-500">{$t('presentation.subtitle')}</span>
+              <input type="text" bind:value={subtitle} placeholder="Calle / Ciudad" class="mt-0.5 w-full min-w-0 px-2 py-1 border border-gray-300 rounded bg-white" />
             </label>
-            <label class="block">
-              <span class="text-[11px] text-gray-500">{$t('presentation.coordinates')}</span>
-              <input type="text" bind:value={coordinates} placeholder="43.3510, -8.3377" class="mt-0.5 w-full px-2 py-1 border border-gray-300 rounded bg-white" />
+            <label class="block min-w-0">
+              <span class="block text-[11px] text-gray-500">{$t('presentation.coordinates')}</span>
+              <input type="text" bind:value={coordinates} placeholder="43.3510, -8.3377" class="mt-0.5 w-full min-w-0 px-2 py-1 border border-gray-300 rounded bg-white" />
             </label>
-            <label class="block">
-              <span class="text-[11px] text-gray-500">{$t('presentation.sheetTitle')}</span>
-              <input type="text" bind:value={sheetTitle} class="mt-0.5 w-full px-2 py-1 border border-gray-300 rounded bg-white" />
+            <label class="block min-w-0">
+              <span class="block text-[11px] text-gray-500">{$t('presentation.sheetTitle')}</span>
+              <input type="text" bind:value={sheetTitle} class="mt-0.5 w-full min-w-0 px-2 py-1 border border-gray-300 rounded bg-white" />
             </label>
           </div>
 
           <div class="space-y-2 border-t border-gray-200 pt-3">
             <p class="font-semibold text-gray-800">{$t('presentation.aiHeading')}</p>
-            <label class="block">
-              <span class="text-[11px] text-gray-500">{$t('presentation.aiStyle')}</span>
-              <select bind:value={aiStyle} class="mt-0.5 w-full px-2 py-1 border border-gray-300 rounded bg-white">
+            <label class="block min-w-0">
+              <span class="block text-[11px] text-gray-500">{$t('presentation.aiStyle')}</span>
+              <select bind:value={aiStyle} class="mt-0.5 w-full min-w-0 px-2 py-1 border border-gray-300 rounded bg-white">
                 {#each AI_STYLE_OPTIONS as opt}
                   <option value={opt.id}>{$t(opt.labelKey)}</option>
                 {/each}
@@ -282,7 +317,18 @@
               <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded p-2">{$t('presentation.aiNeedKey')}</p>
             {/if}
             {#if aiError}
-              <p role="alert" class="text-[11px] text-red-700 bg-red-50 border border-red-200 rounded p-2">{aiError}</p>
+              <div role="alert" class="text-[11px] text-red-700 bg-red-50 border border-red-200 rounded p-2 space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  {#if aiErrorStatus}<span class="rounded bg-red-100 px-1.5 py-0.5 font-mono text-[10px]">HTTP {aiErrorStatus}</span>{/if}
+                  <span class="leading-snug">{aiRenderMessage(aiError, $locale)}</span>
+                </div>
+                {#if aiErrorDetail}
+                  <details class="text-[10px] text-red-600">
+                    <summary class="cursor-pointer select-none">{$t('viewerAI.technicalDetails')}</summary>
+                    <pre class="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap break-words rounded bg-red-100/60 p-1.5 font-mono select-all">{aiErrorDetail}</pre>
+                  </details>
+                {/if}
+              </div>
             {/if}
           </div>
         </aside>

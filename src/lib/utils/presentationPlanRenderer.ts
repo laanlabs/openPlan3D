@@ -20,6 +20,12 @@ import {
   drawWindowOnWall,
 } from './canvasRenderer';
 import { activePrintFloor, printBounds } from './printLayout';
+import {
+  computeFloorGridCells,
+  computeUnifiedMultiFloorZoom,
+  drawCompassRose,
+  resolveSelectedFloors,
+} from './multiFloorLayout';
 import { openingOutlinesOn } from './projectStairOpenings';
 import { getRoomPolygon, resolveRoomGeometry } from './roomDetection';
 import { statedRooms } from './statedRoomArea';
@@ -38,9 +44,12 @@ export const SHEET_DIMENSIONS = {
 
 interface Rect { x: number; y: number; width: number; height: number }
 
-const PAPER_MM: Record<'a4' | 'a3', [number, number]> = {
+const PAPER_MM: Record<'a4' | 'a3' | 'a2' | 'a1' | 'a0', [number, number]> = {
   a4: [297, 210],
   a3: [420, 297],
+  a2: [594, 420],
+  a1: [841, 594],
+  a0: [1189, 841],
 };
 
 function paperWidthMm(options: Pick<PresentationOptions, 'paperSize' | 'orientation'>): number {
@@ -224,15 +233,15 @@ function drawArtworkInViewport(
   sheetWidthPx: number,
   language: Locale,
   theme: PresentationTheme,
+  forcedZoom?: number,
 ) {
   const settings = get(projectSettings);
-  const { zoom, camX, camY, scaleDenominator, cmPerPx } = computeViewportTransform(
-    floor,
-    project.customEntourage,
-    rect,
-    sheetWidthPx,
-    options,
-  );
+  const tInfo = computeViewportTransform(floor, project.customEntourage, rect, sheetWidthPx, options);
+  const zoom = forcedZoom ?? tInfo.zoom;
+  const { camX, camY } = tInfo;
+  const pxPerMm = sheetWidthPx / paperWidthMm(options);
+  const scaleDenominator = forcedZoom ? Math.max(1, Math.round((10 * pxPerMm) / zoom)) : tInfo.scaleDenominator;
+  const cmPerPx = forcedZoom ? 1 / zoom : tInfo.cmPerPx;
   const rooms = statedRooms(floor, settings.wallMeasureMode, [], openingOutlinesOn(floor));
 
   ctx.save();
@@ -286,66 +295,6 @@ function drawArtworkInViewport(
   return { scaleDenominator, cmPerPx };
 }
 
-function drawCompassRose(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  radius: number,
-  angleDeg: number,
-  theme: PresentationTheme,
-): void {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.fillStyle = theme.isDark ? 'rgba(12, 35, 68, 0.72)' : 'rgba(255, 255, 255, 0.78)';
-  ctx.beginPath();
-  ctx.arc(0, 0, radius + 16, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = theme.borderInk;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  ctx.rotate((angleDeg * Math.PI) / 180);
-
-  // Outer compass ring
-  ctx.beginPath();
-  ctx.arc(0, 0, radius * 0.78, 0, Math.PI * 2);
-  ctx.strokeStyle = theme.mutedInk;
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  // 8-point star
-  for (let i = 0; i < 8; i++) {
-    const a = (i * Math.PI) / 4 - Math.PI / 2;
-    const len = i % 2 === 0 ? radius : radius * 0.62;
-    const halfSpread = 0.22;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(Math.cos(a) * len, Math.sin(a) * len);
-    ctx.lineTo(Math.cos(a + halfSpread) * (radius * 0.24), Math.sin(a + halfSpread) * (radius * 0.24));
-    ctx.closePath();
-    ctx.fillStyle = i === 0 ? theme.accentStroke : theme.titleBlockInk;
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(Math.cos(a) * len, Math.sin(a) * len);
-    ctx.lineTo(Math.cos(a - halfSpread) * (radius * 0.24), Math.sin(a - halfSpread) * (radius * 0.24));
-    ctx.closePath();
-    ctx.fillStyle = theme.paperBg;
-    ctx.fill();
-    ctx.strokeStyle = theme.titleBlockInk;
-    ctx.lineWidth = 0.8;
-    ctx.stroke();
-  }
-
-  ctx.fillStyle = theme.accentStroke;
-  ctx.font = `bold ${Math.round(radius * 0.34)}px sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'bottom';
-  ctx.fillText('N', 0, -radius - 3);
-  ctx.restore();
-}
-
 function drawTitleBlock(
   ctx: CanvasRenderingContext2D,
   rect: Rect,
@@ -356,16 +305,23 @@ function drawTitleBlock(
   cmPerPx: number,
   language: Locale,
   theme: PresentationTheme,
+  shownFloors?: Floor[],
 ): void {
   const settings = get(projectSettings);
   const quantities = computeAreasAndQuantities(project, { mode: settings.wallMeasureMode });
-  const floorQ = quantities.floors.find((f) => f.floorId === floor.id) ?? quantities.floors[0];
-  const indoorM2 = floor.rooms
-    .filter((r) => !r.floorOpening && (r.roomType ?? 'indoor') !== 'outdoor')
-    .reduce((sum, r) => sum + (floorQ?.rooms.find((x) => x.id === r.id)?.areaM2 ?? r.area ?? 0), 0);
-  const outdoorM2 = floor.rooms
-    .filter((r) => !r.floorOpening && r.roomType === 'outdoor')
-    .reduce((sum, r) => sum + (floorQ?.rooms.find((x) => x.id === r.id)?.areaM2 ?? r.area ?? 0), 0);
+  const activeList = shownFloors && shownFloors.length > 1 ? shownFloors : [floor];
+  const floorIds = new Set(activeList.map((f) => f.id));
+  const selectedQ = quantities.floors.filter((f) => floorIds.has(f.floorId));
+  const usableM2 = selectedQ.reduce((s, f) => s + f.usableAreaM2, 0);
+  const doorCount = selectedQ.reduce((s, f) => s + f.doors.count, 0);
+  const windowCount = selectedQ.reduce((s, f) => s + f.windows.count, 0);
+  const indoorM2 = activeList.flatMap((fl) => fl.rooms.map((r) => ({ fl, r })))
+    .filter(({ r }) => !r.floorOpening && (r.roomType ?? 'indoor') !== 'outdoor')
+    .reduce((sum, { fl, r }) => sum + (quantities.floors.find((x) => x.floorId === fl.id)?.rooms.find((x) => x.id === r.id)?.areaM2 ?? r.area ?? 0), 0);
+  const outdoorM2 = activeList.flatMap((fl) => fl.rooms.map((r) => ({ fl, r })))
+    .filter(({ r }) => !r.floorOpening && r.roomType === 'outdoor')
+    .reduce((sum, { fl, r }) => sum + (quantities.floors.find((x) => x.floorId === fl.id)?.rooms.find((x) => x.id === r.id)?.areaM2 ?? r.area ?? 0), 0);
+  const floorQ = { usableAreaM2: usableM2, doors: { count: doorCount }, windows: { count: windowCount } };
 
   ctx.save();
   ctx.fillStyle = theme.titleBlockBg;
@@ -457,7 +413,8 @@ function drawTitleBlock(
   );
   ctx.font = '17px sans-serif';
   ctx.fillStyle = theme.mutedInk;
-  ctx.fillText(floor.name, col4X, rect.y + rect.height * 0.72, rect.x + rect.width - c3 - 24);
+  const subLabel = shownFloors && shownFloors.length > 1 ? shownFloors.map((f) => f.name).join(' · ') : floor.name;
+  ctx.fillText(subLabel, col4X, rect.y + rect.height * 0.72, rect.x + rect.width - c3 - 24);
   ctx.restore();
 }
 
@@ -488,7 +445,8 @@ export function renderPresentationSheet(
   language: Locale = 'en',
   aiArtworkImage?: HTMLImageElement | null,
 ) {
-  const floor = activePrintFloor(project);
+  const floors = resolveSelectedFloors(project, options.floorSelection ?? 'active');
+  const floor = floors[0] ?? activePrintFloor(project);
   const { width, height } = SHEET_DIMENSIONS[options.orientation];
   canvas.width = width;
   canvas.height = height;
@@ -528,6 +486,37 @@ export function renderPresentationSheet(
     const dh = ih * ratio;
     ctx.drawImage(aiArtworkImage, viewport.x + (viewport.width - dw) / 2, viewport.y + (viewport.height - dh) / 2, dw, dh);
     ctx.restore();
+  } else if (floors.length > 1) {
+    const cells = computeFloorGridCells(viewport, floors.length, 24);
+    const headerH = 44;
+    const innerCells = cells.map((c) => ({ x: c.x, y: c.y + headerH, width: c.width, height: Math.max(40, c.height - headerH) }));
+    const pxPerMm = width / paperWidthMm(options);
+    const fixedZoom = options.scale === 'auto' ? undefined : (10 / options.scale) * pxPerMm;
+    const unifiedZoom = computeUnifiedMultiFloorZoom(floors, project.customEntourage, innerCells, fixedZoom);
+    const settings = get(projectSettings);
+    const qAll = computeAreasAndQuantities(project, { mode: settings.wallMeasureMode });
+    floors.forEach((fl, i) => {
+      const cell = cells[i];
+      const inner = innerCells[i];
+      const res = drawArtworkInViewport(ctx, inner, project, fl, options, width, language, theme, unifiedZoom);
+      scaleDenominator = res.scaleDenominator;
+      cmPerPx = res.cmPerPx;
+      ctx.fillStyle = theme.titleBlockBg;
+      ctx.fillRect(cell.x, cell.y, cell.width, headerH);
+      ctx.strokeStyle = theme.borderInk;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(cell.x, cell.y, cell.width, cell.height);
+      ctx.fillStyle = theme.titleBlockInk;
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(fl.name.toUpperCase(), cell.x + 14, cell.y + headerH / 2);
+      const fq = qAll.floors.find((x) => x.floorId === fl.id);
+      ctx.fillStyle = theme.mutedInk;
+      ctx.font = '16px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(formatArea(fq?.usableAreaM2 ?? 0, settings.units), cell.x + cell.width - 14, cell.y + headerH / 2);
+    });
   } else {
     const res = drawArtworkInViewport(ctx, viewport, project, floor, options, width, language, theme);
     scaleDenominator = res.scaleDenominator;
@@ -552,7 +541,7 @@ export function renderPresentationSheet(
       width: width - margin * 2,
       height: titleBlockH,
     };
-    drawTitleBlock(ctx, blockRect, project, floor, options, scaleDenominator, cmPerPx, language, theme);
+    drawTitleBlock(ctx, blockRect, project, floor, options, scaleDenominator, cmPerPx, language, theme, floors);
   }
 
   return { width, height, scaleDenominator, viewportRect: viewport };
@@ -574,7 +563,8 @@ export function exportPresentationPdf(
   options: Pick<PresentationOptions, 'paperSize' | 'orientation'>,
   projectName: string,
 ): void {
-  const pdf = new jsPDF({ unit: 'mm', format: options.paperSize, orientation: options.orientation });
+  const [longMm, shortMm] = PAPER_MM[options.paperSize];
+  const pdf = new jsPDF({ unit: 'mm', format: [shortMm, longMm], orientation: options.orientation });
   const pageW = pdf.internal.pageSize.getWidth();
   const pageH = pdf.internal.pageSize.getHeight();
   pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, pageW, pageH);

@@ -1,6 +1,7 @@
 import type { Floor, Project, RoomCategory, Wall } from '$lib/models/types';
 import { getWallEndHeight, getWallStartHeight } from '$lib/models/types';
 import { AgentOpError, findElement } from './agentOps';
+import { buildBrandItemDetails, getBrandProductBySku } from './brandCatalog';
 import { furnitureCatalog, getCatalogItem } from './furnitureCatalog';
 import { planLineResize } from './laserApply';
 import { readProject } from './projectValidation';
@@ -387,7 +388,8 @@ export function searchCatalogOp(args: { query?: string; category?: string; limit
 
 export interface PlaceFurnitureOpArgs {
   floorId?: string;
-  catalogId: string;
+  catalogId?: string;
+  sku?: string;
   x?: number;
   y?: number;
   roomId?: string;
@@ -397,13 +399,21 @@ export interface PlaceFurnitureOpArgs {
   heightCm?: number;
   elevationCm?: number;
   color?: string;
+  price?: number;
+  link?: string;
+  note?: string;
 }
 
-/** Place a catalog furniture item at explicit coordinates or at the centroid of a room. */
+/** Place a catalog furniture item (or retail brand SKU) at explicit coordinates or at the centroid of a room. */
 export function placeFurnitureOp(project: Project, args: PlaceFurnitureOpArgs) {
-  const cat = getCatalogItem(args.catalogId);
+  const brandProduct = typeof args.sku === 'string' && args.sku.trim() ? getBrandProductBySku(args.sku) : undefined;
+  if (typeof args.sku === 'string' && args.sku.trim() && !brandProduct) {
+    throw new AgentOpError(`Unknown brand SKU "${args.sku}". Use search_brand_catalog to discover valid SKUs.`);
+  }
+  const effectiveCatalogId = brandProduct?.catalogId ?? args.catalogId ?? '';
+  const cat = getCatalogItem(effectiveCatalogId);
   if (!cat) {
-    throw new AgentOpError(`Unknown catalogId "${args.catalogId}". Use search_catalog to discover valid ids.`);
+    throw new AgentOpError(`Unknown catalogId "${effectiveCatalogId}". Use search_catalog to discover valid ids.`);
   }
   const next: Project = JSON.parse(JSON.stringify(project));
   const floorId = args.floorId ?? next.activeFloorId;
@@ -434,17 +444,29 @@ export function placeFurnitureOp(project: Project, args: PlaceFurnitureOpArgs) {
 
   const rotation = typeof args.rotation === 'number' && Number.isFinite(args.rotation) ? args.rotation : 0;
   const id = uniqueId(next, 'furn');
+  const baseDetails = brandProduct ? buildBrandItemDetails(brandProduct) : {};
+  const mergedDetails = {
+    ...baseDetails,
+    ...(typeof args.price === 'number' && Number.isFinite(args.price) && args.price > 0 ? { price: args.price } : {}),
+    ...(typeof args.link === 'string' && args.link.trim() ? { link: args.link.trim() } : {}),
+    ...(typeof args.note === 'string' && args.note.trim() ? { note: args.note.trim() } : {}),
+  };
+  const width = typeof args.widthCm === 'number' && args.widthCm > 0 ? args.widthCm : brandProduct?.width;
+  const depth = typeof args.depthCm === 'number' && args.depthCm > 0 ? args.depthCm : brandProduct?.depth;
+  const height = typeof args.heightCm === 'number' && args.heightCm > 0 ? args.heightCm : brandProduct?.height;
+  const color = typeof args.color === 'string' && args.color.trim() ? args.color.trim() : brandProduct?.color;
   const item: Floor['furniture'][number] = {
     id,
     catalogId: cat.id,
     position: { x, y },
     rotation,
     scale: { x: 1, y: 1, z: 1 },
-    ...(typeof args.widthCm === 'number' && args.widthCm > 0 ? { width: args.widthCm } : {}),
-    ...(typeof args.depthCm === 'number' && args.depthCm > 0 ? { depth: args.depthCm } : {}),
-    ...(typeof args.heightCm === 'number' && args.heightCm > 0 ? { height: args.heightCm } : {}),
+    ...(width !== undefined ? { width } : {}),
+    ...(depth !== undefined ? { depth } : {}),
+    ...(height !== undefined ? { height } : {}),
     ...(typeof args.elevationCm === 'number' && Number.isFinite(args.elevationCm) ? { elevation: args.elevationCm } : {}),
-    ...(typeof args.color === 'string' && args.color.trim() ? { color: args.color.trim() } : {}),
+    ...(color ? { color } : {}),
+    ...(Object.keys(mergedDetails).length ? { details: mergedDetails } : {}),
   };
   floor.furniture.push(item);
 
@@ -453,7 +475,8 @@ export function placeFurnitureOp(project: Project, args: PlaceFurnitureOpArgs) {
     floorId: floor.id,
     id,
     catalogId: cat.id,
-    name: cat.name,
+    ...(brandProduct ? { sku: brandProduct.sku, brand: brandProduct.brand } : {}),
+    name: brandProduct?.name ?? cat.name,
     position: { x, y },
     rotation,
   };

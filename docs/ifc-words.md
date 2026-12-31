@@ -1,10 +1,6 @@
 # IFC words for the parts of a project file
 
-OpenPlan3D does not read IFC files and does not write them. This page is a word list only: it
-names the class of the IFC schema (Industry Foundation Classes, ISO 16739) that each part of a
-project file corresponds to, so that a host application and an architect's tool can agree on what
-a part is called. The editor performs none of these mappings, and nothing in the project file is
-defined by IFC.
+OpenPlan3D-Pro includes a standalone IFC4 STEP exporter (`src/lib/utils/ifcExport.ts`, accessible from **Pro → BIM / IFC4**). This page also serves as the word list mapping each part of a project file to its corresponding class in the IFC schema (ISO 16739).
 
 The project file is the web project of [project-package-v1.md](project-package-v1.md) (the JSON
 export and the package's `web.json`). Field names are those of `src/lib/models/types.ts`.

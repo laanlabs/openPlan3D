@@ -9,8 +9,17 @@
     type LaserTargetKind,
   } from '$lib/utils/laserApply';
   import type { LaserTargetField } from '$lib/utils/laserSurvey';
+  import { analyzeChainClosure } from '$lib/utils/laserWalkDraw';
   import { laserFixedEndpoint, laserState, selectedAuxiliaryLine } from '$lib/stores/laserMeter';
-  import { submitHidText, triggerLaserMeasurement } from '$lib/services/laserMeter';
+  import {
+    closeWalkChain,
+    setWalkHeading,
+    startWalkAndDraw,
+    stopWalkAndDraw,
+    submitHidText,
+    triggerLaserMeasurement,
+    turnWalkHeading,
+  } from '$lib/services/laserMeter';
 
   let hidQuickInput = $state('');
   let simQuickMeters = $state('3.50');
@@ -20,6 +29,11 @@
   );
   let fields = $derived(target ? allowedFieldsForTarget(target.kind) : []);
   let activeField = $derived(target ? resolveEffectiveTargetField(target.kind, $laserState.targetField) : 'length');
+  let closure = $derived(
+    $activeFloor && $laserState.walkDraw.wallIds.length >= 2
+      ? analyzeChainClosure($activeFloor.walls, $laserState.walkDraw.wallIds)
+      : null,
+  );
 
   const FIELD_LABELS: Record<Exclude<LaserTargetField, 'auto'>, TranslationKey> = {
     length: 'laser.fieldLength',
@@ -59,14 +73,37 @@
 {#if $laserState.hudOpen}
   <div
     data-testid="laser-hud"
-    class="fixed bottom-4 left-4 z-40 max-w-[calc(100vw-2rem)] bg-slate-900/95 text-white rounded-xl shadow-xl border border-white/15 px-3 py-2 flex flex-wrap items-center gap-2 text-xs backdrop-blur"
+    class="fixed bottom-4 left-4 z-40 max-w-[calc(100vw-2rem)] bg-slate-900/95 text-white rounded-xl shadow-xl border border-white/15 px-3 py-2 flex flex-wrap items-center gap-2 text-xs backdrop-blur whitespace-normal text-left"
   >
     <div class="flex items-center gap-1.5 pr-1 border-r border-white/15">
       <span class="w-2 h-2 rounded-full {$laserState.status === 'measuring' ? 'bg-amber-400 animate-pulse' : $laserState.mode !== 'disconnected' ? 'bg-emerald-400' : 'bg-slate-400'}"></span>
       <span class="font-semibold max-w-36 truncate">{$laserState.deviceName ?? $t('laser.title')}</span>
     </div>
 
-    {#if target}
+    <button
+      type="button"
+      aria-pressed={$laserState.walkDraw.active}
+      onclick={() => ($laserState.walkDraw.active ? stopWalkAndDraw() : startWalkAndDraw())}
+      class="px-2 py-0.5 rounded text-[11px] font-medium border {$laserState.walkDraw.active ? 'bg-sky-600 border-sky-300 text-white' : 'bg-white/5 border-white/20 text-white/80 hover:text-white'}"
+    >{$t('laser.walkDraw')}</button>
+
+    {#if $laserState.walkDraw.active}
+      <div class="flex items-center gap-1 bg-white/10 rounded p-0.5">
+        <button type="button" onclick={() => setWalkHeading(180)} class="px-1.5 py-0.5 rounded {$laserState.walkDraw.headingDeg === 180 ? 'bg-sky-500 text-white' : 'text-white/75 hover:text-white'}" title="180°">←</button>
+        <button type="button" onclick={() => setWalkHeading(270)} class="px-1.5 py-0.5 rounded {$laserState.walkDraw.headingDeg === 270 ? 'bg-sky-500 text-white' : 'text-white/75 hover:text-white'}" title="270°">↑</button>
+        <button type="button" onclick={() => setWalkHeading(90)} class="px-1.5 py-0.5 rounded {$laserState.walkDraw.headingDeg === 90 ? 'bg-sky-500 text-white' : 'text-white/75 hover:text-white'}" title="90°">↓</button>
+        <button type="button" onclick={() => setWalkHeading(0)} class="px-1.5 py-0.5 rounded {$laserState.walkDraw.headingDeg === 0 ? 'bg-sky-500 text-white' : 'text-white/75 hover:text-white'}" title="0°">→</button>
+        <button type="button" onclick={() => turnWalkHeading(-90)} class="px-1 py-0.5 rounded text-[10px] text-white/70 hover:text-white">-90°</button>
+        <button type="button" onclick={() => turnWalkHeading(90)} class="px-1 py-0.5 rounded text-[10px] text-white/70 hover:text-white">+90°</button>
+      </div>
+      {#if closure && closure.wallCount >= 3 && !closure.isClosed}
+        <button
+          type="button"
+          onclick={() => closeWalkChain('distribute')}
+          class="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-[11px] tabular-nums"
+        >{$t('laser.closeRoom')} ({formatLengthPrecise(closure.gapCm, $projectSettings.units)})</button>
+      {/if}
+    {:else if target}
       <span class="px-2 py-0.5 rounded bg-white/10 text-white/90 tabular-nums">
         {targetLabel(target.kind)} · {formatLengthPrecise(target.currentLengthCm, $projectSettings.units)}
       </span>

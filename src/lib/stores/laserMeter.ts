@@ -2,6 +2,7 @@ import { writable } from 'svelte/store';
 import type { HidInputUnit } from '$lib/utils/laserProtocol';
 import type { AuxiliaryLineSelection, LaserTargetKind } from '$lib/utils/laserApply';
 import type { LaserTargetField } from '$lib/utils/laserSurvey';
+import { INITIAL_WALK_DRAW, type WalkDrawState } from '$lib/utils/laserWalkDraw';
 import type { WallEndpoint } from '$lib/utils/wallEditing';
 import {
   loadCustomBleProfile,
@@ -64,6 +65,7 @@ export interface LaserMeterState {
   feedback: LaserFeedback | null;
   hudOpen: boolean;
   dialogOpen: boolean;
+  walkDraw: WalkDrawState;
 }
 
 const MAX_HISTORY = 25;
@@ -95,6 +97,7 @@ export const laserState = writable<LaserMeterState>({
   feedback: null,
   hudOpen: false,
   dialogOpen: false,
+  walkDraw: { ...INITIAL_WALK_DRAW },
 });
 
 export function isWebBluetoothSupported(): boolean {

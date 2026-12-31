@@ -18,7 +18,7 @@ import { paletteOf } from '$lib/utils/canvasPalette';
 import type { ProjectSettings } from '$lib/stores/settings';
 import { formatLength, formatArea } from '$lib/stores/settings';
 import { getCatalogItem, getFurnitureSize } from '$lib/utils/furnitureCatalog';
-import { drawFurnitureIcon } from '$lib/utils/furnitureIcons';
+import { drawFurnitureIcon } from '$lib/utils/furnitureIcons'; import { extractBrandSku } from '$lib/utils/brandCatalog';
 import { getRoomPolygon, roomCentroid, roomLabelPosition } from '$lib/utils/roomDetection';
 import { getWallTextureCanvas, getFloorTextureCanvas } from '$lib/utils/textureGenerator';
 import { getEntourageDef } from '$lib/utils/entourageCatalog';
@@ -900,7 +900,7 @@ export function drawFurnitureItem(cs: CanvasState, item: FurnitureItem, selected
   const itemColor = paletteOf(cs).legible(item.color ?? cat?.color ?? '#888888');
   const strokeColor = selected ? '#3b82f6' : itemColor;
   ctx.lineWidth = selected ? 2 : 1;
-  drawFurnitureIcon(ctx, item.catalogId, w, d, itemColor, strokeColor, paletteOf(cs).paper);
+  drawFurnitureIcon(ctx, item.catalogId, w, d, itemColor, strokeColor, paletteOf(cs).paper, extractBrandSku(item));
 
   const fontSize = Math.max(8, Math.min(12, Math.min(w, d) * 0.2));
   if (Math.min(w, d) > 20) {
@@ -1043,7 +1043,7 @@ export function drawStair(cs: CanvasState, stair: Stair, selected: boolean): voi
     ctx.fillStyle = fillCol; ctx.strokeStyle = strokeCol; ctx.lineWidth = selected ? 2 : 1;
     ctx.fillRect(-w / 2, 0, w, run1D); ctx.strokeRect(-w / 2, 0, w, run1D);
     ctx.strokeStyle = treadCol; ctx.lineWidth = 0.5;
-    const t1 = run1D / halfRisers;
+    const t1 = run1D / Math.max(1, halfRisers);
     for (let i = 1; i < halfRisers; i++) { const y = i * t1; ctx.beginPath(); ctx.moveTo(-w / 2, y); ctx.lineTo(w / 2, y); ctx.stroke(); }
     ctx.fillStyle = fillCol; ctx.strokeStyle = strokeCol; ctx.lineWidth = selected ? 2 : 1;
     ctx.fillRect(-w / 2, -w / 2, w, w / 2); ctx.strokeRect(-w / 2, -w / 2, w, w / 2);
@@ -1066,7 +1066,7 @@ export function drawStair(cs: CanvasState, stair: Stair, selected: boolean): voi
     ctx.fillStyle = fillCol; ctx.strokeStyle = strokeCol; ctx.lineWidth = selected ? 2 : 1;
     ctx.fillRect(-w / 2, -d / 2, runW, d); ctx.strokeRect(-w / 2, -d / 2, runW, d);
     ctx.strokeStyle = treadCol; ctx.lineWidth = 0.5;
-    const tU = d / halfRisers;
+    const tU = d / Math.max(1, halfRisers);
     for (let i = 1; i < halfRisers; i++) { const y = -d / 2 + i * tU; ctx.beginPath(); ctx.moveTo(-w / 2, y); ctx.lineTo(-w / 2 + runW, y); ctx.stroke(); }
     const run2Risers = stair.riserCount - halfRisers;
     ctx.fillStyle = fillCol; ctx.strokeStyle = strokeCol; ctx.lineWidth = selected ? 2 : 1;

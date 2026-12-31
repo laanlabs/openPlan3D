@@ -1,7 +1,9 @@
 import type { FurnitureItem } from '$lib/models/types';
 // With the extension: tooling/catalog-manifest.mjs loads this file in plain Node.
 import { commercialCatalog } from './furnitureCatalogCommercial.ts';
+import { mepExtraSymbols } from './mepCatalog.ts';
 import { scientificCatalog } from './furnitureCatalogScientific.ts';
+import { industrialCatalog } from './furnitureCatalogIndustrial.ts';
 import type { ObjectSetId } from './objectSets';
 
 export interface FurnitureDef {
@@ -34,6 +36,9 @@ const generalCatalog: FurnitureDef[] = [
   { id: 'tv_stand', name: 'TV Stand', category: 'Living Room', icon: '📺', color: '#475569', width: 150, depth: 45, height: 50 },
   { id: 'bookshelf', name: 'Bookshelf', category: 'Living Room', icon: '📚', color: '#92400e', width: 80, depth: 30, height: 180 },
   { id: 'side_table', name: 'Side Table', category: 'Living Room', icon: '🪑', color: '#a16207', width: 50, depth: 50, height: 55 },
+  // Heating (wall-mounted 3D objects)
+  { id: 'radiator_wall', name: 'Wall Radiator', category: 'HVAC', icon: '♨️', color: '#cbd5e1', width: 90, depth: 12, height: 60 },
+  { id: 'towel_radiator', name: 'Towel Radiator', category: 'HVAC', icon: '🧺', color: '#cbd5e1', width: 50, depth: 10, height: 120 },
   // Bedroom
   { id: 'bed_queen', name: 'Queen Bed', category: 'Bedroom', icon: '🛏️', color: '#60a5fa', width: 200, depth: 150, height: 50 },
   { id: 'bed_twin', name: 'Twin Bed', category: 'Bedroom', icon: '🛏️', color: '#93c5fd', width: 190, depth: 100, height: 50 },
@@ -266,10 +271,11 @@ const generalCatalog: FurnitureDef[] = [
   { id: 'sym_water_heater', name: 'Water Heater', category: 'Plumbing', icon: '🔥', color: '#ef4444', width: 20, depth: 20, height: 0, symbol: true },
   { id: 'sym_washer_hookup', name: 'Washer Hookup', category: 'Plumbing', icon: '🧺', color: '#0ea5e9', width: 15, depth: 15, height: 0, symbol: true },
   { id: 'sym_gas_line', name: 'Gas Line', category: 'Plumbing', icon: '⛽', color: '#f59e0b', width: 15, depth: 15, height: 0, symbol: true },
+  ...mepExtraSymbols,
 ];
 
 /** Everything that can be placed: the General (home) catalog, then the other sets. */
-export const furnitureCatalog: FurnitureDef[] = [...generalCatalog, ...commercialCatalog, ...scientificCatalog];
+export const furnitureCatalog: FurnitureDef[] = [...generalCatalog, ...commercialCatalog, ...scientificCatalog, ...industrialCatalog];
 
 // Import previews stay out of the placement catalog and need no model downloads.
 const importPreviews: FurnitureDef[] = [

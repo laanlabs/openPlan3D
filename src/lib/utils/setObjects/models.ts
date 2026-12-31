@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import type { FurnitureDef } from '../furnitureCatalog';
 import { commercialModels } from './commercialModels';
 import { scientificModels } from './scientificModels';
+import { industrialModels } from './industrialModels';
 import type { SetModelBuilder } from './kit3d';
 
-const builders: Record<string, SetModelBuilder> = { ...commercialModels, ...scientificModels };
+const builders: Record<string, SetModelBuilder> = { ...commercialModels, ...scientificModels, ...industrialModels };
 
 export const hasSetModel = (catalogId: string) => Object.hasOwn(builders, catalogId);
 

@@ -74,7 +74,34 @@ const drawBidet: SetIconDrawer = (ctx, w, d, _color, paper) => {
   line(ctx, 0, d * tapZ, 0, d * (tapZ + 0.16));
 };
 
-export const homeIconDrawers: Record<string, SetIconDrawer> = { sofa_l: drawCornerSofa, bidet: drawBidet };
+/** Wall panel radiator: a shallow finned body with its valve at one end. */
+const drawRadiatorWall: SetIconDrawer = (ctx, w, d, color) => {
+  ctx.fillStyle = tint(color, '80');
+  plate(ctx, -w / 2, -d / 2, w, d, 1);
+  ctx.strokeStyle = color;
+  const fins = Math.max(5, Math.round(w / 6));
+  for (let i = 1; i < fins; i++) line(ctx, -w / 2 + w * i / fins, -d / 2, -w / 2 + w * i / fins, d / 2);
+  ctx.fillStyle = color;
+  circle(ctx, w / 2 - Math.min(w, d) * 0.1, d * 0.15, Math.min(w, d) * 0.08);
+};
+
+/** Towel radiator: rails at both ends with rungs across, seen from above. */
+const drawTowelRadiator: SetIconDrawer = (ctx, w, d, color) => {
+  ctx.fillStyle = tint(color, '80');
+  plate(ctx, -w / 2, -d / 2, w, d, 1);
+  ctx.strokeStyle = color;
+  for (const side of [-1, 1]) line(ctx, side * w * 0.43, -d / 2, side * w * 0.43, d / 2);
+  for (let i = 1; i < 3; i++) line(ctx, -w * 0.43, -d / 2 + d * i / 3, w * 0.43, -d / 2 + d * i / 3);
+  ctx.fillStyle = color;
+  circle(ctx, w * 0.43, d * 0.25, Math.min(w, d) * 0.07);
+};
+
+export const homeIconDrawers: Record<string, SetIconDrawer> = {
+  sofa_l: drawCornerSofa,
+  bidet: drawBidet,
+  radiator_wall: drawRadiatorWall,
+  towel_radiator: drawTowelRadiator,
+};
 
 /** Whether the object's plan symbol and 3D shape are drawn here; one without a model file gets its preview from that shape. */
 export const isHomeDrawn = (catalogId: string) => Object.hasOwn(homeIconDrawers, catalogId);

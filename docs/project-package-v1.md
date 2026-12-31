@@ -313,6 +313,11 @@ Web wall `locked` (boolean, absent = unlocked; the web editor refuses to move, r
 reshape or delete such a wall) has no native slot either. It stays in `web.json`; a
 wall moved on iPhone still returns with its new geometry and its lock.
 
+Web wall, door and window `phase` (`"existing"`, `"demolish"` or `"new"`, absent =
+`"existing"`) records renovation phase (existing / demolition / new construction). It
+has no native slot either: it stays in `web.json` and survives package returns;
+`plan.json` does not carry it, and older clients ignore it or keep it as an unknown field.
+
 Web room `wallColor` (`#rgb` or `#rrggbb`, absent = none) has no native slot either. In
 the web editor's 3D view it paints the sides of the room's walls that face the room; a
 wall side with a colour or texture of its own keeps it. It stays in `web.json` and

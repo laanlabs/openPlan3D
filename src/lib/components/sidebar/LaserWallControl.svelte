@@ -1,11 +1,19 @@
 <script lang="ts">
   import { t } from '$lib/i18n';
+  import { activeFloor, updateWall } from '$lib/stores/project';
   import { formatLengthPrecise, projectSettings } from '$lib/stores/settings';
   import { laserFixedEndpoint, laserState, setLaserFeedback } from '$lib/stores/laserMeter';
   import { applyLaserMeasurementToSelection, triggerLaserMeasurement } from '$lib/services/laserMeter';
+  import { effectivePhase } from '$lib/utils/renovationPhase';
+  import type { RenovationPhase } from '$lib/models/types';
   import type { WallEndpoint } from '$lib/utils/wallEditing';
 
   let { wallId, fixedEndpoint, disabled = false }: { wallId: string; fixedEndpoint: WallEndpoint; disabled?: boolean } = $props();
+
+  let wallPhase = $derived.by<RenovationPhase>(() => {
+    const w = $activeFloor?.walls.find((item) => item.id === wallId);
+    return w ? effectivePhase(w) : 'existing';
+  });
 
   function openDialog() {
     laserState.update((state) => ({ ...state, dialogOpen: true }));
@@ -30,9 +38,13 @@
       setLaserFeedback({ kind: 'error', message: result.error });
     }
   }
+
+  function setPhase(phase: RenovationPhase) {
+    updateWall(wallId, { phase });
+  }
 </script>
 
-<div class="pt-0.5 space-y-1.5" data-wall-laser={wallId}>
+<div class="pt-0.5 space-y-2" data-wall-laser={wallId}>
   {#if $laserState.mode === 'disconnected'}
     <button
       type="button"
@@ -65,4 +77,13 @@
       {/if}
     </div>
   {/if}
+
+  <div class="space-y-1">
+    <span class="block text-[11px] text-gray-500">{$t('phase.label')}</span>
+    <div class="grid grid-cols-3 gap-1 text-[11px]">
+      <button type="button" onclick={() => setPhase('existing')} class="py-1 px-1 rounded border transition-colors {wallPhase === 'existing' ? 'bg-slate-800 border-slate-800 text-white font-semibold' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}">{$t('phase.existing')}</button>
+      <button type="button" onclick={() => setPhase('demolish')} class="py-1 px-1 rounded border transition-colors {wallPhase === 'demolish' ? 'bg-red-600 border-red-600 text-white font-semibold' : 'bg-white border-gray-200 text-red-700 hover:bg-red-50'}">{$t('phase.demolish')}</button>
+      <button type="button" onclick={() => setPhase('new')} class="py-1 px-1 rounded border transition-colors {wallPhase === 'new' ? 'bg-blue-600 border-blue-600 text-white font-semibold' : 'bg-white border-gray-200 text-blue-700 hover:bg-blue-50'}">{$t('phase.new')}</button>
+    </div>
+  </div>
 </div>

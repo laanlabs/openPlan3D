@@ -3,7 +3,7 @@
 
 export const MIN_USUAL_RISER = 14, MAX_USUAL_RISER = 21, TARGET_RISER = 18;
 /** The riser counts the panel's Risers field accepts. */
-export const MIN_RISERS = 3, MAX_RISERS = 30;
+export const MIN_RISERS = 1, MAX_RISERS = 30;
 
 export interface RiserHint {
   /** Lower than usual, or steeper. */

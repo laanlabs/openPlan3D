@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="scan_background">#101418</color>
+    <color name="scan_panel">#CC101418</color>
+    <color name="scan_text">#FFFFFF</color>
+    <color name="accent">#10B981</color>
+    <color name="accent_dark">#047857</color>
+    <color name="error">#EF4444</color>
+</resources>

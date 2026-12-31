@@ -156,7 +156,7 @@
 - Zoom to Fit ✅
 - No console errors ✅
 
-**Screenshots**: plan1_2d.jpg, plan1_3d.jpg
+**Screenshots**: docs/assets/plans/plan1_2d.jpg, docs/assets/plans/plan1_3d.jpg
 
 ---
 
@@ -185,7 +185,7 @@
 - **Actual**: 3 rooms detected, total 120.0 m² (double the correct area)
 - **Cause**: The room detection algorithm likely counts the entire outer boundary as a room AND each interior room, effectively double-counting
 
-**Screenshots**: plan2_2d.jpg, plan2_3d.jpg
+**Screenshots**: docs/assets/plans/plan2_2d.jpg, docs/assets/plans/plan2_3d.jpg
 
 ---
 
@@ -216,7 +216,7 @@
 - **Actual**: Error logged to console; walkthrough still partially works with controls panel visible
 - **Note**: May only occur in headless/automated browser environments
 
-**Screenshots**: plan3_2d.jpg, plan3_3d.jpg
+**Screenshots**: docs/assets/plans/plan3_2d.jpg, docs/assets/plans/plan3_3d.jpg
 
 ---
 
@@ -244,7 +244,7 @@
 - **Impact**: Users could accidentally create many floors. The floor tabs overflow the header bar.
 - **Suggestion**: Add confirmation dialog for new floor creation, or limit max floors, or make the button less prominent
 
-**Screenshots**: plan4_2d.jpg, plan4_3d.jpg
+**Screenshots**: docs/assets/plans/plan4_2d.jpg, docs/assets/plans/plan4_3d.jpg
 
 ---
 
@@ -266,7 +266,7 @@
 - Import creates a new project with the filename as project name
 - File picker dialog works for .json and .zip files
 
-**Screenshots**: plan5_2d.jpg, plan5_3d.jpg
+**Screenshots**: docs/assets/plans/plan5_2d.jpg, docs/assets/plans/plan5_3d.jpg
 
 ---
 

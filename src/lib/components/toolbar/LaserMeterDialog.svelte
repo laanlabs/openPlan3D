@@ -94,12 +94,12 @@
 {#if $laserState.dialogOpen}
   <dialog
     use:modalDialog
-    class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+    class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 whitespace-normal text-left"
     aria-label={$t('laser.title')}
     onclick={(e) => { if (e.target === e.currentTarget) close(); }}
     oncancel={(e) => { e.preventDefault(); close(); }}
   >
-    <div class="bg-white rounded-xl shadow-2xl w-[520px] max-w-full max-h-[88vh] flex flex-col overflow-hidden">
+    <div class="bg-white rounded-xl shadow-2xl w-[560px] max-w-[calc(100vw-2rem)] max-h-[88vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-gray-200">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full {$laserState.mode !== 'disconnected' ? 'bg-emerald-500' : 'bg-gray-300'}"></span>
@@ -128,7 +128,7 @@
         >{$t('laser.tabSimulator')}</button>
       </div>
 
-      <div class="overflow-y-auto px-5 py-4 space-y-4 text-sm">
+      <div class="overflow-y-auto overflow-x-hidden px-5 py-4 space-y-4 text-sm">
         {#if activeTab === 'ble'}
           <p class="text-xs text-gray-600">{$t('laser.bleHelp')}</p>
           {#if !bleSupported}
@@ -137,30 +137,30 @@
             </p>
           {/if}
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <label class="block sm:col-span-2">
-              <span class="text-xs text-gray-500">{$t('laser.profileLabel')}</span>
+            <label class="block min-w-0 sm:col-span-2">
+              <span class="block text-xs text-gray-500">{$t('laser.profileLabel')}</span>
               <select
                 value={$laserState.selectedProfile}
                 onchange={(e) => {
                   const selectedProfile = e.currentTarget.value as LaserProfileId;
                   laserState.update((state) => ({ ...state, selectedProfile }));
                 }}
-                class="mt-1 w-full px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs"
+                class="mt-1 w-full min-w-0 px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs"
               >
                 {#each BLE_PROFILES as p}
                   <option value={p.id}>{p.label}</option>
                 {/each}
               </select>
             </label>
-            <label class="block">
-              <span class="text-xs text-gray-500">{$t('laser.bleUnit')}</span>
+            <label class="block min-w-0">
+              <span class="block text-xs text-gray-500">{$t('laser.bleUnit')}</span>
               <select
                 value={$laserState.bleDefaultUnit}
                 onchange={(e) => {
                   const bleDefaultUnit = e.currentTarget.value as HidInputUnit;
                   laserState.update((state) => ({ ...state, bleDefaultUnit }));
                 }}
-                class="mt-1 w-full px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs"
+                class="mt-1 w-full min-w-0 px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs"
               >
                 {#each HID_UNITS as unit}
                   <option value={unit}>{unit}</option>
@@ -209,15 +209,15 @@
             <p class="text-[11px] text-amber-900/90 leading-snug">{$t('laser.reekonHelp')}</p>
           </div>
           <p class="text-xs text-gray-600">{$t('laser.hidHelp')}</p>
-          <label class="block">
-            <span class="text-xs text-gray-500">{$t('laser.hidUnit')}</span>
+          <label class="block min-w-0">
+            <span class="block text-xs text-gray-500">{$t('laser.hidUnit')}</span>
             <select
               value={$laserState.hidUnit}
               onchange={(e) => {
                 const unit = e.currentTarget.value as HidInputUnit;
                 laserState.update((state) => ({ ...state, hidUnit: unit }));
               }}
-              class="mt-1 w-full px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs"
+              class="mt-1 w-full min-w-0 px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs"
             >
               {#each HID_UNITS as unit}
                 <option value={unit}>{unit}</option>
@@ -243,7 +243,7 @@
               bind:value={hidTestText}
               placeholder="3.452 m / 12 3/16&quot; / 3' 4-1/2&quot;"
               aria-label={$t('laser.hidInput')}
-              class="flex-1 px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs"
+              class="flex-1 min-w-0 px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs"
             />
             <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-medium hover:bg-slate-700">
               {$t('laser.send')}

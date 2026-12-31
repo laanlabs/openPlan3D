@@ -31,7 +31,9 @@ describe('agent bridge MCP', () => {
       'add_opening',
       'get_areas_and_quantities',
       'search_catalog',
+      'search_brand_catalog',
       'place_furniture',
+      'auto_furnish_room',
       'audit_plan',
       'capture_view',
       'get_laser_state',
@@ -46,6 +48,11 @@ describe('agent bridge MCP', () => {
     const cat: any = await call('search_catalog', { query: 'bed' });
     expect(cat.result.isError).toBe(false);
     expect(cat.result.structuredContent.count).toBeGreaterThan(0);
+
+    const brands: any = await call('search_brand_catalog', { brand: 'ikea', query: 'KIVIK' });
+    expect(brands.result.isError).toBe(false);
+    expect(brands.result.structuredContent.count).toBe(1);
+    expect(brands.result.structuredContent.items[0].sku).toBe('IK-49440597');
 
     disconnect = connectTab('tab-img-1', (event, data) => {
       if (event === 'request' && (data as any).kind === 'captureView') {
@@ -67,6 +74,8 @@ describe('agent bridge MCP', () => {
     expect(badRoom.result.isError).toBe(true);
     const badOpening: any = await call('add_opening', { wallId: 'a-0', kind: 'skylight' });
     expect(badOpening.result.isError).toBe(true);
+    const badFurnish: any = await call('auto_furnish_room', {});
+    expect(badFurnish.result.isError).toBe(true);
   });
 
   it('reports a clear error when no editor tab is connected', async () => {
@@ -126,6 +135,12 @@ describe('agent bridge without a tab (mirror folder)', () => {
       expect(room.result.structuredContent).toMatchObject({ applied: true, areaM2: 9, via: 'mirror' });
       const quantities: any = await call('get_areas_and_quantities', { projectId: 'mirror-test' });
       expect(quantities.result.structuredContent).toMatchObject({ projectId: 'mirror-test', via: 'mirror' });
+      const roomId = room.result.structuredContent.roomId;
+      const preview: any = await call('auto_furnish_room', { projectId: 'mirror-test', roomId, previewOnly: true });
+      expect(preview.result.structuredContent.variants.length).toBeGreaterThanOrEqual(2);
+      const furnished: any = await call('auto_furnish_room', { projectId: 'mirror-test', roomId, variantIndex: 0 });
+      expect(furnished.result.structuredContent).toMatchObject({ applied: true, via: 'mirror' });
+      expect(furnished.result.structuredContent.addedIds.length).toBeGreaterThan(0);
     } finally { delete process.env.OPENPLAN3D_MIRROR_DIR; }
   });
 });

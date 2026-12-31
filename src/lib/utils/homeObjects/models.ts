@@ -64,7 +64,46 @@ const bidet: SetModelBuilder = (group, w, d, h, color) => {
   for (const side of [-1, 1]) cylinder(group, body * 0.8, h * 0.07, side * w * handleX, rimY + h * 0.035, d * tapZ, metal);
 };
 
-const builders: Record<string, SetModelBuilder> = { sofa_l: cornerSofa, bidet };
+/** A wall panel radiator: a back rail against the wall, vertical fins and a valve at one end. */
+const radiatorWall: SetModelBuilder = (group, w, d, h, color) => {
+  const body = mat(color, 0.45, 0.35);
+  const trim = mat(shade(color, 0.72), 0.5, 0.4);
+  const back = -d / 2;
+  // Back rail and top grille keep the fins inside the wall outline.
+  span(group, [-w / 2, w / 2], [h * 0.04, h * 0.96], [back, back + d * 0.18], trim);
+  span(group, [-w / 2, w / 2], [h * 0.92, h], [back + d * 0.08, d / 2], trim);
+  const columns = Math.max(5, Math.round(w / 6));
+  const margin = w * 0.035;
+  const gap = w * 0.012;
+  const width = (w - 2 * margin - gap * (columns - 1)) / columns;
+  for (let i = 0; i < columns; i++) {
+    const x0 = -w / 2 + margin + i * (width + gap);
+    span(group, [x0, x0 + width], [0, h], [back + d * 0.28, d / 2], body);
+  }
+  // Bottom manifold and the valve with its knob.
+  cylinder(group, Math.max(h * 0.022, 0.8), w * 0.92, 0, h * 0.06, d * 0.28, trim, 'x');
+  cylinder(group, Math.max(h * 0.035, 1.2), d * 0.55, w * 0.45, h * 0.13, d * 0.1, steel(), 'z');
+  cylinder(group, Math.max(h * 0.05, 1.5), h * 0.07, w * 0.45, h * 0.19, d * 0.1, steel());
+};
+
+/** A bathroom towel radiator: two rails and horizontal bars, in chrome. */
+const towelRadiator: SetModelBuilder = (group, w, d, h, color) => {
+  const metal = mat(color, 0.3, 0.7);
+  const radius = Math.max(Math.min(w, d) * 0.09, 1);
+  for (const side of [-1, 1]) {
+    cylinder(group, radius, h, side * w * 0.43, h / 2, 0, metal);
+    // Wall bracket behind each rail.
+    span(group, [side * w * 0.43 - radius, side * w * 0.43 + radius], [h * 0.25, h * 0.3], [-d / 2, 0], steel());
+    span(group, [side * w * 0.43 - radius, side * w * 0.43 + radius], [h * 0.7, h * 0.75], [-d / 2, 0], steel());
+  }
+  const bars = Math.max(5, Math.round(h / 15));
+  for (let i = 0; i < bars; i++) {
+    const y = h * (0.08 + 0.84 * i / (bars - 1));
+    cylinder(group, radius * 0.72, w * 0.86, 0, y, 0, metal, 'x');
+  }
+};
+
+const builders: Record<string, SetModelBuilder> = { sofa_l: cornerSofa, bidet, radiator_wall: radiatorWall, towel_radiator: towelRadiator };
 
 export const hasHomeModel = (catalogId: string) => Object.hasOwn(builders, catalogId);
 

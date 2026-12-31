@@ -142,3 +142,25 @@ export function createSceneLights(scene: THREE.Scene) {
   scene.add(rimLight);
   return { ambientLight, hemiLight, sunLight, fillLight, rimLight };
 }
+
+/** Apply an astronomical SolarPosition to the 3D viewer's lights and sky gradient. */
+export function applySolarStudyToLights(
+  lights: { ambientLight?: THREE.AmbientLight; hemiLight?: THREE.HemisphereLight; sunLight?: THREE.DirectionalLight; fillLight?: THREE.DirectionalLight; rimLight?: THREE.DirectionalLight },
+  skyCanvas: HTMLCanvasElement,
+  skyTexture: THREE.CanvasTexture,
+  solar: { isDaylight: boolean; altitudeDeg: number; sunVector3D: { x: number; y: number; z: number }; sunColorHex: number; sunIntensity: number; ambientIntensity: number },
+) {
+  if (lights.sunLight) {
+    lights.sunLight.position.set(solar.sunVector3D.x, solar.sunVector3D.y, solar.sunVector3D.z);
+    lights.sunLight.color.setHex(solar.sunColorHex);
+    lights.sunLight.intensity = solar.sunIntensity;
+  }
+  if (lights.ambientLight) lights.ambientLight.intensity = solar.ambientIntensity;
+  if (lights.hemiLight) lights.hemiLight.intensity = solar.isDaylight ? 0.4 : 0.1;
+  if (lights.fillLight) lights.fillLight.intensity = solar.isDaylight ? 0.35 : 0.05;
+  if (lights.rimLight) lights.rimLight.intensity = solar.isDaylight ? 0.2 : 0.05;
+  if (!solar.isDaylight) updateSkyGradient(skyCanvas, skyTexture, '#0a0a2e', '#141432', '#1a1a3e');
+  else if (solar.altitudeDeg < 15) updateSkyGradient(skyCanvas, skyTexture, '#2d1b69', '#c84e3c', '#f4a460');
+  else if (solar.altitudeDeg < 35) updateSkyGradient(skyCanvas, skyTexture, '#f5a86c', '#fdd89b', '#ffe8c0');
+  else updateSkyGradient(skyCanvas, skyTexture, '#3a7bd5', '#87ceeb', '#c8e8f8');
+}

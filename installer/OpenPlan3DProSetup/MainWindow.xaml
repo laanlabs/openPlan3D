@@ -1,0 +1,232 @@
+<Window x:Class="OpenPlan3DProSetup.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="OpenPlan3D Pro — Instalador"
+        Width="720" Height="540"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize">
+
+  <Window.Resources>
+    <Style x:Key="PrimaryBtn" TargetType="Button">
+      <Setter Property="Background" Value="#F59E0B"/>
+      <Setter Property="Foreground" Value="#0F172A"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Padding" Value="20,10"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="#FBBF24"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Bd" Property="Background" Value="#334155"/>
+                <Setter Property="Foreground" Value="#94A3B8"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="GhostBtn" TargetType="Button">
+      <Setter Property="Background" Value="#1E293B"/>
+      <Setter Property="Foreground" Value="#E2E8F0"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Padding" Value="14,8"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="BorderBrush" Value="#334155"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="#334155"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="TitleBtn" TargetType="Button">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#94A3B8"/>
+      <Setter Property="Width" Value="32"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="#1E293B"/>
+                <Setter Property="Foreground" Value="White"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+
+  <Border CornerRadius="16" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1">
+    <Border.Effect>
+      <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.45" Color="Black"/>
+    </Border.Effect>
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="56"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="68"/>
+      </Grid.RowDefinitions>
+
+      <!-- Custom Draggable Header -->
+      <Border Grid.Row="0" Background="#0B1120" CornerRadius="16,16,0,0" BorderBrush="#1E293B" BorderThickness="0,0,0,1" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+        <DockPanel Margin="20,0,12,0" LastChildFill="False">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Left">
+            <Border Width="28" Height="28" CornerRadius="7" Background="#F59E0B" Margin="0,0,10,0">
+              <TextBlock Text="3D" FontWeight="Bold" FontSize="11" Foreground="#0F172A" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <TextBlock Text="OpenPlan3D Pro" FontSize="15" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+            <Border Background="#1E293B" CornerRadius="10" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+              <TextBlock Text="v0.9.0-pro" FontSize="10" FontWeight="SemiBold" Foreground="#38BDF8"/>
+            </Border>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Right">
+            <Button Style="{StaticResource TitleBtn}" Content="—" Click="Minimize_Click" FontSize="12"/>
+            <Button Style="{StaticResource TitleBtn}" Content="✕" Click="Close_Click" FontSize="12" Margin="4,0,0,0"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <!-- Main Content -->
+      <Grid Grid.Row="1" Margin="28,22,28,12">
+
+        <!-- VIEW 1: WELCOME & OPTIONS -->
+        <StackPanel x:Name="WelcomePanel" Visibility="Visible">
+          <TextBlock Text="Asistente de instalación" FontSize="22" FontWeight="Bold" Foreground="White"/>
+          <TextBlock Text="Instala el editor arquitectónico 2D/3D con láser Bluetooth, naves industriales, estudio solar satélite y puente MCP."
+                     FontSize="12.5" Foreground="#94A3B8" Margin="0,4,0,18" TextWrapping="Wrap"/>
+
+          <!-- Feature Badges -->
+          <UniformGrid Columns="3" Margin="0,0,0,18">
+            <Border Background="#1E293B" CornerRadius="10" Padding="10,8" Margin="0,0,6,0">
+              <StackPanel>
+                <TextBlock Text="Editor 2D / 3D" FontSize="11.5" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                <TextBlock Text="Viviendas y naves" FontSize="10.5" Foreground="#94A3B8"/>
+              </StackPanel>
+            </Border>
+            <Border Background="#1E293B" CornerRadius="10" Padding="10,8" Margin="3,0,3,0">
+              <StackPanel>
+                <TextBlock Text="Láser &amp; Estudio Solar" FontSize="11.5" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                <TextBlock Text="BLE + parcela satélite" FontSize="10.5" Foreground="#94A3B8"/>
+              </StackPanel>
+            </Border>
+            <Border Background="#1E293B" CornerRadius="10" Padding="10,8" Margin="6,0,0,0">
+              <StackPanel>
+                <TextBlock Text="Servidor MCP" FontSize="11.5" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                <TextBlock Text="20 herramientas IA" FontSize="10.5" Foreground="#94A3B8"/>
+              </StackPanel>
+            </Border>
+          </UniformGrid>
+
+          <!-- Install Path -->
+          <TextBlock Text="Carpeta de instalación" FontSize="11.5" FontWeight="SemiBold" Foreground="#CBD5E1" Margin="0,0,0,6"/>
+          <Grid Margin="0,0,0,18">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="InstallPathBox" Grid.Column="0" Background="#1E293B" Foreground="#F8FAFC" BorderBrush="#334155" BorderThickness="1"
+                     Padding="10,8" FontSize="12" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+            <Button Grid.Column="1" Style="{StaticResource GhostBtn}" Content="Examinar…" Click="Browse_Click"/>
+          </Grid>
+
+          <!-- Options -->
+          <Border Background="#111C31" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="10" Padding="14,12">
+            <StackPanel>
+              <CheckBox x:Name="DesktopShortcutCheck" IsChecked="True" Content="Crear acceso directo en el Escritorio" Foreground="#E2E8F0" FontSize="12" Margin="0,0,0,8"/>
+              <CheckBox x:Name="StartMenuShortcutCheck" IsChecked="True" Content="Crear entrada en el Menú Inicio" Foreground="#E2E8F0" FontSize="12" Margin="0,0,0,8"/>
+              <CheckBox x:Name="InstallDepsCheck" IsChecked="True" Content="Instalar dependencias Node.js automáticamente (npm ci, requiere Node 24+)" Foreground="#E2E8F0" FontSize="12" Margin="0,0,0,8"/>
+              <CheckBox x:Name="WriteMcpConfigCheck" IsChecked="True" Content="Generar archivo de configuración MCP (mcp-config.json)" Foreground="#E2E8F0" FontSize="12" Margin="0,0,0,8"/>
+              <CheckBox x:Name="LaunchAfterCheck" IsChecked="False" Content="Abrir OpenPlan3D Pro al finalizar" Foreground="#E2E8F0" FontSize="12"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- VIEW 2: INSTALLING -->
+        <Grid x:Name="ProgressPanel" Visibility="Collapsed">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+          </Grid.RowDefinitions>
+          <TextBlock Grid.Row="0" Text="Instalando OpenPlan3D Pro…" FontSize="22" FontWeight="Bold" Foreground="White"/>
+          <TextBlock x:Name="StatusText" Grid.Row="1" Text="Preparando archivos…" FontSize="12.5" Foreground="#38BDF8" Margin="0,6,0,12"/>
+          <Border Grid.Row="2" Background="#1E293B" CornerRadius="6" Height="10" Margin="0,0,0,16">
+            <Border x:Name="ProgressFill" Background="#F59E0B" CornerRadius="6" HorizontalAlignment="Left" Width="12"/>
+          </Border>
+          <Border Grid.Row="3" Background="#070D19" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="10" Padding="12">
+            <ScrollViewer x:Name="LogScroll" VerticalScrollBarVisibility="Auto">
+              <TextBlock x:Name="LogText" FontFamily="Consolas" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap"/>
+            </ScrollViewer>
+          </Border>
+        </Grid>
+
+        <!-- VIEW 3: COMPLETE -->
+        <StackPanel x:Name="CompletePanel" Visibility="Collapsed" VerticalAlignment="Center">
+          <Border Width="54" Height="54" CornerRadius="27" Background="#16A34A" Margin="0,0,0,14" HorizontalAlignment="Left">
+            <TextBlock Text="✓" FontSize="28" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock x:Name="FinishTitle" Text="¡Instalación completada!" FontSize="24" FontWeight="Bold" Foreground="White"/>
+          <TextBlock x:Name="FinishSubtitle" Text="OpenPlan3D Pro está listo en tu equipo." FontSize="13" Foreground="#94A3B8" Margin="0,6,0,18" TextWrapping="Wrap"/>
+
+          <Border Background="#1E293B" CornerRadius="10" Padding="14,12" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock Text="Ubicación instalada" FontSize="10.5" FontWeight="SemiBold" Foreground="#94A3B8"/>
+              <TextBlock x:Name="InstalledPathText" FontFamily="Consolas" FontSize="12" Foreground="#F8FAFC" Margin="0,3,0,10" TextWrapping="Wrap"/>
+              <TextBlock Text="Comando MCP (stdio)" FontSize="10.5" FontWeight="SemiBold" Foreground="#94A3B8"/>
+              <DockPanel Margin="0,3,0,0">
+                <Button DockPanel.Dock="Right" Style="{StaticResource GhostBtn}" Content="Copiar" Click="CopyMcp_Click" Margin="8,0,0,0" Padding="10,4"/>
+                <TextBlock x:Name="McpCmdText" FontFamily="Consolas" FontSize="11" Foreground="#38BDF8" VerticalAlignment="Center" TextWrapping="Wrap"/>
+              </DockPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+
+      <!-- Footer -->
+      <Border Grid.Row="2" Background="#0B1120" CornerRadius="0,0,16,16" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="24,0">
+        <DockPanel LastChildFill="False">
+          <TextBlock x:Name="FooterHint" Text="MIT License · openplan3d-pro" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Right">
+            <Button x:Name="CancelBtn" Style="{StaticResource GhostBtn}" Content="Cancelar" Click="Close_Click" Margin="0,0,10,0"/>
+            <Button x:Name="InstallBtn" Style="{StaticResource PrimaryBtn}" Content="Instalar ahora" Click="Install_Click"/>
+            <Button x:Name="LaunchNowBtn" Style="{StaticResource GhostBtn}" Content="Abrir editor" Click="LaunchNow_Click" Visibility="Collapsed" Margin="0,0,10,0"/>
+            <Button x:Name="FinishBtn" Style="{StaticResource PrimaryBtn}" Content="Finalizar" Click="Close_Click" Visibility="Collapsed"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Border>
+</Window>

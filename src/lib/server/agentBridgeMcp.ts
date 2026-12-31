@@ -38,8 +38,12 @@ export function bridgeTools() {
       inputSchema: { type: 'object', properties: { floorId: { type: 'string' }, mode: { type: 'string', enum: ['centerline', 'edge'] }, projectId } } },
     { name: 'search_catalog', annotations: { readOnlyHint: true }, description: 'Search the built-in furniture and architectural symbol catalog by query or category.',
       inputSchema: { type: 'object', properties: { query: { type: 'string' }, category: { type: 'string' }, limit: { type: 'number' } } } },
-    { name: 'place_furniture', description: 'Place a furniture item or symbol from the catalog at (x, y) or centered in a room (roomId), as ONE Undo step.',
-      inputSchema: { type: 'object', properties: { floorId: { type: 'string' }, catalogId: { type: 'string' }, x: { type: 'number' }, y: { type: 'number' }, roomId: { type: 'string' }, rotation: { type: 'number' }, widthCm: { type: 'number' }, depthCm: { type: 'number' }, heightCm: { type: 'number' }, elevationCm: { type: 'number' }, color: { type: 'string' }, description: { type: 'string' }, projectId }, required: ['catalogId'] } },
+    { name: 'search_brand_catalog', annotations: { readOnlyHint: true }, description: 'Search real retail brand catalogs (IKEA, Leroy Merlin, JYSK, Maisons du Monde, Sklum) with SKUs, dimensions, EUR prices, and store links.',
+      inputSchema: { type: 'object', properties: { brand: { type: 'string', enum: ['all', 'ikea', 'leroy_merlin', 'jysk', 'maisons_du_monde', 'sklum'] }, category: { type: 'string' }, catalogId: { type: 'string' }, query: { type: 'string' }, maxPrice: { type: 'number' }, limit: { type: 'number' } } } },
+    { name: 'place_furniture', description: 'Place a furniture item, MEP symbol, or retail brand SKU at (x, y) or centered in a room (roomId), as ONE Undo step.',
+      inputSchema: { type: 'object', properties: { floorId: { type: 'string' }, catalogId: { type: 'string' }, sku: { type: 'string' }, x: { type: 'number' }, y: { type: 'number' }, roomId: { type: 'string' }, rotation: { type: 'number' }, widthCm: { type: 'number' }, depthCm: { type: 'number' }, heightCm: { type: 'number' }, elevationCm: { type: 'number' }, color: { type: 'string' }, price: { type: 'number' }, link: { type: 'string' }, note: { type: 'string' }, description: { type: 'string' }, projectId } } },
+    { name: 'auto_furnish_room', description: 'Propose 2-3 optimized furniture layouts for a room respecting doors, windows, and walkways (optionally using real brand SKUs & prices), and optionally apply a chosen variant as ONE Undo step.',
+      inputSchema: { type: 'object', properties: { roomId: { type: 'string' }, floorId: { type: 'string' }, roomType: { type: 'string', enum: ['auto', 'living', 'bedroom', 'dining', 'office', 'kitchen', 'bathroom'] }, brand: { type: 'string', enum: ['generic', 'mixed', 'ikea', 'leroy_merlin', 'jysk', 'maisons_du_monde', 'sklum'] }, variantIndex: { type: 'number', minimum: 0, maximum: 2 }, previewOnly: { type: 'boolean' }, replaceExisting: { type: 'boolean' }, description: { type: 'string' }, projectId }, required: ['roomId'] } },
     { name: 'audit_plan', annotations: { readOnlyHint: true }, description: 'Run sanity checks on the floor plan: short walls, near-miss corner gaps, overlapping/oversized openings, rooms without doors, and overlapping furniture.',
       inputSchema: { type: 'object', properties: { floorId: { type: 'string' }, projectId } } },
     { name: 'capture_view', annotations: { readOnlyHint: true }, description: 'Capture the current 2D or 3D editor canvas as a PNG/JPEG image so the agent can visually inspect the plan (needs an open tab).',
@@ -86,9 +90,15 @@ async function callTool(name: string, args: Record<string, any>) {
       return relay('addOpening', args);
     case 'get_areas_and_quantities': return relay('quantities', args);
     case 'search_catalog': return relay('searchCatalog', args);
+    case 'search_brand_catalog': return relay('searchBrandCatalog', args);
     case 'place_furniture':
-      if (typeof args.catalogId !== 'string' || !args.catalogId.trim()) throw new ToolError('"catalogId" must be a non-empty string.');
+      if ((typeof args.catalogId !== 'string' || !args.catalogId.trim()) && (typeof args.sku !== 'string' || !args.sku.trim())) {
+        throw new ToolError('Provide either "catalogId" or a retail brand "sku".');
+      }
       return relay('placeFurniture', args);
+    case 'auto_furnish_room':
+      if (typeof args.roomId !== 'string' || !args.roomId.trim()) throw new ToolError('"roomId" must be a non-empty string.');
+      return relay('autoFurnish', args);
     case 'audit_plan': return relay('auditPlan', args);
     case 'capture_view': return relay('captureView', args);
     case 'get_laser_state': return relay('getLaserState', { projectId: args.projectId });

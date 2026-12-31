@@ -8,9 +8,10 @@ export type PresentationScale = 'auto' | 50 | 100 | 200 | 250;
 
 export interface PresentationOptions {
   theme: PresentationThemeId;
-  paperSize: 'a4' | 'a3';
+  paperSize: 'a4' | 'a3' | 'a2' | 'a1' | 'a0';
   orientation: 'landscape' | 'portrait';
   scale: PresentationScale;
+  floorSelection?: 'active' | 'all' | string;
   title: string;
   subtitle: string;
   coordinates: string;
@@ -167,8 +168,8 @@ export function resolvePresentationRoomFill(
   }
 
   const tex = (room.floorTexture || '').toLowerCase();
-  if (/oak|walnut|bamboo|laminate|wood|parquet/.test(tex)) return theme.roomWood;
-  if (/ceramic|porcelain|marble|slate|tile|stone|concrete/.test(tex)) return theme.roomTile;
+  if (/oak|walnut|bamboo|laminate|wood|parquet|herringbone|cork/.test(tex)) return theme.roomWood;
+  if (/ceramic|porcelain|marble|slate|tile|stone|concrete|travertine|terrazzo|limestone|granite|onyx/.test(tex)) return theme.roomTile;
   if (/carpet/.test(tex)) return theme.roomCarpet;
   return theme.roomDefaultIndoor;
 }

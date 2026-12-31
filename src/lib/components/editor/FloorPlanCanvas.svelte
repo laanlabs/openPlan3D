@@ -9,7 +9,7 @@
   import { planContentBounds, hasPlanContent } from '$lib/utils/planContentBounds';
   import { createDrawScheduler } from '$lib/utils/drawScheduler';
   import { activeFloor, selectedTool, selectedElementId, selectedElementIds, selectedRoomId, updateDoor, setFurnitureRotation, removeElement, placingFurnitureId, placingRotation, placingDoorType, placingWindowType, detectedRoomsStore, duplicateDoor, duplicateWindow, duplicateSelection, pasteSelection, moveWallParallel, splitWall, wallSplitIntersectsOpening, snapEnabled, placingStair, updateStair, placingColumn, placingColumnShape, updateColumn, calibrationMode, calibrationPoints, setBackgroundImage, canvasZoom, canvasMinimumZoom, canvasCamX, canvasCamY, panMode, showFurnitureStore, beginUndoGroup, endUndoGroup, layerVisibility, updateRoom, updateAnnotation, removeTextAnnotation, updateTextAnnotation, placingEntourageId, currentProject, elevationWallId, elevationPickMode, doorJoinMode } from '$lib/stores/project';
-  import { northArrowSelected } from '$lib/stores/northArrow';
+  import { northArrowSelected } from '$lib/stores/northArrow'; import { laserFixedEndpoint } from '$lib/stores/laserMeter';
   import { northArrowBounds, northArrowPlacement } from '$lib/utils/northArrow';
   import type { Point, Wall, Door, Window as Win, FurnitureItem, GuideLine, Measurement, Annotation, TextAnnotation, CustomEntourageDef } from '$lib/models/types';
   import type { Floor, Room } from '$lib/models/types';
@@ -78,7 +78,7 @@
   // Events and subscriptions coalesce into one frame; no idle polling.
   let drawing: ReturnType<typeof createDrawScheduler> | undefined;
   function markDirty() { drawing?.invalidate(); }
-  onDestroy(locale.subscribe(() => markDirty()));
+  onDestroy(locale.subscribe(() => markDirty())); onDestroy(laserFixedEndpoint.subscribe(() => markDirty()));
   // The screen follows the theme; exports build their own CanvasState and stay light.
   let palette = LIGHT_CANVAS;
   onDestroy(resolvedTheme.subscribe((theme) => { palette = canvasPalette(theme); markDirty(); }));

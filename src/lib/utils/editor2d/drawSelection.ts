@@ -6,6 +6,10 @@ import type { Editor2D } from './context';
 import type { Wall, Door, Window as Win, Floor, Point } from '$lib/models/types';
 import { get } from 'svelte/store';
 import { laserFixedEndpoint, laserState } from '$lib/stores/laserMeter';
+import { solarState } from '$lib/stores/solarStudy';
+import { computeSolarPosition } from '$lib/utils/solarStudy';
+import { effectivePhase } from '$lib/utils/renovationPhase';
+import { currentProject } from '$lib/stores/project';
 import { formatLength } from '$lib/stores/settings';
 import { getCatalogItem } from '$lib/utils/furnitureCatalog';
 import { findRoomAt } from './hitTest';
@@ -265,10 +269,10 @@ export function drawMultiSelectBox(ed: Editor2D) {
   }
 }
 
-/** Highlight the anchored endpoint (green pin) and moving direction (blue arrow) while the laser HUD is active. */
+/** Highlight the fixed (A/B green pin) and moving (blue badge + arrow) endpoints on the selected wall or laser target. */
 export function drawLaserAnchorIndicator(ed: Editor2D, floor: Floor) {
   const laser = get(laserState);
-  if (!laser.hudOpen && laser.mode === 'disconnected') return;
+  const laserActive = laser.hudOpen || laser.mode !== 'disconnected';
 
   let start: Point | null = null;
   let end: Point | null = null;
@@ -276,11 +280,11 @@ export function drawLaserAnchorIndicator(ed: Editor2D, floor: Floor) {
     const wall = floor.walls.find(w => w.id === ed.currentSelectedId);
     if (wall) { start = wall.start; end = wall.end; }
   }
-  if (!start && ed.selectedMeasurementId) {
+  if (!start && laserActive && ed.selectedMeasurementId) {
     const m = floor.measurements?.find(item => item.id === ed.selectedMeasurementId);
     if (m) { start = { x: m.x1, y: m.y1 }; end = { x: m.x2, y: m.y2 }; }
   }
-  if (!start && ed.selectedAnnotationId) {
+  if (!start && laserActive && ed.selectedAnnotationId) {
     const a = floor.annotations?.find(item => item.id === ed.selectedAnnotationId);
     if (a) { start = { x: a.x1, y: a.y1 }; end = { x: a.x2, y: a.y2 }; }
   }
@@ -289,37 +293,41 @@ export function drawLaserAnchorIndicator(ed: Editor2D, floor: Floor) {
   const fixed = get(laserFixedEndpoint);
   const fixedPt = fixed === 'start' ? start : end;
   const movingPt = fixed === 'start' ? end : start;
+  const fixedLabel = fixed === 'start' ? 'A' : 'B';
+  const movingLabel = fixed === 'start' ? 'B' : 'A';
   const sFixed = ed.worldToScreen(fixedPt.x, fixedPt.y);
   const sMoving = ed.worldToScreen(movingPt.x, movingPt.y);
 
   ed.ctx.save();
-  // Emerald anchor pin
+  // Emerald halo + badge on the fixed/anchored endpoint
   ed.ctx.beginPath();
-  ed.ctx.arc(sFixed.x, sFixed.y, 10, 0, Math.PI * 2);
+  ed.ctx.arc(sFixed.x, sFixed.y, 14, 0, Math.PI * 2);
   ed.ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
   ed.ctx.fill();
   ed.ctx.beginPath();
-  ed.ctx.arc(sFixed.x, sFixed.y, 5.5, 0, Math.PI * 2);
+  ed.ctx.arc(sFixed.x, sFixed.y, 9, 0, Math.PI * 2);
   ed.ctx.fillStyle = '#10b981';
   ed.ctx.fill();
   ed.ctx.strokeStyle = '#ffffff';
-  ed.ctx.lineWidth = 1.5;
+  ed.ctx.lineWidth = 2;
   ed.ctx.stroke();
 
-  // Blue directional arrow at moving end
+  // Blue directional arrow + badge at moving end
   const dx = sMoving.x - sFixed.x;
   const dy = sMoving.y - sFixed.y;
   const len = Math.hypot(dx, dy);
-  if (len > 16) {
+  if (len > 20) {
     const ux = dx / len;
     const uy = dy / len;
-    const tipX = sMoving.x + ux * 16;
-    const tipY = sMoving.y + uy * 16;
+    const arrowStartX = sMoving.x + ux * 9;
+    const arrowStartY = sMoving.y + uy * 9;
+    const tipX = sMoving.x + ux * 24;
+    const tipY = sMoving.y + uy * 24;
     ed.ctx.strokeStyle = '#2563eb';
     ed.ctx.fillStyle = '#2563eb';
     ed.ctx.lineWidth = 2.5;
     ed.ctx.beginPath();
-    ed.ctx.moveTo(sMoving.x, sMoving.y);
+    ed.ctx.moveTo(arrowStartX, arrowStartY);
     ed.ctx.lineTo(tipX, tipY);
     ed.ctx.stroke();
     const head = 6;
@@ -330,5 +338,117 @@ export function drawLaserAnchorIndicator(ed: Editor2D, floor: Floor) {
     ed.ctx.closePath();
     ed.ctx.fill();
   }
+
+  ed.ctx.beginPath();
+  ed.ctx.arc(sMoving.x, sMoving.y, 9, 0, Math.PI * 2);
+  ed.ctx.fillStyle = '#2563eb';
+  ed.ctx.fill();
+  ed.ctx.strokeStyle = '#ffffff';
+  ed.ctx.lineWidth = 2;
+  ed.ctx.stroke();
+
+  // Crisp centered A / B labels
+  ed.ctx.fillStyle = '#ffffff';
+  ed.ctx.font = 'bold 10px sans-serif';
+  ed.ctx.textAlign = 'center';
+  ed.ctx.textBaseline = 'middle';
+  ed.ctx.fillText(fixedLabel, sFixed.x, sFixed.y + 0.5);
+  ed.ctx.fillText(movingLabel, sMoving.x, sMoving.y + 0.5);
+  ed.ctx.restore();
+}
+
+/** Draw subtle cast wall shadows on the 2D plan driven by the real astronomical Solar Study. */
+export function drawSolarShadows2d(ed: Editor2D, floor: Floor) {
+  const s = get(solarState);
+  if (!s.enabled || !s.show2dShadows) return;
+  const northAngle = get(currentProject)?.north?.angle ?? 0;
+  const solar = computeSolarPosition({ latitude: s.latitude, longitude: s.longitude, month: s.month, day: s.day, hourLocal: s.hourLocal, northAngleDeg: northAngle });
+  if (!solar.isDaylight || solar.shadowLengthFactor <= 0) return;
+
+  ed.ctx.save();
+  ed.ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+  for (const wall of floor.walls) {
+    if (effectivePhase(wall) === 'demolish') continue;
+    const h = ((wall.startHeight ?? wall.height ?? 280) + (wall.endHeight ?? wall.height ?? 280)) / 2;
+    const len = Math.min(350, h * solar.shadowLengthFactor * 0.45);
+    const ox = solar.shadowVector2D.dx * len;
+    const oy = solar.shadowVector2D.dy * len;
+    const p1 = ed.worldToScreen(wall.start.x, wall.start.y);
+    const p2 = ed.worldToScreen(wall.end.x, wall.end.y);
+    const p3 = ed.worldToScreen(wall.end.x + ox, wall.end.y + oy);
+    const p4 = ed.worldToScreen(wall.start.x + ox, wall.start.y + oy);
+    ed.ctx.beginPath();
+    ed.ctx.moveTo(p1.x, p1.y);
+    ed.ctx.lineTo(p2.x, p2.y);
+    ed.ctx.lineTo(p3.x, p3.y);
+    ed.ctx.lineTo(p4.x, p4.y);
+    ed.ctx.closePath();
+    ed.ctx.fill();
+  }
+  ed.ctx.restore();
+}
+
+/** Highlight demolition (dashed crimson) and new-build (solid blue) walls and openings. */
+export function drawRenovationOverlays(ed: Editor2D, floor: Floor) {
+  ed.ctx.save();
+  for (const wall of floor.walls) {
+    const phase = effectivePhase(wall);
+    if (phase === 'existing') continue;
+    const a = ed.worldToScreen(wall.start.x, wall.start.y);
+    const b = ed.worldToScreen(wall.end.x, wall.end.y);
+    ed.ctx.beginPath();
+    ed.ctx.moveTo(a.x, a.y);
+    if (wall.curvePoint) {
+      const c = ed.worldToScreen(wall.curvePoint.x, wall.curvePoint.y);
+      ed.ctx.quadraticCurveTo(c.x, c.y, b.x, b.y);
+    } else ed.ctx.lineTo(b.x, b.y);
+    ed.ctx.lineWidth = Math.max(3, wall.thickness * ed.zoom + 3);
+    if (phase === 'demolish') {
+      ed.ctx.strokeStyle = 'rgba(220, 38, 38, 0.85)';
+      ed.ctx.setLineDash([8, 5]);
+    } else {
+      ed.ctx.strokeStyle = 'rgba(37, 99, 235, 0.75)';
+      ed.ctx.setLineDash([]);
+    }
+    ed.ctx.stroke();
+  }
+  ed.ctx.setLineDash([]);
+  ed.ctx.restore();
+}
+
+/** Show the Walk-and-Draw origin pin, live cursor, and heading arrow while surveying. */
+export function drawWalkDrawPreview(ed: Editor2D) {
+  const wd = get(laserState).walkDraw;
+  if (!wd.active || !wd.cursor) return;
+  const sc = ed.worldToScreen(wd.cursor.x, wd.cursor.y);
+  const rad = (wd.headingDeg * Math.PI) / 180;
+  ed.ctx.save();
+  if (wd.origin) {
+    const so = ed.worldToScreen(wd.origin.x, wd.origin.y);
+    ed.ctx.beginPath();
+    ed.ctx.arc(so.x, so.y, 7, 0, Math.PI * 2);
+    ed.ctx.fillStyle = '#f59e0b';
+    ed.ctx.fill();
+    ed.ctx.strokeStyle = '#ffffff';
+    ed.ctx.lineWidth = 2;
+    ed.ctx.stroke();
+  }
+  const tipX = sc.x + Math.cos(rad) * 44;
+  const tipY = sc.y + Math.sin(rad) * 44;
+  ed.ctx.strokeStyle = '#0ea5e9';
+  ed.ctx.lineWidth = 3;
+  ed.ctx.setLineDash([6, 4]);
+  ed.ctx.beginPath();
+  ed.ctx.moveTo(sc.x, sc.y);
+  ed.ctx.lineTo(tipX, tipY);
+  ed.ctx.stroke();
+  ed.ctx.setLineDash([]);
+  ed.ctx.beginPath();
+  ed.ctx.arc(sc.x, sc.y, 6, 0, Math.PI * 2);
+  ed.ctx.fillStyle = '#0ea5e9';
+  ed.ctx.fill();
+  ed.ctx.strokeStyle = '#ffffff';
+  ed.ctx.lineWidth = 2;
+  ed.ctx.stroke();
   ed.ctx.restore();
 }

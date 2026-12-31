@@ -28,9 +28,9 @@ describe('object taxonomy', () => {
     expect(furnitureCatalog.filter(item => item.category === 'People' && rooms.has(item.id))).toEqual([]);
   });
 
-  it('keeps the sets apart: General lists the 198 home objects, and each other set only its own', () => {
+  it('keeps the sets apart: General lists the 240 home objects, and each other set only its own', () => {
     expect(objectSetHeadings.general).toBe(objectHeadings);
-    expect(idsOf('general')).toHaveLength(198);
+    expect(idsOf('general')).toHaveLength(240);
     for (const set of objectSetIds) {
       const own = new Set(idsOf(set));
       for (const grouping of ['kind', 'room'] as const) {
@@ -43,6 +43,12 @@ describe('object taxonomy', () => {
       ['scientific-optics', 5], ['scientific-instruments', 5], ['scientific-test-equipment', 3], ['scientific-astronomy', 5]]);
     expect(objectSetHeadings.commercial.room.map(heading => heading.id)).toEqual(['retail-store', 'commercial-kitchen', 'warehouse', 'workshop', 'reception-office']);
     expect(objectSetHeadings.scientific.room.map(heading => heading.id)).toEqual(['general-lab', 'optics-lab', 'electronics-lab', 'materials-lab', 'observatory']);
+    expect(objectSetHeadings.industrial.kind.map(heading => [heading.id, heading.furniture.length])).toEqual([
+      ['industrial-logistics-docks', 8],
+      ['industrial-industrial-storage', 8],
+      ['industrial-industrial-plant-safety', 14],
+    ]);
+    expect(objectSetHeadings.industrial.room.map(heading => heading.id)).toEqual(['industrial-logistics', 'industrial-production', 'industrial-loading']);
     // The issue's example: a search for "rack" from the optics lab finds the server racks and the instrument rack.
     expect(headingsOfFurniture('instrument_rack').map(heading => heading.id)).toEqual(['scientific-lab-furnishings', 'optics-lab', 'electronics-lab', 'observatory']);
     expect(headingsOfFurniture('server_rack').map(heading => heading.id)).toEqual(['commercial-racks-displays', 'reception-office']);
@@ -84,7 +90,7 @@ describe('object taxonomy', () => {
     expect(new Set(allHeadings.map(heading => heading.id)).size).toBe(allHeadings.length);
     for (const language of ['en', 'pt'] as Locale[]) {
       const names = objectSetIds.map(set => translate(language, objectSetLabels[set]).trim());
-      expect(names.every(Boolean) && new Set(names).size === 3, `sets ${language}: ${names.join(', ')}`).toBe(true);
+      expect(names.every(Boolean) && new Set(names).size === objectSetIds.length, `sets ${language}: ${names.join(', ')}`).toBe(true);
     }
   });
 
@@ -94,6 +100,8 @@ describe('object taxonomy', () => {
     // One object may sit under several headings.
     expect(headingsOfFurniture('bench_outdoor').map(heading => heading.id)).toEqual(['seating', 'outdoor-furniture', 'patio', 'garden']);
     expect(headingsOfFurniture('sym_outlet').map(heading => heading.id)).toEqual(['electrical']);
+    expect(headingsOfFurniture('sym_radiator').map(heading => heading.id)).toEqual(['hvac']);
+    expect(headingsOfFurniture('sym_ethernet').map(heading => heading.id)).toEqual(['telecom']);
     expect(headingSymbols(objectKinds.find(heading => heading.id === 'entourage')!).map(def => def.id)).toContain('person');
   });
 

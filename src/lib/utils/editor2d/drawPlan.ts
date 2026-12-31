@@ -22,7 +22,9 @@ import { drawSnapFaces } from '$lib/utils/stairSnap';
 import { drawWallLockMarks } from '$lib/utils/wallLock';
 import { drawAlignmentGuides, drawFurniturePreview, drawPlacementPreview, drawWallInProgress, drawMeasurement, drawAnnotationPreview } from './drawPreviews';
 import { RULER_SIZE, drawGrid, drawRulers } from './drawRulers';
-import { drawOpeningBox, drawObjectDistances, drawMultiSelectBox, drawLaserAnchorIndicator } from './drawSelection';
+import { drawOpeningBox, drawObjectDistances, drawMultiSelectBox, drawLaserAnchorIndicator, drawSolarShadows2d, drawRenovationOverlays, drawWalkDrawPreview } from './drawSelection';
+import { phaseViewMode } from '$lib/stores/renovationPhase';
+import { effectivePhase, isVisibleInPhaseView } from '$lib/utils/renovationPhase';
 import { drawKeyCursor } from './keyCursor';
 import { magneticSnap } from './snapping';
 
@@ -145,18 +147,22 @@ export function draw(ed: Editor2D) {
   if (otherFloorStairs) drawStairVoids(ed.getCS(), otherFloorStairs);
   drawSnapPoints(ed);
 
+  const pView = get(phaseViewMode);
+  drawSolarShadows2d(ed, floor);
   if (ed.layerVis.walls) {
-    for (const w of floor.walls) drawWall(ed, w, isSelected(w.id));
+    for (const w of floor.walls) if (isVisibleInPhaseView(effectivePhase(w), pView)) drawWall(ed, w, isSelected(w.id));
+    drawRenovationOverlays(ed, floor);
     drawWallJoints(ed, floor, selId);
     drawWallLockMarks(ed.getCS(), floor.walls);
   }
 
   if (ed.showDoors) {
     for (const d of floor.doors) {
+      if (!isVisibleInPhaseView(effectivePhase(d), pView)) continue;
       const wall = floor.walls.find((w) => w.id === d.wallId);
       if (wall) {
         drawDoorOnWall(ed, wall, d);
-        if (isSelected(d.id)) drawOpeningBox(ed, wall, d, '#3b82f6');
+        if (isSelected(d.id)) drawOpeningBox(ed, wall, d, effectivePhase(d) === 'demolish' ? '#dc2626' : '#3b82f6');
         // The door picked first for a scan join stays marked until the second click or Esc.
         if (ed.joinMode?.firstDoorId === d.id) drawOpeningBox(ed, wall, d, '#d97706');
         if (ed.showDimensions && isSelected(d.id)) drawDoorDistanceDimensions(ed, wall, d);
@@ -165,10 +171,11 @@ export function draw(ed: Editor2D) {
   }
   if (ed.showWindows) {
     for (const win of floor.windows) {
+      if (!isVisibleInPhaseView(effectivePhase(win), pView)) continue;
       const wall = floor.walls.find((w) => w.id === win.wallId);
       if (wall) {
         drawWindowOnWall(ed, wall, win);
-        if (isSelected(win.id)) drawOpeningBox(ed, wall, win, '#3b82f6');
+        if (isSelected(win.id)) drawOpeningBox(ed, wall, win, effectivePhase(win) === 'demolish' ? '#dc2626' : '#3b82f6');
         if (ed.showDimensions && isSelected(win.id)) drawWindowDistanceDimensions(ed, wall, win);
       }
     }
@@ -281,6 +288,7 @@ export function draw(ed: Editor2D) {
 
   drawMultiSelectBox(ed);
   drawLaserAnchorIndicator(ed, floor);
+  drawWalkDrawPreview(ed);
 
   // Persisted measurements
   if (ed.layerVis.measurements && floor) drawPersistedMeasurements(ed, floor);

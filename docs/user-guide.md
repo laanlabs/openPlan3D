@@ -269,7 +269,9 @@ Press **V** (Select) and click a wall. The **Wall Properties** panel shows:
 
 - **Length**, with the note "Enter cm, or include units such as 2.5 m, 12" or
   5'6"." Choose which end stays put under **Keep fixed**: **Start (A)** or
-  **End (B)**. "Joined corners follow the moving endpoint. Openings keep their
+  **End (B)**. A selected wall marks its ends **A** (start) and **B** (end) on
+  the plan: the fixed end carries a green badge and the moving end a blue one.
+  "Joined corners follow the moving endpoint. Openings keep their
   relative positions." The minimum is 1 cm. With **Measure walls** set to
   **Edge to edge** the field is labelled **Length, edge to edge**: it shows
   the clear span on the wall's dimension line, and a length you type becomes
@@ -287,9 +289,11 @@ Press **V** (Select) and click a wall. The **Wall Properties** panel shows:
   with walls that meet at different heights, stays open at the top.
 - **Curved wall** (◆ On / ◇ Off).
 - **Interior** / **Exterior** tabs with a colour and a **Texture** (None, Red
-  Brick, Exposed Brick, Stone, Wood Panel, Concrete Block, Subway Tile) for the
-  3D view. To colour all walls of a room at once, use the room's **Wall
-  Color** (see [Rooms](#3-rooms)); a colour or texture chosen here wins over it.
+  Brick, Exposed Brick, Stone, Wood Panel, Concrete Block, Subway Tile, White
+  Brick, Black Marble, Wood Siding, Terracotta Tile, Blue Glazed Tile, Textured
+  Plaster, Smooth Concrete, Stone Cladding) for the 3D view. To colour all walls
+  of a room at once, use the room's **Wall Color** (see [Rooms](#3-rooms)); a
+  colour or texture chosen here wins over it.
 
 On the canvas, with a wall selected:
 
@@ -357,10 +361,11 @@ bar count updates as you draw. A room gets a label with its name and area.
 - **Room Color** offers presets (White, Cream, Beige, Light Gray, Warm Gray,
   Sage Green, Light Blue, Blush Pink, Lavender, Butter Yellow) and a custom
   colour. **Floor Material** is grouped into Plain (Solid Color), Wood (Light
-  Oak, Walnut, Bamboo, Laminate), Tile (White Tile, Gray Tile, Porcelain,
-  Vinyl), Stone (White Marble, Dark Marble, Concrete, Slate) and Carpet (Beige
-  Carpet, Gray Carpet). With Solid Color the room colour is "(used as floor
-  color)" in 3D. Right-click → **Change Floor Texture** jumps there.
+  Oak, Walnut, Bamboo, Laminate, Herringbone Oak, Dark Herringbone, Cork), Tile
+  (White Tile, Gray Tile, Porcelain, Vinyl, Terrazzo, Limestone), Stone (White
+  Marble, Dark Marble, Concrete, Slate, Travertine, Granite, Onyx) and Carpet
+  (Beige Carpet, Gray Carpet). With Solid Color the room colour is "(used as
+  floor color)" in 3D. Right-click → **Change Floor Texture** jumps there.
 - **Wall Color** "Paints, in 3D, the sides of this room's walls that face the
   room. A wall with its own color or material keeps it." Choose one of the
   plain colours a single wall offers or a custom colour; **None** (the
@@ -582,9 +587,9 @@ made here is one building, and nothing below appears in it.
 **Objects** tab. Three views sit under the search box:
 
 - **By type** lists everything that can be placed, under Seating, Tables, Beds,
-  Storage, Appliances, Plumbing, Lighting, Electrical, Decor, Trees, Plants,
-  Outdoor Furniture, Garden Features, Fencing, Structures, Paths & Lawns,
-  Pool & Spa, Vehicles and Entourage.
+  Storage, Appliances, Plumbing, Lighting, Electrical, HVAC & Climate, Decor,
+  Trees, Plants, Outdoor Furniture, Garden Features, Fencing, Structures,
+  Paths & Lawns, Pool & Spa, Vehicles and Entourage.
 - **By room** shows what goes in a Living Room, Bedroom, Kitchen, Dining Room,
   Bathroom, Laundry, Office, Hallway & Entry, Garage, Patio & Deck, Garden,
   Yard & Driveway or Pool & Spa. An object can appear in several rooms. The
@@ -622,6 +627,10 @@ picks one (in the box, the first result) and **Esc** clears the search.
   Fabric, Leather, Glass, Plastic, Stone, Ceramic, or "Original materials").
   "Color tints the 3D model; materials adjust its finish. Reset to defaults
   restores the original appearance."
+- **Wall radiators** are under **HVAC & Climate**: **Wall Radiator** and
+  **Towel Radiator**. Their bottom edge sits 12 cm or 20 cm above the floor by
+  default; use **Elevation** in Properties to raise or lower them, and **Wall
+  snapping** to turn their backs to the wall.
 - **Toggle Furniture** in the top bar (the same switch as the **Furniture**
   checkbox in the **Element List**) hides all furniture so you can work on walls.
 
@@ -1024,8 +1033,8 @@ the browser and that no extension blocks WebGL; the 2D plan keeps working.
 ## 9. Settings
 
 The **Settings** dialog (the gear with the word **Settings** in the top bar,
-or Settings in the More menu) has four tabs. Every setting has one line under
-it that says what it is for.
+or Settings in the More menu) has five tabs; **AI** is hidden while the editor
+is embedded. Every setting has one line under it that says what it is for.
 
 - **Project**: **Project Name** ("The name of this plan in your project list,
   on printed sheets and in exported file names."), **Description** ("A note
@@ -1077,6 +1086,10 @@ it that says what it is for.
   rendering. Your key is stored locally in your browser only - never sent to
   our servers.") and optional **OpenAI API Key** / provider settings. Only
   needed for AI Render in the 3D interior camera.
+- **MCP**: the local MCP server for AI agents: the live endpoint, copyable
+  configurations for Claude Code, JSON, stdio and curl, a **Test** button, the
+  available tools and their recent activity. The bridge runs in development or
+  LAN mode (<code>npm run dev</code> or <code>OPENPLAN3D_AGENT_BRIDGE=1</code>).
 
 Changing the unit converts the display everywhere (lengths, areas, the wall
 length field, exports). Imperial lengths are shown in feet and inches; the
@@ -1824,6 +1837,11 @@ Messages are quoted as the editor shows them.
 - "Image too large (max 2 MB)" — Entourage symbols must be 2 MB or smaller.
 - "Please add your Gemini API key in Settings → AI first." — AI Render needs
   your own key.
+- "HTTP 429" with "Nano Banana Pro is not available in the Google AI Studio free
+  tier (limit 0)" — Google's free plan refuses the Pro image model. Use **Nano
+  Banana (2.5 Flash)**, enable billing in Google AI Studio, or use OpenAI. The
+  panel shows the code and a short reason; **Show technical details** keeps
+  Google's full reply for copying.
 
 **General**
 

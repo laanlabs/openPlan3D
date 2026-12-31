@@ -24,6 +24,8 @@
   import StairOpeningControl from './StairOpeningControl.svelte';
   import type { DetailTarget } from '$lib/models/types';
   import { catalogAssetUrl } from '$lib/utils/catalogAssetUrl';
+  import { wallTextureFiles, floorTextureFiles } from '$lib/utils/textureFiles';
+  import { floorTextureGroups } from '$lib/utils/floorTextureGroups';
 
   import { currentProject, activeFloor, selectedElementId, selectedRoomId, updateWall, resizeWallLength, resizeRoomWalls, reverseWall, updateDoor, updateWindow, updateRoom, updateFurniture, detectedRoomsStore, updateStair, updateColumn, updateBackgroundImage, setBackgroundImage, calibrationMode, calibrationPoints, doorJoinMode, updateTextAnnotation, toggleFurnitureLock, updateEntourageItem, removeElement, elevationWallId, setWallsLocked, setOuterWallsLocked } from '$lib/stores/project';
   import { loadImageSize, backgroundAnchorPoint, positionForAnchor, type BackgroundAnchor, type ImageSize } from '$lib/utils/backgroundImageFit';
@@ -46,7 +48,7 @@
   import { northArrowSelected } from '$lib/stores/northArrow';
   import NorthControls from './NorthControls.svelte';
   import RoomWallColor from './RoomWallColor.svelte';
-  import LaserWallControl from './LaserWallControl.svelte';
+  import LaserWallControl from './LaserWallControl.svelte'; import { laserFixedEndpoint } from '$lib/stores/laserMeter';
 
   let floor = $state<Floor | null>(null), selId: string | null = $state(null), selRoomId: string | null = $state(null);
   let detectedRooms: Room[] = $state([]);
@@ -155,10 +157,10 @@
   const statedWallLength = (wall: Wall) => wallStatedLength(wall, floor?.walls ?? [], settings.wallMeasureMode);
   let wallLength = $derived(selectedWall ? Math.round(statedWallLength(selectedWall) * 1000) / 1000 : 0);
   let wallLengthIsClearSpan = $derived(!!selectedWall && measuresClearSpan(selectedWall, settings.wallMeasureMode));
-  let fixedEndpoint = $state<WallEndpoint>('start');
   let wallLengthError = $state<string | null>(null);
   let invalidWallLength = $state(false);
-  $effect(() => { void selId; fixedEndpoint = 'start'; wallLengthError = null; invalidWallLength = false; });
+  let lastWallSelId: string | null = null;
+  $effect(() => { if (selId !== lastWallSelId) { lastWallSelId = selId; laserFixedEndpoint.set('start'); wallLengthError = null; invalidWallLength = false; } });
 
   // Door and window distances follow Measure walls: clear distances in Edge to edge mode.
   const distancesOf = (wall: Wall | null, opening: { position: number; width: number } | null) =>
@@ -179,7 +181,7 @@
     if (parsed === null || parsed < MIN_WALL_LENGTH) {
       wallLengthError = null;
     } else if (input.value.trim() !== String(displayValue(current))) {
-      wallLengthError = resizeWallLength(selectedWall.id, parsed, fixedEndpoint,
+      wallLengthError = resizeWallLength(selectedWall.id, parsed, $laserFixedEndpoint,
         (walls, id, length, fixed) => planStatedWallResize(walls, id, length, fixed, settings.wallMeasureMode));
     } else { wallLengthError = null; }
     input.value = String(displayValue(statedWallLength(selectedWall)));
@@ -413,28 +415,10 @@
 
   let selectedRoomType = $derived(() => (selectedRoom && roomTypeOf(selectedRoom)) ?? 'custom');
 
-  const floorTexPaths: Record<string, string> = {
-    'light-oak': catalogAssetUrl(`/textures/floor-light-oak.webp`), 'walnut': catalogAssetUrl(`/textures/floor-walnut.webp`),
-    'bamboo': catalogAssetUrl(`/textures/floor-bamboo.webp`), 'laminate': catalogAssetUrl(`/textures/floor-laminate.webp`),
-    'ceramic-white': catalogAssetUrl(`/textures/floor-tile-white.webp`), 'ceramic-gray': catalogAssetUrl(`/textures/floor-tile-gray.webp`),
-    'porcelain': catalogAssetUrl(`/textures/floor-porcelain.webp`),
-    'marble-white': catalogAssetUrl(`/textures/floor-marble-white.webp`), 'marble-dark': catalogAssetUrl(`/textures/floor-marble-dark.webp`),
-    'carpet-beige': catalogAssetUrl(`/textures/floor-carpet-beige.webp`), 'carpet-gray': catalogAssetUrl(`/textures/floor-carpet-gray.webp`),
-    'concrete': catalogAssetUrl(`/textures/floor-concrete.webp`), 'slate': catalogAssetUrl(`/textures/floor-slate.webp`),
-    'vinyl': catalogAssetUrl(`/textures/floor-vinyl.webp`),
-  };
-  const wallTexPaths: Record<string, string> = {
-    'red-brick': catalogAssetUrl(`/textures/brick.webp`), 'exposed-brick': catalogAssetUrl(`/textures/exposed-brick.webp`),
-    'stone': catalogAssetUrl(`/textures/stone.webp`), 'wood-panel': catalogAssetUrl(`/textures/wood-panel.webp`),
-    'concrete-block': catalogAssetUrl(`/textures/concrete.webp`), 'subway-tile': catalogAssetUrl(`/textures/subway-tile.webp`),
-  };
-  const textureGroups = [
-    { label: '🎨 Plain', ids: ['none'] },
-    { label: '🪵 Wood', ids: ['light-oak', 'walnut', 'bamboo', 'laminate'] },
-    { label: '🔲 Tile', ids: ['ceramic-white', 'ceramic-gray', 'porcelain', 'vinyl'] },
-    { label: '🪨 Stone', ids: ['marble-white', 'marble-dark', 'concrete', 'slate'] },
-    { label: '🧶 Carpet', ids: ['carpet-beige', 'carpet-gray'] },
-  ];
+  const textureUrl = (file: string) => catalogAssetUrl(`/textures/${file}`);
+  const floorTexPaths: Record<string, string> = Object.fromEntries(Object.entries(floorTextureFiles).map(([id, file]) => [id, textureUrl(file)]));
+  const wallTexPaths: Record<string, string> = Object.fromEntries(Object.entries(wallTextureFiles).map(([id, file]) => [id, textureUrl(file)]));
+
 
   // The north arrow belongs to the project, not to a floor; it is selected on the 2D plan only.
   let northSelected = $derived(!is3D && $northArrowSelected && !!$currentProject?.north);
@@ -471,14 +455,14 @@
       <p class="text-xs text-gray-500">{$t('wallProperties.entryHelp', { unit: unitLabel() })}</p>
       <label class="block">
         <span class="text-xs text-gray-500">{$t('wallProperties.fixed')}</span>
-        <select bind:value={fixedEndpoint} disabled={!!selectedWall.locked} class="w-full px-2 py-1 border border-gray-200 rounded text-sm">
+        <select value={$laserFixedEndpoint} onchange={(e) => laserFixedEndpoint.set(e.currentTarget.value as WallEndpoint)} disabled={!!selectedWall.locked} class="w-full px-2 py-1 border border-gray-200 rounded text-sm">
           <option value="start">{$t('wallProperties.start')}</option>
           <option value="end">{$t('wallProperties.end')}</option>
         </select>
       </label>
       <p class="text-xs text-gray-500">{$t('wallProperties.joinedHelp')}</p>
       {#if invalidWallLength || wallLengthError}<p role="alert" class="text-xs text-red-700">{invalidWallLength ? $t('wallProperties.minimum') : wallEditingMessage(wallLengthError ?? '', $locale)}</p>{/if}
-      <LaserWallControl wallId={selectedWall.id} {fixedEndpoint} disabled={!!selectedWall.locked} />
+      <LaserWallControl wallId={selectedWall.id} fixedEndpoint={$laserFixedEndpoint} disabled={!!selectedWall.locked} />
       <label class="block">
         <span class="text-xs text-gray-500">{$t('wallProperties.thickness')} ({unitLabel()})</span>
         <input type="number" value={displayValue(selectedWall.thickness)} disabled={!!selectedWall.locked} oninput={onWallThickness} onblur={onWallThickness} step="any" class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
@@ -1021,7 +1005,7 @@
           </svg>
         </div>
         <div class="space-y-3">
-          {#each textureGroups as group}
+          {#each floorTextureGroups as group}
             <div>
               <span class="text-xs font-medium text-gray-600 mb-1.5 block">{$t(floorGroupLabels[group.label])}</span>
               <div class="grid grid-cols-3 gap-1.5">
@@ -1104,7 +1088,7 @@
       </label>
       <label class="block">
         <span class="text-xs text-gray-500">{$t('stairProperties.risers')}</span>
-        <input type="number" value={selectedStair.riserCount} min="3" max="30" step="1" oninput={onStairRisers} onblur={onStairRisers} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
+        <input type="number" value={selectedStair.riserCount} min="1" max="30" step="1" oninput={onStairRisers} onblur={onStairRisers} class="w-full px-2 py-1 border border-gray-200 rounded text-sm" />
       </label>
       <StairWinderField stair={selectedStair} />
       <StairHeightField stair={selectedStair} />

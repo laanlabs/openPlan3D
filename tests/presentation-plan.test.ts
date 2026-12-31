@@ -67,6 +67,12 @@ describe('presentationStyles', () => {
     expect(resolvePresentationRoomFill({ name: 'Salón', roomType: 'indoor', floorTexture: 'light-oak' }, wc)).toBe(wc.roomWood);
     expect(resolvePresentationRoomFill({ name: 'Baño', roomType: 'indoor', floorTexture: 'ceramic-white' }, wc)).toBe(wc.roomTile);
     expect(resolvePresentationRoomFill({ name: 'Custom', roomType: 'indoor', color: '#e0f7fa', floorTexture: 'none' }, wc)).toBe('#e0f7fa');
+    for (const floorTexture of ['herringbone-oak', 'dark-herringbone', 'cork']) {
+      expect(resolvePresentationRoomFill({ name: 'Room', roomType: 'indoor', floorTexture }, wc), floorTexture).toBe(wc.roomWood);
+    }
+    for (const floorTexture of ['travertine', 'terrazzo', 'limestone', 'granite', 'onyx']) {
+      expect(resolvePresentationRoomFill({ name: 'Room', roomType: 'indoor', floorTexture }, wc), floorTexture).toBe(wc.roomTile);
+    }
 
     const bp = PRESENTATION_THEMES.blueprint;
     expect(resolvePresentationRoomFill({ name: 'Pool', roomType: 'outdoor', floorTexture: 'none' }, bp)).toBe(bp.roomWater);

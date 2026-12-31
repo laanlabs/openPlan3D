@@ -2,6 +2,7 @@ import { catalogCategoryLabels } from '$lib/i18n/catalogCategories';
 import type { FurnitureDef } from './furnitureCatalog';
 import { commercialCatalog } from './furnitureCatalogCommercial';
 import { scientificCatalog } from './furnitureCatalogScientific';
+import { industrialCatalog } from './furnitureCatalogIndustrial';
 import type { ObjectHeading } from './objectTaxonomy';
 
 /**
@@ -20,6 +21,7 @@ function kindsOf(prefix: string, catalog: readonly FurnitureDef[]): ObjectHeadin
 
 export const commercialKinds: readonly ObjectHeading[] = kindsOf('commercial', commercialCatalog);
 export const scientificKinds: readonly ObjectHeading[] = kindsOf('scientific', scientificCatalog);
+export const industrialKinds: readonly ObjectHeading[] = kindsOf('industrial', industrialCatalog);
 
 export const commercialRooms: readonly ObjectHeading[] = [
   { id: 'retail-store', label: 'objectBrowse.room.retailStore', furniture: ['checkout_lane', 'self_checkout', 'gondola_shelving', 'glass_display_case', 'garment_rack',
@@ -44,4 +46,22 @@ export const scientificRooms: readonly ObjectHeading[] = [
     'precision_balance', 'microscope', 'lab_bench'] },
   { id: 'observatory', label: 'objectBrowse.room.observatory', furniture: ['reflecting_telescope', 'refracting_telescope', 'radio_telescope_dish', 'telescope_pier',
     'all_sky_camera', 'control_console', 'instrument_rack'] },
+];
+
+export const industrialRooms: readonly ObjectHeading[] = [
+  {
+    id: 'industrial-logistics',
+    label: 'objectBrowse.room.industrialLogistics',
+    furniture: ['industrial_pallet_rack', 'automated_storage_asrs', 'light_picking_rack', 'cantilever_rack', 'heavy_shelving', 'storage_silo', 'industrial_bin', 'forklift', 'reach_truck', 'electric_pallet_jack', 'pallet_wrapper', 'pedestrian_walkway', 'pedestrian_crosswalk', 'forklift_lane', 'hazard_floor_zone', 'safety_barrier', 'safety_railing_corner', 'safety_bollard'],
+  },
+  {
+    id: 'industrial-production',
+    label: 'objectBrowse.room.industrialProduction',
+    furniture: ['overhead_crane', 'jib_crane', 'industrial_workbench', 'scissor_lift', 'welding_booth', 'industrial_compressor', 'electrical_cabinet', 'fire_hose_cabinet', 'waste_compactor', 'pedestrian_walkway', 'hazard_floor_zone', 'safety_barrier', 'safety_railing_corner', 'safety_bollard'],
+  },
+  {
+    id: 'industrial-loading',
+    label: 'objectBrowse.room.industrialLoading',
+    furniture: ['loading_dock', 'dock_shelter', 'delivery_truck', 'forklift', 'electric_pallet_jack', 'pallet_wrapper', 'industrial_bin', 'fire_hose_cabinet', 'pedestrian_crosswalk', 'forklift_lane', 'safety_barrier', 'safety_bollard'],
+  },
 ];

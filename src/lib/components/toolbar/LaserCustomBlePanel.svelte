@@ -24,42 +24,42 @@
   <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2.5 text-xs">
     <p class="font-semibold text-slate-800">{$t('laser.customTitle')}</p>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-      <label class="block sm:col-span-2">
-        <span class="text-[11px] text-gray-600">{$t('laser.customServiceUuid')}</span>
+      <label class="block min-w-0 sm:col-span-2">
+        <span class="block text-[11px] text-gray-600">{$t('laser.customServiceUuid')}</span>
         <input
           type="text"
           value={$laserState.customProfile.serviceUuid}
           oninput={(e) => updateCustomBleProfile({ serviceUuid: e.currentTarget.value })}
           placeholder="ffe0 / 6e400001-b5a3-f393-e0a9-e50e24dcca9e"
-          class="mt-0.5 w-full px-2 py-1 border border-gray-300 rounded bg-white font-mono text-[11px]"
+          class="mt-0.5 w-full min-w-0 px-2 py-1 border border-gray-300 rounded bg-white font-mono text-[11px]"
         />
       </label>
-      <label class="block">
-        <span class="text-[11px] text-gray-600">{$t('laser.customNotifyUuid')}</span>
+      <label class="block min-w-0">
+        <span class="block text-[11px] text-gray-600">{$t('laser.customNotifyUuid')}</span>
         <input
           type="text"
           value={$laserState.customProfile.notifyCharacteristicUuid}
           oninput={(e) => updateCustomBleProfile({ notifyCharacteristicUuid: e.currentTarget.value })}
           placeholder="ffe1"
-          class="mt-0.5 w-full px-2 py-1 border border-gray-300 rounded bg-white font-mono text-[11px]"
+          class="mt-0.5 w-full min-w-0 px-2 py-1 border border-gray-300 rounded bg-white font-mono text-[11px]"
         />
       </label>
-      <label class="block">
-        <span class="text-[11px] text-gray-600">{$t('laser.customWriteUuid')}</span>
+      <label class="block min-w-0">
+        <span class="block text-[11px] text-gray-600">{$t('laser.customWriteUuid')}</span>
         <input
           type="text"
           value={$laserState.customProfile.writeCharacteristicUuid}
           oninput={(e) => updateCustomBleProfile({ writeCharacteristicUuid: e.currentTarget.value })}
           placeholder="ffe2"
-          class="mt-0.5 w-full px-2 py-1 border border-gray-300 rounded bg-white font-mono text-[11px]"
+          class="mt-0.5 w-full min-w-0 px-2 py-1 border border-gray-300 rounded bg-white font-mono text-[11px]"
         />
       </label>
-      <label class="block">
-        <span class="text-[11px] text-gray-600">{$t('laser.customFormat')}</span>
+      <label class="block min-w-0">
+        <span class="block text-[11px] text-gray-600">{$t('laser.customFormat')}</span>
         <select
           value={$laserState.customProfile.payloadFormat}
           onchange={(e) => updateCustomBleProfile({ payloadFormat: e.currentTarget.value as BlePayloadFormat })}
-          class="mt-0.5 w-full px-2 py-1 border border-gray-300 rounded bg-white text-[11px]"
+          class="mt-0.5 w-full min-w-0 px-2 py-1 border border-gray-300 rounded bg-white text-[11px]"
         >
           {#each FORMATS as fmt}
             <option value={fmt.id}>{fmt.label}</option>
@@ -67,24 +67,24 @@
         </select>
       </label>
       {#if showOffset}
-        <label class="block">
-          <span class="text-[11px] text-gray-600">{$t('laser.customOffset')}</span>
+        <label class="block min-w-0">
+          <span class="block text-[11px] text-gray-600">{$t('laser.customOffset')}</span>
           <input
             type="number"
             min="0"
             max="64"
             value={$laserState.customProfile.byteOffset}
             oninput={(e) => updateCustomBleProfile({ byteOffset: Math.max(0, Number(e.currentTarget.value) || 0) })}
-            class="mt-0.5 w-full px-2 py-1 border border-gray-300 rounded bg-white text-[11px]"
+            class="mt-0.5 w-full min-w-0 px-2 py-1 border border-gray-300 rounded bg-white text-[11px]"
           />
         </label>
       {:else}
-        <label class="block">
-          <span class="text-[11px] text-gray-600">{$t('laser.hidUnit')}</span>
+        <label class="block min-w-0">
+          <span class="block text-[11px] text-gray-600">{$t('laser.hidUnit')}</span>
           <select
             value={$laserState.customProfile.defaultUnit}
             onchange={(e) => updateCustomBleProfile({ defaultUnit: e.currentTarget.value as HidInputUnit })}
-            class="mt-0.5 w-full px-2 py-1 border border-gray-300 rounded bg-white text-[11px]"
+            class="mt-0.5 w-full min-w-0 px-2 py-1 border border-gray-300 rounded bg-white text-[11px]"
           >
             {#each UNITS as unit}
               <option value={unit}>{unit}</option>
@@ -92,17 +92,17 @@
           </select>
         </label>
       {/if}
-      <label class="block sm:col-span-2">
-        <span class="text-[11px] text-gray-600">{$t('laser.customInitHex')}</span>
+      <label class="block min-w-0 sm:col-span-2">
+        <span class="block text-[11px] text-gray-600">{$t('laser.customInitHex')}</span>
         <input
           type="text"
           value={$laserState.customProfile.initCommandHex}
           oninput={(e) => updateCustomBleProfile({ initCommandHex: e.currentTarget.value })}
           placeholder="C0 55 02 01 00 1A"
-          class="mt-0.5 w-full px-2 py-1 border border-gray-300 rounded bg-white font-mono text-[11px]"
+          class="mt-0.5 w-full min-w-0 px-2 py-1 border border-gray-300 rounded bg-white font-mono text-[11px]"
         />
       </label>
-      <label class="block sm:col-span-2">
+      <label class="block min-w-0 sm:col-span-2">
         <span class="flex items-center justify-between text-[11px] text-gray-600">
           <span>{$t('laser.customTrigger')}</span>
           <span class="inline-flex items-center gap-1">
@@ -120,7 +120,7 @@
           value={$laserState.customProfile.triggerCommand}
           oninput={(e) => updateCustomBleProfile({ triggerCommand: e.currentTarget.value })}
           placeholder={$laserState.customProfile.triggerAsHex ? 'C0 40 00 EE' : 'M\\r\\n'}
-          class="mt-0.5 w-full px-2 py-1 border border-gray-300 rounded bg-white font-mono text-[11px]"
+          class="mt-0.5 w-full min-w-0 px-2 py-1 border border-gray-300 rounded bg-white font-mono text-[11px]"
         />
       </label>
     </div>

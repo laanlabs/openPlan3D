@@ -215,6 +215,8 @@
     'Structures': '#6b7280',
     'Electrical': '#2563eb',
     'Plumbing': '#0ea5e9',
+    'HVAC': '#ea580c',
+    'Telecom & Security': '#7c3aed',
   };
 
   const sectionTitle = 'text-xs font-semibold text-gray-400 uppercase';

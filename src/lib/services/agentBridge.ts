@@ -16,6 +16,8 @@ import { localStore } from '$lib/services/datastore';
 import { openProject } from '$lib/services/projectOpening';
 import { applyAgentOps, findElement, leanProject, listElements, summarizeProject } from '$lib/utils/agentOps';
 import { addOpeningOp, computeAreasAndQuantities, createRoomOp, placeFurnitureOp, resizeWallOp, searchCatalogOp } from '$lib/utils/agentHighLevelOps';
+import { autoFurnishRoomOp } from '$lib/utils/autoFurnish';
+import { searchBrandCatalog } from '$lib/utils/brandCatalog';
 import { auditProjectPlan } from '$lib/utils/planAudit';
 import { resolveSelectedLineTarget } from '$lib/utils/laserApply';
 import { laserState, selectedAuxiliaryLine } from '$lib/stores/laserMeter';
@@ -171,6 +173,8 @@ export async function answerAgentRequest(req: Pick<AgentRequest, 'kind' | 'args'
     }
     case 'searchCatalog':
       return searchCatalogOp(req.args as Parameters<typeof searchCatalogOp>[0]);
+    case 'searchBrandCatalog':
+      return searchBrandCatalog(req.args as Parameters<typeof searchBrandCatalog>[0]);
     case 'placeFurniture': {
       const description = typeof req.args.description === 'string' ? req.args.description.slice(0, 80) : 'MCP placed furniture';
       return afterUndoGroup(() => {
@@ -178,6 +182,19 @@ export async function answerAgentRequest(req: Pick<AgentRequest, 'kind' | 'args'
         const applied = applyExternalProject(result.project, description);
         const { project: _ignored, ...rest } = result;
         return { applied, ...rest };
+      }, GESTURE_WAIT_MS);
+    }
+    case 'autoFurnish': {
+      if (req.args.previewOnly === true) {
+        return autoFurnishRoomOp(project, req.args as Parameters<typeof autoFurnishRoomOp>[1]);
+      }
+      const description = typeof req.args.description === 'string' ? req.args.description.slice(0, 80) : 'Auto-furnished room';
+      return afterUndoGroup(() => {
+        const result = autoFurnishRoomOp(stillOpen(project.id), req.args as Parameters<typeof autoFurnishRoomOp>[1]);
+        if (!result.applied) return result;
+        const applied = applyExternalProject(result.project, description);
+        const { project: _ignored, ...rest } = result;
+        return { ...rest, applied };
       }, GESTURE_WAIT_MS);
     }
     case 'auditPlan':
@@ -292,7 +309,9 @@ const KIND_TO_TOOL: Record<string, string> = {
   addOpening: 'add_opening',
   quantities: 'get_areas_and_quantities',
   searchCatalog: 'search_catalog',
+  searchBrandCatalog: 'search_brand_catalog',
   placeFurniture: 'place_furniture',
+  autoFurnish: 'auto_furnish_room',
   auditPlan: 'audit_plan',
   captureView: 'capture_view',
   getLaserState: 'get_laser_state',

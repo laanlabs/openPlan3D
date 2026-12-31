@@ -122,6 +122,7 @@ export function readProject(value: unknown): Project {
       if (wall.curvePoint !== undefined) point(wall.curvePoint, `${path}.curvePoint`);
       strings(wall, ['color', 'texture', 'interiorColor', 'interiorTexture', 'exteriorColor', 'exteriorTexture'], path);
       booleans(wall, ['locked'], path);
+      if (wall.phase !== undefined) choice(wall.phase, ['existing', 'demolish', 'new'], `${path}.phase`);
     }, false);
     const walls = new Set<string>(floor.walls.map((wall: any) => wall.id));
     for (const kind of ['doors', 'windows']) elements(kind, (opening, path) => {
@@ -130,6 +131,7 @@ export function readProject(value: unknown): Project {
       number(opening.position, `${path}.position`, 0, 1); positive(opening.width, `${path}.width`);
       defaults(opening, kind === 'doors' ? { height: 210, type: 'single', swingDirection: 'left', flipSide: false } : { height: 120, type: 'standard', sillHeight: 90 });
       positive(opening.height, `${path}.height`);
+      if (opening.phase !== undefined) choice(opening.phase, ['existing', 'demolish', 'new'], `${path}.phase`);
       if (kind === 'doors') {
         choice(opening.type, ['single', 'double', 'sliding', 'french', 'pocket', 'bifold', 'opening', 'garage'], `${path}.type`);
         choice(opening.swingDirection, ['left', 'right'], `${path}.swingDirection`);

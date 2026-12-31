@@ -20,8 +20,6 @@ export interface McpBridgeState {
 
 const MAX_RECENT = 20;
 
-export const mcpDialogOpen = writable<boolean>(false);
-
 export const mcpBridgeState = writable<McpBridgeState>({
   enabled: false,
   connected: false,

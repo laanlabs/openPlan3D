@@ -9,6 +9,7 @@ async function openObjects(page: Page, locale: 'en' | 'pt' = 'en') {
   await page.addInitScript(locale => {
     localStorage.setItem('hasSeenWelcome', 'true');
     localStorage.setItem('o3d_locale', locale);
+    localStorage.setItem('o3d_tips_seen', JSON.stringify(['first-wall', 'first-furniture', 'first-3d', 'first-export', 'first-door']));
   }, locale);
   await page.goto('/editor');
   await page.getByRole('button', { name: locale === 'pt' ? 'Objetos' : 'Objects', exact: true }).click();
@@ -313,4 +314,31 @@ test('the panel fits a 360 px phone and gets out of the way once something is ar
   const floor = (await exported(page)).floors[0];
   expect(floor.furniture).toMatchObject([{ catalogId: 'sofa' }]);
   expect(floor.entourage).toMatchObject([{ defId: 'person' }]);
+});
+
+test('wall radiators are offered as home objects and can be placed on the plan', async ({ page }) => {
+  await openObjects(page);
+  const search = page.getByRole('textbox', { name: 'Search furniture...', exact: true });
+  await search.fill('radiator');
+  await expect(card(page, 'Wall Radiator', '90×12')).toHaveCount(1);
+  await expect(card(page, 'Towel Radiator', '50×10')).toHaveCount(1);
+
+  await card(page, 'Wall Radiator', '90×12').click();
+  const canvas = page.getByLabel('Floor plan editor canvas', { exact: true });
+  await expect(canvas).toHaveCSS('cursor', 'copy');
+  await canvas.click({ position: { x: 320, y: 260 } });
+  await canvas.press('Escape');
+  const radiator = (await exported(page)).floors[0].furniture[0];
+  expect(radiator).toMatchObject({ catalogId: 'radiator_wall' });
+  // Its size remains the catalog default (90 × 12 × 60 cm) and its bottom above the floor is the
+  // wall default (furnitureElevation.ts); neither is stored on the item.
+  expect(radiator).not.toHaveProperty('width');
+  expect(radiator).not.toHaveProperty('elevation');
+  await page.screenshot({ path: 'test-results/wall-radiator-2d.png' });
+
+  // The same object builds in the 3D viewer, where its default wall elevation lifts it off the floor.
+  await page.getByRole('button', { name: '3D', exact: true }).click();
+  await expect(page.getByRole('region', { name: '3D floor plan viewer', exact: true }).locator('canvas').first()).toBeVisible({ timeout: 60_000 });
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({ path: 'test-results/wall-radiator-3d.png' });
 });

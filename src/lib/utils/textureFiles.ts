@@ -6,6 +6,14 @@ export const wallTextureFiles: Readonly<Record<string, string>> = {
   'wood-panel': 'wood-panel.webp',
   'concrete-block': 'concrete.webp',
   'subway-tile': 'subway-tile.webp',
+  'white-brick': 'white-brick.webp',
+  'black-marble': 'black-marble.webp',
+  'wood-siding': 'wood-siding.webp',
+  'terracotta-tile': 'terracotta-tile.webp',
+  'blue-tile': 'blue-tile.webp',
+  'textured-plaster': 'textured-plaster.webp',
+  'smooth-concrete': 'smooth-concrete.webp',
+  'stone-cladding': 'stone-cladding.webp',
 };
 
 export const floorTextureFiles: Readonly<Record<string, string>> = {
@@ -23,4 +31,12 @@ export const floorTextureFiles: Readonly<Record<string, string>> = {
   'concrete': 'floor-concrete.webp',
   'slate': 'floor-slate.webp',
   'vinyl': 'floor-vinyl.webp',
+  'herringbone-oak': 'floor-herringbone-oak.webp',
+  'dark-herringbone': 'floor-herringbone-dark.webp',
+  'travertine': 'floor-travertine.webp',
+  'cork': 'floor-cork.webp',
+  'terrazzo': 'floor-terrazzo.webp',
+  'limestone': 'floor-limestone.webp',
+  'granite': 'floor-granite.webp',
+  'onyx': 'floor-onyx.webp',
 };

@@ -9,8 +9,10 @@
   import type { Project } from '$lib/models/types';
   import { themePreference, type ThemePreference } from '$lib/stores/theme';
   import { getGeminiKey, setGeminiKey } from '$lib/stores/aiKeys';
+  import { mcpBridgeState } from '$lib/stores/mcpBridge';
   import { embedUi } from '$lib/embed/session';
   import OpenAISettings from '$lib/components/ai/OpenAISettings.svelte';
+  import McpSettings from './McpSettings.svelte';
   import FloorHeights from './FloorHeights.svelte';
   import { viewOnly } from '$lib/stores/viewOnly';
 
@@ -34,7 +36,14 @@
     projectDescription = (e.target as HTMLTextAreaElement).value;
     updateProjectDescription(projectDescription);
   }
-  let activeTab = $state<'project' | 'dimensions' | 'appearance' | 'ai'>('project');
+  let activeTab = $state<'project' | 'dimensions' | 'appearance' | 'ai' | 'mcp'>('project');
+  let contentEl = $state<HTMLDivElement>();
+  // A tab starts at its top, even after scrolling another tab or reopening the dialog.
+  $effect(() => {
+    if (!open || !contentEl) return;
+    contentEl.scrollTop = 0;
+    contentEl.dataset.activeTab = activeTab;
+  });
   let geminiKey = $state('');
   let geminiKeyVisible = $state(false);
   let geminiKeySaved = $state(false);
@@ -111,7 +120,7 @@
 
 {#if open}
   <dialog use:modalDialog class="modal-overlay fixed inset-0 bg-black/50 z-50 flex items-center justify-center" onclick={(e) => { if (e.target === e.currentTarget) close(); }} oncancel={(e) => { e.preventDefault(); close(); }} aria-label={$t('settings.title')}>
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-[420px] max-w-[calc(100vw-1rem)] max-h-[80vh] flex flex-col">
+    <div data-settings-dialog class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-[900px] max-w-[calc(100vw-1rem)] max-h-[90vh] flex flex-col overflow-hidden">
       <!-- Header -->
       <div class="flex items-center justify-between px-5 pt-4 pb-2">
         <h2 class="text-lg font-bold text-gray-800 dark:text-gray-100">{$t('settings.title')}</h2>
@@ -149,10 +158,18 @@
           {$t('settings.tabAi')}
           {#if activeTab === 'ai'}<div class="absolute bottom-0 left-0 right-0 h-0.5 bg-slate-700 dark:bg-slate-300 rounded-t"></div>{/if}
         </button>{/if}
+        <button
+          class="px-4 py-2 text-sm font-medium transition-colors relative {activeTab === 'mcp' ? 'text-slate-800 dark:text-slate-200' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'}"
+          onclick={() => activeTab = 'mcp'}
+        >
+          {$t('mcpPanel.short')}
+          <span class="ml-1.5 inline-block w-1.5 h-1.5 rounded-full align-middle {$mcpBridgeState.connected ? 'bg-emerald-500' : $mcpBridgeState.enabled ? 'bg-amber-400' : 'bg-gray-300'}" aria-hidden="true"></span>
+          {#if activeTab === 'mcp'}<div class="absolute bottom-0 left-0 right-0 h-0.5 bg-slate-700 dark:bg-slate-300 rounded-t"></div>{/if}
+        </button>
       </div>
 
       <!-- Content -->
-      <div class="p-5 overflow-y-auto">
+      <div bind:this={contentEl} data-settings-content class="p-5 overflow-y-auto">
         {#if activeTab === 'project'}
           <!-- Look (stores/viewOnly.ts): the name, description, floor heights and north belong to the plan and are read-only. -->
           {#if $viewOnly}<p data-look-note class="mb-3 rounded bg-gray-100 px-2 py-1 text-xs text-gray-600">{$t('lookEdit.readOnly')}</p>{/if}
@@ -352,57 +369,62 @@
             </div>
           </div>
         {:else if activeTab === 'ai' && !$embedUi.active}
-          <div class="space-y-4">
-            <div>
-              <span class="text-sm font-medium text-gray-700 dark:text-gray-300 block mb-1">{$t('settings.geminiApiKey')}</span>
-              <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">{$t('settings.geminiApiKeyDesc')}</p>
-              <div class="flex gap-2">
-                <div class="relative flex-1">
-                  <input
-                    type={geminiKeyVisible ? 'text' : 'password'}
-                    value={geminiKey}
-                    oninput={(e) => { geminiKey = (e.target as HTMLInputElement).value; geminiKeyError = null; }}
-                    class="w-full px-3 py-2 pr-10 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-mono focus:ring-2 focus:ring-slate-500 focus:border-slate-500 outline-none bg-white dark:bg-gray-700 dark:text-gray-100"
-                    placeholder="AIza..."
-                  />
-                  <button
-                    class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-sm"
-                    onclick={() => geminiKeyVisible = !geminiKeyVisible}
-                    aria-label={geminiKeyVisible ? $t('settings.hideKey') : $t('settings.showKey')}
-                  >
-                    {geminiKeyVisible ? '🙈' : '👁️'}
-                  </button>
+          <div class="grid gap-6 md:grid-cols-2">
+            <div class="min-w-0 space-y-4">
+              <div>
+                <span class="text-sm font-medium text-gray-700 dark:text-gray-300 block mb-1">{$t('settings.geminiApiKey')}</span>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">{$t('settings.geminiApiKeyDesc')}</p>
+                <div class="flex gap-2">
+                  <div class="relative flex-1">
+                    <input
+                      type={geminiKeyVisible ? 'text' : 'password'}
+                      value={geminiKey}
+                      oninput={(e) => { geminiKey = (e.target as HTMLInputElement).value; geminiKeyError = null; }}
+                      class="w-full px-3 py-2 pr-10 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-mono focus:ring-2 focus:ring-slate-500 focus:border-slate-500 outline-none bg-white dark:bg-gray-700 dark:text-gray-100"
+                      placeholder="AIza..."
+                    />
+                    <button
+                      class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-sm"
+                      onclick={() => geminiKeyVisible = !geminiKeyVisible}
+                      aria-label={geminiKeyVisible ? $t('settings.hideKey') : $t('settings.showKey')}
+                    >
+                      {geminiKeyVisible ? '🙈' : '👁️'}
+                    </button>
+                  </div>
                 </div>
-              </div>
-              <div class="flex gap-2 mt-3">
-                <button
-                  class="px-4 py-2 text-sm font-medium bg-slate-700 text-white rounded-lg hover:bg-slate-600 transition-colors"
-                  onclick={saveGeminiKey}
-                >
-                  {geminiKeySaved ? $t('settings.saved') : $t('settings.saveKey')}
-                </button>
-                {#if geminiKey}
+                <div class="flex gap-2 mt-3">
                   <button
-                    class="px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 border border-red-300 dark:border-red-600 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-                    onclick={clearGeminiKey}
+                    class="px-4 py-2 text-sm font-medium bg-slate-700 text-white rounded-lg hover:bg-slate-600 transition-colors"
+                    onclick={saveGeminiKey}
                   >
-                    {$t('settings.remove')}
+                    {geminiKeySaved ? $t('settings.saved') : $t('settings.saveKey')}
                   </button>
-                {/if}
+                  {#if geminiKey}
+                    <button
+                      class="px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 border border-red-300 dark:border-red-600 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                      onclick={clearGeminiKey}
+                    >
+                      {$t('settings.remove')}
+                    </button>
+                  {/if}
+                </div>
+                {#if geminiKeyError}<p role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{$t(geminiKeyError)}</p>{/if}
               </div>
-              {#if geminiKeyError}<p role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{$t(geminiKeyError)}</p>{/if}
+              <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+                <span class="text-sm font-medium text-gray-700 dark:text-gray-300 block mb-2">{$t('settings.howToGetGeminiKey')}</span>
+                <ol class="text-xs text-gray-500 dark:text-gray-400 space-y-1 list-decimal list-inside">
+                  <li>{$t('settings.goTo')} <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-blue-500 hover:underline">{$t('settings.goToGoogleAiStudio')}</a></li>
+                  <li>{$t('settings.createApiKeyStep')}</li>
+                  <li>{$t('settings.copyPasteAbove')}</li>
+                </ol>
+              </div>
             </div>
-            <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
-              <span class="text-sm font-medium text-gray-700 dark:text-gray-300 block mb-2">{$t('settings.howToGetGeminiKey')}</span>
-              <ol class="text-xs text-gray-500 dark:text-gray-400 space-y-1 list-decimal list-inside">
-                <li>{$t('settings.goTo')} <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-blue-500 hover:underline">{$t('settings.goToGoogleAiStudio')}</a></li>
-                <li>{$t('settings.createApiKeyStep')}</li>
-                <li>{$t('settings.copyPasteAbove')}</li>
-              </ol>
+            <div class="min-w-0">
+              <OpenAISettings />
             </div>
-
-            <OpenAISettings />
           </div>
+        {:else if activeTab === 'mcp'}
+          <McpSettings />
         {/if}
       </div>
     </div>

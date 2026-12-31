@@ -4,6 +4,7 @@ import Drawing from 'dxf-writer';
 import { furnitureCatalog, getCatalogItem, isSetObject } from '$lib/utils/furnitureCatalog';
 import { commercialCatalog } from '$lib/utils/furnitureCatalogCommercial';
 import { scientificCatalog } from '$lib/utils/furnitureCatalogScientific';
+import { industrialCatalog } from '$lib/utils/furnitureCatalogIndustrial';
 import { drawFurnitureDxf } from '$lib/utils/furnitureDxf';
 import { furnitureSvg } from '$lib/utils/furnitureSvg';
 import { canRestOn } from '$lib/utils/furnitureStacking';
@@ -12,16 +13,17 @@ import { setIconDrawers } from '$lib/utils/setObjects/icons';
 import { hasSetModel } from '$lib/utils/setObjects/models';
 
 // Issue #195: the Commercial and Scientific sets. Every object is drawn by the app, on the plan and in 3D.
-const setObjects = [...commercialCatalog, ...scientificCatalog];
+const setObjects = [...commercialCatalog, ...scientificCatalog, ...industrialCatalog];
 
-describe('the Commercial and Scientific sets', () => {
-  it('add 33 objects each to the 198 of the General catalog', () => {
+describe('the Commercial, Scientific and Industrial sets', () => {
+  it('add 33 Commercial, 33 Scientific and 30 Industrial objects to the General catalog', () => {
     expect(commercialCatalog).toHaveLength(33);
     expect(scientificCatalog).toHaveLength(33);
-    expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(198);
-    expect(furnitureCatalog).toHaveLength(264);
-    expect(new Set(furnitureCatalog.map(item => item.id)).size).toBe(264);
-    expect(commercialCatalog.every(item => item.set === 'commercial') && scientificCatalog.every(item => item.set === 'scientific')).toBe(true);
+    expect(industrialCatalog).toHaveLength(30);
+    expect(furnitureCatalog.filter(item => !item.set)).toHaveLength(240);
+    expect(furnitureCatalog).toHaveLength(336);
+    expect(new Set(furnitureCatalog.map(item => item.id)).size).toBe(336);
+    expect(commercialCatalog.every(item => item.set === 'commercial') && scientificCatalog.every(item => item.set === 'scientific') && industrialCatalog.every(item => item.set === 'industrial')).toBe(true);
     expect(isSetObject('belt_conveyor')).toBe(true);
     expect(isSetObject('sofa')).toBe(false);
     expect(getCatalogItem('microscope')?.name).toBe('Microscope');

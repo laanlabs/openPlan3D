@@ -122,7 +122,7 @@ every visitor look like a loopback client, with or without LAN mode. Set adapter
 
 ## MCP endpoint
 
-Streamable HTTP, stateless: `POST http://localhost:5173/agent-bridge/mcp`. For Claude Code:
+Streamable HTTP, stateless: `POST http://localhost:5173/agent-bridge/mcp`. In the editor, **Settings → MCP** shows the live endpoint, copyable client configurations, the tool list and recent activity. For Claude Code:
 
 ```sh
 claude mcp add --transport http openplan3d-local http://localhost:5173/agent-bridge/mcp
@@ -148,7 +148,9 @@ Set `OPENPLAN3D_MCP_URL` if the editor runs on a different host or port.
 | `add_opening` | add a door or window to an existing wall by ratio (`position` 0..1) or `distanceFromStartCm` as one Undo step |
 | `get_areas_and_quantities` | compute room areas, wall lengths/surfaces (gross and net), and door/window schedules |
 | `search_catalog` | search the built-in furniture and architectural symbol catalog by query or category |
+| `search_brand_catalog` | search retail brand catalogs (IKEA, Leroy Merlin, JYSK, Maisons du Monde, Sklum) with SKUs, dimensions, prices, and store links |
 | `place_furniture` | place a catalog item at `(x, y)` or centered in a room (`roomId`) as one Undo step |
+| `auto_furnish_room` | propose 2–3 optimized furniture layouts for a room respecting doors, windows, and walkways; optionally apply one as one Undo step |
 | `audit_plan` | detect short walls, near-miss corner gaps, oversized/overlapping openings, rooms without doors, and overlapping furniture |
 | `capture_view` | capture the live 2D or 3D editor canvas as a PNG/JPEG MCP image for visual review (needs a tab) |
 | `get_laser_state` | read connected laser distance meter state, active target settings, last reading, and recent history (needs a tab) |

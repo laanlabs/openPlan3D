@@ -73,6 +73,18 @@ describe('messages looked up by their English text', () => {
     expect(aiRenderMessage('The model is overloaded.', 'es')).toBe('The model is overloaded.');
   });
 
+  it('covers the Gemini refusals with a short sentence in every language', () => {
+    const thrown = sentences('src/lib/utils/viewer3d/aiRender.ts');
+    for (const text of thrown) {
+      expect(Object.hasOwn(aiRenderMessages, text), text).toBe(true);
+      expect(aiRenderMessage(text, 'en')).toBe(text);
+      expect(aiRenderMessage(text, 'es'), text).not.toBe(text);
+    }
+    const generic = 'Gemini request failed (HTTP 400). Check the API key and model in Settings → AI.';
+    expect(aiRenderMessage(generic, 'en')).toBe(generic);
+    expect(aiRenderMessage(generic, 'es')).toBe('Gemini rechazó la solicitud (HTTP 400). Revisa la clave y el modelo en Configuración → IA.');
+  });
+
   it('translates a RoomPlan validation sentence and keeps the field path', () => {
     const reasons = [...source('src/lib/utils/roomplanValidation.ts').matchAll(/'((?:must|needs|has|is) [^'\n]+)'/g)].map(match => match[1]);
     expect(new Set(reasons).size).toBe(22);

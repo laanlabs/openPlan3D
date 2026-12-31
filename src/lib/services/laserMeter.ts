@@ -1,6 +1,9 @@
 import { get } from 'svelte/store';
 import {
   activeFloor,
+  addWall,
+  applyExternalProject,
+  currentProject,
   resizeWallLength,
   selectedElementId,
   updateAnnotation,
@@ -9,6 +12,13 @@ import {
   updateWall,
   updateWindow,
 } from '$lib/stores/project';
+import type { Point } from '$lib/models/types';
+import {
+  INITIAL_WALK_DRAW,
+  nextWalkSegment,
+  normalizeHeading,
+  planChainClosureAdjustment,
+} from '$lib/utils/laserWalkDraw';
 import { formatLengthPrecise, projectSettings } from '$lib/stores/settings';
 import { viewOnly } from '$lib/stores/viewOnly';
 import { announce } from '$lib/stores/announce';
@@ -229,6 +239,39 @@ export function handleIncomingReading(
     timestamp: Date.now(),
   };
   let feedback: { kind: 'success' | 'info' | 'error'; message: string } | null = null;
+  if (state.walkDraw.active && state.walkDraw.cursor && !get(viewOnly)) {
+    const seg = nextWalkSegment(
+      state.walkDraw.cursor,
+      lengthCm,
+      state.walkDraw.headingDeg,
+      state.walkDraw.origin,
+      state.walkDraw.wallIds.length,
+    );
+    const newId = addWall(seg.start, seg.end);
+    selectedElementId.set(newId);
+    const wallIds = [...state.walkDraw.wallIds, newId];
+    const units = get(projectSettings).units;
+    reading.appliedTo = { kind: 'wall', id: newId, previousLengthCm: 0, field: 'walkDraw' };
+    feedback = {
+      kind: 'success',
+      message: seg.closed
+        ? `Room closed (${wallIds.length} walls)`
+        : `${formatLengthPrecise(lengthCm, units)} → new wall #${wallIds.length}`,
+    };
+    laserState.update((current) => ({
+      ...current,
+      status: current.mode === 'disconnected' ? 'idle' : 'connected',
+      feedback,
+      walkDraw: {
+        ...current.walkDraw,
+        active: !seg.closed,
+        cursor: seg.end,
+        wallIds,
+      },
+    }));
+    recordLaserReading(reading);
+    return reading;
+  }
   if (state.autoApply) {
     const result = applyLaserMeasurementToSelection(lengthCm);
     if (result.ok) {
@@ -460,4 +503,79 @@ export async function disconnectLaser(): Promise<void> {
     laserOn: false,
     feedback: null,
   }));
+}
+
+/** Start Walk-and-Draw laser mode: each incoming reading adds a wall along the current heading. */
+export function startWalkAndDraw(startPoint?: Point): void {
+  const floor = get(activeFloor);
+  let origin: Point = startPoint ? { ...startPoint } : { x: 0, y: 0 };
+  if (!startPoint && floor && floor.walls.length > 0) {
+    const maxX = Math.max(...floor.walls.map((w) => Math.max(w.start.x, w.end.x)));
+    const minY = Math.min(...floor.walls.map((w) => Math.min(w.start.y, w.end.y)));
+    origin = { x: Math.round(maxX + 200), y: Math.round(minY) };
+  }
+  laserState.update((state) => ({
+    ...state,
+    hudOpen: true,
+    walkDraw: { active: true, origin, cursor: { ...origin }, headingDeg: 0, wallIds: [] },
+    feedback: { kind: 'info', message: 'Walk & Draw active. Set heading and trigger laser.' },
+  }));
+}
+
+export function stopWalkAndDraw(): void {
+  laserState.update((state) => ({
+    ...state,
+    walkDraw: { ...state.walkDraw, active: false },
+  }));
+}
+
+export function resetWalkAndDraw(): void {
+  laserState.update((state) => ({
+    ...state,
+    walkDraw: { ...INITIAL_WALK_DRAW },
+  }));
+}
+
+export function setWalkHeading(deg: number): void {
+  laserState.update((state) => ({
+    ...state,
+    walkDraw: { ...state.walkDraw, headingDeg: normalizeHeading(deg) },
+  }));
+}
+
+export function turnWalkHeading(deltaDeg: number): void {
+  laserState.update((state) => ({
+    ...state,
+    walkDraw: { ...state.walkDraw, headingDeg: normalizeHeading(state.walkDraw.headingDeg + deltaDeg) },
+  }));
+}
+
+/** Close the surveyed Walk-and-Draw wall chain using Bowditch proportional adjustment in ONE Undo step. */
+export function closeWalkChain(mode: 'distribute' | 'snap-last' = 'distribute'): { ok: true } | { ok: false; error: string } {
+  if (get(viewOnly)) return { ok: false, error: 'The editor is in Look (view only); nothing was changed.' };
+  const project = get(currentProject);
+  const state = get(laserState);
+  if (!project) return { ok: false, error: 'No project open.' };
+  const floor = project.floors.find((f) => f.id === project.activeFloorId);
+  if (!floor) return { ok: false, error: 'No active floor.' };
+  try {
+    const changes = planChainClosureAdjustment(floor.walls, state.walkDraw.wallIds, mode);
+    const next = JSON.parse(JSON.stringify(project)) as typeof project;
+    const nextFloor = next.floors.find((f) => f.id === project.activeFloorId)!;
+    for (const wall of nextFloor.walls) {
+      const upd = changes.get(wall.id);
+      if (upd) Object.assign(wall, upd);
+    }
+    applyExternalProject(next, 'Closed surveyed room');
+    laserState.update((curr) => ({
+      ...curr,
+      walkDraw: { ...curr.walkDraw, active: false },
+      feedback: { kind: 'success', message: 'Surveyed room closed cleanly.' },
+    }));
+    return { ok: true };
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : 'Could not close surveyed room.';
+    setLaserFeedback({ kind: 'error', message: msg });
+    return { ok: false, error: msg };
+  }
 }

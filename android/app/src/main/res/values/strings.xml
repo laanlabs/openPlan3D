@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OpenPlan3D Scan</string>
+    <string name="scan_hint">Aim at the floor and tap “Add corner” at each corner, then “Close room”.</string>
+    <string name="surface_ready">Floor detected — tap Add corner</string>
+    <string name="surface_searching">Searching for the floor… point the camera down</string>
+    <string name="add_corner">Add corner</string>
+    <string name="close_room">Close room</string>
+    <string name="reset">Reset</string>
+    <string name="corners_count">%1$d corners</string>
+    <string name="need_three">Add at least 3 corners.</string>
+    <string name="self_intersect">The outline crosses itself. Check the corner order.</string>
+    <string name="capture_missed">No floor there. Aim again and retry.</string>
+    <string name="review_title">Review room</string>
+    <string name="room_name">Room name</string>
+    <string name="room_name_default">Room</string>
+    <string name="ceiling_height">Ceiling height (m)</string>
+    <string name="wall_thickness">Wall thickness (m)</string>
+    <string name="send_web">Send to web editor</string>
+    <string name="save_json">Save JSON</string>
+    <string name="share_json">Share JSON</string>
+    <string name="back">Back</string>
+    <string name="sending">Sending to the web editor…</string>
+    <string name="sent">Code %1$s. Opening the editor…</string>
+    <string name="send_failed">Could not send: %1$s\nYou can save the JSON and import it manually.</string>
+    <string name="saved">JSON saved.</string>
+    <string name="save_failed">Could not save the JSON: %1$s</string>
+    <string name="invalid_values">Ceiling height must be 2–5 m and wall thickness 0.05–0.5 m.</string>
+    <string name="ar_unavailable">ARCore is not available on this device.</string>
+    <string name="camera_permission">Camera permission is needed to scan.</string>
+    <string name="open_browser_failed">The browser could not be opened. Code: %1$s</string>
+    <string name="plan_notes">Created with OpenPlan3D for Android (ARCore).</string>
+    <string name="floor_name">Ground Floor</string>
+    <string name="save_picker_title">Save OpenPlan3D JSON</string>
+    <string name="handoff_base_url">https://app.openplan3d.com</string>
+</resources>

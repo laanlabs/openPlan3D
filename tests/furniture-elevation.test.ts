@@ -48,6 +48,9 @@ it('keeps wall and ceiling decor at the heights their models already used', () =
   // Ceiling items keep their top at the ceiling as their physical height changes.
   expect(defaultFurnitureElevation(item({ catalogId: 'ceiling_light', height: 20, scale: { x: 1, y: 1, z: 2 } }))).toBe(220);
   expect(defaultFurnitureElevation(item({ catalogId: 'pendant_light' }))).toBe(170);
+  // Wall radiators hang above the floor: the panel one low on the wall, the towel rail higher.
+  expect(defaultFurnitureElevation(item({ catalogId: 'radiator_wall' }))).toBe(12);
+  expect(defaultFurnitureElevation(item({ catalogId: 'towel_radiator' }))).toBe(20);
   // The TV's bundled model stands on the floor, as it always rendered once loaded.
   for (const catalogId of ['television', 'sofa', 'potted_plant', 'imported_object']) expect(defaultFurnitureElevation(item({ catalogId }))).toBe(0);
   // A project model is fitted to the floor whatever its fallback catalog id.
@@ -73,11 +76,13 @@ it('builds every lifted procedural model from the floor and renders saved items 
   // Unchanged rendering for items saved before the field existed (bottom 120 + 1.5 floor offset).
   const art = createPlacedFurnitureModel(item({ catalogId: 'wall_art' }))!;
   expect(bounds(art).min.y).toBeCloseTo(121.5); expect(bounds(art).max.y).toBeCloseTo(181.5);
+  const radiator = createPlacedFurnitureModel(item({ catalogId: 'radiator_wall' }))!;
+  expect(bounds(radiator).min.y).toBeCloseTo(13.5); expect(bounds(radiator).max.y).toBeCloseTo(73.5);
   const light = createPlacedFurnitureModel(item({ catalogId: 'ceiling_light' }))!;
   expect(bounds(light).max.y).toBeCloseTo(261.5);
   const moved = createPlacedFurnitureModel(item({ catalogId: 'wall_art', elevation: 150 }))!;
   expect(bounds(moved).min.y).toBeCloseTo(151.5);
-  [art, light, moved].forEach(disposeModel);
+  [art, radiator, light, moved].forEach(disposeModel);
 });
 
 it('lifts procedural, scaled and loaded catalog models alike', async () => {

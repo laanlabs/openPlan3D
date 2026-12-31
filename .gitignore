@@ -7,6 +7,10 @@ node_modules
 .wrangler
 /.svelte-kit
 /build
+/dist
+/installer/**/bin/
+/installer/**/obj/
+/installer/**/payload/
 /playwright-report
 /test-results
 /benchmark-results
