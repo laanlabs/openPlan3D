@@ -1,8 +1,8 @@
-import { mkdir, writeFile, rename, readFile, readdir, stat } from 'node:fs/promises';
+import { mkdir, writeFile, rename, readFile, readdir, stat, rm } from 'node:fs/promises';
 import { watch } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { applyAgentOps, leanProject, listElements, summarizeProject } from '$lib/utils/agentOps';
+import { applyAgentOps, leanProject, listElementsPage, restoreOmitted, summarizeProject } from '$lib/utils/agentOps';
 import { readProject } from '$lib/utils/projectValidation';
 
 /**
@@ -19,11 +19,25 @@ import { readProject } from '$lib/utils/projectValidation';
 export type BridgeKind = 'status' | 'summary' | 'get' | 'list' | 'apply' | 'replace' | 'library' | 'delete';
 interface Tab { id: string; send: (event: string, data: unknown) => void; projectId: string | null; seen: number }
 interface Pending { tabId: string; resolve: (value: unknown) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }
-interface Hub { tabs: Map<string, Tab>; pending: Map<string, Pending>; seq: number; written: Map<string, string>; watching?: string }
+interface Hub { tabs: Map<string, Tab>; pending: Map<string, Pending>; seq: number; written: Map<string, string>; watching?: string; queues: Map<string, Promise<void>> }
 
 // one hub per server process; globalThis keeps it across dev-server module reloads
-const hub: Hub = ((globalThis as any).__openplanAgentBridge ??= { tabs: new Map(), pending: new Map(), seq: 0, written: new Map() });
+const hub: Hub = ((globalThis as any).__openplanAgentBridge ??= { tabs: new Map(), pending: new Map(), seq: 0, written: new Map(), queues: new Map() });
 hub.written ??= new Map();
+hub.queues ??= new Map();
+
+/**
+ * One at a time per project: everything that reads a mirror file in order to write it (an agent's edit, a tab's
+ * save, a tab's sync) waits for the one before it. Without this, edits sent together each started from the same
+ * file and all but one were lost.
+ */
+function inTurn<T>(projectId: string, task: () => Promise<T>): Promise<T> {
+  const result = (hub.queues.get(projectId) ?? Promise.resolve()).then(task);
+  const done = result.then(() => {}, () => {});
+  hub.queues.set(projectId, done);
+  void done.then(() => { if (hub.queues.get(projectId) === done) hub.queues.delete(projectId); });
+  return result;
+}
 
 /** Project ids whose last mirror write is remembered (to tell our own write from an edit on disk). */
 export const WRITTEN_MAX = 512;
@@ -84,10 +98,17 @@ function watchMirror() {
   } catch (error) { console.warn('[agent bridge] cannot watch the mirror folder:', error); hub.watching = undefined; }
 }
 
-export function connectTab(id: string, send: Tab['send']): () => void {
+/**
+ * A tab's event stream connected. `projectId` is the one in the stream's address, which a browser repeats unchanged
+ * on every reconnect: it is only used for a tab the hub does not know (first connection, or after a server restart).
+ * A tab it knows keeps the project it last reported. The returned function ends this connection only: when the tab
+ * has reconnected meanwhile, the old stream closing must not remove the new one.
+ */
+export function connectTab(id: string, send: Tab['send'], projectId?: string | null): () => void {
   watchMirror();
-  hub.tabs.set(id, { id, send, projectId: null, seen: Date.now() });
-  return () => { hub.tabs.delete(id); };
+  const tab: Tab = { id, send, projectId: hub.tabs.get(id)?.projectId ?? (projectId || null), seen: Date.now() };
+  hub.tabs.set(id, tab);
+  return () => { if (hub.tabs.get(id) === tab) hub.tabs.delete(id); };
 }
 
 export function tabHello(id: string, projectId: string | null) {
@@ -110,13 +131,28 @@ const mirrorFile = (dir: string, id: string) => path.join(dir, `${id}.json`);
 async function readMirror(dir: string, id: string): Promise<any | null> {
   try { return JSON.parse(await readFile(mirrorFile(dir, id), 'utf8')); } catch { return null; }
 }
+/** Write a mirror file whole or not at all. Each write has its own temporary file, so two writers never share one. */
+async function writeFileAtomically(file: string, text: string) {
+  const tmp = `${file}.${process.pid}-${++hub.seq}.tmp`;
+  try {
+    await writeFile(tmp, text);
+    await rename(tmp, file);
+  } catch (error) {
+    await rm(tmp, { force: true }).catch(() => {});
+    throw error;
+  }
+}
+/** Write an agent's edit to the mirror and hand it to any tab that has this project open by now. */
 async function writeMirror(dir: string, project: any) {
   await mkdir(dir, { recursive: true });
-  const file = mirrorFile(dir, project.id), tmp = `${file}.tmp`, text = JSON.stringify(project, null, 1);
+  const text = JSON.stringify(project, null, 1);
   rememberWrite(project.id, text);
-  await writeFile(tmp, text);
-  await rename(tmp, file);
+  await writeFileAtomically(mirrorFile(dir, project.id), text);
+  // The edit came here because no tab had the project when it arrived. A tab that reported it since (a reconnect
+  // does, a moment after connecting) would otherwise never see the edit and overwrite it with its next save.
+  for (const tab of hub.tabs.values()) if (tab.projectId === project.id) tab.send('external', { project: JSON.parse(text) });
 }
+const validOrNull = (raw: unknown) => { try { return readProject(raw); } catch { return null; } };
 /** Mirrored projects, newest first. */
 export async function mirroredProjects(dir = mirrorDir()): Promise<{ id: string; name: string; updatedAt: string }[]> {
   if (!dir) return [];
@@ -133,30 +169,37 @@ export async function mirroredProjects(dir = mirrorDir()): Promise<{ id: string;
 async function viaMirror(kind: BridgeKind, args: Record<string, any>, dir: string) {
   if (kind === 'library' || kind === 'delete') throw new BridgeError('The project library lives in the browser: open the editor tab for this.');
   if (kind === 'replace') {
-    const next = readProject(args.project);
-    if (!SAFE_ID.test(next.id)) throw new BridgeError('Project id is not usable as a file name.');
-    const existing = await readMirror(dir, next.id);
-    if (!existing && !args.open) throw new BridgeError(`No mirrored project "${next.id}"; pass open=true to create it.`);
-    next.updatedAt = new Date();
-    await writeMirror(dir, next);
-    return { applied: true, projectId: next.id, via: 'mirror' };
+    const replaceId = typeof args.project?.id === 'string' ? args.project.id : readProject(args.project).id;
+    if (!SAFE_ID.test(replaceId)) throw new BridgeError('Project id is not usable as a file name.');
+    return inTurn(replaceId, async () => {
+      const existing = await readMirror(dir, replaceId);
+      const next = readProject(restoreOmitted(args.project, existing ? validOrNull(existing) : null));
+      if (!existing && !args.open) throw new BridgeError(`No mirrored project "${next.id}"; pass open=true to create it.`);
+      next.updatedAt = new Date();
+      await writeMirror(dir, next);
+      return { applied: true, projectId: next.id, via: 'mirror' };
+    });
   }
   const id = typeof args.projectId === 'string' ? args.projectId : (await mirroredProjects(dir))[0]?.id;
   if (!id || !SAFE_ID.test(id)) throw new BridgeError('No editor tab is connected and no mirrored project was found.');
-  const raw = await readMirror(dir, id);
-  if (!raw) throw new BridgeError(`No editor tab is connected and "${id}" is not in the mirror folder.`);
-  const project = readProject(raw);
+  const read = async () => {
+    const raw = await readMirror(dir, id);
+    if (!raw) throw new BridgeError(`No editor tab is connected and "${id}" is not in the mirror folder.`);
+    return readProject(raw);
+  };
+  // An edit reads the file, changes it and writes it back as one step; see inTurn.
+  if (kind === 'apply') return inTurn(id, async () => {
+    const { project: next, changed } = applyAgentOps(await read(), args.ops);
+    next.updatedAt = new Date();
+    await writeMirror(dir, next);
+    return { applied: true, changed, via: 'mirror' };
+  });
+  const project = await read();
   switch (kind) {
     case 'status': return { projectId: project.id, name: project.name, via: 'mirror' };
     case 'summary': return { ...summarizeProject(project), via: 'mirror' };
     case 'get': return leanProject(project);
-    case 'list': return listElements(project, args);
-    case 'apply': {
-      const { project: next, changed } = applyAgentOps(project, args.ops);
-      next.updatedAt = new Date();
-      await writeMirror(dir, next);
-      return { applied: true, changed, via: 'mirror' };
-    }
+    case 'list': return listElementsPage(project, args);
   }
 }
 
@@ -168,7 +211,7 @@ export async function syncTab(tabId: string, projectId: string, updatedAt: strin
   tabHello(tabId, projectId);
   const dir = mirrorDir();
   if (!dir || !SAFE_ID.test(projectId)) return {};
-  const disk = await readMirror(dir, projectId);
+  const disk = await inTurn(projectId, () => readMirror(dir, projectId)); // after any edit being written
   if (!disk) return { push: true };
   const d = Date.parse(disk.updatedAt), t = Date.parse(updatedAt);
   if (d > t) return { pull: disk };
@@ -222,14 +265,16 @@ export async function mirrorSave(tabId: string, project: { id?: unknown }, json:
   if (!dir || typeof project.id !== 'string' || !SAFE_ID.test(project.id)) return null;
   try { readProject(project); }
   catch (error) { throw new BridgeError(`Not mirrored: this is not a valid project (${error instanceof Error ? error.message : 'unreadable'}).`); }
-  await mkdir(dir, { recursive: true });
-  const file = mirrorFile(dir, project.id), tmp = `${file}.tmp`;
-  const isNew = await stat(file).then(() => false, () => true);
-  if (isNew && (await readdir(dir)).filter(name => name.endsWith('.json')).length >= maxProjects) {
-    throw new BridgeError(`Not mirrored: the mirror folder already holds ${maxProjects} projects. Remove files you no longer need from it.`);
-  }
-  rememberWrite(project.id, json);
-  await writeFile(tmp, json);
-  await rename(tmp, file);
-  return file;
+  const id = project.id;
+  return inTurn(id, async () => {
+    await mkdir(dir, { recursive: true });
+    const file = mirrorFile(dir, id);
+    const isNew = await stat(file).then(() => false, () => true);
+    if (isNew && (await readdir(dir)).filter(name => name.endsWith('.json')).length >= maxProjects) {
+      throw new BridgeError(`Not mirrored: the mirror folder already holds ${maxProjects} projects. Remove files you no longer need from it.`);
+    }
+    rememberWrite(id, json);
+    await writeFileAtomically(file, json);
+    return file;
+  });
 }

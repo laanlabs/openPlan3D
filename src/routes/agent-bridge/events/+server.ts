@@ -1,5 +1,5 @@
 import { bridgeGuard } from '$lib/server/agentBridgeGuard';
-import { connectTab, tabHello } from '$lib/server/agentBridge';
+import { connectTab } from '$lib/server/agentBridge';
 
 /** Server-Sent Events channel to one editor tab (?tab=<id>): carries agent requests to the tab. */
 export function GET(event) {
@@ -14,8 +14,8 @@ export function GET(event) {
       const send = (name: string, data: unknown) => {
         try { controller.enqueue(encoder.encode(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`)); } catch { disconnect(); }
       };
-      disconnect = connectTab(tab, send);
-      tabHello(tab, event.url.searchParams.get('project'));
+      // The project in the address is the one from the tab's first connection; connectTab prefers what it knows.
+      disconnect = connectTab(tab, send, event.url.searchParams.get('project'));
       send('ready', { tab });
       keepAlive = setInterval(() => send('ping', {}), 25_000);
     },
