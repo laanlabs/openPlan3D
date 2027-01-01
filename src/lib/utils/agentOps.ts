@@ -3,6 +3,7 @@ import { stairFloors } from './stairFloors';
 import { statedRooms } from './statedRoomArea';
 import type { Project } from '$lib/models/types';
 import { readProject } from '$lib/utils/projectValidation';
+import { agentWallUpdate, lockedWallRemoval, withoutGroupMember } from './agentOpRules';
 
 /**
  * Edits a local agent (via the agent bridge) can make to the open project. Every element in a floor's lists has a
@@ -50,6 +51,10 @@ export function applyAgentOps(project: Project, ops: AgentOp[]): { project: Proj
       // null removes an optional field (e.g. a width override); everything else replaces the field
       const item = { ...found.item };
       for (const [k, v] of Object.entries(op.set)) { if (v === null) delete item[k]; else item[k] = v; }
+      if (found.collection === 'walls') {
+        const refused = agentWallUpdate(found.item, item, op.set);
+        if (refused) throw new AgentOpError(`${where}: ${refused}`);
+      }
       found.floor[found.collection][found.index] = item;
       changed.push(found.item.id);
     } else if (op?.op === 'add') {
@@ -63,7 +68,10 @@ export function applyAgentOps(project: Project, ops: AgentOp[]): { project: Proj
     } else if (op?.op === 'remove') {
       const found = findElement(next, String(op.id));
       if (!found) throw new AgentOpError(`${where}: no element with id "${op.id}".`);
+      const refused = found.collection === 'walls' ? lockedWallRemoval(found.item) : null;
+      if (refused) throw new AgentOpError(`${where}: ${refused}`);
       found.floor[found.collection].splice(found.index, 1);
+      withoutGroupMember(found.floor, found.item.id);
       changed.push(found.item.id);
     } else if (op?.op === 'updateFloor') {
       const floor = next.floors.find((f: any) => f.id === op.floorId);
@@ -94,6 +102,42 @@ export function leanProject(project: Project): Record<string, unknown> {
   return p;
 }
 
+const OMITTED = /^<(?:\d+ chars )?omitted>$/;
+const omitted = (value: unknown) => typeof value === 'string' && OMITTED.test(value);
+
+/**
+ * The opposite of leanProject, for a project an agent sends back: every "<N chars omitted>" placeholder is replaced
+ * by the value the `current` project holds in the same place (a floor's background image by floor id, a custom
+ * entourage image by its id, the package's native data and assets by name). Without this the placeholder would be
+ * stored as the image. A placeholder with nothing to restore it from is refused, naming the field. Returns a copy.
+ */
+export function restoreOmitted(incoming: unknown, current: Project | null): unknown {
+  if (!incoming || typeof incoming !== 'object') return incoming;
+  const p: any = JSON.parse(JSON.stringify(incoming)), now: any = current;
+  const restore = (where: string, found: unknown) => {
+    if (typeof found === 'string' && !omitted(found) || found && typeof found === 'object') return found;
+    throw new AgentOpError(`${where} is the placeholder that get_project shows in place of a large value, and the project being replaced has ` +
+      'nothing there to put back. Send the real value, or leave the field out. Nothing was changed.');
+  };
+  (Array.isArray(p.floors) ? p.floors : []).forEach((floor: any, i: number) => {
+    if (!omitted(floor?.backgroundImage?.dataUrl)) return;
+    const previous = now?.floors?.find((f: any) => f.id === floor.id);
+    floor.backgroundImage.dataUrl = restore(`floors[${i}].backgroundImage.dataUrl`, previous?.backgroundImage?.dataUrl);
+  });
+  (Array.isArray(p.customEntourage) ? p.customEntourage : []).forEach((custom: any, i: number) => {
+    if (!omitted(custom?.dataUrl)) return;
+    custom.dataUrl = restore(`customEntourage[${i}].dataUrl`, now?.customEntourage?.find((c: any) => c.id === custom.id)?.dataUrl);
+  });
+  const pack = p.projectPackage;
+  if (pack && typeof pack === 'object') {
+    if (omitted(pack.native)) pack.native = restore('projectPackage.native', now?.projectPackage?.native);
+    for (const [name, value] of Object.entries(pack.assets && typeof pack.assets === 'object' ? pack.assets : {})) {
+      if (omitted(value)) pack.assets[name] = restore(`projectPackage.assets["${name}"]`, now?.projectPackage?.assets?.[name]);
+    }
+  }
+  return p;
+}
+
 /** Floors with element counts and rooms, for a quick look. */
 export function summarizeProject(project: Project) {
   return {
@@ -111,22 +155,38 @@ export function summarizeProject(project: Project) {
   };
 }
 
-/** Elements matching a filter, one compact record each. `query` matches id, catalog id, name or label (case-insensitive). */
-export function listElements(project: Project, filter: { floorId?: string; collection?: string; query?: string; limit?: number } = {}) {
+/** How many elements list_elements returns when no limit is given. */
+export const LIST_DEFAULT_LIMIT = 200;
+type ListFilter = { floorId?: string; collection?: string; query?: string; limit?: number };
+
+/**
+ * Elements matching a filter, one compact record each, with how many match in all. `query` matches id, catalog id,
+ * name, text or label (case-insensitive). When the list stops at the limit, `truncated` and `note` say so.
+ */
+export function listElementsPage(project: Project, filter: ListFilter = {}): { items: Record<string, unknown>[]; total: number; truncated?: true; note?: string } {
   const q = filter.query?.toLowerCase();
-  const out: Record<string, unknown>[] = [];
+  const limit = typeof filter.limit === 'number' && filter.limit >= 1 ? Math.floor(filter.limit) : LIST_DEFAULT_LIMIT;
+  const items: Record<string, unknown>[] = [];
+  let total = 0;
   for (const floor of project.floors as any[]) {
     if (filter.floorId && floor.id !== filter.floorId) continue;
     for (const collection of ELEMENT_COLLECTIONS) {
       if (filter.collection && collection !== filter.collection) continue;
       for (const item of floor[collection] ?? []) {
-        const text = [item.id, item.catalogId, item.name, item.sourceCategory, item.text, item.type].filter(Boolean).join(' ').toLowerCase();
+        const text = [item.id, item.catalogId, item.name, item.sourceCategory, item.text, item.label, item.type].filter(Boolean).join(' ').toLowerCase();
         if (q && !text.includes(q)) continue;
+        total++;
+        if (items.length >= limit) continue;
         const { dataUrl, details, ...rest } = item;
-        out.push({ floorId: floor.id, collection, ...rest });
-        if (out.length >= (filter.limit ?? 200)) return out;
+        items.push({ floorId: floor.id, collection, ...rest });
       }
     }
   }
-  return out;
+  if (total <= items.length) return { items, total };
+  return { items, total, truncated: true, note: `Showing ${items.length} of ${total} matching elements. Narrow the filter (floorId, collection, query) or pass a higher limit.` };
+}
+
+/** The records alone (at most `limit`, 200 by default); listElementsPage also says whether more match. */
+export function listElements(project: Project, filter: ListFilter = {}) {
+  return listElementsPage(project, filter).items;
 }

@@ -11,7 +11,8 @@ export const BRIDGE_MCP_INSTRUCTIONS =
 const opSchema = {
   type: 'object',
   description: 'One of: {op:"update", id, set:{field: value|null}} (null removes an optional field); ' +
-    '{op:"add", floorId, collection, item:{id, ...}}; {op:"remove", id}; {op:"updateFloor", floorId, set:{name|level|elevation|slabThickness}}',
+    '{op:"add", floorId, collection, item:{id, ...}}; {op:"remove", id}; {op:"updateFloor", floorId, set:{name|level|elevation|slabThickness}}. ' +
+    'A locked wall (locked: true) keeps its start, end, curvePoint and thickness and is not removed until set:{locked:null} unlocks it.',
   properties: { op: { type: 'string', enum: ['update', 'add', 'remove', 'updateFloor'] } }, required: ['op'],
 };
 const projectId = { type: 'string', description: 'Optional: only act if this project is the one open' };
@@ -21,11 +22,11 @@ export function bridgeTools() {
     { name: 'status', annotations: { readOnlyHint: true }, description: 'Which editor tabs are connected and which project each has open.', inputSchema: { type: 'object', properties: {} } },
     { name: 'get_project', annotations: { readOnlyHint: true }, description: 'The open project: a summary (floors, rooms, element counts) by default, or the full JSON without large images/attachments with full=true.',
       inputSchema: { type: 'object', properties: { full: { type: 'boolean' }, projectId } } },
-    { name: 'list_elements', annotations: { readOnlyHint: true }, description: 'Elements of the open project, compact. Filter by floorId, collection (walls, doors, windows, furniture, stairs, columns, rooms, guides, measurements, annotations, textAnnotations, entourage) and query (matches id, catalogId, name, label).',
+    { name: 'list_elements', annotations: { readOnlyHint: true }, description: 'Elements of the open project, compact: {items, total}. At most `limit` items (200 unless given); when more match, `truncated` is true and `total` says how many. Filter by floorId, collection (walls, doors, windows, furniture, stairs, columns, rooms, guides, measurements, annotations, textAnnotations, entourage) and query (matches id, catalogId, name, text, label).',
       inputSchema: { type: 'object', properties: { floorId: { type: 'string' }, collection: { type: 'string' }, query: { type: 'string' }, limit: { type: 'number' }, projectId } } },
     { name: 'edit_project', description: 'Apply operations to the open project as ONE Undo step (all or nothing). Returns the changed ids.',
       inputSchema: { type: 'object', properties: { ops: { type: 'array', items: opSchema }, description: { type: 'string', description: 'Undo history label' }, projectId }, required: ['ops'] } },
-    { name: 'replace_project', description: 'Replace the open project with a full project JSON (same id), as one Undo step. With open=true a project with another id is opened instead, after the current plan is saved; an id the library already holds opens as a copy with a new id (see "opened"). Use for regenerated plans; prefer edit_project for changes.',
+    { name: 'replace_project', description: 'Replace the open project with a full project JSON (same id), as one Undo step. "<N chars omitted>" placeholders from get_project are filled in from the project being replaced. With open=true a project with another id is opened instead, after the current plan is saved; an id the library already holds opens as a copy with a new id (see "opened"). Use for regenerated plans; prefer edit_project for changes.',
       inputSchema: { type: 'object', properties: { project: { type: 'object' }, open: { type: 'boolean' }, description: { type: 'string' }, projectId: { type: 'string', description: 'Optional: the project id open in the tab that should do this' } }, required: ['project'] } },
     { name: 'list_library', annotations: { readOnlyHint: true }, description: 'Projects in the browser library of the connected editor tab (id, name, last change). Needs an open tab.', inputSchema: { type: 'object', properties: {} } },
     { name: 'delete_projects', annotations: { destructiveHint: true }, description: 'Delete projects from the browser library by id (never the one open in the tab). Needs an open tab. Irreversible: list first and only delete what the user asked for.',

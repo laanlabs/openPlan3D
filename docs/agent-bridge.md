@@ -49,6 +49,26 @@ agent ──MCP/HTTP──▶ dev server /agent-bridge/mcp ──SSE──▶ ed
 - The server remembers a hash of its last write for the 512 most recently written projects, to tell its own write from
   an edit on disk. For an older project the next change on disk is offered to the tabs once more; a tab ignores a
   project equal to the one it has.
+- **A built server (`node build`) accepts requests of at most 512 KiB** unless it is started with a higher
+  `BODY_SIZE_LIMIT` (adapter-node's setting, for example `BODY_SIZE_LIMIT=64M`). A plan with a background image or
+  scan data is soon larger than that. Over the limit the server answers 413: the tab's save is not mirrored (the tab
+  logs one console warning for that project), and an answer that is too large reaches the agent as an error that
+  names the setting, not as a timeout. `npm run dev` has no such limit.
+- `edit_project` follows the editor's rules for walls. A **locked** wall keeps its `start`, `end`, `curvePoint` and
+  `thickness` and is not removed: such an operation is refused and nothing changes. Unlock it with
+  `update {id, set: {locked: null}}`, in the same call if you like. Setting a wall's `height` alone also sets a
+  `startHeight` and `endHeight` it has, so a sloped wall becomes level; setting one of those two makes `height` the
+  taller end. Removing an element takes it out of its group, and a group left with one member is dissolved.
+
+## Several edits at once, and reconnects
+
+- Requests that change the same mirrored project run one after another: an agent's edit, a tab's save and a tab's
+  sync each wait for the one before. Edits sent together all land. Each write uses its own temporary file.
+- The tab reports its open project every time its event stream reconnects (the browser reconnects by itself after a
+  server restart or a network break) and reconciles with the mirror then, as it does when it opens a project. An
+  edit made in the mirror while the tab was away is applied in the tab as one Undo step.
+- An edit that went to the mirror file is also sent to a tab that reports that project while the edit is being
+  written ("Edited on disk").
 
 ## Editing the mirrored file
 
@@ -96,6 +116,9 @@ same network. **Off by default; the hosted app never sets it.** Start the server
 OPENPLAN3D_AGENT_BRIDGE=1 PUBLIC_AGENT_BRIDGE_LAN=1 ORIGIN=http://nas.home:3000 node build
 ```
 
+Add `BODY_SIZE_LIMIT=64M` (or another size above your largest plan) when plans hold images or scans: a built server
+accepts 512 KiB a request otherwise (see [Limits](#limits)).
+
 - `PUBLIC_AGENT_BRIDGE_LAN=1` does two things: the guard also admits clients whose address is on a private network
   (10/8, 172.16/12, 192.168/16, 169.254/16, IPv6 `fc00::/7` and `fe80::/10`), and the editor tab connects to the
   bridge in a production build, so saves reach the mirror folder and agents can edit the open project.
@@ -132,9 +155,9 @@ claude mcp add --transport http openplan3d-local http://localhost:5173/agent-bri
 | --- | --- |
 | `status` | connected tabs and their open project ids; the mirror folder |
 | `get_project` | summary (floors, rooms, element counts), or `full: true` for the JSON without large images/attachments |
-| `list_elements` | compact element records; filter by `floorId`, `collection`, `query` (id, catalogId, name, label) |
+| `list_elements` | `{items, total}`: compact element records, at most `limit` (200 unless given). When more match, `truncated: true` and a `note` say so and `total` is the full count. Filter by `floorId`, `collection`, `query` (id, catalogId, name, text, label) |
 | `edit_project` | `ops` applied as one Undo step, all or nothing: `update {id, set}` (a `null` value removes an optional field), `add {floorId, collection, item}`, `remove {id}`, `updateFloor {floorId, set}` |
-| `replace_project` | replace the open project with a full project JSON (same id) as one Undo step, or `open: true` to open a different project the way the editor opens an import: the current plan is saved first (nothing opens if that fails), and an id the library already holds opens as a copy with a new id (`opened` is the new id, `copyOf` the original) |
+| `replace_project` | replace the open project with a full project JSON (same id) as one Undo step; a `<N chars omitted>` placeholder from `get_project` is filled in from the project being replaced, and refused when there is nothing to fill it from. Or `open: true` to open a different project the way the editor opens an import: the current plan is saved first (nothing opens if that fails), and an id the library already holds opens as a copy with a new id (`opened` is the new id, `copyOf` the original) |
 | `list_library` | projects in the tab's browser library (needs a tab) |
 | `delete_projects` | delete library projects by id, never the open one; refuses unknown ids (needs a tab) |
 
@@ -152,9 +175,11 @@ curl -s localhost:5173/agent-bridge/mcp -H 'Content-Type: application/json' \
 
 ## Code
 
-`src/lib/utils/agentOps.ts` (pure operations + summaries, unit-tested), `src/lib/server/agentBridge.ts` (tab hub,
+`src/lib/utils/agentOps.ts` (pure operations + summaries, unit-tested), `src/lib/utils/agentOpRules.ts` (the editor's
+rules for walls and groups), `src/lib/server/agentBridge.ts` (tab hub,
 relay, mirror), `src/lib/server/agentBridgeMcp.ts` (MCP), `src/routes/agent-bridge/*` (SSE, reply, saved, sync, mcp),
 `src/lib/server/agentBridgeGuard.ts` (who may call), `src/lib/utils/agentBridgeAccess.ts` (the LAN mode rules),
 `src/lib/services/agentBridge.ts` (tab side, started by the editor page in dev or in LAN mode). Tests:
 `tests/agent-ops.test.ts`, `tests/agent-bridge-mcp.test.ts`, `tests/agent-bridge-guard.test.ts`,
-`tests/agent-bridge-lan.test.ts`, `tests/agent-bridge-tab.test.ts`.
+`tests/agent-bridge-lan.test.ts`, `tests/agent-bridge-tab.test.ts`, `tests/agent-bridge-reliability.test.ts`,
+`tests/agent-bridge-reconnect.test.ts`.
