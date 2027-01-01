@@ -901,7 +901,7 @@ cannot fail this way.
 Branch `fix/roomplan-import-clone` (PR #119). Build > Import RoomPlan failed
 with "Failed to execute 'structuredClone' on 'Window': #<Object> could not be
 cloned" on both targets whenever a scan's objects carried RoomPlan
-`attributes`. The repository's own `test-roomplan.json` has eight. Since
+`attributes`. The repository's own `tests/fixtures/test-roomplan.json` has eight. Since
 `87352c97` (October 15), `interchangeStateFromRoomPlan` structured-clones those
 attributes and any sibling block so they survive to export. The dialog kept the
 parsed file in deep `$state`, so the importer received a proxy. The dialog only

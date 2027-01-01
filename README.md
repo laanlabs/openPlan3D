@@ -1,329 +1,227 @@
-# openplan3d
+<div align="center">
 
-**Free Open Source 2D/3D Floor Plan Editor**
+<img src="static/icon-512.png" alt="OpenPlan3D Pro" width="132" />
 
-Design floor plans in an intuitive 2D editor, then instantly preview them in a fully navigable 3D view — all in your browser. No account required, no server dependency; your projects stay on your device.
+# OpenPlan3D Pro
 
-**🌐 Try it live: [app.openplan3d.com](https://app.openplan3d.com/)**
+### Del plano a la obra, en 2D y 3D.
 
-Maintainers: see [NEXT.md](NEXT.md) for the current backlog, verified baseline,
-iPhone release gates and Firebase cost constraints. The [capability reference](FEATURES.md)
-links implementation scope to regression coverage and records known limits.
+**Editor arquitectónico open source para viviendas, reformas y naves industriales.**<br />
+Dibuja en 2D, mide en obra con láser Bluetooth, visualiza en 3D en tiempo real, presupuesta, estudia el sol y exporta a IFC4 desde el navegador.
 
-**User guide:** [docs/user-guide.md](docs/user-guide.md) walks through every menu,
-tool, export and import as the hosted editor shows them. **For AI agents:** the
-[plan-authoring skill](docs/skills/openplan3d-plan-authoring/SKILL.md) describes both
-accepted file formats so an assistant can write or edit a plan you open with Import JSON.
+<p>
+  <a href="README.md"><img src="https://img.shields.io/badge/Idioma-Espa%C3%B1ol-2563eb?style=for-the-badge" alt="Español" /></a>
+  <a href="README.en.md"><img src="https://img.shields.io/badge/Language-English-64748b?style=for-the-badge" alt="English" /></a>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/Versi%C3%B3n-0.9.0--pro-0f172a?style=flat-square" alt="Versión 0.9.0-pro" />
+  <img src="https://img.shields.io/badge/Licencia-MIT-16a34a?style=flat-square" alt="Licencia MIT" />
+  <img src="https://img.shields.io/badge/Node.js-24%2B-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 24+" />
+  <img src="https://img.shields.io/badge/TypeScript-6-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 6" />
+  <img src="https://img.shields.io/badge/Svelte-5%20%2B%20SvelteKit-3-ff3e00?style=flat-square&logo=svelte&logoColor=white" alt="Svelte 5 y SvelteKit 3" />
+  <img src="https://img.shields.io/badge/Three.js-WebGL-000000?style=flat-square&logo=three.js&logoColor=white" alt="Three.js" />
+  <img src="https://img.shields.io/badge/Tailwind-CSS%204-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Kotlin-Android-7f52ff?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin / Android" />
+  <img src="https://img.shields.io/badge/C%23%20%2B%20XAML-Instalador-512bd4?style=flat-square&logo=dotnet&logoColor=white" alt="C# y XAML" />
+  <img src="https://img.shields.io/badge/MCP-20%20herramientas-7c3aed?style=flat-square" alt="20 herramientas MCP" />
+  <img src="https://img.shields.io/badge/Tests-Vitest%20%2B%20Playwright-22c55e?style=flat-square" alt="Vitest y Playwright" />
+</p>
+
+<p>
+  <a href="https://app.openplan3d.com"><b>Abrir la app</b></a> ·
+  <a href="docs/user-guide.md"><b>Guía de usuario</b></a> ·
+  <a href="#instalador-windows"><b>Instalador Windows</b></a> ·
+  <a href="android/README.md"><b>Android</b></a> ·
+  <a href="docs/agent-bridge.md"><b>MCP</b></a>
+</p>
+
+<sub>Español · English · Português · Deutsch · Français · 日本語 · 한국어 · 简体中文</sub>
+
+<p>
+  <img src="docs/assets/openplan3d-pro-showcase.gif" alt="Demostración animada 2D y 3D de OpenPlan3D Pro" width="86%" />
+</p>
+
+**Sin cuenta obligatoria · Privacidad local · Fork mejorado de [laanlabs/openPlan3D](https://github.com/laanlabs/openPlan3D)**
+
+</div>
+
+---
+
+## Qué aporta OpenPlan3D Pro
+
+OpenPlan3D Pro parte del editor open source [OpenPlan3D](https://github.com/laanlabs/openPlan3D) y añade un flujo completo de arquitectura, reforma e industria: medición en obra, modelado 2D/3D, documentación técnica, presupuesto y automatización con IA.
+
+### Suite profesional
+
+| Área | Capacidad |
+|---|---|
+| **Medición láser universal** | Conexión directa por **Web Bluetooth (BLE)** con **Leica DISTO**, **Bosch GLM/PLR**, láseres BLE genéricos y **REEKON (HID)**, además de simulador integrado. Selecciona una pared y actualiza su longitud con cada disparo. |
+| **Walk-and-Draw + cierre Bowditch** | Dibuja caminando por la obra con medidas láser consecutivas y cierra el polígono compensando el error mediante el método de **Bowditch**. |
+| **Suite Pro** | Reforma por fases (estado actual, demoliciones, obra nueva), **presupuesto** con precios unitarios, IVA y merma, **lista de la compra**, **estudio solar** con mapa interactivo, **IFC4**, **dossier PDF** y láminas profesionales. |
+| **Auto-amueblamiento** | Propuestas de distribución que respetan puertas, ventanas y zonas de paso; incluye lista de compra sincronizada con el presupuesto. |
+| **Catálogo de marcas** | Productos reales de **IKEA, Leroy Merlin, JYSK, Maisons du Monde y Sklum** con referencia, precio estimado, dibujo 2D, modelo 3D procedural y miniatura SVG. |
+| **MCP para agentes** | Puente local (`npm run mcp:stdio` o `/agent-bridge/mcp`) para que un agente de IA lea y edite el plano abierto: muros, huecos, mobiliario, catálogos y presupuesto, con un paso de Deshacer por operación. |
+| **Naves industriales** | Generador paramétrico de naves logísticas, talleres y naves diáfanas de hasta 60 × 40 m y 14 m de altura, con cubiertas, pórticos, portones, ventanas altas y oficina opcional. |
+
+### Editor y biblioteca
+
+- **Dibujo 2D** con muros rectos y curvos, alturas independientes en cada extremo, puertas, ventanas, pilares, escaleras, guías inteligentes, rejilla y snapping.
+- **Vista 3D en tiempo real** con recorrido en primera persona, edición directa, materiales fotográficos CC0, sombras, sol y renderizado de presentación.
+- **Biblioteca doméstica** con más de 30 texturas de pared y suelo, **radiadores** y una colección creciente de equipamiento para cocina, baño, lavandería, climatización, entrada, seguridad y mascotas.
+- **Presentación** con estilos Acuarela, Color moderno, Blueprint y Pastel nórdico; exportación a PNG, SVG, DXF, PDF e IFC4.
+- **Interfaz completa en 8 idiomas**: español, inglés, portugués, alemán, francés, japonés, coreano y chino.
+- **Local-first**: los proyectos viven en el navegador (IndexedDB) y no requieren cuenta ni servidor para trabajar.
+
+---
+
+## Lenguajes y stack
+
+| Lenguaje / tecnología | Uso en el proyecto |
+|---|---|
+| ![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white) | Núcleo del editor, geometría, catálogo, presupuesto, IFC4, MCP y tipado estricto. |
+| ![JavaScript](https://img.shields.io/badge/JavaScript-ESM-f7df1e?style=flat-square&logo=javascript&logoColor=black) | Herramientas de build, scripts de catálogo y puente MCP en Node.js. |
+| ![Svelte](https://img.shields.io/badge/Svelte%205%20%2B%20SvelteKit%203-ff3e00?style=flat-square&logo=svelte&logoColor=white) | Interfaz reactiva con runes (`$state`, `$derived`, `$effect`) y rutas de servidor. |
+| ![Kotlin](https://img.shields.io/badge/Kotlin%20%2B%20ARCore-7f52ff?style=flat-square&logo=kotlin&logoColor=white) | App Android MVP para capturar una estancia con ARCore y enviar el handoff al editor web. |
+| ![C#](https://img.shields.io/badge/C%23%20%2B%20XAML-512bd4?style=flat-square&logo=dotnet&logoColor=white) | Instalador WPF para Windows: extrae la app, crea accesos directos y registra la desinstalación. |
+| ![HTML5](https://img.shields.io/badge/HTML5%20Canvas%20%2F%20SVG-e34f26?style=flat-square&logo=html5&logoColor=white) | Editor 2D, láminas de presentación, símbolos vectoriales y exportación SVG. |
+| ![Three.js](https://img.shields.io/badge/Three.js%20%2F%20WebGL-000000?style=flat-square&logo=three.js&logoColor=white) | Motor 3D, modelos procedurales, sombras solares y path tracing experimental. |
+| ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS%204-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white) | Interfaz responsive y temas claro/oscuro. |
+| **Vite 8 · Vitest · Playwright · Oxlint** | Build, pruebas unitarias, pruebas E2E y linting. |
+
+**Versión actual:** `0.9.0-pro` · **Licencia:** MIT · **Plataforma principal:** Web y Windows; apps complementarias iOS y Android.
+
+---
+
+## Galería 2D ↔ 3D
 
 <p align="center">
-  <img src="plan1_2d.jpg" alt="2D Floor Plan View" width="48%">
-  <img src="plan1_3d.jpg" alt="3D Floor Plan View" width="48%">
+  <img src="docs/assets/plans/plan1_2d.jpg" alt="Plano 2D" width="48%" />
+  <img src="docs/assets/plans/plan1_3d.jpg" alt="Vista 3D" width="48%" />
 </p>
 <p align="center">
-  <img src="plan4_2d.jpg" alt="Detailed 2D Plan" width="48%">
-  <img src="plan4_3d.jpg" alt="Detailed 3D View" width="48%">
+  <img src="docs/assets/plans/plan4_2d.jpg" alt="Plano detallado 2D" width="48%" />
+  <img src="docs/assets/plans/plan4_3d.jpg" alt="Vista 3D detallada" width="48%" />
+</p>
+<p align="center">
+  <img src="docs/assets/plans/plan5_2d.jpg" alt="Distribución arquitectónica 2D" width="48%" />
+  <img src="docs/assets/plans/plan5_3d.jpg" alt="Previsualización 3D" width="48%" />
 </p>
 
 ---
 
-## ✨ Features
+## Apps complementarias
 
-### 🏗️ Drawing Tools
-- **Walls** — Click-to-place with automatic snapping and angle constraints
-- **Doors & Windows** — Multiple styles (single, double, sliding, pocket, bi-fold, french doors; casement, bay, picture windows)
-- **Stairs** — Straight, L-shaped, U-shaped and spiral, with a settable height and a flip for left- or right-turning stairs
-- **Rooms** — Auto-detected from walls with customizable labels and colors
+### iOS
 
-### 🛋️ Furniture Library
-- **Categorized catalog** for living room, bedroom, kitchen, bathroom, dining, office, outdoor, and more — see the [catalog source](src/lib/utils/furnitureCatalog.ts) for the current inventory
-- Drag-and-drop placement with rotation, resizing, and snapping
-- Full **3D models** rendered in the 3D view
-- **People** in several sizes (adults, a child, a toddler, a wheelchair user) to show scale in 2D and 3D
-
-### 🏠 3D View
-- **Real-time 3D preview** — Toggle with `Tab`
-- **Edit in 3D** — Select walls, openings, rooms and objects; move, turn and raise furniture with handles
-- **Walkthrough mode** — First-person navigation through your floor plan
-- **Material editor** — Apply textures to walls, floors, and ceilings (wood, tile, marble, carpet, concrete, brick, and more)
-- **Lighting** — Ambient and directional lighting with adjustable intensity
-
-### 📐 Pro Tools
-- **Snap to grid** with configurable grid size
-- **Smart guides** and alignment helpers
-- **Multi-select** with box selection and alignment tools (align left, center, right, top, middle, bottom; distribute evenly)
-- **Layers** — Organize elements across multiple layers with visibility toggles
-- **Annotations** — Text labels with customizable font size and color
-- **Room presets** — Quickly apply standard room dimensions
-- **Undo/Redo** — Full history with grouped operations
-- **Version history** — Auto-saved snapshots you can restore
-
-### 📤 Export
-- **SVG** — Scalable vector graphics
-- **DXF** — AutoCAD-compatible format
-- **PDF** — Print-ready output with title block
-- **PNG** — High-resolution raster image
-- **JSON** — Project data for backup and transfer
-- **Project package ZIP** — Edited plans and supported attachments for exchange with the native companion; see the [format and limits](docs/project-package-v1.md)
-- **Interchange JSON** — For OpenKitchen3D, OpenLandscape3D, OpenCatio3D and the iPhone app: the family's prepared RoomPlan JSON, saved as `<Project-Name>-openplan3d.json` by **Download interchange JSON**; see the [handoff format](docs/handoff-format-v1.md)
-- **Open in OpenLandscape3D / OpenKitchen3D / OpenCatio3D** — Opens the other planner in a new tab with the whole plan in the link; nothing is uploaded. A plan too large for a link downloads the interchange JSON instead
-
-### 📥 Import
-- **JSON** — Restore saved projects
-- **Apple RoomPlan** — Import room scans from iOS devices as a new project, or **Add to this plan** to stitch several scans into one floor plan
-- **Sibling planner files and handoffs** — OpenKitchen3D, OpenLandscape3D and OpenCatio3D exports open with **Import JSON**, and the **Open in OpenPlan3D** buttons of OpenLandscape3D, OpenCatio3D and the OpenKitchen3D iPhone app open here directly; their cabinets, plants and structures are kept for the trip back
-- **Project package ZIP** — Import edited native plans and supported attachments, with retained data governed by the [package contract](docs/project-package-v1.md)
-- **Clipboard images** — Paste reference images directly onto the canvas
-
-### 🔗 Works with
-- **[OpenLandscape3D](https://openlandscape3d.com)** — gardens planned around the house footprint
-- **[OpenKitchen3D](https://openkitchen3d.com)** — kitchen and cabinet planning inside a room
-- **[OpenCatio3D](https://opencatio3d.com)** — catios designed against the house walls
-
-Three free web planners from the same makers. They read and write the prepared RoomPlan JSON described in [docs/handoff-format-v1.md](docs/handoff-format-v1.md) (their own docs call it "OpenPlan3D JSON"), so a plan moves between the editors through the Export menu, a file, or the **Open in OpenPlan3D** action in OpenLandscape3D, OpenCatio3D and the OpenKitchen3D iPhone app.
-
----
-
-## 📱 Companion iOS App
-
-Scan a room with your iPhone and get an editable floor plan in seconds. The OpenPlan3D iOS app uses LiDAR (with an AR fallback for non-LiDAR devices) to build walls, doors, and windows as you walk, calculates room areas automatically, and shows the result in 2D and 3D — then hands the plan off to the web editor with one tap (see [iOS capture handoff](#-ios-capture-handoff)).
+Escanea estancias con **LiDAR** en iPhone (o modo AR) y transfiere el plano editable al editor web con un toque.
 
 <p align="center">
-  <img src="ios_home.png" alt="iOS app — scan a room, get a floor plan" width="24%">
-  <img src="ios_editor.png" alt="iOS app — edit walls, doors, and windows" width="24%">
-  <img src="ios_plan.png" alt="iOS app — room areas calculated" width="24%">
-  <img src="ios_3d.png" alt="iOS app — 3D view of the scanned space" width="24%">
+  <img src="docs/assets/ios/ios_home.png" alt="App iOS — inicio" width="24%" />
+  <img src="docs/assets/ios/ios_editor.png" alt="App iOS — edición" width="24%" />
+  <img src="docs/assets/ios/ios_plan.png" alt="App iOS — cálculo de áreas" width="24%" />
+  <img src="docs/assets/ios/ios_3d.png" alt="App iOS — vista 3D" width="24%" />
+</p>
+
+### Android
+
+La app compañera Android está en [`android/`](android/README.md). Mide una estancia con **ARCore** (esquinas del suelo, sin LiDAR ni RoomPlan) y envía el mismo JSON de handoff al editor web. Es un MVP de una estancia por captura; la edición, los huecos, el mobiliario y la exportación se hacen en la web.
+
+<p align="center">
+  <img src="docs/assets/android/android-review.png" alt="App Android — revisión de la estancia" width="28%" />
 </p>
 
 ---
 
-## 🚀 Getting Started
+## Inicio rápido
 
-The easiest way to try openplan3d is the hosted version at **[app.openplan3d.com](https://app.openplan3d.com/)** — no install needed.
-
-To run it locally, use Node.js 24 (see `.nvmrc`) and npm:
+Requiere **Node.js 24** (ver [`.nvmrc`](.nvmrc)):
 
 ```bash
-# Clone the repository
-git clone https://github.com/laanlabs/openPlan3D.git
-cd openPlan3D
-
-# Install dependencies
+git clone https://github.com/urtziDV/OpenPlan3D-Pro.git
+cd OpenPlan3D-Pro
 npm ci
-
-# Start the development server
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+Abre **[http://localhost:5173](http://localhost:5173)**.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for fixture-based reports, focused checks
-and pull requests. Maintainers can use the [release checklist](docs/release-checklist.md).
+<a id="development-checks"></a>
 
-### Development Checks
-
-```bash
-npm test
-npm run check
-npm run build
-npx playwright install --with-deps chromium firefox webkit
-npm run test:browser
-```
-
-GitHub Actions runs these checks for pull requests and pushes to `main`.
-The regression suite covers local storage failures, autosave status, room metadata
-and exports, and keyboard tools. Use `npm run test:watch` while working on a fix.
-Production-browser CI runs the same regression suite in Chromium, Firefox and
-WebKit, covering import/edit/undo/save/reload/export, damaged-file recovery,
-iPhone project packages, photos, catalog loading, 3D and cold/warm asset transfers.
-Each engine runs in a separate job against the same production build, on Node
-servers the job starts itself. The one every spec uses has analytics and cloud
-uploads disabled; a second one has production's settings, so one spec can check
-that the built server reads its environment. The final `check` job
-requires the build, every browser job and the rendering benchmark assertions to pass. Engine-specific failure
-screenshots/traces and HTML reports are retained for seven days; the shared build
-expires after one day. To run one engine, use
-`npm run test:browser -- --project=firefox` (or `chromium` / `webkit`).
-Firefox's Linux CI job uses a virtual display and software OpenGL for real 3D
-rendering (`xvfb-run -a npm run test:browser -- --project=firefox --headed`).
-Linux WebKit is engine coverage, not a substitute for shipping Safari or physical
-iPhone/iPad checks. Drawing, touch gestures and native share sheets still need
-separate interactive/device checks.
-
-Furnished-home benchmarks run in two Chromium profile jobs against that same build.
-`npm run benchmark:fixtures` generates three importable local projects;
-`npm run benchmark:viewer` measures desktop and DPR-2 phone viewports and writes
-JSON metrics to `benchmark-results`. CI retains these artifacts for three days.
-Timings on shared software-rendered runners are informational; allocation,
-resource-release and local-only request checks are enforced. See
-[the benchmark method and limits](docs/reviews/2026-09-07-rendering-benchmarks.md).
-
-### Production Build
+### Comandos de desarrollo
 
 ```bash
-npm run build
-npm run preview
+npm run lint                       # Oxlint
+npm run check                      # svelte-check + sincronización SvelteKit
+npm test                           # Pruebas unitarias (Vitest)
+npm run test:browser               # Pruebas E2E (Playwright)
+npm run catalog:check              # Inventario del catálogo
+npm run file-size                  # Presupuesto de tamaño por archivo
+npm run mcp:stdio                  # Servidor MCP por stdio
+NODE_ENV=production npm run build  # Compilación de producción
 ```
+
+### Instalador Windows
+
+El instalador WPF es autocontenido (no necesita .NET en el equipo de destino): empaqueta la aplicación, crea los accesos directos con el icono de OpenPlan3D Pro y registra la desinstalación. La aplicación instalada usa **Node.js 24**.
+
+```powershell
+node tooling/build-installer.mjs
+```
+
+Genera `dist/OpenPlan3D-Pro-Setup-v0.9.0.exe`. Para compilarlo se requiere **Node.js 24** y **.NET 10 SDK**.
 
 ---
 
-## ⌨️ Keyboard Shortcuts
+## Atajos de teclado
 
-| Shortcut | Action |
+| Atajo | Acción |
 |---|---|
-| `V` | Select tool |
-| `W` | Wall tool |
-| `D` | Door tool |
-| `T` | Text / annotation tool |
-| `H` | Pan (hand) mode |
-| `R` | Rotate selected furniture |
-| `Tab` | Toggle 2D / 3D view |
-| `Delete` / `Backspace` | Delete selected element(s) |
-| `Escape` | Deselect / cancel |
-| `Ctrl+Z` | Undo |
-| `Ctrl+Shift+Z` / `Ctrl+Y` | Redo |
-| `Ctrl+C` / `Ctrl+V` | Copy / paste (onto the selected wall for doors and windows) |
-| `Ctrl+Shift+V` | Paste properties onto the selection |
-| `Ctrl+S` | Save project |
+| `V` | Selección |
+| `W` | Dibujar paredes |
+| `D` | Colocar puerta |
+| `T` | Etiqueta de texto |
+| `M` / `N` | Medir distancia / Cota |
+| `H` | Desplazar el lienzo |
+| `R` | Rotar el mobiliario seleccionado |
+| `Tab` | Alternar 2D / 3D |
+| `F` / `Shift+F` | Encuadrar todo / Encuadrar selección |
+| `G` / `S` | Rejilla / Paso de ajuste |
+| `Supr` / `Retroceso` | Eliminar la selección |
+| `Ctrl+Z` / `Ctrl+Y` | Deshacer / Rehacer |
+| `Ctrl+C` / `Ctrl+V` | Copiar / Pegar |
+| `Ctrl+Shift+V` | Pegar propiedades |
+| `Ctrl+S` | Guardar proyecto |
 
 ---
 
-## 🛠️ Tech Stack
+## Documentación
 
-- **[SvelteKit](https://svelte.dev)** — Application framework
-- **[Three.js](https://threejs.org)** — 3D rendering engine
-- **[Tailwind CSS](https://tailwindcss.com)** — Styling
-- **[TypeScript](https://www.typescriptlang.org)** — Type safety
-- **[jsPDF](https://github.com/parallax/jsPDF)** — PDF generation
-- **[dxf-writer](https://github.com/nicholaschiasson/dxf-writer)** — DXF export
-- **[Firebase](https://firebase.google.com)** — Hosting, analytics and temporary iPhone handoffs; projects stay local
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Here's how to get started:
-
-1. **Fork** the repository
-2. **Create a branch** for your feature: `git checkout -b feature/my-feature`
-3. **Make your changes** and run `npm test`, `npm run check`, and `npm run build`
-4. **Submit a pull request** with a clear description of your changes
-
-Please keep PRs focused and include screenshots for UI changes.
+- [English README](README.en.md)
+- [Guía de usuario](docs/user-guide.md)
+- [Formato de paquete v1](docs/project-package-v1.md)
+- [Formato de intercambio v1](docs/handoff-format-v1.md)
+- [Puente MCP local](docs/agent-bridge.md)
+- [App Android](android/README.md)
+- [Guía de contribución](CONTRIBUTING.md)
+- [Notas para agentes de código](AGENTS.md)
+- [Repositorio original](https://github.com/laanlabs/openPlan3D)
 
 ---
 
-## 📄 License
+## Contribuir
 
-This project is licensed under the [MIT License](LICENSE).
+1. Haz un **fork** del repositorio.
+2. Crea una rama: `git checkout -b feat/mi-mejora`.
+3. Ejecuta `npm run lint`, `npm run check`, `npm test` y, si el cambio es visual, `npm run test:browser`.
+4. Abre un **Pull Request** con una descripción clara y capturas si corresponde.
 
 ---
+
+## Licencia
+
+Distribuido bajo la [Licencia MIT](LICENSE). Basado en [OpenPlan3D](https://github.com/laanlabs/openPlan3D).
 
 <p align="center">
-  <b>Built with ❤️ for architects, designers, and anyone who needs a floor plan.</b>
+  <strong>OpenPlan3D Pro · Del plano a la obra.</strong>
 </p>
-
----
-
-## 📱 iOS capture handoff
-
-The companion iOS app can share an edited plan or [Apple RoomPlan](https://developer.apple.com/augmented-reality/roomplan/) scan with the web editor. Local **Export Editable Plan (JSON)** requires no cloud upload.
-
-1. The updated iOS app posts JSON to `/api/handoffs`, which validates it and reserves quota before creating `inbox/{CODE}.json` in `openplan3d.firebasestorage.app`. The code excludes I, O, 0 and 1. Unchanged plans reuse a valid link. Older distributed builds still upload directly to Storage during migration.
-2. The app shows a QR code / link of the form:
-
-   ```
-   https://app.openplan3d.com/editor?import=CODE
-   ```
-
-3. When the editor opens with an `import` query param, it downloads the JSON straight from Firebase Storage (no SDK needed):
-
-   ```
-   https://firebasestorage.googleapis.com/v0/b/openplan3d.firebasestorage.app/o/inbox%2F{CODE}.json?alt=media
-   ```
-
-   and imports it as a new project. Prepared iPhone exports preserve their angles by default; raw captures retain their scan-cleanup defaults. On success the `import` param is replaced with the new project's `id` so a refresh won't re-import.
-
-[`storage.rules`](storage.rules) allows public reads of a capture by its code and no public writes, so every capture passes the endpoint's admission limits. The endpoint enforces 1 MiB per capture, 1,000 reservations / 250 MiB per UTC day, and 10 reservations per minute. See [configuration, costs and the cutover record](docs/handoff-quotas.md). These limits are not a cap on Firebase spending.
-
-### Local agent bridge (dev server)
-
-Running `npm run dev`, a local agent or script can read and edit the project open in your editor tab — live, one Undo
-step per edit — through an MCP endpoint at `http://localhost:5173/agent-bridge/mcp`. Loopback only, never in
-production builds; optional mirroring of every save to a folder. See [docs/agent-bridge.md](docs/agent-bridge.md).
-
-### Assistant shares
-
-`POST /api/assistant-shares` accepts a whole project package for the assistant
-skills, keeps only the plan and referenced attachments for seven days, and returns
-a share code and secret. `POST /mcp` is a read-only Model Context Protocol server
-whose tools take that pair. Disabled until `ASSISTANT_SHARES_ENABLED` is `"true"`;
-see [docs/assistant-shares.md](docs/assistant-shares.md).
-
-### One-time setup (project owner)
-
-1. **Enable Storage** for the `openplan3d` project in the [Firebase console](https://console.firebase.google.com/project/openplan3d/storage) if it isn't already.
-2. **Deploy the rules:**
-
-   ```bash
-   firebase deploy --only storage
-   ```
-
-3. **Auto-delete stale captures** — set a lifecycle rule that makes objects under the `inbox/` prefix eligible for deletion at age 1 day (prefix-scoped lifecycle uses `matchesPrefix`; deletion is asynchronous). Save this as `lifecycle.json`:
-
-   ```json
-   {
-     "rule": [
-       {
-         "action": { "type": "Delete" },
-         "condition": { "age": 1, "matchesPrefix": ["inbox/"] }
-       }
-     ]
-   }
-   ```
-
-   Then apply it with either:
-
-   ```bash
-   gcloud storage buckets update gs://openplan3d.firebasestorage.app --lifecycle-file=lifecycle.json
-   # or
-   gsutil lifecycle set lifecycle.json gs://openplan3d.firebasestorage.app
-   ```
-
-   Review the bucket's soft-delete, versioning, and retention settings as well.
-   Deleted objects can remain billable during soft-delete retention; a one-day
-   lifecycle does not guarantee one day of billed storage. Consider disabling
-   recovery only for a bucket dedicated to reproducible temporary transfers,
-   after confirming originals remain safely stored on-device. See the
-   [live configuration audit and cost plan](docs/reviews/2026-09-05-firebase-cost-audit.md)
-   and [Cloud Storage soft-delete guidance](https://docs.cloud.google.com/storage/docs/soft-delete).
-
-4. **CORS** — the editor downloads captures from the browser, so the bucket must allow
-   cross-origin GETs (without this the import fails with a CORS error in the console).
-   Save this as `cors.json`:
-
-   ```json
-   [
-     {
-       "origin": [
-         "https://app.openplan3d.com",
-         "https://openplan3d--openplan3d.us-east4.hosted.app",
-         "http://localhost:5173"
-       ],
-       "method": ["GET"],
-       "responseHeader": ["Content-Type"],
-       "maxAgeSeconds": 3600
-     }
-   ]
-   ```
-
-   Then apply it (changes take a minute or two to propagate):
-
-   ```bash
-   gcloud storage buckets update gs://openplan3d.firebasestorage.app --cors-file=cors.json
-   ```
-
-### Local render lab (experimental)
-
-A separate `/render-lab` page tests Blender-prepared GLB scenes with Three.js
-interactive rendering and progressive GPU path tracing. It reads local files
-without uploading them. See [developer setup and limitations](docs/render-lab.md).

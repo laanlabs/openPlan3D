@@ -1,6 +1,7 @@
 import type { Project, Floor, Wall, Door, Window, FurnitureItem } from '$lib/models/types';
 import { templateProjectName } from './defaultNames';
 import { defaultFloorName } from './floors';
+import { industrialTemplates } from './industrialTemplates';
 
 function uid(): string {
   return Math.random().toString(36).slice(2, 10);
@@ -366,4 +367,5 @@ export const houseTemplates: HouseTemplate[] = [
     tags: ['house', 'large', 'garage'],
     create: createLShaped,
   },
+  ...industrialTemplates,
 ];

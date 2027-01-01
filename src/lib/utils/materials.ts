@@ -2,7 +2,7 @@ export interface FloorMaterial {
   id: string;
   name: string;
   color: string;
-  pattern?: 'hardwood' | 'tile' | 'carpet' | 'concrete' | 'marble' | 'bamboo' | 'laminate' | 'slate' | 'vinyl';
+  pattern?: 'hardwood' | 'tile' | 'carpet' | 'concrete' | 'marble' | 'bamboo' | 'laminate' | 'slate' | 'vinyl' | 'stone' | 'cork';
   roughness?: number;
 }
 
@@ -10,7 +10,7 @@ export interface WallColor {
   id: string;
   name: string;
   color: string;
-  texture?: 'brick' | 'stone' | 'wood-panel' | 'concrete' | 'tile';
+  texture?: 'brick' | 'stone' | 'wood-panel' | 'concrete' | 'tile' | 'marble' | 'plaster';
 }
 
 export const floorMaterials: FloorMaterial[] = [
@@ -30,6 +30,14 @@ export const floorMaterials: FloorMaterial[] = [
   { id: 'concrete', name: 'Concrete', color: '#9ca3af', pattern: 'concrete', roughness: 0.9 },
   { id: 'slate', name: 'Slate', color: '#708090', pattern: 'slate', roughness: 0.8 },
   { id: 'vinyl', name: 'Vinyl', color: '#c4a882', pattern: 'vinyl', roughness: 0.5 },
+  { id: 'herringbone-oak', name: 'Herringbone Oak', color: '#b98a55', pattern: 'hardwood', roughness: 0.75 },
+  { id: 'dark-herringbone', name: 'Dark Herringbone', color: '#5b4635', pattern: 'hardwood', roughness: 0.8 },
+  { id: 'travertine', name: 'Travertine', color: '#d8c9b0', pattern: 'stone', roughness: 0.4 },
+  { id: 'cork', name: 'Cork', color: '#c49a6c', pattern: 'cork', roughness: 0.95 },
+  { id: 'terrazzo', name: 'Terrazzo', color: '#d9d6cf', pattern: 'stone', roughness: 0.3 },
+  { id: 'limestone', name: 'Limestone', color: '#d6c8b2', pattern: 'stone', roughness: 0.7 },
+  { id: 'granite', name: 'Granite', color: '#c9c7c2', pattern: 'stone', roughness: 0.2 },
+  { id: 'onyx', name: 'Onyx', color: '#e6e4df', pattern: 'marble', roughness: 0.1 },
 ];
 
 export const wallColors: WallColor[] = [
@@ -55,6 +63,14 @@ export const wallColors: WallColor[] = [
   { id: 'wood-panel', name: 'Wood Panel', color: '#8B6914', texture: 'wood-panel' },
   { id: 'concrete-block', name: 'Concrete Block', color: '#999999', texture: 'concrete' },
   { id: 'subway-tile', name: 'Subway Tile', color: '#F0F0F0', texture: 'tile' },
+  { id: 'white-brick', name: 'White Brick', color: '#e8e4dc', texture: 'brick' },
+  { id: 'black-marble', name: 'Black Marble', color: '#2b2b2b', texture: 'marble' },
+  { id: 'wood-siding', name: 'Wood Siding', color: '#7a5c46', texture: 'wood-panel' },
+  { id: 'terracotta-tile', name: 'Terracotta Tile', color: '#b85c38', texture: 'tile' },
+  { id: 'blue-tile', name: 'Blue Glazed Tile', color: '#1f5f8b', texture: 'tile' },
+  { id: 'textured-plaster', name: 'Textured Plaster', color: '#e9e6df', texture: 'plaster' },
+  { id: 'smooth-concrete', name: 'Smooth Concrete', color: '#9a9a96', texture: 'concrete' },
+  { id: 'stone-cladding', name: 'Stone Cladding', color: '#cdbb9a', texture: 'stone' },
 ];
 
 export function getMaterial(id: string): FloorMaterial {

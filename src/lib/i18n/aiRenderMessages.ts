@@ -7,6 +7,13 @@ export const aiRenderMessages: Record<string, TranslationKey> = {
   "Rendering failed.": "aiRenderMessage.failed",
   "Please add your Gemini API key in Settings → AI first.": "aiRenderMessage.key",
   "No image returned. Try a different model or prompt.": "aiRenderMessage.noImage",
+  // Gemini API refusals, src/lib/utils/viewer3d/aiRender.ts
+  "This Gemini model is not available in the Google AI Studio free tier (limit 0). Enable billing or choose another model.": "aiRenderMessage.geminiFreeTier",
+  "Gemini rate limit reached. Wait a moment and try again.": "aiRenderMessage.geminiRateLimit",
+  "Gemini rejected the API key. Check it in Settings → AI.": "aiRenderMessage.geminiKey",
+  "The selected Gemini model is not available for this key. Choose another model.": "aiRenderMessage.geminiModel",
+  "Gemini is unavailable right now. Try again in a few minutes.": "aiRenderMessage.geminiUnavailable",
+  "Nano Banana Pro is not available in the Google AI Studio free tier (limit 0), and Nano Banana (2.5 Flash) could not render either. Enable billing or try again later.": "aiRenderMessage.geminiFallback",
   // src/lib/utils/openaiClient.ts
   "Enter an absolute provider URL, such as https://api.openai.com/v1.": "providerError.url",
   "Use HTTPS for remote providers. HTTP is allowed only for localhost, 127.0.0.1, or [::1].": "providerError.https",
@@ -37,6 +44,8 @@ export function aiRenderMessage(message: string, language: Locale): string {
   if (failed && Object.hasOwn(providerHints, failed[2])) {
     return translate(language, 'providerError.http', { status: failed[1], hint: translate(language, providerHints[failed[2]]) });
   }
+  const gemini = /^Gemini request failed \(HTTP (\d+)\)\. Check the API key and model in Settings → AI\.$/.exec(message);
+  if (gemini) return translate(language, 'aiRenderMessage.geminiRequest', { status: gemini[1] });
   const api = /^API error: (\d+) — ([\s\S]*)$/.exec(message);
   if (api) return translate(language, 'aiRenderMessage.apiError', { status: api[1], detail: api[2] });
   return message;

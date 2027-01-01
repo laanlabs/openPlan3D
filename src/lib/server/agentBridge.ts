@@ -3,6 +3,10 @@ import { watch } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { applyAgentOps, leanProject, listElements, summarizeProject } from '$lib/utils/agentOps';
+import { addOpeningOp, computeAreasAndQuantities, createRoomOp, placeFurnitureOp, resizeWallOp, searchCatalogOp } from '$lib/utils/agentHighLevelOps';
+import { autoFurnishRoomOp } from '$lib/utils/autoFurnish';
+import { searchBrandCatalog } from '$lib/utils/brandCatalog';
+import { auditProjectPlan } from '$lib/utils/planAudit';
 import { readProject } from '$lib/utils/projectValidation';
 
 /**
@@ -16,7 +20,10 @@ import { readProject } from '$lib/utils/projectValidation';
  * With a mirror folder, agents don't need an open tab: without one, reads and edits work on the mirrored file
  * (same validated operations), and a tab that later opens the project catches up from it (see syncTab).
  */
-export type BridgeKind = 'status' | 'summary' | 'get' | 'list' | 'apply' | 'replace' | 'library' | 'delete';
+export type BridgeKind =
+  | 'status' | 'summary' | 'get' | 'list' | 'apply' | 'replace' | 'library' | 'delete'
+  | 'getSelection' | 'select' | 'resizeWall' | 'createRoom' | 'addOpening' | 'quantities'
+  | 'searchCatalog' | 'searchBrandCatalog' | 'placeFurniture' | 'autoFurnish' | 'auditPlan' | 'captureView' | 'getLaserState';
 interface Tab { id: string; send: (event: string, data: unknown) => void; projectId: string | null; seen: number }
 interface Pending { tabId: string; resolve: (value: unknown) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }
 interface Hub { tabs: Map<string, Tab>; pending: Map<string, Pending>; seq: number; written: Map<string, string>; watching?: string }
@@ -132,6 +139,11 @@ export async function mirroredProjects(dir = mirrorDir()): Promise<{ id: string;
 /** No tab connected: answer from the mirror folder (reads and edits; library operations need a tab). */
 async function viaMirror(kind: BridgeKind, args: Record<string, any>, dir: string) {
   if (kind === 'library' || kind === 'delete') throw new BridgeError('The project library lives in the browser: open the editor tab for this.');
+  if (kind === 'getSelection' || kind === 'select') throw new BridgeError('Selection state lives in the browser: open the editor tab for this.');
+  if (kind === 'captureView') throw new BridgeError('Capturing a 2D/3D image requires an open editor tab.');
+  if (kind === 'getLaserState') throw new BridgeError('Laser meter state lives in the browser: open the editor tab for this.');
+  if (kind === 'searchCatalog') return searchCatalogOp(args as Parameters<typeof searchCatalogOp>[0]);
+  if (kind === 'searchBrandCatalog') return searchBrandCatalog(args as Parameters<typeof searchBrandCatalog>[0]);
   if (kind === 'replace') {
     const next = readProject(args.project);
     if (!SAFE_ID.test(next.id)) throw new BridgeError('Project id is not usable as a file name.');
@@ -157,6 +169,53 @@ async function viaMirror(kind: BridgeKind, args: Record<string, any>, dir: strin
       await writeMirror(dir, next);
       return { applied: true, changed, via: 'mirror' };
     }
+    case 'resizeWall': {
+      const result = resizeWallOp(project, {
+        wallId: String(args.wallId ?? ''),
+        lengthCm: Number(args.lengthCm),
+        fixed: args.fixed === 'end' ? 'end' : 'start',
+        mode: args.mode === 'edge' ? 'edge' : 'centerline',
+      });
+      result.project.updatedAt = new Date();
+      await writeMirror(dir, result.project);
+      const { project: _ignored, ...rest } = result;
+      return { applied: true, ...rest, via: 'mirror' };
+    }
+    case 'createRoom': {
+      const result = createRoomOp(project, args as Parameters<typeof createRoomOp>[1]);
+      result.project.updatedAt = new Date();
+      await writeMirror(dir, result.project);
+      const { project: _ignored, ...rest } = result;
+      return { applied: true, ...rest, via: 'mirror' };
+    }
+    case 'addOpening': {
+      const result = addOpeningOp(project, args as Parameters<typeof addOpeningOp>[1]);
+      result.project.updatedAt = new Date();
+      await writeMirror(dir, result.project);
+      const { project: _ignored, ...rest } = result;
+      return { applied: true, ...rest, via: 'mirror' };
+    }
+    case 'quantities':
+      return { ...computeAreasAndQuantities(project, { floorId: typeof args.floorId === 'string' ? args.floorId : undefined, mode: args.mode === 'edge' ? 'edge' : 'centerline' }), via: 'mirror' };
+    case 'auditPlan':
+      return { ...auditProjectPlan(project, { floorId: typeof args.floorId === 'string' ? args.floorId : undefined }), via: 'mirror' };
+    case 'placeFurniture': {
+      const result = placeFurnitureOp(project, args as Parameters<typeof placeFurnitureOp>[1]);
+      result.project.updatedAt = new Date();
+      await writeMirror(dir, result.project);
+      const { project: _ignored, ...rest } = result;
+      return { applied: true, ...rest, via: 'mirror' };
+    }
+    case 'autoFurnish': {
+      const result = autoFurnishRoomOp(project, args as Parameters<typeof autoFurnishRoomOp>[1]);
+      if (result.applied) {
+        result.project.updatedAt = new Date();
+        await writeMirror(dir, result.project);
+        const { project: _ignored, ...rest } = result;
+        return { ...rest, via: 'mirror' };
+      }
+      return { ...result, via: 'mirror' };
+    }
   }
 }
 
@@ -177,10 +236,12 @@ export async function syncTab(tabId: string, projectId: string, updatedAt: strin
 }
 
 export async function request(kind: BridgeKind, args: Record<string, unknown> = {}, timeoutMs = 15_000): Promise<unknown> {
+  if (kind === 'searchCatalog') return searchCatalogOp(args as Parameters<typeof searchCatalogOp>[0]);
+  if (kind === 'searchBrandCatalog') return searchBrandCatalog(args as Parameters<typeof searchBrandCatalog>[0]);
   const wanted = typeof args.projectId === 'string' ? args.projectId : undefined;
   const dir = mirrorDir();
   const hasTab = [...hub.tabs.values()].some(t => !wanted || t.projectId === wanted);
-  if (!hasTab && dir && kind !== 'library' && kind !== 'delete') return viaMirror(kind, args as Record<string, any>, dir);
+  if (!hasTab && dir && kind !== 'library' && kind !== 'delete' && kind !== 'getSelection' && kind !== 'select' && kind !== 'captureView' && kind !== 'getLaserState') return viaMirror(kind, args as Record<string, any>, dir);
   const tab = activeTab(wanted);
   const requestId = `r${++hub.seq}-${Date.now().toString(36)}`;
   return new Promise<unknown>((resolve, reject) => {

@@ -62,7 +62,7 @@ Budget alerts moved to #116, and physical-iPhone QA moved to
 
 Reported October 17: Build > Import RoomPlan failed with "could not be cloned"
 for any scan whose objects carry RoomPlan `attributes`, including the
-repository's own `test-roomplan.json`, with either target. It was a regression
+repository's own `tests/fixtures/test-roomplan.json`, with either target. It was a regression
 from the October 15 interchange work, which structured-clones those
 attributes; the dialog held the parsed file in deep reactive state, and a proxy
 cannot be cloned. #119 holds the file in `$state.raw` and adds a spec that

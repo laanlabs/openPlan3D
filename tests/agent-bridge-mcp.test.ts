@@ -20,7 +20,62 @@ describe('agent bridge MCP', () => {
 
   it('lists its tools', async () => {
     const res: any = await handleBridgeMcpMessage({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
-    expect(res.result.tools.map((t: any) => t.name)).toEqual(['status', 'get_project', 'list_elements', 'edit_project', 'replace_project', 'list_library', 'delete_projects']);
+    expect(res.result.tools.map((t: any) => t.name)).toEqual([
+      'status',
+      'get_project',
+      'list_elements',
+      'get_selection',
+      'select_element',
+      'resize_wall',
+      'create_room',
+      'add_opening',
+      'get_areas_and_quantities',
+      'search_catalog',
+      'search_brand_catalog',
+      'place_furniture',
+      'auto_furnish_room',
+      'audit_plan',
+      'capture_view',
+      'get_laser_state',
+      'edit_project',
+      'replace_project',
+      'list_library',
+      'delete_projects',
+    ]);
+  });
+
+  it('returns native MCP image content for capture_view and serves search_catalog directly', async () => {
+    const cat: any = await call('search_catalog', { query: 'bed' });
+    expect(cat.result.isError).toBe(false);
+    expect(cat.result.structuredContent.count).toBeGreaterThan(0);
+
+    const brands: any = await call('search_brand_catalog', { brand: 'ikea', query: 'KIVIK' });
+    expect(brands.result.isError).toBe(false);
+    expect(brands.result.structuredContent.count).toBe(1);
+    expect(brands.result.structuredContent.items[0].sku).toBe('IK-49440597');
+
+    disconnect = connectTab('tab-img-1', (event, data) => {
+      if (event === 'request' && (data as any).kind === 'captureView') {
+        queueMicrotask(() => reply('tab-img-1', (data as any).requestId, true, {
+          __mcpImage: { data: 'iVBORw0KGgo=', mimeType: 'image/png', meta: { viewMode: '2d', width: 800, height: 600 } },
+        }));
+      }
+    });
+    const cap: any = await call('capture_view');
+    expect(cap.result.isError).toBe(false);
+    expect(cap.result.content[0]).toEqual({ type: 'image', data: 'iVBORw0KGgo=', mimeType: 'image/png' });
+    expect(cap.result.structuredContent).toEqual({ viewMode: '2d', width: 800, height: 600 });
+  });
+
+  it('validates high-level MCP tool arguments before relaying', async () => {
+    const badResize: any = await call('resize_wall', { lengthCm: 'wide' });
+    expect(badResize.result.isError).toBe(true);
+    const badRoom: any = await call('create_room', { widthCm: 300 });
+    expect(badRoom.result.isError).toBe(true);
+    const badOpening: any = await call('add_opening', { wallId: 'a-0', kind: 'skylight' });
+    expect(badOpening.result.isError).toBe(true);
+    const badFurnish: any = await call('auto_furnish_room', {});
+    expect(badFurnish.result.isError).toBe(true);
   });
 
   it('reports a clear error when no editor tab is connected', async () => {
@@ -72,6 +127,20 @@ describe('agent bridge without a tab (mirror folder)', () => {
       expect(await syncTab('tab-sync-1', 'mirror-test', '2999-01-01T00:00:00.000Z')).toEqual({ push: true }); // tab newer → push
       const lib: any = await call('list_library');
       expect(lib.result.isError).toBe(true); // the library needs a tab
+      const sel: any = await call('get_selection');
+      expect(sel.result.isError).toBe(true); // selection lives in the tab
+      const resized: any = await call('resize_wall', { projectId: 'mirror-test', wallId: 'a-0', lengthCm: 500 });
+      expect(resized.result.structuredContent).toMatchObject({ applied: true, kind: 'wall', via: 'mirror' });
+      const room: any = await call('create_room', { projectId: 'mirror-test', name: 'Office', x: 600, y: 0, widthCm: 300, depthCm: 300 });
+      expect(room.result.structuredContent).toMatchObject({ applied: true, areaM2: 9, via: 'mirror' });
+      const quantities: any = await call('get_areas_and_quantities', { projectId: 'mirror-test' });
+      expect(quantities.result.structuredContent).toMatchObject({ projectId: 'mirror-test', via: 'mirror' });
+      const roomId = room.result.structuredContent.roomId;
+      const preview: any = await call('auto_furnish_room', { projectId: 'mirror-test', roomId, previewOnly: true });
+      expect(preview.result.structuredContent.variants.length).toBeGreaterThanOrEqual(2);
+      const furnished: any = await call('auto_furnish_room', { projectId: 'mirror-test', roomId, variantIndex: 0 });
+      expect(furnished.result.structuredContent).toMatchObject({ applied: true, via: 'mirror' });
+      expect(furnished.result.structuredContent.addedIds.length).toBeGreaterThan(0);
     } finally { delete process.env.OPENPLAN3D_MIRROR_DIR; }
   });
 });

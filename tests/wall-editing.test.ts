@@ -95,6 +95,17 @@ describe('connected wall dimensions', () => {
     expect(wall[fixed]).toEqual(anchor);
     expect(wall.curvePoint).toEqual({ x: anchor.x + (oldControl.x - anchor.x) * 1.5, y: anchor.y + (oldControl.y - anchor.y) * 1.5 });
   });
+  it('keeps A (start) anchored when fixed="start" and B (end) anchored when fixed="end"', () => {
+    const w0 = { ...floor().walls[0] };
+    expect(resizeWallLength(w0.id, 550, 'start')).toBeNull();
+    expect(floor().walls[0].start).toEqual(w0.start);
+    expect(floor().walls[0].end.x).toBeCloseTo(w0.start.x + 550);
+
+    undo();
+    expect(resizeWallLength(w0.id, 550, 'end')).toBeNull();
+    expect(floor().walls[0].end).toEqual(w0.end);
+    expect(floor().walls[0].start.x).toBeCloseTo(w0.end.x - 550);
+  });
   it('rejects a resize that would collapse a connected neighbour without partially changing the room', () => {
     floor().walls.push({ ...floor().walls[0], id: 'extension', start: { x: 400, y: 0 }, end: { x: 600, y: 0 } });
     const before = serialized();

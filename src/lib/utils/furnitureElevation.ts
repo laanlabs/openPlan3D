@@ -21,6 +21,20 @@ const MOUNTED: Record<string, (height: number) => number> = {
   chandelier: height => 260 - height,
   recessed_light: height => 260 - height,
   pendant_light: height => 200 - height,
+  radiator_wall: () => 12,
+  towel_radiator: () => 20,
+  range_hood: () => 160,
+  towel_rail: () => 120,
+  air_conditioner_indoor: () => 205,
+  boiler: () => 100,
+  thermostat: () => 140,
+  mirror_cabinet: () => 130,
+  wall_shelf: () => 130,
+  blinds: () => 80,
+  whiteboard: () => 100,
+  fire_extinguisher: () => 30,
+  grab_bar: () => 90,
+  vent_grille: () => 210,
 };
 
 /**

@@ -1,9 +1,9 @@
 /**
  * Focused geometry tests for furniture resize handles.
- * Run with: npx tsx test-furniture-resize.ts
+ * Run with: npm run test:manual -- tests/manual/test-furniture-resize.ts
  */
 import assert from 'node:assert/strict';
-import { resizeFurnitureFromHandle, WALL_SNAP_DIST } from './src/lib/utils/canvasInteraction.ts';
+import { resizeFurnitureFromHandle, WALL_SNAP_DIST } from '../../src/lib/utils/canvasInteraction.ts';
 
 const close = (actual: number, expected: number, message: string) => {
   assert.ok(Math.abs(actual - expected) < 1e-9, `${message}: expected ${expected}, got ${actual}`);

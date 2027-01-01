@@ -24,14 +24,14 @@ type Rule = { list: keyof Floor; copied: readonly string[]; alike: readonly stri
 export const PROPERTY_RULES = {
   wall: { list: 'walls', ...fields<Wall>()({
     copied: ['thickness', 'height', 'startHeight', 'endHeight', 'color', 'texture', 'interiorColor', 'interiorTexture', 'exteriorColor', 'exteriorTexture'],
-    kept: ['id', 'start', 'end', 'curvePoint', 'details', 'locked'] }) },
+    kept: ['id', 'start', 'end', 'curvePoint', 'details', 'locked', 'phase'] }) },
   // Hinge side and opening side say how the door sits in its wall, like a rotation.
   door: { list: 'doors', ...fields<Door>()({
     copied: ['type', 'width', 'height', 'frameColor', 'leafStyle'],
-    kept: ['id', 'wallId', 'position', 'swingDirection', 'flipSide', 'details'] }) },
+    kept: ['id', 'wallId', 'position', 'swingDirection', 'flipSide', 'details', 'phase'] }) },
   window: { list: 'windows', ...fields<Window>()({
     copied: ['type', 'width', 'height', 'sillHeight'],
-    kept: ['id', 'wallId', 'position', 'details'] }) },
+    kept: ['id', 'wallId', 'position', 'details', 'phase'] }) },
   // The model itself is never swapped. Scale is the size set by dragging a handle; its sign is the target's mirroring.
   furniture: { list: 'furniture', ...fields<FurnitureItem>()({
     copied: ['color', 'material'],

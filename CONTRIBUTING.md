@@ -32,7 +32,8 @@ that imports the fixture and checks the user-visible result. Cover save/reload,
 Undo/Redo or exported values when those are part of the reported failure. A test
 should distinguish the intended behavior from the defect, not just repeat the
 implementation. Include the fixture's origin and permission to redistribute it
-when it is not synthetic.
+when it is not synthetic. See the [test suite map](tests/README.md) for the test
+layers, feature families and focused commands.
 
 For package changes, read the [v1 contract](docs/project-package-v1.md). Preserve
 unsupported fields and attachments through round trips unless the format explicitly

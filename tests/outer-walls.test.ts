@@ -35,7 +35,7 @@ it('retains open sketches when no enclosed rooms can establish an exterior', () 
   }
 });
 
-it.each(['test-roomplan.json', 'static/test-roomplan-multiroom.json'])('keeps a usable envelope for the capture fixture %s', file => {
+it.each(['tests/fixtures/test-roomplan.json', 'static/test-roomplan-multiroom.json'])('keeps a usable envelope for the capture fixture %s', file => {
   const project = createProjectFromRoomPlan(JSON.parse(readFileSync(file, 'utf8')), file, DEFAULT_ROOMPLAN_OPTIONS);
   for (const floor of project.floors) {
     const ids = detectOuterWalls(floor.walls);

@@ -5,10 +5,9 @@
  */
 import { figureIconDrawers } from './peopleFigures';
 import { drawnIconDrawers } from './homeObjects/icons';
-type DrawFn = (ctx: CanvasRenderingContext2D, w: number, d: number, color: string) => void;
-
-// Opaque backing of symbol plates. White everywhere except the editor's dark canvas; set on every drawFurnitureIcon call.
-let paper = '#ffffff';
+import { mepSymbolDrawers } from './mepSymbolIcons';
+import { drawBrandFurnitureIcon2d } from './brandIcons2d';
+type DrawFn = (ctx: CanvasRenderingContext2D, w: number, d: number, color: string) => void; let paper = '#ffffff';
 
 // Helper: rounded rect
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -997,15 +996,14 @@ export function drawFurnitureIcon(
   catalogId: string,
   w: number,
   d: number,
-  color: string,
-  strokeColor: string,
-  paperColor = '#ffffff'
+  color: string, strokeColor: string, paperColor = '#ffffff', brandSku?: string | null
 ) {
   paper = paperColor;
   ctx.fillStyle = color + '60';
   ctx.strokeStyle = strokeColor;
   ctx.lineWidth = 1;
-  const drawer: (typeof drawnIconDrawers)[string] | undefined = iconDrawers[catalogId] ?? figureIconDrawers[catalogId] ?? drawnIconDrawers[catalogId];
+  if (brandSku && drawBrandFurnitureIcon2d(ctx, brandSku, w, d, color, strokeColor, paper)) return;
+  const drawer: (typeof drawnIconDrawers)[string] | undefined = iconDrawers[catalogId] ?? mepSymbolDrawers[catalogId] ?? figureIconDrawers[catalogId] ?? drawnIconDrawers[catalogId];
   if (drawer) {
     drawer(ctx, w, d, color, paper);
   } else {

@@ -7,6 +7,7 @@ import { pasteWallTarget } from '$lib/stores/planClipboard';
 import { selectedRoomId, selectedElementIds, selectedElementId, findGroupForElement } from '$lib/stores/project';
 import { multiSelectionBounds } from '$lib/utils/multiSelectionBounds';
 import { lockedWallIds } from '$lib/utils/wallLock';
+import { selectedAuxiliaryLine } from '$lib/stores/laserMeter';
 
 // Copy/paste (Ctrl+C / Ctrl+V) keeps its clipboard in stores/planClipboard.
 /** Doors and windows pasted with one wall selected land on it, under `point` or else the pointer while it is over the plan (its floating toolbars included). */
@@ -78,6 +79,7 @@ export function clearAuxiliarySelection(ed: Editor2D) {
   ed.selectedMeasurementId = null;
   ed.selectedAnnotationId = null;
   ed.selectedTextAnnotationId = null;
+  selectedAuxiliaryLine.set(null);
 }
 
 export function selectAuxiliary(ed: Editor2D, kind: 'guide' | 'measurement' | 'annotation' | 'text', id: string) {
@@ -86,8 +88,8 @@ export function selectAuxiliary(ed: Editor2D, kind: 'guide' | 'measurement' | 'a
   selectedRoomId.set(null);
   selectedElementId.set(kind === 'text' ? id : null);
   if (kind === 'guide') ed.selectedGuideId = id;
-  if (kind === 'measurement') ed.selectedMeasurementId = id;
-  if (kind === 'annotation') ed.selectedAnnotationId = id;
+  if (kind === 'measurement') { ed.selectedMeasurementId = id; selectedAuxiliaryLine.set({ kind: 'measurement', id }); }
+  if (kind === 'annotation') { ed.selectedAnnotationId = id; selectedAuxiliaryLine.set({ kind: 'annotation', id }); }
   if (kind === 'text') ed.selectedTextAnnotationId = id;
 }
 

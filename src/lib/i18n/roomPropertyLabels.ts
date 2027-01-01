@@ -36,5 +36,13 @@ export const floorMaterialLabels: Record<string, TranslationKey> = {
   "carpet-gray": "floorMaterialLabel.carpet-gray",
   "concrete": "floorMaterialLabel.concrete",
   "slate": "floorMaterialLabel.slate",
-  "vinyl": "floorMaterialLabel.vinyl"
+  "vinyl": "floorMaterialLabel.vinyl",
+  "herringbone-oak": "floorMaterialLabel.herringbone-oak",
+  "dark-herringbone": "floorMaterialLabel.dark-herringbone",
+  "travertine": "floorMaterialLabel.travertine",
+  "cork": "floorMaterialLabel.cork",
+  "terrazzo": "floorMaterialLabel.terrazzo",
+  "limestone": "floorMaterialLabel.limestone",
+  "granite": "floorMaterialLabel.granite",
+  "onyx": "floorMaterialLabel.onyx"
 };

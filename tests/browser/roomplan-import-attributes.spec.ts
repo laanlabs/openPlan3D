@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 
 // Issue #118: the repository's own sample scan, whose chairs carry RoomPlan `attributes`, failed to import from
 // the Build tab with "could not be cloned", because the dialog held the parsed file in deep reactive state.
-const samplePath = resolve('test-roomplan.json');
+const samplePath = resolve('tests/fixtures/test-roomplan.json');
 
 async function importSample(page: Page, target: string) {
   const chooser = page.waitForEvent('filechooser');

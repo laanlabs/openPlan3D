@@ -1,0 +1,158 @@
+{
+  "openplanPrepared": true,
+  "openplanHandoffVersion": 1,
+  "walls": [
+    {
+      "identifier": "00000000-0000-4000-8000-000000000001",
+      "dimensions": [
+        6.0,
+        2.5,
+        0.15
+      ],
+      "transform": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        -0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.25,
+        -2.0,
+        1.0
+      ],
+      "category": {
+        "wall": {}
+      },
+      "story": 0
+    },
+    {
+      "identifier": "00000000-0000-4000-8000-000000000002",
+      "dimensions": [
+        4.0,
+        2.5,
+        0.15
+      ],
+      "transform": [
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        3.0,
+        1.25,
+        0.0,
+        1.0
+      ],
+      "category": {
+        "wall": {}
+      },
+      "story": 0
+    },
+    {
+      "identifier": "00000000-0000-4000-8000-000000000003",
+      "dimensions": [
+        6.0,
+        2.5,
+        0.15
+      ],
+      "transform": [
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        -0.0,
+        0.0,
+        -1.0,
+        0.0,
+        0.0,
+        1.25,
+        2.0,
+        1.0
+      ],
+      "category": {
+        "wall": {}
+      },
+      "story": 0
+    },
+    {
+      "identifier": "00000000-0000-4000-8000-000000000004",
+      "dimensions": [
+        4.0,
+        2.5,
+        0.15
+      ],
+      "transform": [
+        0.0,
+        0.0,
+        -1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        -3.0,
+        1.25,
+        0.0,
+        1.0
+      ],
+      "category": {
+        "wall": {}
+      },
+      "story": 0
+    }
+  ],
+  "doors": [],
+  "windows": [],
+  "openings": [],
+  "objects": [],
+  "sections": [
+    {
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "label": "room",
+      "displayName": "QA Room",
+      "color": "#aaccdd",
+      "ceilingHeight": 2.5,
+      "story": 0
+    }
+  ],
+  "stories": [
+    {
+      "index": 0,
+      "name": "Ground Floor"
+    }
+  ],
+  "floors": [],
+  "defaults": {
+    "ceilingHeight": 2.5,
+    "interiorWallThickness": 0.15,
+    "exteriorWallThickness": 0.15
+  },
+  "version": 2,
+  "planNotes": "Created with OpenPlan3D for Android (ARCore)."
+}

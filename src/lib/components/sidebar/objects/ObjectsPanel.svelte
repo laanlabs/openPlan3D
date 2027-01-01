@@ -203,6 +203,11 @@
   const categoryColors: Record<string, string> = {
     'Living Room': '#a78bfa',
     'Bedroom': '#60a5fa',
+    'Nursery': '#f472b6',
+    'Entry': '#f59e0b',
+    'Laundry': '#0d9488',
+    'Pets': '#d97706',
+    'Safety & accessibility': '#dc2626',
     'Kitchen': '#f87171',
     'Bathroom': '#93c5fd',
     'Office': '#34d399',
@@ -215,6 +220,8 @@
     'Structures': '#6b7280',
     'Electrical': '#2563eb',
     'Plumbing': '#0ea5e9',
+    'HVAC': '#ea580c',
+    'Telecom & Security': '#7c3aed',
   };
 
   const sectionTitle = 'text-xs font-semibold text-gray-400 uppercase';

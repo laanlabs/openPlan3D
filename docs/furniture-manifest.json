@@ -9,6 +9,28 @@
   "provenanceNote": "Matched models have exact official archive byte evidence; embedded generator metadata alone is not attribution.",
   "textures": [
     {
+      "path": "static/textures/black-marble.webp",
+      "bytes": 245236,
+      "sha256": "2c7f355c1de3db409b1e4040ac0683a9c27d33e4808c19d9254d732a186876a5",
+      "materialIds": [
+        "black-marble"
+      ],
+      "sourceAssetId": "Marble016",
+      "creditsPath": "static/textures/CREDITS.md",
+      "provenanceStatus": "documented-locally-not-source-byte-verified"
+    },
+    {
+      "path": "static/textures/blue-tile.webp",
+      "bytes": 27018,
+      "sha256": "a474ccf9e1f434b0ea739f27ddf4f99a1bc6f652ec3df585908fe733b2f740ba",
+      "materialIds": [
+        "blue-tile"
+      ],
+      "sourceAssetId": "GlazedTerracotta002",
+      "creditsPath": "static/textures/CREDITS.md",
+      "provenanceStatus": "documented-locally-not-source-byte-verified"
+    },
+    {
       "path": "static/textures/brick.webp",
       "bytes": 116184,
       "sha256": "180239e3db92a22848076a8a038c49aa85c2a9e83da5a4c8540a6f622a965c27",
@@ -86,6 +108,50 @@
       "provenanceStatus": "documented-locally-not-source-byte-verified"
     },
     {
+      "path": "static/textures/floor-cork.webp",
+      "bytes": 175098,
+      "sha256": "6c1f050c1692e4b1afdfabff14e3d9a55c6bed0d0ec9804bb2529b63a6ff985d",
+      "materialIds": [
+        "cork"
+      ],
+      "sourceAssetId": "Cork003",
+      "creditsPath": "static/textures/CREDITS.md",
+      "provenanceStatus": "documented-locally-not-source-byte-verified"
+    },
+    {
+      "path": "static/textures/floor-granite.webp",
+      "bytes": 371928,
+      "sha256": "25a503aa00b679ff326a0a4fe05afa7d23dcc630a5c4c4cb2edd8776de191a63",
+      "materialIds": [
+        "granite"
+      ],
+      "sourceAssetId": "Granite002A",
+      "creditsPath": "static/textures/CREDITS.md",
+      "provenanceStatus": "documented-locally-not-source-byte-verified"
+    },
+    {
+      "path": "static/textures/floor-herringbone-dark.webp",
+      "bytes": 166938,
+      "sha256": "c2e098aa4fd17844f9ad68210e3a1a565d498dce9f715dbdb9bbd90d736e3b2d",
+      "materialIds": [
+        "dark-herringbone"
+      ],
+      "sourceAssetId": "WoodFloor035",
+      "creditsPath": "static/textures/CREDITS.md",
+      "provenanceStatus": "documented-locally-not-source-byte-verified"
+    },
+    {
+      "path": "static/textures/floor-herringbone-oak.webp",
+      "bytes": 123846,
+      "sha256": "38e0e9a4d32a403c0e7f8e91a7eff3c1349b412981ad76e565e445fc7ae9afa5",
+      "materialIds": [
+        "herringbone-oak"
+      ],
+      "sourceAssetId": "WoodFloor034",
+      "creditsPath": "static/textures/CREDITS.md",
+      "provenanceStatus": "documented-locally-not-source-byte-verified"
+    },
+    {
       "path": "static/textures/floor-laminate.webp",
       "bytes": 88084,
       "sha256": "34890bfd3c0228552cea1cd41c90d40df5c01f1016c9465723c8a7d327d6bf8d",
@@ -104,6 +170,17 @@
         "light-oak"
       ],
       "sourceAssetId": "WoodFloor040",
+      "creditsPath": "static/textures/CREDITS.md",
+      "provenanceStatus": "documented-locally-not-source-byte-verified"
+    },
+    {
+      "path": "static/textures/floor-limestone.webp",
+      "bytes": 80458,
+      "sha256": "0a7f65856bb5f8a780d13354f2f83c3036c9471bb628273d2a84a433c422ff35",
+      "materialIds": [
+        "limestone"
+      ],
+      "sourceAssetId": "Tiles139",
       "creditsPath": "static/textures/CREDITS.md",
       "provenanceStatus": "documented-locally-not-source-byte-verified"
     },
@@ -130,6 +207,17 @@
       "provenanceStatus": "documented-locally-not-source-byte-verified"
     },
     {
+      "path": "static/textures/floor-onyx.webp",
+      "bytes": 125792,
+      "sha256": "8423d21444c1a5847f53d203de2265db2dbf59ab8c50c3cfe59adcbd3f23c870",
+      "materialIds": [
+        "onyx"
+      ],
+      "sourceAssetId": "Onyx015",
+      "creditsPath": "static/textures/CREDITS.md",
+      "provenanceStatus": "documented-locally-not-source-byte-verified"
+    },
+    {
       "path": "static/textures/floor-porcelain.webp",
       "bytes": 513432,
       "sha256": "8d681202ab8d84af3ba26030407f1d0f5a9fa40c254ebc1b40605a4dbf7b75ce",
@@ -148,6 +236,17 @@
         "slate"
       ],
       "sourceAssetId": "Rock030",
+      "creditsPath": "static/textures/CREDITS.md",
+      "provenanceStatus": "documented-locally-not-source-byte-verified"
+    },
+    {
+      "path": "static/textures/floor-terrazzo.webp",
+      "bytes": 122924,
+      "sha256": "901a5d582dc559dea54c89f1adfad3cf6a4506a627fed5689b47b93cca6f2da4",
+      "materialIds": [
+        "terrazzo"
+      ],
+      "sourceAssetId": "Terrazzo013",
       "creditsPath": "static/textures/CREDITS.md",
       "provenanceStatus": "documented-locally-not-source-byte-verified"
     },
@@ -174,6 +273,17 @@
       "provenanceStatus": "documented-locally-not-source-byte-verified"
     },
     {
+      "path": "static/textures/floor-travertine.webp",
+      "bytes": 66376,
+      "sha256": "ca2a65a2fc1ddf6fd4992e65b36986ae7d76751d142dec7c821afab24fe3e0bb",
+      "materialIds": [
+        "travertine"
+      ],
+      "sourceAssetId": "Travertine009",
+      "creditsPath": "static/textures/CREDITS.md",
+      "provenanceStatus": "documented-locally-not-source-byte-verified"
+    },
+    {
       "path": "static/textures/floor-vinyl.webp",
       "bytes": 133396,
       "sha256": "94fc6be32ef6550441077aa7b047b98e78aa6b5b258ed6f49028509d45b06e69",
@@ -192,6 +302,28 @@
         "walnut"
       ],
       "sourceAssetId": "WoodFloor043",
+      "creditsPath": "static/textures/CREDITS.md",
+      "provenanceStatus": "documented-locally-not-source-byte-verified"
+    },
+    {
+      "path": "static/textures/smooth-concrete.webp",
+      "bytes": 407252,
+      "sha256": "e8bb12636bb20c7f594259bd4003ec8ab2fe20a22d88c7321ec5d1ff66dc8db4",
+      "materialIds": [
+        "smooth-concrete"
+      ],
+      "sourceAssetId": "Concrete049",
+      "creditsPath": "static/textures/CREDITS.md",
+      "provenanceStatus": "documented-locally-not-source-byte-verified"
+    },
+    {
+      "path": "static/textures/stone-cladding.webp",
+      "bytes": 110244,
+      "sha256": "9294f0669bf0684668a889e86a242edd67e0e74811387ba2a6789bde7ac3d20d",
+      "materialIds": [
+        "stone-cladding"
+      ],
+      "sourceAssetId": "Tiles143",
       "creditsPath": "static/textures/CREDITS.md",
       "provenanceStatus": "documented-locally-not-source-byte-verified"
     },
@@ -218,6 +350,39 @@
       "provenanceStatus": "documented-locally-not-source-byte-verified"
     },
     {
+      "path": "static/textures/terracotta-tile.webp",
+      "bytes": 31148,
+      "sha256": "6c01d4e50169c9a01148a2642ef60a82ea9a87d625fb66586867ceeb6a91a516",
+      "materialIds": [
+        "terracotta-tile"
+      ],
+      "sourceAssetId": "GlazedTerracotta001",
+      "creditsPath": "static/textures/CREDITS.md",
+      "provenanceStatus": "documented-locally-not-source-byte-verified"
+    },
+    {
+      "path": "static/textures/textured-plaster.webp",
+      "bytes": 16640,
+      "sha256": "7dffae4590a9ad4266eb8c13a8d0ae391a0a5c7b4a882f3dc7417fb11f49e818",
+      "materialIds": [
+        "textured-plaster"
+      ],
+      "sourceAssetId": "PaintedPlaster017",
+      "creditsPath": "static/textures/CREDITS.md",
+      "provenanceStatus": "documented-locally-not-source-byte-verified"
+    },
+    {
+      "path": "static/textures/white-brick.webp",
+      "bytes": 127032,
+      "sha256": "6a12c4933915dbc6c5e0f778f7fe9ec31d138606aead827ff0768e6e263e9162",
+      "materialIds": [
+        "white-brick"
+      ],
+      "sourceAssetId": "Bricks060",
+      "creditsPath": "static/textures/CREDITS.md",
+      "provenanceStatus": "documented-locally-not-source-byte-verified"
+    },
+    {
       "path": "static/textures/wood-panel.webp",
       "bytes": 54644,
       "sha256": "0e004fcccbc36818851ddfcf3fe33c360f0d8a9ee32feb6f2386fbe5a6476336",
@@ -225,6 +390,17 @@
         "wood-panel"
       ],
       "sourceAssetId": "WoodSiding009",
+      "creditsPath": "static/textures/CREDITS.md",
+      "provenanceStatus": "documented-locally-not-source-byte-verified"
+    },
+    {
+      "path": "static/textures/wood-siding.webp",
+      "bytes": 33058,
+      "sha256": "e8fed583b03b3dc92f30a191af31d8b1317ce945c6b54174cd5292262808cb03",
+      "materialIds": [
+        "wood-siding"
+      ],
+      "sourceAssetId": "WoodSiding008",
       "creditsPath": "static/textures/CREDITS.md",
       "provenanceStatus": "documented-locally-not-source-byte-verified"
     }
@@ -335,6 +511,97 @@
       "model": "sideTable"
     },
     {
+      "id": "radiator_wall",
+      "name": "Wall Radiator",
+      "category": "HVAC",
+      "dimensionsCm": {
+        "width": 90,
+        "depth": 12,
+        "height": 60
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "towel_radiator",
+      "name": "Towel Radiator",
+      "category": "HVAC",
+      "dimensionsCm": {
+        "width": 50,
+        "depth": 10,
+        "height": 120
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "air_conditioner_indoor",
+      "name": "Air Conditioner (Indoor)",
+      "category": "HVAC",
+      "dimensionsCm": {
+        "width": 90,
+        "depth": 22,
+        "height": 30
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "air_conditioner_outdoor",
+      "name": "Air Conditioner (Outdoor)",
+      "category": "HVAC",
+      "dimensionsCm": {
+        "width": 80,
+        "depth": 36,
+        "height": 60
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "boiler",
+      "name": "Boiler / Water Heater",
+      "category": "HVAC",
+      "dimensionsCm": {
+        "width": 45,
+        "depth": 35,
+        "height": 70
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "thermostat",
+      "name": "Thermostat",
+      "category": "HVAC",
+      "dimensionsCm": {
+        "width": 12,
+        "depth": 4,
+        "height": 12
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "vent_grille",
+      "name": "Ventilation Grille",
+      "category": "HVAC",
+      "dimensionsCm": {
+        "width": 30,
+        "depth": 4,
+        "height": 18
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
       "id": "bed_queen",
       "name": "Queen Bed",
       "category": "Bedroom",
@@ -398,6 +665,58 @@
       "dimensionStatus": "catalog-defaults-not-product-measurements",
       "webRepresentation": "glb-with-procedural-fallback",
       "model": "bookcaseClosedDoors"
+    },
+    {
+      "id": "crib",
+      "name": "Crib",
+      "category": "Nursery",
+      "dimensionsCm": {
+        "width": 125,
+        "depth": 70,
+        "height": 95
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "changing_table",
+      "name": "Changing Table",
+      "category": "Nursery",
+      "dimensionsCm": {
+        "width": 90,
+        "depth": 55,
+        "height": 95
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "bunk_bed",
+      "name": "Bunk Bed",
+      "category": "Nursery",
+      "dimensionsCm": {
+        "width": 200,
+        "depth": 100,
+        "height": 170
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "high_chair",
+      "name": "High Chair",
+      "category": "Nursery",
+      "dimensionsCm": {
+        "width": 55,
+        "depth": 60,
+        "height": 90
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
     },
     {
       "id": "stove",
@@ -478,6 +797,97 @@
       "model": "kitchenStoveElectric"
     },
     {
+      "id": "microwave",
+      "name": "Microwave",
+      "category": "Kitchen",
+      "dimensionsCm": {
+        "width": 55,
+        "depth": 40,
+        "height": 30
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "range_hood",
+      "name": "Range Hood",
+      "category": "Kitchen",
+      "dimensionsCm": {
+        "width": 60,
+        "depth": 50,
+        "height": 14
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "kitchen_island",
+      "name": "Kitchen Island",
+      "category": "Kitchen",
+      "dimensionsCm": {
+        "width": 160,
+        "depth": 80,
+        "height": 90
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "tall_cabinet",
+      "name": "Tall Cabinet",
+      "category": "Kitchen",
+      "dimensionsCm": {
+        "width": 60,
+        "depth": 40,
+        "height": 210
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "coffee_maker",
+      "name": "Coffee Maker",
+      "category": "Kitchen",
+      "dimensionsCm": {
+        "width": 30,
+        "depth": 35,
+        "height": 40
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "kettle",
+      "name": "Kettle",
+      "category": "Kitchen",
+      "dimensionsCm": {
+        "width": 22,
+        "depth": 20,
+        "height": 25
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "toaster",
+      "name": "Toaster",
+      "category": "Kitchen",
+      "dimensionsCm": {
+        "width": 30,
+        "depth": 20,
+        "height": 20
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
       "id": "toilet",
       "name": "Toilet",
       "category": "Bathroom",
@@ -556,6 +966,162 @@
       "model": "washerDryerStacked"
     },
     {
+      "id": "bathroom_vanity",
+      "name": "Bathroom Vanity",
+      "category": "Bathroom",
+      "dimensionsCm": {
+        "width": 80,
+        "depth": 50,
+        "height": 88
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "towel_rail",
+      "name": "Towel Rail",
+      "category": "Bathroom",
+      "dimensionsCm": {
+        "width": 60,
+        "depth": 8,
+        "height": 10
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "mirror_cabinet",
+      "name": "Mirror Cabinet",
+      "category": "Bathroom",
+      "dimensionsCm": {
+        "width": 60,
+        "depth": 15,
+        "height": 70
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "shower_screen",
+      "name": "Shower Screen",
+      "category": "Bathroom",
+      "dimensionsCm": {
+        "width": 90,
+        "depth": 5,
+        "height": 200
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "coat_rack",
+      "name": "Coat Rack",
+      "category": "Entry",
+      "dimensionsCm": {
+        "width": 40,
+        "depth": 40,
+        "height": 180
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "shoe_rack",
+      "name": "Shoe Rack",
+      "category": "Entry",
+      "dimensionsCm": {
+        "width": 80,
+        "depth": 35,
+        "height": 50
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "console_table",
+      "name": "Console Table",
+      "category": "Entry",
+      "dimensionsCm": {
+        "width": 120,
+        "depth": 35,
+        "height": 80
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "umbrella_stand",
+      "name": "Umbrella Stand",
+      "category": "Entry",
+      "dimensionsCm": {
+        "width": 30,
+        "depth": 30,
+        "height": 55
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "dryer",
+      "name": "Dryer",
+      "category": "Laundry",
+      "dimensionsCm": {
+        "width": 60,
+        "depth": 60,
+        "height": 85
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "laundry_sink",
+      "name": "Laundry Sink",
+      "category": "Laundry",
+      "dimensionsCm": {
+        "width": 60,
+        "depth": 50,
+        "height": 85
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "drying_rack",
+      "name": "Drying Rack",
+      "category": "Laundry",
+      "dimensionsCm": {
+        "width": 120,
+        "depth": 50,
+        "height": 100
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "ironing_board",
+      "name": "Ironing Board",
+      "category": "Laundry",
+      "dimensionsCm": {
+        "width": 120,
+        "depth": 35,
+        "height": 90
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
       "id": "desk",
       "name": "Desk",
       "category": "Office",
@@ -580,6 +1146,123 @@
       "dimensionStatus": "catalog-defaults-not-product-measurements",
       "webRepresentation": "glb-with-procedural-fallback",
       "model": "chairDesk"
+    },
+    {
+      "id": "filing_cabinet",
+      "name": "Filing Cabinet",
+      "category": "Office",
+      "dimensionsCm": {
+        "width": 45,
+        "depth": 60,
+        "height": 135
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "printer",
+      "name": "Printer",
+      "category": "Office",
+      "dimensionsCm": {
+        "width": 45,
+        "depth": 40,
+        "height": 30
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "whiteboard",
+      "name": "Whiteboard",
+      "category": "Office",
+      "dimensionsCm": {
+        "width": 120,
+        "depth": 5,
+        "height": 90
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "pet_bed",
+      "name": "Pet Bed",
+      "category": "Pets",
+      "dimensionsCm": {
+        "width": 80,
+        "depth": 60,
+        "height": 20
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "cat_tree",
+      "name": "Cat Tree",
+      "category": "Pets",
+      "dimensionsCm": {
+        "width": 60,
+        "depth": 60,
+        "height": 150
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "pet_carrier",
+      "name": "Pet Carrier",
+      "category": "Pets",
+      "dimensionsCm": {
+        "width": 55,
+        "depth": 40,
+        "height": 40
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "fire_extinguisher",
+      "name": "Fire Extinguisher",
+      "category": "Safety & accessibility",
+      "dimensionsCm": {
+        "width": 15,
+        "depth": 15,
+        "height": 50
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "grab_bar",
+      "name": "Grab Bar",
+      "category": "Safety & accessibility",
+      "dimensionsCm": {
+        "width": 60,
+        "depth": 8,
+        "height": 5
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "safety_gate",
+      "name": "Safety Gate",
+      "category": "Safety & accessibility",
+      "dimensionsCm": {
+        "width": 80,
+        "depth": 10,
+        "height": 90
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
     },
     {
       "id": "dining_table",
@@ -658,6 +1341,19 @@
       "dimensionStatus": "catalog-defaults-not-product-measurements",
       "webRepresentation": "glb-with-procedural-fallback",
       "model": "tableCross"
+    },
+    {
+      "id": "sideboard",
+      "name": "Sideboard",
+      "category": "Living Room",
+      "dimensionsCm": {
+        "width": 160,
+        "depth": 45,
+        "height": 80
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
     },
     {
       "id": "rug",
@@ -797,6 +1493,45 @@
         "width": 30,
         "depth": 5,
         "height": 30
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "wall_shelf",
+      "name": "Wall Shelf",
+      "category": "Decor",
+      "dimensionsCm": {
+        "width": 100,
+        "depth": 25,
+        "height": 30
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "room_divider",
+      "name": "Room Divider",
+      "category": "Decor",
+      "dimensionsCm": {
+        "width": 160,
+        "depth": 5,
+        "height": 180
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "blinds",
+      "name": "Blinds",
+      "category": "Decor",
+      "dimensionsCm": {
+        "width": 120,
+        "depth": 5,
+        "height": 160
       },
       "dimensionStatus": "catalog-defaults-not-product-measurements",
       "webRepresentation": "procedural",
@@ -2805,6 +3540,526 @@
       "model": null
     },
     {
+      "id": "sym_double_outlet",
+      "name": "Double Outlet",
+      "category": "Electrical",
+      "dimensionsCm": {
+        "width": 20,
+        "depth": 15,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_gfci_outlet",
+      "name": "Waterproof / GFCI Outlet",
+      "category": "Electrical",
+      "dimensionsCm": {
+        "width": 16,
+        "depth": 16,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_usb_outlet",
+      "name": "USB Outlet",
+      "category": "Electrical",
+      "dimensionsCm": {
+        "width": 16,
+        "depth": 16,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_2way_switch",
+      "name": "2-Way Switch",
+      "category": "Electrical",
+      "dimensionsCm": {
+        "width": 16,
+        "depth": 16,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_dimmer",
+      "name": "Dimmer Switch",
+      "category": "Electrical",
+      "dimensionsCm": {
+        "width": 16,
+        "depth": 16,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_panel_board",
+      "name": "Distribution Panel",
+      "category": "Electrical",
+      "dimensionsCm": {
+        "width": 40,
+        "depth": 15,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_wall_sconce",
+      "name": "Wall Light Point",
+      "category": "Electrical",
+      "dimensionsCm": {
+        "width": 16,
+        "depth": 16,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_led_strip",
+      "name": "LED Strip Run",
+      "category": "Electrical",
+      "dimensionsCm": {
+        "width": 100,
+        "depth": 10,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_ev_charger",
+      "name": "EV Wallbox Charger",
+      "category": "Electrical",
+      "dimensionsCm": {
+        "width": 32,
+        "depth": 20,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_emergency_light",
+      "name": "Emergency Light",
+      "category": "Electrical",
+      "dimensionsCm": {
+        "width": 24,
+        "depth": 14,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_elec_circuit",
+      "name": "Electrical Circuit Run 230V",
+      "category": "Electrical",
+      "dimensionsCm": {
+        "width": 200,
+        "depth": 12,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_elec_3phase",
+      "name": "3-Phase Circuit Run 400V",
+      "category": "Electrical",
+      "dimensionsCm": {
+        "width": 200,
+        "depth": 14,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_cable_tray",
+      "name": "Industrial Cable Tray",
+      "category": "Electrical",
+      "dimensionsCm": {
+        "width": 200,
+        "depth": 30,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_3phase_outlet",
+      "name": "3-Phase Industrial Outlet 400V",
+      "category": "Electrical",
+      "dimensionsCm": {
+        "width": 24,
+        "depth": 20,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_hot_water",
+      "name": "Hot Water Point",
+      "category": "Plumbing",
+      "dimensionsCm": {
+        "width": 15,
+        "depth": 15,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_cold_water",
+      "name": "Cold Water Point",
+      "category": "Plumbing",
+      "dimensionsCm": {
+        "width": 15,
+        "depth": 15,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_shutoff_valve",
+      "name": "Shutoff Valve",
+      "category": "Plumbing",
+      "dimensionsCm": {
+        "width": 18,
+        "depth": 14,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_floor_drain",
+      "name": "Floor Drain",
+      "category": "Plumbing",
+      "dimensionsCm": {
+        "width": 18,
+        "depth": 18,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_downspout",
+      "name": "Rain Downspout",
+      "category": "Plumbing",
+      "dimensionsCm": {
+        "width": 16,
+        "depth": 16,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_manifold",
+      "name": "Plumbing Manifold",
+      "category": "Plumbing",
+      "dimensionsCm": {
+        "width": 45,
+        "depth": 16,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_dishwasher_hookup",
+      "name": "Dishwasher Hookup",
+      "category": "Plumbing",
+      "dimensionsCm": {
+        "width": 16,
+        "depth": 16,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_outdoor_faucet",
+      "name": "Outdoor Faucet",
+      "category": "Plumbing",
+      "dimensionsCm": {
+        "width": 16,
+        "depth": 16,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_pipe_cold",
+      "name": "Cold Water Pipe Run",
+      "category": "Plumbing",
+      "dimensionsCm": {
+        "width": 200,
+        "depth": 12,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_pipe_hot",
+      "name": "Hot Water Pipe Run",
+      "category": "Plumbing",
+      "dimensionsCm": {
+        "width": 200,
+        "depth": 12,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_pipe_drain",
+      "name": "Drainage / Waste Pipe Run",
+      "category": "Plumbing",
+      "dimensionsCm": {
+        "width": 200,
+        "depth": 14,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_pipe_air",
+      "name": "Compressed Air Pipe Run",
+      "category": "Plumbing",
+      "dimensionsCm": {
+        "width": 200,
+        "depth": 12,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_compressed_air_point",
+      "name": "Compressed Air Drop",
+      "category": "Plumbing",
+      "dimensionsCm": {
+        "width": 18,
+        "depth": 18,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_radiator",
+      "name": "Radiator Point",
+      "category": "HVAC",
+      "dimensionsCm": {
+        "width": 90,
+        "depth": 16,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_ac_split",
+      "name": "AC Split (Indoor)",
+      "category": "HVAC",
+      "dimensionsCm": {
+        "width": 85,
+        "depth": 22,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_ac_outdoor",
+      "name": "AC Condenser (Outdoor)",
+      "category": "HVAC",
+      "dimensionsCm": {
+        "width": 80,
+        "depth": 36,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_thermostat",
+      "name": "Thermostat",
+      "category": "HVAC",
+      "dimensionsCm": {
+        "width": 16,
+        "depth": 16,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_boiler",
+      "name": "Boiler / Aerothermal",
+      "category": "HVAC",
+      "dimensionsCm": {
+        "width": 48,
+        "depth": 36,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_vent_grille",
+      "name": "Ventilation Grille",
+      "category": "HVAC",
+      "dimensionsCm": {
+        "width": 30,
+        "depth": 18,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_ethernet",
+      "name": "RJ45 Data Port",
+      "category": "Telecom & Security",
+      "dimensionsCm": {
+        "width": 16,
+        "depth": 16,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_tv_antenna",
+      "name": "TV / Coax Port",
+      "category": "Telecom & Security",
+      "dimensionsCm": {
+        "width": 16,
+        "depth": 16,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_wifi_ap",
+      "name": "Wi-Fi Access Point",
+      "category": "Telecom & Security",
+      "dimensionsCm": {
+        "width": 20,
+        "depth": 20,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_intercom",
+      "name": "Video Intercom",
+      "category": "Telecom & Security",
+      "dimensionsCm": {
+        "width": 18,
+        "depth": 14,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_cctv",
+      "name": "CCTV Camera",
+      "category": "Telecom & Security",
+      "dimensionsCm": {
+        "width": 20,
+        "depth": 20,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_alarm_sensor",
+      "name": "Motion / Alarm Sensor",
+      "category": "Telecom & Security",
+      "dimensionsCm": {
+        "width": 16,
+        "depth": 16,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
+      "id": "sym_fire_sprinkler",
+      "name": "Fire Sprinkler Head",
+      "category": "Telecom & Security",
+      "dimensionsCm": {
+        "width": 22,
+        "depth": 22,
+        "height": 0
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "2d-symbol",
+      "model": null
+    },
+    {
       "id": "checkout_lane",
       "name": "Checkout Lane",
       "category": "Counters & Kiosks",
@@ -3657,6 +4912,396 @@
         "width": 25,
         "depth": 25,
         "height": 30
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "forklift",
+      "name": "Forklift",
+      "category": "Logistics & Docks",
+      "dimensionsCm": {
+        "width": 120,
+        "depth": 240,
+        "height": 215
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "delivery_truck",
+      "name": "Delivery Truck",
+      "category": "Logistics & Docks",
+      "dimensionsCm": {
+        "width": 250,
+        "depth": 700,
+        "height": 360
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "loading_dock",
+      "name": "Loading Dock Leveler",
+      "category": "Logistics & Docks",
+      "dimensionsCm": {
+        "width": 300,
+        "depth": 220,
+        "height": 120
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "overhead_crane",
+      "name": "Overhead Crane Bridge",
+      "category": "Logistics & Docks",
+      "dimensionsCm": {
+        "width": 600,
+        "depth": 140,
+        "height": 110
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "electric_pallet_jack",
+      "name": "Electric Pallet Jack",
+      "category": "Logistics & Docks",
+      "dimensionsCm": {
+        "width": 70,
+        "depth": 175,
+        "height": 125
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "reach_truck",
+      "name": "Reach Truck",
+      "category": "Logistics & Docks",
+      "dimensionsCm": {
+        "width": 130,
+        "depth": 235,
+        "height": 280
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "jib_crane",
+      "name": "Pillar Jib Crane",
+      "category": "Logistics & Docks",
+      "dimensionsCm": {
+        "width": 260,
+        "depth": 100,
+        "height": 320
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "dock_shelter",
+      "name": "Dock Shelter / Seal",
+      "category": "Logistics & Docks",
+      "dimensionsCm": {
+        "width": 340,
+        "depth": 110,
+        "height": 360
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "cantilever_rack",
+      "name": "Cantilever Rack",
+      "category": "Industrial Storage",
+      "dimensionsCm": {
+        "width": 300,
+        "depth": 120,
+        "height": 350
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "heavy_shelving",
+      "name": "Heavy-Duty Shelving",
+      "category": "Industrial Storage",
+      "dimensionsCm": {
+        "width": 240,
+        "depth": 80,
+        "height": 250
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "storage_silo",
+      "name": "Storage Silo",
+      "category": "Industrial Storage",
+      "dimensionsCm": {
+        "width": 220,
+        "depth": 220,
+        "height": 450
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "industrial_bin",
+      "name": "Industrial Pallet Bin",
+      "category": "Industrial Storage",
+      "dimensionsCm": {
+        "width": 120,
+        "depth": 100,
+        "height": 100
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "industrial_pallet_rack",
+      "name": "Industrial Pallet Rack",
+      "category": "Industrial Storage",
+      "dimensionsCm": {
+        "width": 300,
+        "depth": 110,
+        "height": 450
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "light_picking_rack",
+      "name": "Light Picking Shelving",
+      "category": "Industrial Storage",
+      "dimensionsCm": {
+        "width": 180,
+        "depth": 60,
+        "height": 200
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "automated_storage_asrs",
+      "name": "Automated Smart Storage (AS/RS)",
+      "category": "Industrial Storage",
+      "dimensionsCm": {
+        "width": 320,
+        "depth": 240,
+        "height": 520
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "pallet_wrapper",
+      "name": "Stretch Pallet Wrapper",
+      "category": "Industrial Storage",
+      "dimensionsCm": {
+        "width": 220,
+        "depth": 160,
+        "height": 240
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "industrial_compressor",
+      "name": "Air Compressor Unit",
+      "category": "Industrial Plant & Safety",
+      "dimensionsCm": {
+        "width": 160,
+        "depth": 80,
+        "height": 150
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "electrical_cabinet",
+      "name": "Industrial Electrical Cabinet",
+      "category": "Industrial Plant & Safety",
+      "dimensionsCm": {
+        "width": 120,
+        "depth": 60,
+        "height": 210
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "welding_booth",
+      "name": "Welding Booth",
+      "category": "Industrial Plant & Safety",
+      "dimensionsCm": {
+        "width": 220,
+        "depth": 180,
+        "height": 220
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "safety_barrier",
+      "name": "Safety Guardrail",
+      "category": "Industrial Plant & Safety",
+      "dimensionsCm": {
+        "width": 200,
+        "depth": 20,
+        "height": 110
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "scissor_lift",
+      "name": "Scissor Lift Platform",
+      "category": "Industrial Plant & Safety",
+      "dimensionsCm": {
+        "width": 120,
+        "depth": 220,
+        "height": 210
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "industrial_workbench",
+      "name": "Heavy Industrial Workbench",
+      "category": "Industrial Plant & Safety",
+      "dimensionsCm": {
+        "width": 200,
+        "depth": 80,
+        "height": 175
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "fire_hose_cabinet",
+      "name": "Fire Hose Cabinet (BIE)",
+      "category": "Industrial Plant & Safety",
+      "dimensionsCm": {
+        "width": 80,
+        "depth": 35,
+        "height": 160
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "waste_compactor",
+      "name": "Industrial Waste Compactor",
+      "category": "Industrial Plant & Safety",
+      "dimensionsCm": {
+        "width": 240,
+        "depth": 170,
+        "height": 150
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "pedestrian_walkway",
+      "name": "Pedestrian Walkway Strip",
+      "category": "Industrial Plant & Safety",
+      "dimensionsCm": {
+        "width": 300,
+        "depth": 120,
+        "height": 1
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "pedestrian_crosswalk",
+      "name": "Pedestrian Crosswalk",
+      "category": "Industrial Plant & Safety",
+      "dimensionsCm": {
+        "width": 200,
+        "depth": 120,
+        "height": 1
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "forklift_lane",
+      "name": "Forklift Traffic Lane",
+      "category": "Industrial Plant & Safety",
+      "dimensionsCm": {
+        "width": 400,
+        "depth": 180,
+        "height": 1
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "hazard_floor_zone",
+      "name": "Hazard Safety Zone",
+      "category": "Industrial Plant & Safety",
+      "dimensionsCm": {
+        "width": 240,
+        "depth": 180,
+        "height": 1
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "safety_railing_corner",
+      "name": "Corner Safety Railing (L-Shape)",
+      "category": "Industrial Plant & Safety",
+      "dimensionsCm": {
+        "width": 150,
+        "depth": 150,
+        "height": 110
+      },
+      "dimensionStatus": "catalog-defaults-not-product-measurements",
+      "webRepresentation": "procedural",
+      "model": null
+    },
+    {
+      "id": "safety_bollard",
+      "name": "Safety Protection Bollard",
+      "category": "Industrial Plant & Safety",
+      "dimensionsCm": {
+        "width": 30,
+        "depth": 30,
+        "height": 100
       },
       "dimensionStatus": "catalog-defaults-not-product-measurements",
       "webRepresentation": "procedural",

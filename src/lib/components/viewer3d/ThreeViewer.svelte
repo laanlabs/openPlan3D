@@ -18,7 +18,7 @@
   import * as THREE from 'three';
   import { buildWallBodies } from '$lib/utils/viewer3d/sceneWalls';
   import { buildCameraMarker } from '$lib/utils/viewer3d/interiorCameraMarker';
-  import { AI_MODELS, LIGHTING_OPTIONS, MOOD_OPTIONS, STYLE_OPTIONS, buildAIPrompt, runGeminiRender } from '$lib/utils/viewer3d/aiRender';
+  import { AI_MODELS, GeminiApiError, LIGHTING_OPTIONS, MOOD_OPTIONS, STYLE_OPTIONS, buildAIPrompt, runGeminiRender } from '$lib/utils/viewer3d/aiRender';
   import { buildDoors, buildWindows } from '$lib/utils/viewer3d/sceneOpenings';
   import { buildRoomSurfaces } from '$lib/utils/viewer3d/sceneRooms';
   import { addFloorLabel, buildArrivingStairs, buildColumns, buildFloorIntoGroup, buildStairwellBelow } from '$lib/utils/viewer3d/sceneFloors';
@@ -41,7 +41,8 @@
   import { createWallHighlight } from '$lib/utils/wallHighlight';
   import { applyWallXray } from '$lib/utils/wallXray';
   import { disposeModel } from '$lib/utils/furnitureModelResources';
-  import { createFloorTexture, createGroundTexture, createSceneLights, createSky, TIME_PRESETS, updateSkyGradient } from '$lib/utils/viewer3d/sceneEnvironment';
+  import { createFloorTexture, createGroundTexture, createSceneLights, createSky, TIME_PRESETS, updateSkyGradient, applySolarStudyToLights } from '$lib/utils/viewer3d/sceneEnvironment';
+  import { solarState } from '$lib/stores/solarStudy'; import { computeSolarPosition } from '$lib/utils/solarStudy'; import { syncSatelliteTerrain } from '$lib/utils/viewer3d/sceneTerrain';
   import { gpuName, rememberShadowsLost, shadowsSupported } from '$lib/utils/viewerShadows';
   import { createFurnitureModelWithGLB, createPlacedFurnitureModel } from '$lib/utils/furnitureModelLoader';
   import { placedFurnitureY } from '$lib/utils/furnitureElevation';
@@ -172,6 +173,11 @@
   let aiRendering = $state(false);
   let aiRenderResult = $state<string | null>(null);
   let aiRenderError = $state<string | null>(null);
+  let aiRenderErrorStatus = $state<number | null>(null);
+  let aiRenderErrorDetail = $state<string | null>(null);
+  let aiRenderErrorBox = $state<HTMLElement | null>(null);
+  // The AI controls can be below the fold of the camera panel: bring a new refusal into view.
+  $effect(() => { if (aiRenderError && aiRenderErrorBox) aiRenderErrorBox.scrollIntoView({ block: 'nearest' }); });
   let aiRenderStyle = $state('photorealistic');
   let aiRenderLighting = $state('natural daylight');
   let aiRenderMood = $state('warm and inviting');
@@ -185,13 +191,14 @@
     if (!renderController) return;
     renderController.abort(); renderController = null; aiRendering = false;
     aiRenderError = 'Request cancelled. The provider may still finish and charge for work already started.';
+    aiRenderErrorStatus = null; aiRenderErrorDetail = null;
   }
 
   const renderPrompt = () => buildAIPrompt(aiRenderStyle, aiRenderLighting, aiRenderMood, aiRenderExtra);
 
   function saveRenderModel() {
     try { setOpenAIModel(openaiModel); }
-    catch { aiRenderError = 'Browser storage is unavailable. This model will be used for this render only.'; }
+    catch { aiRenderError = 'Browser storage is unavailable. This model will be used for this render only.'; aiRenderErrorStatus = null; aiRenderErrorDetail = null; }
   }
 
   function providerDestination(): string {
@@ -221,12 +228,22 @@
     if (!scene || !interiorCamera || aiRendering || isEmbedded()) return; // no outside service while embedded
     const controller = new AbortController();
     renderController = controller; aiRendering = true;
-    aiRenderResult = null; aiRenderError = null;
+    aiRenderResult = null; aiRenderError = null; aiRenderErrorStatus = null; aiRenderErrorDetail = null;
     try {
       const result = aiProvider === 'gemini' ? await runGeminiRender(controller.signal, aiModel, captureSceneBase64, renderPrompt) : await runOpenAIRender(controller.signal);
       if (renderController === controller) aiRenderResult = result;
     } catch (error) {
-      if (renderController === controller) aiRenderError = error instanceof Error ? error.message : 'Rendering failed.';
+      if (renderController === controller) {
+        if (error instanceof GeminiApiError) {
+          aiRenderError = error.message;
+          aiRenderErrorStatus = error.status;
+          aiRenderErrorDetail = error.detail;
+        } else {
+          aiRenderError = error instanceof Error ? error.message : 'Rendering failed.';
+          aiRenderErrorStatus = null;
+          aiRenderErrorDetail = null;
+        }
+      }
     } finally {
       if (renderController === controller) { aiRendering = false; renderController = null; }
     }
@@ -471,9 +488,8 @@
   let furniturePickerOpen = $state(false);
   let selectedCatalogId = $state<string | null>(null);
   let ghostGroup: THREE.Group | null = null;
-  let floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0); // y=0 plane
-  let ghostIntersection = new THREE.Vector3();
-
+  const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ghostIntersection = new THREE.Vector3();
+  $effect(() => { const ready = editReady; const s = $solarState; const proj = $currentProject; const na = proj?.north?.angle ?? 0; if (ready && scene) { syncSatelliteTerrain(scene, siteFloor, s, proj, markSceneDirty); markSceneDirty(); } if (ready && s.enabled && sunLight && skyCanvas && skyTexture) { applySolarStudyToLights({ ambientLight, hemiLight, sunLight, fillLight, rimLight }, skyCanvas, skyTexture, computeSolarPosition({ ...s, northAngleDeg: na })); markSceneDirty(); } });
   function updateSunPosition() {
     if (!sunLight) return;
     const azRad = (sunAzimuth * Math.PI) / 180;
@@ -1631,12 +1647,23 @@
           {/if}
 
           {#if aiRenderError}
-            <div class="bg-red-900/30 border border-red-700 rounded-lg p-3 space-y-2">
-              <div class="text-xs font-medium text-red-400">{$t('viewerAI.failed')}</div>
-              <pre class="text-[10px] text-red-300 whitespace-pre-wrap break-all max-h-32 overflow-y-auto select-all cursor-text font-mono bg-red-950/40 rounded p-2">{aiRenderMessage(aiRenderError, $locale)}</pre>
+            <div bind:this={aiRenderErrorBox} role="alert" class="bg-red-900/30 border border-red-700 rounded-lg p-3 space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-medium text-red-400">{$t('viewerAI.failed')}</span>
+                {#if aiRenderErrorStatus}
+                  <span class="rounded bg-red-950/60 px-1.5 py-0.5 font-mono text-[10px] text-red-300">HTTP {aiRenderErrorStatus}</span>
+                {/if}
+              </div>
+              <p class="text-xs leading-snug text-red-200">{aiRenderMessage(aiRenderError, $locale)}</p>
+              {#if aiRenderErrorDetail}
+                <details class="text-[10px] text-red-300/80">
+                  <summary class="cursor-pointer select-none hover:text-red-200">{$t('viewerAI.technicalDetails')}</summary>
+                  <pre class="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap break-words rounded bg-red-950/40 p-2 font-mono select-all">{aiRenderErrorDetail}</pre>
+                </details>
+              {/if}
               <button
                 class="text-[10px] text-red-400 hover:text-red-300 underline"
-                onclick={() => { navigator.clipboard.writeText(aiRenderError ?? ''); }}
+                onclick={() => { navigator.clipboard.writeText([aiRenderError, aiRenderErrorDetail].filter(Boolean).join('\n')); }}
               >{$t('viewerAI.copy')}</button>
             </div>
           {/if}

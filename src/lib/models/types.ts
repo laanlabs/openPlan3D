@@ -22,6 +22,8 @@ export interface ProjectPackageState {
   assets: Record<string, string>; // assets/<filename> → base64 bytes, one copy per file
 }
 
+export type RenovationPhase = 'existing' | 'demolish' | 'new';
+
 export interface Wall {
   details?: ItemDetails;
   id: string;
@@ -44,6 +46,8 @@ export interface Wall {
   exteriorTexture?: string;
   /** Web editor only: the wall cannot be moved, resized, reshaped or deleted. Absent = unlocked. */
   locked?: boolean;
+  /** Optional renovation phase (existing / demolish / new). Absent = 'existing'. */
+  phase?: RenovationPhase;
 }
 
 export function validWallHeight(value: unknown): value is number {
@@ -100,6 +104,8 @@ export interface Door {
   frameColor?: string;
   /** Leaf design for single and double doors. Defaults to 'slab'. */
   leafStyle?: 'slab' | 'shaker' | 'glazedShaker' | 'victorian' | 'glazedVictorian' | 'glazed';
+  /** Optional renovation phase (existing / demolish / new). Absent = 'existing'. */
+  phase?: RenovationPhase;
 }
 
 export interface Window {
@@ -111,6 +117,8 @@ export interface Window {
   height: number;
   sillHeight: number;
   type: 'standard' | 'fixed' | 'casement' | 'sliding' | 'bay';
+  /** Optional renovation phase (existing / demolish / new). Absent = 'existing'. */
+  phase?: RenovationPhase;
 }
 
 export interface FurnitureItem {

@@ -3,6 +3,9 @@
 The iPhone app's **Export Editable Plan (JSON)** and **Open in OpenPlan3D** use the
 same geometry payload. Local JSON exchange needs no Firebase upload. Import it
 using the web toolbar's **File → Import JSON** or **Build → Import RoomPlan**.
+The Android companion app (`android/README.md`) writes this prepared format from
+ARCore floor corners: one room, its walls and its section, with no openings or
+objects; it can post the file to the same handoff endpoint and open `?import=CODE`.
 
 Since October 15, 2026 the web editor also writes this format (**File →
 Download interchange JSON**, and the **Open in OpenLandscape3D / OpenKitchen3D /

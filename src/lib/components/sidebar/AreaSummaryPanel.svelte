@@ -10,6 +10,7 @@
   import { statedRooms } from '$lib/utils/statedRoomArea';
   import { roomHoles } from '$lib/utils/roomNesting';
   import { interiorRoomArea } from '$lib/utils/interiorArea';
+  import { downloadQuantitiesCsv } from '$lib/utils/quantitiesExport';
 
   // Auto subscriptions end when the summary dialog closes.
   let floor = $derived($activeFloor);
@@ -151,5 +152,14 @@
     </div>
   {:else}
     <p class="text-xs text-gray-400 text-center py-4">{$t('areaSummary.noRooms')}<br/>{$t('areaSummary.drawWalls')}</p>
+  {/if}
+  {#if $currentProject}
+    <button
+      type="button"
+      onclick={() => { if ($currentProject) downloadQuantitiesCsv($currentProject, settings.wallMeasureMode); }}
+      class="w-full py-1.5 px-3 text-xs font-medium rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700"
+    >
+      {$t('areaSummary.exportCsv')}
+    </button>
   {/if}
 </div>

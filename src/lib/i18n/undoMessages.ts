@@ -43,6 +43,7 @@ const keys: Extract<TranslationKey, `undoAction.${string}`>[] = [
   'undoAction.distribute',
   'undoAction.align',
   'undoAction.roomTemplate',
+  'undoAction.industrialHall',
   'undoAction.front',
   'undoAction.back',
   'undoAction.itemDetails',

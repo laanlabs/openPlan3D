@@ -21,5 +21,13 @@ export const wallMaterialLabels: Record<string, TranslationKey> = {
   "stone": "wallMaterial.stone",
   "wood-panel": "wallMaterial.wood-panel",
   "concrete-block": "wallMaterial.concrete-block",
-  "subway-tile": "wallMaterial.subway-tile"
+  "subway-tile": "wallMaterial.subway-tile",
+  "white-brick": "wallMaterial.white-brick",
+  "black-marble": "wallMaterial.black-marble",
+  "wood-siding": "wallMaterial.wood-siding",
+  "terracotta-tile": "wallMaterial.terracotta-tile",
+  "blue-tile": "wallMaterial.blue-tile",
+  "textured-plaster": "wallMaterial.textured-plaster",
+  "smooth-concrete": "wallMaterial.smooth-concrete",
+  "stone-cladding": "wallMaterial.stone-cladding"
 };

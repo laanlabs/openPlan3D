@@ -21,6 +21,7 @@
 		"lint": "oxlint",
 		"test": "svelte-kit sync && vitest run",
 		"test:browser": "node tooling/browser-tests.mjs",
+		"test:manual": "node tooling/run-manual-test.mjs",
 		"test:watch": "svelte-kit sync && vitest",
 		"benchmark:viewer": "playwright test --config=playwright.benchmark.config.ts",
 		"benchmark:fixtures": "node tooling/render-fixtures.mjs",
@@ -28,6 +29,7 @@
 		"catalog:check": "node tooling/catalog-manifest.mjs --check",
 		"audit:gate": "node tooling/audit-gate.mjs",
 		"file-size": "node tooling/file-size.mjs",
+		"mcp:stdio": "node tooling/mcp-stdio.mjs",
 		"build:render-lab": "svelte-kit sync && vite build --config tooling/render-lab-site/vite.config.ts"
 	},
 	"devDependencies": {

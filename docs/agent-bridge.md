@@ -122,17 +122,38 @@ every visitor look like a loopback client, with or without LAN mode. Set adapter
 
 ## MCP endpoint
 
-Streamable HTTP, stateless: `POST http://localhost:5173/agent-bridge/mcp`. For Claude Code:
+Streamable HTTP, stateless: `POST http://localhost:5173/agent-bridge/mcp`. In the editor, **Settings → MCP** shows the live endpoint, copyable client configurations, the tool list and recent activity. For Claude Code:
 
 ```sh
 claude mcp add --transport http openplan3d-local http://localhost:5173/agent-bridge/mcp
 ```
+
+For stdio-only MCP clients (Antigravity, Claude Desktop, Cursor), run the standalone zero-dependency bridge:
+
+```sh
+npm run mcp:stdio
+```
+
+Set `OPENPLAN3D_MCP_URL` if the editor runs on a different host or port.
 
 | Tool | What it does |
 | --- | --- |
 | `status` | connected tabs and their open project ids; the mirror folder |
 | `get_project` | summary (floors, rooms, element counts), or `full: true` for the JSON without large images/attachments |
 | `list_elements` | compact element records; filter by `floorId`, `collection`, `query` (id, catalogId, name, label) |
+| `get_selection` | current selection, active target line (wall/measurement/dimension), units, wall measure mode, and laser meter state (needs a tab) |
+| `select_element` | select an element, room, multiple element ids, or clear the selection (`id: null`) in the open tab (needs a tab) |
+| `resize_wall` | resize a wall (respecting joined corners and locks), measurement line, or dimension annotation as one Undo step; omit `wallId` to resize the selected line |
+| `create_room` | create a rectangular room with four connected walls at exact shared corners as one Undo step |
+| `add_opening` | add a door or window to an existing wall by ratio (`position` 0..1) or `distanceFromStartCm` as one Undo step |
+| `get_areas_and_quantities` | compute room areas, wall lengths/surfaces (gross and net), and door/window schedules |
+| `search_catalog` | search the built-in furniture and architectural symbol catalog by query or category |
+| `search_brand_catalog` | search retail brand catalogs (IKEA, Leroy Merlin, JYSK, Maisons du Monde, Sklum) with SKUs, dimensions, prices, and store links |
+| `place_furniture` | place a catalog item at `(x, y)` or centered in a room (`roomId`) as one Undo step |
+| `auto_furnish_room` | propose 2–3 optimized furniture layouts for a room respecting doors, windows, and walkways; optionally apply one as one Undo step |
+| `audit_plan` | detect short walls, near-miss corner gaps, oversized/overlapping openings, rooms without doors, and overlapping furniture |
+| `capture_view` | capture the live 2D or 3D editor canvas as a PNG/JPEG MCP image for visual review (needs a tab) |
+| `get_laser_state` | read connected laser distance meter state, active target settings, last reading, and recent history (needs a tab) |
 | `edit_project` | `ops` applied as one Undo step, all or nothing: `update {id, set}` (a `null` value removes an optional field), `add {floorId, collection, item}`, `remove {id}`, `updateFloor {floorId, set}` |
 | `replace_project` | replace the open project with a full project JSON (same id) as one Undo step, or `open: true` to open a different project the way the editor opens an import: the current plan is saved first (nothing opens if that fails), and an id the library already holds opens as a copy with a new id (`opened` is the new id, `copyOf` the original) |
 | `list_library` | projects in the tab's browser library (needs a tab) |

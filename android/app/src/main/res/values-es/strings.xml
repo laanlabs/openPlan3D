@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OpenPlan3D Scan</string>
+    <string name="scan_hint">Apunta al suelo y pulsa «Añadir esquina» en cada rincón; luego «Cerrar sala».</string>
+    <string name="surface_ready">Suelo detectado: pulsa «Añadir esquina»</string>
+    <string name="surface_searching">Buscando el suelo… apunta la cámara hacia abajo</string>
+    <string name="add_corner">Añadir esquina</string>
+    <string name="close_room">Cerrar sala</string>
+    <string name="reset">Reiniciar</string>
+    <string name="corners_count">%1$d esquinas</string>
+    <string name="need_three">Añade al menos 3 esquinas.</string>
+    <string name="self_intersect">El contorno se cruza. Revisa el orden de las esquinas.</string>
+    <string name="capture_missed">Ahí no hay suelo. Vuelve a apuntar e inténtalo.</string>
+    <string name="review_title">Revisar estancia</string>
+    <string name="room_name">Nombre de la estancia</string>
+    <string name="room_name_default">Sala</string>
+    <string name="ceiling_height">Altura del techo (m)</string>
+    <string name="wall_thickness">Grosor de la pared (m)</string>
+    <string name="send_web">Enviar al editor web</string>
+    <string name="save_json">Guardar JSON</string>
+    <string name="share_json">Compartir JSON</string>
+    <string name="back">Volver</string>
+    <string name="sending">Enviando al editor web…</string>
+    <string name="sent">Código %1$s. Abriendo el editor…</string>
+    <string name="send_failed">No se pudo enviar: %1$s\nPuedes guardar el JSON e importarlo a mano.</string>
+    <string name="saved">JSON guardado.</string>
+    <string name="save_failed">No se pudo guardar el JSON: %1$s</string>
+    <string name="invalid_values">La altura del techo debe estar entre 2 y 5 m y el grosor entre 0,05 y 0,5 m.</string>
+    <string name="ar_unavailable">ARCore no está disponible en este dispositivo.</string>
+    <string name="camera_permission">Se necesita permiso de cámara para escanear.</string>
+    <string name="open_browser_failed">No se pudo abrir el navegador. Código: %1$s</string>
+    <string name="plan_notes">Creado con OpenPlan3D para Android (ARCore).</string>
+    <string name="floor_name">Planta baja</string>
+    <string name="save_picker_title">Guardar JSON de OpenPlan3D</string>
+    <string name="handoff_base_url">https://app.openplan3d.com</string>
+</resources>

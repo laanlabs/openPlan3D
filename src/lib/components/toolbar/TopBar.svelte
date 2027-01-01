@@ -23,6 +23,7 @@
   import type { FloorPosition, FloorSeed } from '$lib/stores/project';
   import LookEditSwitch from './LookEditSwitch.svelte';
   import BarWordButton from './BarWordButton.svelte';
+  import ProToolsBar from './ProToolsBar.svelte';
   import BuildingSwitcher from './BuildingSwitcher.svelte';
   import { floorsOfBuilding } from '$lib/utils/buildings';
   import { buildingSwitcher } from '$lib/stores/buildings';
@@ -51,12 +52,9 @@
   let restoreFile = $state.raw<File | null>(null);
   let assistantShareProject = $state<import('$lib/models/types').Project | null>(null);
 
-  let settingsOpen = $state(false);
-  let areaOpen = $state(false);
-  let versionHistoryOpen = $state(false);
+  let settingsOpen = $state(false), areaOpen = $state(false), versionHistoryOpen = $state(false);
 
-  let projectName = $state('');
-  let mode = $state<'2d' | '3d'>('2d');
+  let projectName = $state(''), mode = $state<'2d' | '3d'>('2d');
   let floors: Floor[] = $state([]);
   let activeFloorId = $state('');
   let editingName = $state(false);
@@ -698,6 +696,7 @@
         {/if}
         {#if $embedUi.showDone}<button class="sm:hidden w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { void save(); moreOpen = false; }}>{$t('saveControls.save')}</button>{/if}
         <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { versionHistoryOpen = true; moreOpen = false; }}>{$t('versions.title')}</button>
+        <ProToolsBar variant="menu" onpick={() => moreOpen = false} />
         <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { areaOpen = true; moreOpen = false; }}>{$t('areaSummary.title')}</button>
         <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left" onclick={() => { settingsOpen = true; moreOpen = false; }}>{$t('settings.title')}</button>
         {#if onHelp}
@@ -802,6 +801,7 @@
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
   </button>
 
+  <ProToolsBar />
   <!-- Area summary and Settings say what they are in a word under the icon: a tablet has no hover (BarWordButton). -->
   <BarWordButton name={$t('areaSummary.title')} word={$t('areaSummary.short')} onclick={() => areaOpen = true}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 3v18"/></svg></BarWordButton>
   <BarWordButton name={$t('settings.title')} onclick={() => settingsOpen = true}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></BarWordButton>
