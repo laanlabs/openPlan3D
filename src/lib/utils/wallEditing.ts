@@ -70,3 +70,9 @@ export function validPositiveDimension(value: unknown): value is number {
 export function validOpeningPosition(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1;
 }
+
+/** A wall's start, end and curve point moved by the same amount, as new objects: the shape and length stay as they were. */
+export function offsetWallGeometry(wall: Pick<Wall, 'start' | 'end' | 'curvePoint'>, dx: number, dy: number): Pick<Wall, 'start' | 'end' | 'curvePoint'> {
+  const moved = (point: Point): Point => ({ x: point.x + dx, y: point.y + dy });
+  return { start: moved(wall.start), end: moved(wall.end), ...(wall.curvePoint ? { curvePoint: moved(wall.curvePoint) } : {}) };
+}

@@ -11,7 +11,7 @@ import { armingStore } from '$lib/utils/armingStore';
 import type { Project, Floor, Wall, Door, Window as Win, FurnitureItem, Point, Stair, Column, BackgroundImage, ElementGroup, EntourageItem, InterchangeState, NorthSetting, SavedView } from '$lib/models/types';
 import { pruneSavedViews } from '$lib/utils/savedViews';
 import { normalizeNorthAngle } from '$lib/utils/northArrow';
-import { planWallResize, finitePoint, validPositiveDimension, validOpeningPosition, type WallEndpoint } from '$lib/utils/wallEditing';
+import { planWallResize, offsetWallGeometry, finitePoint, validPositiveDimension, validOpeningPosition, type WallEndpoint } from '$lib/utils/wallEditing';
 import { getOuterWalls } from '$lib/utils/outerWalls';
 import { defaultProjectName } from '$lib/utils/defaultNames';
 import { nextFloorLevel, floorLevelBelow, defaultFloorName, floorElevations, validFloorElevation, orderedFloors, DEFAULT_FLOOR_SPACING, MAX_FLOOR_NAME_LENGTH } from '$lib/utils/floors';
@@ -1698,7 +1698,7 @@ export function duplicateWall(id: string): string | null {
   if (!w) return null;
   const newId = uid();
   mutate(f => {
-    const copy = { ...w, id: newId, start: { x: w.start.x + 30, y: w.start.y + 30 }, end: { x: w.end.x + 30, y: w.end.y + 30 } };
+    const copy = { ...w, id: newId, ...offsetWallGeometry(w, 30, 30) }; // the curve point moves with the ends (#216)
     delete copy.locked; // A copy is a new wall still to be placed.
     f.walls.push(copy);
   });
