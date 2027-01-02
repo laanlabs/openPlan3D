@@ -151,7 +151,7 @@ only after `ready`.
 | `plan` | one of the two | A plan in the [handoff format v1](handoff-format-v1.md) (metres). The editor turns it into a new project, as **Import JSON** does. |
 | `id` | no | The host's name for this plan: 1 to 128 characters from `A–Z a–z 0–9 . _ -`. With the same `id` on every visit, Version History survives visits. |
 | `name` | no | Shown as the project name, 1 to 200 characters. When given, the user cannot rename the project. |
-| `settings.language` | no | `en`, `pt`, `de`, `fr`, `es`, `ja`, `ko` or `zh`. |
+| `settings.language` | no | `en`, `pt`, `de`, `fr`, `es`, `ja`, `ko`, `zh` or `lt`. |
 | `settings.theme` | no | `light`, `dark` or `system`. |
 | `settings.wallMeasure` | no | `centerline` or `edge`. |
 | `done` | no | `false` hides the **Done** button, for a host with its own way back. Default `true`. |

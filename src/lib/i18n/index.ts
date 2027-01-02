@@ -20,6 +20,7 @@ const loaders: Record<Exclude<Locale, 'en'>, () => Promise<LanguagePack>> = {
   ja: () => import('./packs/ja'),
   ko: () => import('./packs/ko'),
   zh: () => import('./packs/zh'),
+  lt: () => import('./packs/lt'),
 };
 const packs: Partial<Record<Locale, LanguagePack>> = { en: { dictionary: en, furnitureNames: {} } };
 const pending: Partial<Record<Locale, Promise<void>>> = {};

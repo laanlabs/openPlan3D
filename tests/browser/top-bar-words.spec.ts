@@ -7,13 +7,14 @@ import { es } from '../../src/lib/i18n/locales/es';
 import { ja } from '../../src/lib/i18n/locales/ja';
 import { ko } from '../../src/lib/i18n/locales/ko';
 import { zh } from '../../src/lib/i18n/locales/zh';
+import { lt } from '../../src/lib/i18n/locales/lt';
 
 // Refs #174, point 3: "the gear and the area summary were icons only". On a tablet there is no hover, so
 // both say what they are in a word under the icon, readable at 1280 px in every language. That the bar still
 // fits is checked by top-bar-fit.spec.ts, which measures every control of the bar, these two included.
 
 type Words = Record<keyof typeof en, string>;
-const dictionaries: Record<string, Words> = { en, de, pt, fr, es, ja, ko, zh };
+const dictionaries: Record<string, Words> = { en, de, pt, fr, es, ja, ko, zh, lt };
 
 async function openEditor(page: Page, language: string, width: number) {
   await page.setViewportSize({ width, height: 900 });

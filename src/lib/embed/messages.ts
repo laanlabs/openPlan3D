@@ -16,7 +16,7 @@ export const MAX_REQUEST_ID_LENGTH = 128;
 export const EXTENSION_PREFIX = 'x-';
 export const isExtensionName = (name: unknown): name is string => typeof name === 'string' && name.startsWith(EXTENSION_PREFIX);
 const MAX_DEPTH = 100;
-const LANGUAGES = ['en', 'pt', 'de', 'fr', 'es', 'ja', 'ko', 'zh'] as const;
+const LANGUAGES = ['en', 'pt', 'de', 'fr', 'es', 'ja', 'ko', 'zh', 'lt'] as const;
 const THEMES = ['light', 'dark', 'system'] as const;
 const WALL_MEASURES = ['centerline', 'edge'] as const;
 

@@ -48,6 +48,18 @@ it('changes the interface only when the text has arrived', async () => {
   stop();
 });
 
+it('fetches Lithuanian on first use, with its furniture names', async () => {
+  const setItem = storage(null);
+  expect(i18n.translate('lt', 'settings.title')).toBe('Settings');
+  expect(await i18n.locale.set('lt')).toBe(true);
+  expect(i18n.loadedLocales()).toEqual(['en', 'lt']);
+  expect(get(i18n.locale)).toBe('lt');
+  expect(document.documentElement.lang).toBe('lt');
+  expect(setItem).toHaveBeenCalledWith('o3d_locale', 'lt');
+  expect(i18n.translate('lt', 'settings.title')).toBe('Nustatymai');
+  expect(i18n.furnitureNamesFor('lt').fridge).toBe('Šaldytuvas');
+});
+
 it('keeps the last of two quick choices', async () => {
   const setItem = storage(null);
   const first = i18n.locale.set('ko'), second = i18n.locale.set('zh');
@@ -61,7 +73,7 @@ it('keeps the last of two quick choices', async () => {
 
 it.each([
   [['pt-PT', 'en'], 'pt', 'pt'], [['zh-TW'], 'zh', 'zh-Hans'], [['de-CH', 'fr'], 'de', 'de'],
-  [['nl-NL', 'es-MX'], 'es', 'es'], [['sv'], 'en', 'en'],
+  [['nl-NL', 'es-MX'], 'es', 'es'], [['sv'], 'en', 'en'], [['lt-LT', 'en-US'], 'lt', 'lt'], [['lt'], 'lt', 'lt'],
 ] as const)('starts in the best match for a browser set to %j without saving it', async (languages, expected, tag) => {
   const setItem = storage(null);
   vi.stubGlobal('navigator', { languages, language: languages[0] });

@@ -8,18 +8,18 @@ import { translate, type Locale, type TranslationKey } from './index';
  * Type menu, and the section label written to interchange files.
  */
 export const ROOM_TYPE_NAMES = {
-  livingRoom: ['Living Room', 'Sala de estar', 'Wohnzimmer', 'Séjour', 'リビング', '거실', '客厅'],
-  bedroom: ['Bedroom', 'Quarto', 'Schlafzimmer', 'Chambre', 'Dormitorio', '寝室', '침실', '卧室'],
-  kitchen: ['Kitchen', 'Cozinha', 'Küche', 'Cuisine', 'Cocina', 'キッチン', '주방', '厨房'],
-  bathroom: ['Bathroom', 'Banheiro', 'Badezimmer', 'Salle de bains', 'Baño', 'バスルーム', '욕실', '卫生间'],
-  diningRoom: ['Dining Room', 'Sala de jantar', 'Esszimmer', 'Salle à manger', 'Comedor', 'ダイニング', '다이닝룸', '餐厅'],
-  laundryRoom: ['Laundry', 'Laundry Room', 'Lavanderia', 'Waschküche', 'Buanderie', 'Lavadero', 'ランドリー', 'ランドリールーム', '세탁실', '洗衣房'],
-  office: ['Office', 'Escritório', 'Arbeitszimmer', 'Bureau', 'Despacho', '書斎', '서재', '书房'],
-  hallway: ['Hallway', 'Corredor', 'Flur', 'Couloir', 'Pasillo', '廊下', '복도', '走廊'],
-  garage: ['Garage', 'Garagem', 'Garaje', 'ガレージ', '차고', '车库'],
-  closet: ['Closet', 'Abstellraum', 'Placard', 'Armario', 'クローゼット', '수납공간', '衣帽间'],
-  pantry: ['Pantry', 'Despensa', 'Speisekammer', 'Cellier', 'パントリー', '팬트리', '储藏室'],
-  entryway: ['Entryway', 'Entrada', 'Diele', 'Entrée', '玄関', '현관', '玄关'],
+  livingRoom: ['Living Room', 'Sala de estar', 'Wohnzimmer', 'Séjour', 'リビング', '거실', '客厅', 'Svetainė'],
+  bedroom: ['Bedroom', 'Quarto', 'Schlafzimmer', 'Chambre', 'Dormitorio', '寝室', '침실', '卧室', 'Miegamasis'],
+  kitchen: ['Kitchen', 'Cozinha', 'Küche', 'Cuisine', 'Cocina', 'キッチン', '주방', '厨房', 'Virtuvė'],
+  bathroom: ['Bathroom', 'Banheiro', 'Badezimmer', 'Salle de bains', 'Baño', 'バスルーム', '욕실', '卫生间', 'Vonios kambarys'],
+  diningRoom: ['Dining Room', 'Sala de jantar', 'Esszimmer', 'Salle à manger', 'Comedor', 'ダイニング', '다이닝룸', '餐厅', 'Valgomasis'],
+  laundryRoom: ['Laundry', 'Laundry Room', 'Lavanderia', 'Waschküche', 'Buanderie', 'Lavadero', 'ランドリー', 'ランドリールーム', '세탁실', '洗衣房', 'Skalbykla'],
+  office: ['Office', 'Escritório', 'Arbeitszimmer', 'Bureau', 'Despacho', '書斎', '서재', '书房', 'Darbo kambarys'],
+  hallway: ['Hallway', 'Corredor', 'Flur', 'Couloir', 'Pasillo', '廊下', '복도', '走廊', 'Koridorius'],
+  garage: ['Garage', 'Garagem', 'Garaje', 'ガレージ', '차고', '车库', 'Garažas'],
+  closet: ['Closet', 'Abstellraum', 'Placard', 'Armario', 'クローゼット', '수납공간', '衣帽间', 'Drabužinė'],
+  pantry: ['Pantry', 'Despensa', 'Speisekammer', 'Cellier', 'パントリー', '팬트리', '储藏室', 'Sandėliukas'],
+  entryway: ['Entryway', 'Entrada', 'Diele', 'Entrée', '玄関', '현관', '玄关', 'Prieškambaris'],
 } as const satisfies Record<string, readonly string[]>;
 
 /** The native app's room types, as RoomPlan section labels and `details.roomType` spell them. */

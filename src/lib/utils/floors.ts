@@ -32,8 +32,8 @@ export function floorLevelBelow(floors: Floor[]): number {
   return Math.min(1, ...orderedFloors(floors).map(entry => entry.level)) - 1;
 }
 
-// Japanese, Korean and Chinese count the ground floor as the first: the storey above it is "2階", not "1階".
-const GROUND_IS_FIRST: readonly Locale[] = ['ja', 'ko', 'zh'];
+// Japanese, Korean, Chinese and Lithuanian count the ground floor as the first: the storey above it is "2階" or "2 aukštas", not the first.
+const GROUND_IS_FIRST: readonly Locale[] = ['ja', 'ko', 'zh', 'lt'];
 
 /** Ground Floor, Floor 1, Floor 2… above ground; Basement, Basement 2… below, as scanned storeys are named. */
 export function floorNameIn(language: Locale, level: number): string {

@@ -18,7 +18,7 @@ import { rectangleWalls, roomProject } from './fixtures/project';
 
 afterEach(() => { void locale.set('en'); });
 
-// What each source of a default name gives in four of the eight languages.
+// What each source of a default name gives in four of the nine languages.
 const expected: Record<'en' | 'de' | 'ja' | 'pt', {
   project: string; room: string; template: string; ground: string; upper: string; basement: string; kitchen: string;
   copy: string; imported: string; recovered: string; restored: string; olderTab: string; capture: string; roomPlan: string;

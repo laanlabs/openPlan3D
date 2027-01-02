@@ -163,7 +163,7 @@ describe('saved views in the project file', () => {
       try { read(); return ''; } catch (error) { return (error as Error).message; }
     });
     expect(errors).toEqual(['Invalid project: savedViews[1].id duplicates another saved view.', 'Invalid project: savedViews[0].target must differ from the position.']);
-    for (const language of ['pt', 'de', 'fr', 'es', 'ja', 'ko', 'zh'] as const) for (const [i, message] of errors.entries()) {
+    for (const language of ['pt', 'de', 'fr', 'es', 'ja', 'ko', 'zh', 'lt'] as const) for (const [i, message] of errors.entries()) {
       const shown = projectValidationMessage(message, language);
       expect(shown, language).toContain(i ? 'savedViews[0].target' : 'savedViews[1].id');
       expect(shown, language).not.toMatch(/duplicates another|must differ/);
@@ -305,7 +305,7 @@ describe('saved views in the store', () => {
 
   it('translates its history entries', () => {
     const entries = ['Saved view', 'Renamed view', 'Updated view', 'Deleted view'];
-    for (const language of ['pt', 'de', 'fr', 'es', 'ja', 'ko', 'zh'] as const) {
+    for (const language of ['pt', 'de', 'fr', 'es', 'ja', 'ko', 'zh', 'lt'] as const) {
       const translated = entries.map(entry => undoMessage(entry, language));
       expect(translated.filter((value, i) => value === entries[i])).toEqual([]);
       expect(new Set(translated).size).toBe(4);

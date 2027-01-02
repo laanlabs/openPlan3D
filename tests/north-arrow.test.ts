@@ -213,7 +213,7 @@ describe('north in the store', () => {
 
   it('translates its history entries', () => {
     const entries = ['Set north direction', 'Changed north arrow', 'Moved north arrow', 'Removed north direction'];
-    for (const language of ['pt', 'de', 'fr', 'es', 'ja', 'ko', 'zh'] as const) {
+    for (const language of ['pt', 'de', 'fr', 'es', 'ja', 'ko', 'zh', 'lt'] as const) {
       const translated = entries.map(entry => undoMessage(entry, language));
       expect(translated.filter((value, i) => value === entries[i])).toEqual([]);
       expect(new Set(translated).size).toBe(4);

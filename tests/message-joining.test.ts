@@ -10,6 +10,7 @@ it('writes a validation message with each language\'s own spacing and full stop'
   expect(projectValidationMessage(invalid, 'en')).toBe(invalid);
   expect(projectValidationMessage(invalid, 'pt')).toBe('Projeto inválido: floors[0].name deve ser um texto não vazio.');
   expect(projectValidationMessage(invalid, 'de')).toBe('Ungültiges Projekt: floors[0].name muss ein nicht leerer Text sein.');
+  expect(projectValidationMessage(invalid, 'lt')).toBe('Netinkamas projektas: floors[0].name turi būti netuščias tekstas.');
   expect(projectValidationMessage(invalid, 'fr')).toBe('Projet non valide : floors[0].name doit être un texte non vide.');
   expect(projectValidationMessage(invalid, 'ja')).toBe('無効なプロジェクト：floors[0].name は空でないテキストである必要があります。');
   expect(projectValidationMessage(invalid, 'zh')).toBe('项目无效：floors[0].name 必须是非空文本。');
@@ -59,7 +60,7 @@ it('recognises the closing sentence a dialog added in any interface language', (
   for (const shown of locales) for (const key of ['welcome.noImport', 'restore.retry', 'package.retry'] as const) {
     // The dialog appends its own language's sentence; the user may switch language before reading it.
     const message = `${failed} ${translate(shown, key)}`;
-    for (const reader of ['en', 'fr', 'ko'] as const) {
+    for (const reader of ['en', 'fr', 'ko', 'lt'] as const) {
       expect(projectServiceMessage(message, reader), `${shown} -> ${reader}`).toBe(`${translate(reader, 'projectService.fileFailed')} ${translate(reader, key)}`);
     }
   }

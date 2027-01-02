@@ -7,17 +7,18 @@ import { es } from '../../src/lib/i18n/locales/es';
 import { ja } from '../../src/lib/i18n/locales/ja';
 import { ko } from '../../src/lib/i18n/locales/ko';
 import { zh } from '../../src/lib/i18n/locales/zh';
+import { lt } from '../../src/lib/i18n/locales/lt';
 
 // Reported from a 1280 px tablet in German: the top bar was wider than the window and Save was cut off.
 // At every width, each top bar control must be whole, inside the window and not covered by another;
 // what the narrow bar leaves out must be in its "More actions" menu.
 
 type Words = Record<keyof typeof en, string>;
-const dictionaries: Record<string, Words> = { en, de, pt, fr, es, ja, ko, zh };
+const dictionaries: Record<string, Words> = { en, de, pt, fr, es, ja, ko, zh, lt };
 const widths = [1440, 1280, 1180, 1024, 820, 768, 390];
 const cases = [
-  // Japanese stands for the languages whose labels can break between any two characters.
-  ...['en', 'de', 'ja'].flatMap(language => widths.map(width => ({ language, width }))),
+  // Japanese stands for the languages whose labels can break between any two characters. Lithuanian words are long, like German ones.
+  ...['en', 'de', 'ja', 'lt'].flatMap(language => widths.map(width => ({ language, width }))),
   // The full row starts at 1280 px, where the longer languages were too wide, and its labels return at
   // 1440 and 1600 px; 1366 and 1536 px are common laptops.
   ...['pt', 'fr', 'es', 'ko', 'zh'].flatMap(language => [1280, 1440].map(width => ({ language, width }))),
