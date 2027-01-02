@@ -107,6 +107,7 @@ describe('reading a message from the host', () => {
     expect(code({ ...base, project, settings: 'dark' })).toBe('invalid-message');
     expect(code({ ...base, project, settings: [] })).toBe('invalid-message');
     expect(code({ ...base, project, settings: { language: 'xx' } })).toBe('invalid-message');
+    expect(code({ ...base, project, settings: { language: 'lt-LT' } })).toBe('invalid-message'); // a code, not a tag
     expect(code({ ...base, project, settings: { language: 'constructor' } })).toBe('invalid-message');
     expect(code({ ...base, project, settings: { theme: 'blue' } })).toBe('invalid-message');
     expect(code({ ...base, project, settings: { wallMeasure: 'inside' } })).toBe('invalid-message');

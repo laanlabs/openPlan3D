@@ -7,15 +7,16 @@ import { es } from '../src/lib/i18n/locales/es';
 import { ja } from '../src/lib/i18n/locales/ja';
 import { ko } from '../src/lib/i18n/locales/ko';
 import { zh } from '../src/lib/i18n/locales/zh';
+import { lt } from '../src/lib/i18n/locales/lt';
 import { languages, locales } from '../src/lib/i18n';
 
-const dictionaries: Record<string, Record<string, string>> = { pt, de, fr, es, ja, ko, zh };
+const dictionaries: Record<string, Record<string, string>> = { pt, de, fr, es, ja, ko, zh, lt };
 const keys = Object.keys(en) as (keyof typeof en)[];
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map(match => match[1]).sort();
 
 it('has a dictionary for every language in the picker', () => {
   expect(Object.keys(dictionaries).sort()).toEqual(locales.filter(code => code !== 'en').sort());
-  expect(languages.map(language => language.name)).toEqual(['English', 'Português', 'Deutsch', 'Français', 'Español', '日本語', '한국어', '简体中文']);
+  expect(languages.map(language => language.name)).toEqual(['English', 'Português', 'Deutsch', 'Français', 'Español', '日本語', '한국어', '简体中文', 'Lietuvių']);
 });
 
 describe.each(Object.entries(dictionaries))('%s dictionary', (code, dictionary) => {

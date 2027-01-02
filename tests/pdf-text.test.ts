@@ -31,10 +31,10 @@ const images = (pdf: jsPDF) => pdf.output().match(/\/Subtype \/Image/g)?.length 
 describe('which text the built-in PDF font can write', () => {
   it.each([
     'Kitchen 12.5 m²', 'Küche & Wohnzimmer – „Süd“', 'Séjour : 20 m² « ouest » d’été…', '¿Baño? ¡Sí! Niño 3×4', 'Cozinha: ação, pão, €5',
-    'Œuvre Šárka Žofie Ÿ ƒ ™ ‰ † • ‹›', 'tab\tand\nline',
+    'Œuvre Šárka Žofie Ÿ ƒ ™ ‰ † • ‹›', 'tab\tand\nline', 'IŠ VISO: žalia „siena“',
   ])('keeps %j as vector text', text => expect(builtInFontCovers(text)).toBe(true));
   it.each([
-    '居間', 'リビング', '거실', '客厅', 'Łazienka', 'Oturma odası ğ', 'Κουζίνα', 'Кухня', 'غرفة', 'חדר', 'ห้องครัว', 'Phòng ngủ',
+    '居間', 'リビング', '거실', '客厅', 'Łazienka', 'Virtuvė', 'Patalpų eksplikacija', 'Ąžuolas', 'Oturma odası ğ', 'Κουζίνα', 'Кухня', 'غرفة', 'חדר', 'ห้องครัว', 'Phòng ngủ',
     'Sofa 🛋', 'a→b', 'done ✓', 'narrow space', '≈ 5 m', 'Living Room 居間', '\u0085', '\u007f',
   ])('draws %j as an image', text => expect(builtInFontCovers(text)).toBe(false));
 
@@ -51,7 +51,14 @@ describe('which text the built-in PDF font can write', () => {
     for (const language of ['ja', 'ko', 'zh'] as const) {
       expect(printed.filter(key => !builtInFontCovers(translate(language, key, sample))).length, language).toBeGreaterThan(printed.length / 2);
     }
-    expect(locales).toHaveLength(8);
+  });
+  it('knows that Lithuanian labels take either path, by their letters: š and ž are in the font, ą č ę ė į ų ū are not', () => {
+    const covered = printed.filter(key => builtInFontCovers(translate('lt', key, sample)));
+    expect(covered.length).toBeGreaterThan(3);
+    expect(covered.length).toBeLessThan(printed.length - 3);
+    for (const key of printed) expect(builtInFontCovers(translate('lt', key, sample)), `lt ${key}`).toBe(!/[ąčęėįųū]/i.test(translate('lt', key, sample)));
+    // Every language is in one of the three tests above.
+    expect(locales).toHaveLength(9);
   });
 });
 

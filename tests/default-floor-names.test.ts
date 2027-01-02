@@ -8,7 +8,7 @@ import { readProject } from '$lib/utils/projectValidation';
 
 afterEach(() => { void locale.set('en'); });
 
-// Levels 2, 1, 0, -1, -2 as each language names storeys. Japanese, Korean and Chinese count the ground floor as the first.
+// Levels 2, 1, 0, -1, -2 as each language names storeys. Japanese, Korean, Chinese and Lithuanian count the ground floor as the first.
 const names: Record<Locale, string[]> = {
   en: ['Floor 2', 'Floor 1', 'Ground Floor', 'Basement', 'Basement 2'],
   pt: ['Pavimento 2', 'Pavimento 1', 'Térreo', 'Subsolo', 'Subsolo 2'],
@@ -18,6 +18,7 @@ const names: Record<Locale, string[]> = {
   ja: ['3階', '2階', '1階', '地下1階', '地下2階'],
   ko: ['3층', '2층', '1층', '지하 1층', '지하 2층'],
   zh: ['3层', '2层', '1层', '地下1层', '地下2层'],
+  lt: ['3 aukštas', '2 aukštas', '1 aukštas', 'Rūsys', 'Rūsys 2'],
 };
 
 it.each(locales)('names default floors in %s', language => {

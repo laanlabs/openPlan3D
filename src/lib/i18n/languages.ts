@@ -8,6 +8,7 @@ export const languages = [
   { code: 'ja', tag: 'ja', name: '日本語' },
   { code: 'ko', tag: 'ko', name: '한국어' },
   { code: 'zh', tag: 'zh-Hans', name: '简体中文' },
+  { code: 'lt', tag: 'lt', name: 'Lietuvių' },
 ] as const;
 
 export type Locale = (typeof languages)[number]['code'];

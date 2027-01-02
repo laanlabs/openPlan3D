@@ -79,7 +79,7 @@ describe('messages looked up by their English text', () => {
     for (const reason of new Set(reasons)) {
       const message = `Invalid RoomPlan file: walls[2].dimensions ${reason}.`;
       expect(roomPlanValidationMessage(message, 'en')).toBe(message);
-      for (const language of ['pt', 'de', 'fr', 'es', 'ja', 'ko', 'zh'] as const) {
+      for (const language of ['pt', 'de', 'fr', 'es', 'ja', 'ko', 'zh', 'lt'] as const) {
         const shown = roomPlanValidationMessage(message, language);
         expect(shown, `${language} ${reason}`).toContain('walls[2].dimensions');
         expect(shown, `${language} ${reason}`).not.toContain(reason);

@@ -168,7 +168,7 @@ test('the top bar fits with Done in it', async ({ page }) => {
   test.setTimeout(120_000);
   const project = await plan();
   const frame = await openHost(page);
-  for (const language of ['en', 'de', 'fr', 'ja']) {
+  for (const language of ['en', 'de', 'fr', 'ja', 'lt']) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.reload();
     await loadPlan(page, frame, { id: 'fit', name: 'Mehrfamilienhaus Musterstraße 5, Erdgeschoss', project, settings: { language } });
@@ -200,7 +200,7 @@ test('the top bar fits with Done in it', async ({ page }) => {
     // In the narrow bar Save gives its place to Done and is in the More actions menu.
     await expect(frame.getByTestId('top-bar').locator('button.border')).toBeHidden();
     await frame.getByTestId('top-bar').locator('button:has(circle)').first().click();
-    const saveLabel = { en: 'Save', de: 'Speichern', fr: 'Enregistrer', ja: '保存' }[language]!;
+    const saveLabel = { en: 'Save', de: 'Speichern', fr: 'Enregistrer', ja: '保存', lt: 'Išsaugoti' }[language]!;
     await expect(frame.locator('[data-popup="menu"]').getByRole('button', { name: saveLabel, exact: true })).toBeVisible();
     await frame.locator('body').press('Escape');
   }

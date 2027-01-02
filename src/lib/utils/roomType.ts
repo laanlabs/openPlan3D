@@ -14,7 +14,7 @@ export const ROOM_TYPE_CHOICES: readonly { type: RoomTypeKey; icon: string }[] =
  * equal to the locale files). Written out because a language's texts load only when it is chosen,
  * and a plan may hold names made in another language.
  */
-export const DEFAULT_ROOM_NAMES = ['Room {number}', 'Ambiente {number}', 'Raum {number}', 'Pièce {number}', 'Habitación {number}', '部屋{number}', '방 {number}', '房间{number}'];
+export const DEFAULT_ROOM_NAMES = ['Room {number}', 'Ambiente {number}', 'Raum {number}', 'Pièce {number}', 'Habitación {number}', '部屋{number}', '방 {number}', '房间{number}', 'Patalpa {number}'];
 
 const madeUp = DEFAULT_ROOM_NAMES.map(pattern => {
   const [before, after] = pattern.split('{number}').map(text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));

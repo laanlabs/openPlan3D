@@ -8,7 +8,7 @@ import { figureBuilds, figureIconDrawers, isFigure, PEOPLE_CATEGORY } from '../s
 import { createFigureModel, createProceduralModel } from '../src/lib/utils/peopleModels3d';
 
 const people = furnitureCatalog.filter(item => item.category === PEOPLE_CATEGORY);
-const LOCALES: Locale[] = ['en', 'de', 'es', 'fr', 'ja', 'ko', 'pt', 'zh'];
+const LOCALES: Locale[] = ['en', 'de', 'es', 'fr', 'ja', 'ko', 'lt', 'pt', 'zh'];
 
 describe('people (scale figures)', () => {
   it('has a body and a plan symbol for every person in the catalog, and for nothing else', () => {

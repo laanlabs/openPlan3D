@@ -3,7 +3,7 @@
 This guide describes the hosted editor at <https://app.openplan3d.com> as of
 October 2026. Menu, button and tool names are written exactly as they appear in
 the English interface. The interface also exists in Português, Deutsch,
-Français, Español, 日本語, 한국어 and 简体中文: a first visit starts in the
+Français, Español, 日本語, 한국어, 简体中文 and Lietuvių: a first visit starts in the
 language of your browser, and Settings → Appearance → Language changes it.
 Shortcuts are written with Ctrl; on a Mac, Cmd works the same way.
 
@@ -1050,11 +1050,11 @@ it that says what it is for.
   exports, and with **Dimensions** or **External Dimensions** off those exports
   leave the wall lengths out (see [section 11](#what-the-2d-exports-show)).
 - **Appearance**: **Language** (English, Português, Deutsch, Français,
-  Español, 日本語, 한국어, 简体中文) and **Theme** (Light, Dark, System). The
+  Español, 日本語, 한국어, 简体中文, Lietuvių) and **Theme** (Light, Dark, System). The
   language is remembered in this browser. Names the editor makes up are written
   in the language shown at that moment: a new plan ("Untitled Project",
   "Unbenanntes Projekt"), a plan started from a template and its floor, a new
-  floor ("Ground Floor", "Erdgeschoss", "1階"), a room named by choosing its
+  floor ("Ground Floor", "Erdgeschoss", "1階", "1 aukštas"), a room named by choosing its
   **Room Type** ("Kitchen", "Küche"), a copy ("Plan (Copy)", "Plan (Kopie)")
   and the floors and typed rooms of a scan that carries no names. Changing the
   language later renames nothing that is stored: floors, plans and rooms you
@@ -1288,8 +1288,9 @@ captured from the 3D view. These labels and the date follow the interface
 language (Portuguese: "Tabela de ambientes", "Vista 3D em perspectiva"). Text
 in a script the PDF's built-in font does not have (Japanese, Chinese, Korean,
 Greek, Cyrillic and others, in labels or in your own names) is drawn with your
-device's fonts and placed as an image: it prints correctly but cannot be
-selected or searched in the PDF. The 3D
+device's fonts and placed as an image, and so is any line with a letter the
+font lacks, such as the Lithuanian ą, č, ę, ė, į, ų and ū or the Polish ł:
+it prints correctly but cannot be selected or searched in the PDF. The 3D
 page is only possible while the 3D view is open: switch to **3D**, wait for
 it to render, then choose **File → Export as PDF**. Exporting from 2D gives
 "PDF exported without the 3D view — The floor plan was exported. Reopen the 3D

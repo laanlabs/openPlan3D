@@ -10,6 +10,7 @@ const languages = [
   { code: 'ja', tag: 'ja', name: '日本語', settings: '設定', language: '言語', save: '保存', objects: 'オブジェクト', coffeeTable: 'ローテーブル' },
   { code: 'ko', tag: 'ko', name: '한국어', settings: '설정', language: '언어', save: '저장', objects: '개체', coffeeTable: '커피 테이블' },
   { code: 'zh', tag: 'zh-Hans', name: '简体中文', settings: '设置', language: '语言', save: '保存', objects: '物品', coffeeTable: '茶几' },
+  { code: 'lt', tag: 'lt', name: 'Lietuvių', settings: 'Nustatymai', language: 'Kalba', save: 'Išsaugoti', objects: 'Objektai', coffeeTable: 'Kavos staliukas' },
   { code: 'en', tag: 'en', name: 'English', settings: 'Settings', language: 'Language', save: 'Save', objects: 'Objects', coffeeTable: 'Coffee Table' },
 ] as const;
 const byCode = Object.fromEntries(languages.map(language => [language.code, language]));
@@ -27,7 +28,7 @@ async function scriptsContaining(page: Page, urls: Set<string>, text: string) {
   return found;
 }
 
-test('Settings switches through all eight languages, fetching each on first use, and the choice survives a reload', async ({ page }) => {
+test('Settings switches through all nine languages, fetching each on first use, and the choice survives a reload', async ({ page }) => {
   test.setTimeout(120_000);
   const scripts = new Set<string>();
   page.on('response', response => { if (/\/_app\/immutable\/.*\.js$/.test(new URL(response.url()).pathname)) scripts.add(response.url()); });
@@ -37,9 +38,9 @@ test('Settings switches through all eight languages, fetching each on first use,
   await dialog.getByRole('button', { name: 'Appearance', exact: true }).click();
   const picker = dialog.getByRole('combobox', { name: 'Language', exact: true });
   // Each language is named in its own language, and marked as such for fonts and screen readers.
-  await expect(picker.locator('option')).toHaveText(['English', 'Português', 'Deutsch', 'Français', 'Español', '日本語', '한국어', '简体中文']);
+  await expect(picker.locator('option')).toHaveText(['English', 'Português', 'Deutsch', 'Français', 'Español', '日本語', '한국어', '简体中文', 'Lietuvių']);
   expect(await picker.locator('option').evaluateAll(options => (options as HTMLOptionElement[]).map(option => `${option.value}:${option.lang}`)))
-    .toEqual(['en:en', 'pt:pt', 'de:de', 'fr:fr', 'es:es', 'ja:ja', 'ko:ko', 'zh:zh-Hans']);
+    .toEqual(['en:en', 'pt:pt', 'de:de', 'fr:fr', 'es:es', 'ja:ja', 'ko:ko', 'zh:zh-Hans', 'lt:lt']);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
   // An English session has downloaded no other language.
@@ -92,7 +93,7 @@ for (const expected of languages) test(`the ${expected.name} interface loads wit
 
 const detected = [
   ['de-DE', 'de'], ['de-AT', 'de'], ['fr-CA', 'fr'], ['es-MX', 'es'], ['ja-JP', 'ja'], ['ko-KR', 'ko'],
-  ['zh-CN', 'zh'], ['zh-TW', 'zh'], ['pt-PT', 'pt'], ['pt-BR', 'pt'], ['en-GB', 'en'], ['it-IT', 'en'],
+  ['zh-CN', 'zh'], ['zh-TW', 'zh'], ['pt-PT', 'pt'], ['pt-BR', 'pt'], ['en-GB', 'en'], ['it-IT', 'en'], ['lt-LT', 'lt'],
 ] as const;
 for (const [locale, code] of detected) test(`a first visit from a ${locale} browser starts in ${byCode[code].name}`, async ({ browser }) => {
   const context = await browser.newContext({ locale });

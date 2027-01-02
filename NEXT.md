@@ -4,6 +4,28 @@ The user-facing goal status is maintained in [STATUS.md](STATUS.md). Update it
 when implementation, validation, blockers or next priorities change; keep this
 file as the detailed backlog and evidence history.
 
+## Lithuanian, the ninth interface language (#220) — January 2
+
+- **Lietuvių** is in Settings → Appearance, loads on demand like the others (`packs/lt.ts`,
+  `locales/lt.ts`, `furniture/lt.json`), is matched from a browser set to `lt` or `lt-LT`,
+  sets `<html lang="lt">` and is accepted as the embed `settings.language`.
+- **Counted text.** Lithuanian has three plural forms and the app chooses between two keys by
+  `count === 1`, so "{count} projektai" would be wrong for 10 and for 21. Every counted
+  Lithuanian string puts the noun first in the genitive plural ("Projektų: {count}"), which
+  is right for every number; the plural code is unchanged. `tests/lithuanian.test.ts` fails
+  on a `{count}` followed by a word.
+- **Floors.** The ground floor is "1 aukštas" and the next "2 aukštas" (`lt` joined
+  `GROUND_IS_FIRST` in `floors.ts`); below ground "Rūsys", "Rūsys 2". A storey is "aukštas"
+  and the surface "grindys" throughout.
+- **PDF.** Nothing new was needed: `builtInFontCovers` decides per line, and ą, č, ę, ė, į,
+  ų, ū are outside the built-in font, so such a line is drawn as an image, while a line
+  with only š and ž ("IŠ VISO") stays vector text. Tests now say so.
+- **Layout.** Long words hyphenate in running text as German ones do (`languages.css`);
+  the Lithuanian top bar is measured at every width in `top-bar-fit.spec.ts`.
+- Open: the text was written by an AI assistant from the reporter's terms and has not been
+  read by a native speaker. `AGENTS.md` still names only `en.ts` and `pt.ts` as the files to
+  add a string to; every file under `src/lib/i18n/locales/` needs it.
+
 ## Embed mode: the `x-` extension point, questions answered (#175) — December 12
 
 The first host asked for a documented place for its own fields and message kinds. Accepted:

@@ -9,8 +9,9 @@ html:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
    than its box (a long notice in a narrow panel) still breaks anywhere instead of running out of it. */
 html:lang(ja) { word-break: auto-phrase; overflow-wrap: anywhere; }
 
-/* German compounds ("Holzverkleidung") outgrow narrow text. Hyphenate long words instead of clipping them. */
-html:lang(de) { hyphens: auto; hyphenate-limit-chars: 10 4 4; }
+/* German compounds ("Holzverkleidung") and long Lithuanian words ("Nepermatomumas") outgrow narrow text.
+   Hyphenate long words instead of clipping them. */
+html:lang(de), html:lang(lt) { hyphens: auto; hyphenate-limit-chars: 10 4 4; }
 /* Controls keep their words whole: a toolbar button must not shrink into "Expor-tieren". A label that
    needs it opts in with the hyphens-auto class. What people type stays as typed. */
-html:lang(de) :is(button, a, [role="tab"], [role="menuitem"], summary, input, textarea, select, [contenteditable]) { hyphens: manual; }
+html:is(:lang(de), :lang(lt)) :is(button, a, [role="tab"], [role="menuitem"], summary, input, textarea, select, [contenteditable]) { hyphens: manual; }

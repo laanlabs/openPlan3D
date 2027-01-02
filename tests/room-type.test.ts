@@ -27,7 +27,7 @@ describe('one room type (#174, point 3)', () => {
     // The raw wording, placeholder included: a number passed as the variable comes back in its place.
     const worded = languages.map(language => translate(language.code as Locale, 'defaultNames.room', { number: '{number}' }));
     expect([...DEFAULT_ROOM_NAMES].sort()).toEqual([...new Set(worded)].sort());
-    expect(worded.length).toBe(8);
+    expect(worded.length).toBe(9);
   });
 
   it('tells a name the editor made up from one the user wrote', () => {
